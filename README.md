@@ -384,6 +384,28 @@ Then open <http://localhost:8000/ui/>. The console provides:
   configuration view (secrets and internal paths never exposed), and a
   reference for the console API.
 
+**Console authentication.** Every `/api/v1/*` endpoint requires a JWT access
+token (`Authorization: Bearer <token>`) or an API key (`X-API-Key` header).
+The console signs in with a provisioned user (see below); unauthenticated
+visitors are redirected to the login view and all API requests automatically
+carry the session credentials. Tokens live in `sessionStorage` for the tab
+lifetime; expired access tokens are refreshed silently through the backend
+refresh route.
+
+To provision a local user for development, create a `.env` from
+`.env.example` and set `AUTH_USERS` to a JSON mapping of username to
+`{"password_hash": "<bcrypt>", "roles": [...]}`. Generate the bcrypt hash
+with the project itself (never paste a real password into the file — this is
+for a local-only dev credential):
+
+```bash
+python -c "from q_guardian.security.auth import hash_password; print(hash_password('your-dev-password'))"
+```
+
+`.env` is gitignored and must never be committed. In production, supply
+`AUTH_USERS`, `SECRET_KEY`, and optional `API_KEYS` through your secret
+store / environment injection instead.
+
 See `docs/21_Web_Console_UI.md` for the architecture and API surface.
 
 ### Prompt Security Analysis

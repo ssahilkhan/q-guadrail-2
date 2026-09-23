@@ -16,7 +16,8 @@
     title: "Login",
     group: "overview",
     render: function (el, params) {
-      var next = params && params.next ? decodeURIComponent(params.next) : "#/dashboard";
+      /* The hash router already URL-decodes query params once. */
+      var next = params && params.next ? params.next : "#/dashboard";
 
       el.innerHTML =
         '<div class="page-head">' +
@@ -95,8 +96,11 @@
          * Bearer first because it's the default. */
         var kind = "bearer";
         try {
+          /* bootstrap probe: explicit credential header, no stored session
+           * headers, and no 401 refresh handling for this request. */
           await QG.api.request(api.endpoints.version, {
             method: "GET",
+            public: true,
             headers: { Authorization: "Bearer " + raw },
           });
         } catch (e) {
@@ -105,6 +109,7 @@
             try {
               await QG.api.request(api.endpoints.version, {
                 method: "GET",
+                public: true,
                 headers: { "X-API-Key": raw },
               });
             } catch (e2) {

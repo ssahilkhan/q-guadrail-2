@@ -10,8 +10,16 @@ from enum import StrEnum
 from functools import lru_cache
 from typing import Any
 
+from dotenv import load_dotenv
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Load the .env file into the process environment so services that read
+# configuration through os.getenv (AUTH_USERS, API_KEYS, ...) see the same
+# values pydantic-settings reads for its own fields. Existing process
+# environment variables take precedence (override=False) so this never
+# clobbers values injected by a real deployment (e.g. Docker or CI).
+load_dotenv()
 
 
 class Environment(StrEnum):

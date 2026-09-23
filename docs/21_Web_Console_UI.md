@@ -74,9 +74,10 @@ vanilla HTML/CSS/JS SPA:
 
 | Section | Page | Purpose | Backing endpoint(s) |
 |---|---|---|---|
-| **Overview** | Dashboard | System status, stage/rule/model/quantum counts, decision distribution, recent scans, quick-scan entry | `/api/v1/system/status`, `/api/v1/system/version`, `/api/v1/console/summary`, `/api/v1/analysis` |
+| **Overview** | Dashboard | System status, stage/rule/model/quantum counts, decision distribution, recent scans, quick-scan entry, live **service-health cards** (System Health / Database / API Status with a `/health` ↔ `/system/status` cross-check) | `/api/v1/system/status`, `/api/v1/system/version`, `/api/v1/console/summary`, `/api/v1/analysis`, `/api/v1/health` |
 | **Overview** | Scanner | Primary workflow: submit prompt → run pipeline → inspect verdict, findings, features, normalized text, timing | `POST /api/v1/analysis/scan` |
 | **Analysis** | Detection | Browsable history list, drill into any scan record with full report (verdict banner, risk bar, findings, features, metadata, prompts) | `GET /api/v1/analysis`, `GET /api/v1/analysis/{id}` |
+| **Analysis** | Analytics | Historical analytics: timeline, volume/risk/latency trends, verdict/severity/category distributions, filters (range, verdict, text) computed client-side from the retained scan records | `GET /api/v1/analysis` |
 | **Analysis** | Pipeline | Stage inventory with live availability + truthful execution order (quantum is a research layer, not in the default path) | `GET /api/v1/console/components` |
 | **Analysis** | Rules | Read-only catalog of active detection rules | `GET /api/v1/console/rules` |
 | **Analysis** | Models | Read-only classical ML registry and health | `GET /api/v1/console/models` |
@@ -85,6 +86,7 @@ vanilla HTML/CSS/JS SPA:
 | **Research** | Evaluation | Cross-validation report from `docs/output/evaluation/report.json` | `GET /api/v1/console/research` |
 | **Research** | Benchmarks | Benchmark suites + load-test results saved by the scripts | `GET /api/v1/console/research` |
 | **System** | Audit | Security posture (redacted config flags), decision distribution, pipeline health, recent activity trail | `/api/v1/console/summary`, `/api/v1/console/configuration`, `/api/v1/analysis` |
+| **System** | Observability | Live in-process metrics from the response-timing middleware (per-route request counts/latency, error rate, scan decisions, uptime); polled, clearly labeled LIVE / STALE / UNAVAILABLE | `GET /api/v1/console/observability` |
 | **System** | Configuration | Read-only, sanitized application + security configuration | `GET /api/v1/console/configuration` |
 | **System** | Documentation | About + endpoint reference + research-data semantics | `/api/v1/system/version` |
 
@@ -143,11 +145,10 @@ existing pipeline objects.
 - **Raw logs**: not exposed. Only structured analysis results are returned.
 - **Read-only surface**: rules, models, configuration, and component pages are
   strictly read-only.
-- **Auth**: the new endpoints match the existing application's
-  unauthenticated API surface. Deploying the console publicly must go through
-  the existing reverse-proxy/network controls; see §9 and the deployment
-  guide. Wiring the existing (placeholder) `RateLimitService` / auth into the
-  API is tracked as a remaining improvement, not silently omitted.
+- **Auth**: the console is a *client* of the authenticated API. Every
+  `/api/v1/*` route requires a valid JWT access token or API key
+  (`get_current_principal` dependency on the v1 router); the UI sends the
+  session credentials automatically. See §6.5 for the frontend wiring.
 
 ## 6. Serving Strategy
 
@@ -160,6 +161,74 @@ existing pipeline objects.
 - The UI calls relative API paths (`/api/v1/...`) so it works behind a
   reverse proxy or prefix.
 
+## 6.5 Console Authentication (frontend wiring)
+
+The backend API is intentionally protected: `api_v1_router` declares
+`Depends(get_current_principal)` (`src/q_guardian/api/v1/router.py`), which
+accepts `Authorization: Bearer <JWT>` or the configured API key header. The
+console UI participates in that existing authentication model:
+
+| Role | File | Responsibility |
+|---|---|---|
+| Session state | `ui/static/js/auth.js` | `QG.auth` — stores access/refresh tokens (or pasted API key) in `sessionStorage`, builds `QG.auth.headers()`, silent refresh, logout. |
+| API client | `ui/static/js/api.js` | `QG.api` — attaches `QG.auth.headers()` to every protected request, owns the `login`/`refresh` endpoint paths, centralized 401 handling (one silent retry after a successful refresh, then route to login). |
+| Login view | `ui/static/js/views/login.js` | Username/password flow via `POST /api/v1/auth/login` plus an optional "paste credential" probe. |
+| Router gate | `ui/static/js/console.js` | Redirects unauthenticated users to `#/login`, preserving the destination as the `next` query param; wires sign-out. |
+| Entry HTML | `ui/static/index.html` | Loads `auth.js` before `login.js`/`console.js`; exposes the sign-out control. |
+
+**Flow:** unauthenticated open of `/ui` → gate → login view → credentials →
+`POST /api/v1/auth/login` → `{username, roles, tokens: {access, refresh}}` →
+tokens stored in `sessionStorage` → dashboard → every `QG.api` call attaches
+`Authorization: Bearer <access>` → protected endpoints return data. On 401 the
+client attempts one silent refresh (`POST /api/v1/auth/refresh`), retries the
+original request once with the rotated token, and falls back to the login view
+if refresh fails. Bootstrap routes (`login`, `refresh`) never inherit stored
+credentials and never trigger the refresh cycle.
+
+**Local configuration.** The auth service reads users from the `AUTH_USERS`
+environment variable (JSON mapping of username →
+`{"password_hash": "<bcrypt>", "roles": [...]}`). `config/settings.py` loads
+`.env` into the process environment at import (without overriding real
+environment variables), so `AUTH_USERS` set in `.env` works locally and in
+Docker. `.env` is gitignored; `.env.example` documents the format and how to
+generate the bcrypt hash with the project itself. Never commit a `.env`
+containing credentials.
+
+## 6.6 Historical Analytics & Observability views
+
+**Historical Analytics** (`ui/static/js/analytics.js` + `js/views/analytics.js`).
+A pure, dependency-free module (`window.QG.analytics`, also `module.exports`
+for the Node tests) derives every aggregate from the *real* scan records the
+backend retains this session (`GET /api/v1/analysis`, bounded to 200 records).
+The page renders: verdict / severity / category distributions (horizontal
+bars), scan volume (hourly or daily buckets), risk and processing-time trends
+(dependency-free SVG line charts), summary stat cards, and a day-grouped scan
+timeline. Filters (time range, verdict, free-text search over prompts/findings)
+run client-side over exactly what the API returned. The data-source scope
+(“bounded in-memory history, 200 records”) is stated on the page so the charts
+never imply database-wide history. If the history endpoint is unavailable
+(e.g. MongoDB down → `503 DATABASE_ERROR`), the view renders the real error
+instead of fabricated data.
+
+Charts are built with plain SVG inside `js/ui.js` (`U.chart.bars`, `U.chart.line`,
+`U.chart.horizBars`) — no chart library, no mocks. Event re-binding after each
+re-render keeps the search input live, and the analytics view stays within the
+existing hash-router/`QG.views` architecture.
+
+**Observability** (`ui/static/js/views/observability.js`, wire-up in `api.js`
++ `console.js`). Consumes `GET /api/v1/console/observability` — the live
+in-process registry fed by the response-timing middleware. Shows per-route
+method/status/count/average-latency/max-latency, scan-decision bars, uptime,
+total requests and error rate, each labeled LIVE / STALE / UNAVAILABLE from
+fetch success and timestamp freshness. Polls every 15 s; the router invokes the
+view's registered `_viewCleanup` handler before swapping views, so the polling
+interval can never leak duplicate timers across navigations. No percentiles are
+computed server-side or client-side; the notes on the page say so.
+
+Both views respect the no-fabrication rule: everything rendered is either real
+backend data or an explicit "Unavailable / Not configured / Not exposed by
+backend" state — never a mock metric.
+
 ## 7. Testing Strategy
 
 - New integration tests (`tests/integration/test_console_api.py`) cover:
@@ -169,6 +238,12 @@ existing pipeline objects.
   lowercase decision counts in the summary, the research artifact snapshot
   (datasets/load-tests/evaluation structure, model artifacts returned as
   metadata only), component inventory, summary, and static UI file serving.
+- Frontend wiring is guarded by dependency-free static contract tests:
+  `tests/frontend/test_ui_auth_wiring.py` (authentication wiring) and
+  `tests/frontend/test_ui_views_wiring.py` (Analytics/Observability wiring,
+  health/status dashboard probes, responsive CSS). The analytics computation
+  module is unit-tested on plain Node, no packages:
+  `node tests/frontend/analytics.test.js`.
 - Existing `tests/integration/test_api.py` must continue to pass unchanged.
 - `ruff check` / `ruff format --check` / `mypy` (strict) must pass for all new
   modules; `python -m build` + `twine check` must still pass.
@@ -183,9 +258,21 @@ following are updated: this page, `docs/04_Configuration_File_Documentation.md`,
 
 - Scan history is in-memory and bounded (200 entries); it resets on process
   restart. Persisting analyses via the existing MongoDB repositories is a
-  natural follow-up.
-- API authentication/rate limiting for the console endpoints is not wired in
-  (the app currently has no auth on any endpoint); deployment must rely on
-  existing network-level controls until this lands.
+  natural follow-up. The Analytics view documents this bound on the page.
+- Console authentication is wired (see §6.5): the UI authenticates against
+  the protected API instead of weakening it. The login view is reached from
+  the gate; provision the local user via `AUTH_USERS` in `.env` (documented
+  in `.env.example`). API-key login is supported through the paste-credential
+  probe on the login screen.
 - The console reports the framework's built-in model/quantum inventory but
   does not train models or retrain anything.
+- **Live scan / WebSocket**: the current backend exposes **no WebSocket
+  endpoint** (checked across `src/`), so scan execution remains a synchronous
+  `POST /api/v1/analysis/scan` with real request/response timing. A live
+  push-based scan dashboard is BACKEND-BLOCKED: it needs a server-side
+  WebSocket route emitting pipeline events, which is outside the frontend-only
+  scope of this console work. Nothing in the UI simulates scan progress.
+- **Observability**: the endpoint
+  (`GET /api/v1/console/observability`, `q_guardian.api.metrics.observability`)
+  and the view are now wired; the earlier integration audit listed the metrics
+  class as “BACKEND-ONLY” — it is now surfaced in the Console navigation.

@@ -15,6 +15,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
     detection:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    analytics:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>',
     pipeline:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     rules:
@@ -31,6 +33,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
     audit:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    observability:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
     configuration:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
     documentation:
@@ -49,6 +53,7 @@
       group: "Analysis",
       items: [
         { id: "detection", label: "Detection", icon: ICONS.detection },
+        { id: "analytics", label: "Analytics", icon: ICONS.analytics },
         { id: "pipeline", label: "Pipeline", icon: ICONS.pipeline },
         { id: "rules", label: "Rules", icon: ICONS.rules },
         { id: "models", label: "Models", icon: ICONS.models },
@@ -67,6 +72,7 @@
       group: "System",
       items: [
         { id: "audit", label: "Audit", icon: ICONS.audit },
+        { id: "observability", label: "Observability", icon: ICONS.observability },
         { id: "configuration", label: "Configuration", icon: ICONS.configuration },
         { id: "documentation", label: "Documentation", icon: ICONS.documentation },
       ],
@@ -76,6 +82,21 @@
   var VIEWS = (QG.views = QG.views || {});
   var appView = null;
   var currentRoute = null;
+
+  /* ---- Authentication gate ------------------------------------------- */
+
+  function requireLogin() {
+    var current = window.location.hash || "#/dashboard";
+    window.location.hash = "#/login?next=" + encodeURIComponent(current);
+  }
+
+  function onLogout() {
+    window.location.hash = "#/login";
+  }
+
+  QG.console = QG.console || {};
+  QG.console.requireLogin = requireLogin;
+  QG.console.onLogout = onLogout;
 
   function findNavItem(id) {
     for (var i = 0; i < NAV.length; i += 1) {
@@ -178,6 +199,21 @@
     var route = parseHash(window.location.hash);
     var resolved = resolveRoute(route);
 
+    /* Sign-out control only exists for authenticated sessions. */
+    var logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+      logoutBtn.style.display = QG.auth.isAuthed() ? "inline-flex" : "none";
+    }
+
+    /* Login gate: users without a session may only see the login view.
+     * Protected views are never rendered unauthenticated, so they cannot
+     * generate a wall of 401 errors; the destination hash is preserved so
+     * a successful login returns the user where they were headed. */
+    if (!QG.auth.isAuthed() && resolved.view !== VIEWS.login && VIEWS.login) {
+      requireLogin();
+      return;
+    }
+
     renderNav(resolved.activeId);
 
     if (!resolved.view) {
@@ -189,6 +225,14 @@
     renderCrumbs(resolved.view, resolved.params);
     appView = document.getElementById("appView");
     if (!appView) return;
+
+    /* Tell the previously rendered view its session in this container is
+     * over, so polling timers / listeners are stopped before the next view
+     * replaces the DOM (prevents interval and listener leaks). */
+    if (appView._viewCleanup) {
+      appView._viewCleanup();
+      appView._viewCleanup = null;
+    }
 
     Promise.resolve()
       .then(function () {
@@ -236,11 +280,24 @@
   }
 
   function boot() {
+    var logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function () {
+        QG.auth.logout();
+      });
+    }
+
     window.addEventListener("hashchange", render);
     render();
-    loadVersion();
-    refreshStatus();
-    setInterval(refreshStatus, 20000);
+
+    if (QG.auth.isAuthed()) {
+      loadVersion();
+      refreshStatus();
+    }
+    /* Poll the health endpoint only while a session exists. */
+    setInterval(function () {
+      if (QG.auth.isAuthed()) refreshStatus();
+    }, 20000);
   }
 
   if (document.readyState === "loading") {

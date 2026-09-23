@@ -46,6 +46,94 @@
     return U.table(["Stage", "Status", "Details"], rows);
   }
 
+  /* ---- Service health (real data from /health + /system/status) --------- */
+
+  var STATE_TONES = {
+    healthy: "healthy",
+    connected: "healthy",
+    degraded: "degraded",
+    unavailable: "block",
+    not_configured: "low",
+    neutral: "neutral",
+  };
+
+  function stateMeta(value) {
+    var key = String(value || "").toLowerCase();
+    var map = {
+      healthy: { label: "Healthy", key: "healthy" },
+      operational: { label: "Operational", key: "healthy" },
+      connected: { label: "Connected", key: "connected" },
+      degraded: { label: "Degraded", key: "degraded" },
+      unhealthy: { label: "Unavailable", key: "unavailable" },
+      unreachable: { label: "Unavailable", key: "unavailable" },
+      down: { label: "Unavailable", key: "unavailable" },
+      not_configured: { label: "Not configured", key: "not_configured" },
+      disabled: { label: "Not configured", key: "not_configured" },
+    };
+    var meta = map[key] || { label: String(value || "Unknown"), key: "neutral" };
+    meta.class = STATE_TONES[meta.key] || "neutral";
+    return meta;
+  }
+
+  function unavailable() {
+    return { label: "Unavailable", key: "unavailable", class: "block" };
+  }
+
+  function renderHealthSection(health, statusData) {
+    var sys = health ? stateMeta(health.status) : unavailable();
+    var dbHealth = (health && health.database) || {};
+    var db = stateMeta(dbHealth.status);
+    var st = statusData ? stateMeta(statusData.status) : unavailable();
+
+    var agreeRow;
+    if (!health || !statusData) {
+      agreeRow = { label: "Cross-check", html: U.badge("Status endpoint(s) not reachable", "low") };
+    } else if (
+      (String(health.status).toLowerCase() === "healthy" && String(statusData.status).toLowerCase() === "operational") ||
+      (String(health.status).toLowerCase() === "degraded" && String(statusData.status).toLowerCase() === "degraded")
+    ) {
+      agreeRow = { label: "Cross-check", html: U.badge("/system/status agrees with /health", "healthy") };
+    } else {
+      /* The two health sources disagree — surface it instead of hiding it. */
+      agreeRow = {
+        label: "Cross-check",
+        html: U.badge("MISMATCH — /system/status reports \"" + statusData.status + "\" while /health reports \"" + health.status + "\"", "block"),
+      };
+    }
+
+    var dbMessage =
+      dbHealth.message ||
+      (statusData && statusData.database && statusData.database.message) ||
+      "No database health reported.";
+
+    return (
+      '<div class="grid grid-3">' +
+      '<div class="card"><div class="card-head"><div class="card-title">System Health</div>' +
+      '<div class="card-sub">Liveness probe derived from live dependency checks</div></div>' +
+      U.keyValue([
+        { label: "Status", html: U.badge(sys.label, sys.class) },
+        { label: "Environment", value: (health && health.environment) || "—" },
+        { label: "Version", value: (health && health.version) || "—", mono: true },
+      ]) +
+      "</div>" +
+      '<div class="card"><div class="card-head"><div class="card-title">Database</div>' +
+      '<div class="card-sub">MongoDB connectivity as reported by the backend</div></div>' +
+      U.keyValue([
+        { label: "Status", html: U.badge(db.label, db.class) },
+        { label: "Detail", value: dbMessage, mono: true },
+      ]) +
+      "</div>" +
+      '<div class="card"><div class="card-head"><div class="card-title">API Status</div>' +
+      '<div class="card-sub">Backend /system/status endpoint</div></div>' +
+      U.keyValue([
+        { label: "State", html: U.badge(st.label, st.class) },
+        agreeRow,
+      ]) +
+      "</div>" +
+      "</div>"
+    );
+  }
+
   function renderRecent(history) {
     if (!history.items || !history.items.length) {
       return U.emptyState("No scans recorded yet.");
@@ -74,21 +162,54 @@
     title: "Dashboard",
     group: "overview",
     render: async function (el) {
-      el.innerHTML = U.loadingState("Loading dashboard…");
-      var summaryPayload = await api.get(api.endpoints.summary);
-      var historyPayload = await api.get(api.endpoints.analysis + "?limit=6");
-      var summary = api.data(summaryPayload);
-      var history = api.envelope(historyPayload);
+          el.innerHTML = U.loadingState("Loading dashboard…");
 
-      var components = (summary.components || []).length;
-      var rules = summary.rules || {};
-      var ml = summary.ml || {};
-      var quantum = summary.quantum || {};
-      var backends = quantum.backends || [];
-      var installed = backends.filter(function (b) {
-        return b.installed;
-      }).length;
-      var historyCounts = summary.history || {};
+          /* Core aggregates are database-backed (the backend persists scan
+           * history in MongoDB). When the database is unavailable the live
+           * endpoints return 503 DATABASE_ERROR — the dashboard degrades to
+           * explicit "Unavailable" states instead of failing the page. */
+          var summary = null;
+          var history = null;
+          var summaryError = null;
+          var historyError = null;
+          try {
+            summary = api.data(await api.get(api.endpoints.summary));
+          } catch (err) {
+            summaryError = err;
+          }
+          try {
+            history = api.envelope(
+              await api.get(api.endpoints.analysis + "?limit=6")
+            );
+          } catch (err) {
+            historyError = err;
+          }
+
+          /* Service-health probes are database-independent and must always
+           * render — they are never allowed to break (or be held back by)
+           * the rest of the dashboard. */
+          var health = null;
+          var statusData = null;
+          try {
+            health = await api.get(api.endpoints.health);
+          } catch (err) {
+            /* health endpoint unavailable — dashboard stays functional */
+          }
+          try {
+            statusData = api.data(await api.get(api.endpoints.status));
+          } catch (err) {
+            /* system status unavailable — dashboard stays functional */
+          }
+
+          var components = summary ? (summary.components || []).length : null;
+          var rules = summary ? summary.rules || {} : {};
+          var ml = summary ? summary.ml || {} : {};
+          var quantum = summary ? summary.quantum || {} : {};
+          var backends = quantum.backends || [];
+          var installed = backends.filter(function (b) {
+            return b.installed;
+          }).length;
+          var historyCounts = (summary && summary.history) || {};
 
       el.innerHTML =
         '<div class="page-head">' +
@@ -97,6 +218,9 @@
         '<p class="page-sub">Real-time posture of the Q-Guardian runtime security pipeline: detection rules, model availability, quantum research backends and recent scan activity.</p>' +
         "</div>" +
         "</div>" +
+
+        '<div class="section-title">Service Health</div>' +
+        renderHealthSection(health, statusData) +
 
         '<div class="card">' +
         '<div class="card-head"><div><div class="card-title">Quick Scan</div>' +
@@ -110,16 +234,16 @@
         "</div>" +
 
         '<div class="grid grid-4">' +
-        U.statCard("Pipeline Components", components, "stages reported", "success") +
-        U.statCard("Detection Rules", rules.enabled != null ? rules.enabled + " / " + rules.total : rules.total, "enabled / total", "success") +
-        U.statCard("ML Models", ml.loaded_models + " / " + ml.total_models, (ml.active ? "active" : "no models loaded"), ml.active ? "success" : "warning") +
-        U.statCard("Quantum Backends", installed + " / " + backends.length, "installed / available", "info") +
+        U.statCard("Pipeline Components", components == null ? "—" : components, components == null ? "unavailable" : "stages reported", components == null ? "low" : "success") +
+        U.statCard("Detection Rules", rules.total != null ? rules.enabled != null ? rules.enabled + " / " + rules.total : rules.total : "—", rules.enabled != null ? "enabled / total" : "unavailable", rules.total != null ? "success" : "low") +
+        U.statCard("ML Models", ml.total_models != null ? ml.loaded_models + " / " + ml.total_models : "—", ml.active ? "active" : ml.total_models != null ? "no models loaded" : "unavailable", ml.active ? "success" : ml.total_models != null ? "warning" : "low") +
+        U.statCard("Quantum Backends", backends.length ? installed + " / " + backends.length : "—", backends.length ? "installed / available" : "unavailable", backends.length ? "info" : "low") +
         "</div>" +
 
         '<div class="grid grid-2">' +
         '<div class="card"><div class="card-head"><div class="card-title">Decision Distribution</div>' +
-        '<div class="card-sub">' + U.fmtNum(historyCounts.total || 0) + " scans in this session" + "</div></div>" +
-        renderDistribution(historyCounts) +
+        '<div class="card-sub">' + (summary ? U.fmtNum(historyCounts.total || 0) + " scans in this session" : "unavailable — scan history requires the database backend") + "</div></div>" +
+        (summary ? renderDistribution(historyCounts) : U.emptyState("Overview aggregates unavailable. The backend rejected the summary request — see the Database status above.")) +
         "</div>" +
         '<div class="card"><div class="card-head"><div class="card-title">Pipeline Stages</div></div>' +
         renderComponents(summary.components || []) +
@@ -128,7 +252,9 @@
 
         '<div class="section-title">Recent Scans</div>' +
         '<div class="card" style="padding:0;box-shadow:none;border:none;background:transparent;">' +
-        renderRecent(history) +
+        (summaryError || historyError
+          ? U.emptyState("Recent scans unavailable — scan history requires the database backend (see the Database status above).")
+          : renderRecent(history)) +
         "</div>";
 
       var form = el.querySelector("#dashboardScanForm");
