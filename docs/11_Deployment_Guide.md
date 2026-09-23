@@ -112,13 +112,23 @@ The Makefile exposes equivalent targets: `install`, `dev`, `run`, `test`,
 
 | Service | Image / Build | Ports | Depends on |
 |---------|---------------|-------|------------|
-| `api` | `docker/Dockerfile` (context `..`) | `8000:8000` | `mongo` (condition: service_healthy) |
+| `api` | `docker/Dockerfile` (context `.`) | `8000:8000` | `mongo` (condition: service_healthy) |
 | `mongo` | `mongo:7` | `27017:27017` | — |
 
 - API env wired by compose: `ENVIRONMENT=development`, `DEBUG=true`,
   `MONGODB_URL=mongodb://mongo:27017`, `MONGODB_DATABASE=q_guardian`,
-  `LOG_LEVEL=INFO`.
-- Volumes: `../src:/app/src` (live code), `../logs:/app/logs`, `mongo-data:/data/db`.
+  `LOG_LEVEL=INFO`, `AUTH_USERS` (see note below).
+- `AUTH_USERS` bootstrap accounts: compose ships a pre-provisioned admin account
+  (`{"admin": {"password_hash": "<bcrypt>", "roles": ["admin"]}}`). The hash is
+  a **legacy demo credential: its plaintext is not stored anywhere** and the
+  account cannot be used to log in. Do not rely on it — create real accounts
+  via `POST /api/v1/auth/register` (persisted in Mongo `users`) or override
+  `AUTH_USERS` with your own bcrypt hashes
+  (`python -c "import bcrypt;print(bcrypt.hashpw(b'<pw>',bcrypt.gensalt()).decode())"`)
+  in production environments.
+- Volumes: `mongo-data:/data/db` only. The API image already bakes the source
+  (`COPY src/` + `pip install --no-deps .`) and writes logs to stdout, so no
+  host bind-mounts are used — inspect logs with `docker compose logs api`.
 - Mongo healthcheck: `mongosh --eval "db.adminCommand('ping')"`.
 
 Commands:

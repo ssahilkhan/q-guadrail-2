@@ -22,7 +22,20 @@ scripts
 logs
 .pytest_cache
 .mypy_cache
+.ruff_cache
 .htmlcov
 .coverage
+coverage.xml
 Makefile
 LICENSE
+
+# Local Python environments / large repo artifact trees (not needed in image;
+# the image builds from requirements.txt + src/ only). Keep the demo build
+# small and fast.
+venv
+.venv
+artifacts
+models
+examples
+experiments
+reports
