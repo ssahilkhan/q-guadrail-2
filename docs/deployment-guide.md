@@ -380,7 +380,7 @@ Response:
 {
   "status": "healthy",
   "application": "Q-Guardian",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "environment": "production",
   "timestamp": "2026-07-19T12:00:00Z",
   "database": {

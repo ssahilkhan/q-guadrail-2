@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/python-3.12+-blue.svg" alt="Python">
   <img src="https://img.shields.io/badge/tests-2755%20passing-brightgreen.svg" alt="Tests">
   <img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build">
@@ -576,4 +576,4 @@ MIT License. See [LICENSE](LICENSE).
 
 ---
 
-*Q-Guardian v1.1.0 is publicly released. See the [CHANGELOG](CHANGELOG.md) for release history.*
+*Q-Guardian v2.0.0 is publicly released. See the [CHANGELOG](CHANGELOG.md) for release history.*

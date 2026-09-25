@@ -14,6 +14,8 @@ import importlib.util
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
+import structlog
+
 from q_guardian.api.services.research import research_snapshot
 from q_guardian.config.settings import SecuritySettings, get_settings
 from q_guardian.database.repositories.analysis_history import (
@@ -136,11 +138,38 @@ class AnalysisService:
                 in-memory double.
         """
         self._plugin = ThreatAnalysisPlugin()
+        if MLConfig().enabled:
+            self._register_hybrid_evaluator_detector()
         self._history: AnalysisHistoryRepository = (
             history_repository
             if history_repository is not None
             else build_default_history_repository()
         )
+
+    def _register_hybrid_evaluator_detector(self) -> None:
+        """Register the trained HybridEvaluator as the runtime ML detector.
+
+        Runtime ML is on by default (``MLConfig.enabled``). The detector is
+        only registered when the trusted artifact exists, and the heavy model
+        load is deferred to the first scan (lazy, in a worker thread). If
+        anything prevents registration the pipeline remains rule-only and
+        truthful — never fabricated.
+        """
+
+        def _attempt_registration() -> None:
+            from q_guardian.ml.detectors.hybrid_evaluator import (
+                HybridEvaluatorPromptDetector,
+            )
+
+            detector = HybridEvaluatorPromptDetector()
+            if detector.is_available():
+                self._plugin.inference_engine.register_detector(detector)
+
+        try:
+            _attempt_registration()
+        except Exception:
+            logger = structlog.get_logger("api.analysis")
+            logger.warning("ml_detector_registration_skipped", exc_info=True)
 
     @property
     def plugin(self) -> ThreatAnalysisPlugin:

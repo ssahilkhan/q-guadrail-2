@@ -1,0 +1,266 @@
+"""HybridEvaluator runtime adapter — real trained ML for prompt scanning.
+
+Wraps the trained :class:`HybridEvaluator` (the trusted artifact produced by
+the training workspace) behind the pipeline's ``PromptDetector`` interface so
+the live scan path runs genuine fused inference instead of a rule-only pass.
+
+Truthfulness contract
+---------------------
+- ``risk_score`` is the real fused ensemble score returned by the model.
+- ``confidence`` is a real ensemble-agreement measure: the weight share of
+  active providers whose individual risk decision (above/below the anomaly
+  threshold) agrees with the fused decision.
+- Findings are emitted **only** when the fused score is at or above the
+  anomaly threshold; the category is left as ``UNKNOWN`` because a fused
+  score is a risk value, not a threat taxonomy (never fabricated).
+- If the model cannot be loaded the detector degrades truthfully: an empty
+  ``DetectionResult`` with ``status: unavailable`` and the underlying reason
+  in metadata — never a fabricated low/high score.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import threading
+from pathlib import Path
+from typing import Any, TYPE_CHECKING
+
+import structlog
+
+from q_guardian.evaluation.pipeline import HybridEvaluator
+from q_guardian.ml.config import MLConfig
+from q_guardian.security.enums import PromptCategory, PromptSeverity
+from q_guardian.security.extensibility import DetectionResult, PromptDetector
+from q_guardian.security.models import PromptFinding
+
+if TYPE_CHECKING:
+    from q_guardian.security.models import PromptFeatures
+
+logger = structlog.get_logger("ml.detectors.hybrid_evaluator")
+
+# Default location of the trusted trained bundle, honoured by the product
+# workflow (QGUARDIAN_ARTIFACTS_DIR override shared by all artifact consumers).
+ARTIFACT_LABEL = "training_xgboost_fix/model"
+
+
+def default_model_dir() -> Path:
+    """Return the trusted HybridEvaluator artifact directory.
+
+    The trained bundle lives under the product ``artifacts`` tree
+    (``training_xgboost_fix/model``) produced by the training workspace that
+    verified real fused inference (4 providers, XGBoost included).
+    """
+    from q_guardian.api.services.artifacts import artifacts_root
+
+    return artifacts_root() / "artifacts" / ARTIFACT_LABEL
+
+
+class HybridEvaluatorPromptDetector(PromptDetector):
+    """A ``PromptDetector`` backed by the trained HybridEvaluator."""
+
+    def __init__(
+        self,
+        model_dir: str | Path | None = None,
+        threshold: float | None = None,
+    ) -> None:
+        """Initialize the adapter.
+
+        Args:
+            model_dir: Directory holding ``hybrid_evaluator.joblib`` and
+                ``params.json``. Defaults to the trusted artifact location.
+            threshold: Anomaly threshold used for the decision boundary and
+                the confidence agreement measure. Defaults to the MLConfig
+                ``anomaly_threshold`` (0.5).
+        """
+        self._model_dir = Path(model_dir) if model_dir is not None else default_model_dir()
+        self._threshold = (
+            threshold if threshold is not None else MLConfig().anomaly_threshold
+        )
+        self._evaluator: HybridEvaluator | None = None
+        self._load_error: Exception | None = None
+        self._load_lock = asyncio.Lock()
+
+    @property
+    def name(self) -> str:
+        """Return the detector name."""
+        return "hybrid-evaluator"
+
+    @property
+    def model_dir(self) -> Path:
+        """Return the resolved artifact directory."""
+        return self._model_dir
+
+    def is_available(self) -> bool:
+        """Return True when the artifact directory looks loadable.
+
+        Cheap existence check used at registration time; the heavyweight
+        ``load_state`` is deferred to the first scan.
+        """
+        return (self._model_dir / "hybrid_evaluator.joblib").is_file() and (
+            self._model_dir / "params.json"
+        ).is_file()
+
+    async def _ensure_loaded(self) -> HybridEvaluator | None:
+        """Load the evaluator once, lazily, in a worker thread."""
+        if self._evaluator is not None:
+            return self._evaluator
+        if self._load_error is not None:
+            return None
+        async with self._load_lock:
+            if self._evaluator is not None:
+                return self._evaluator
+            if self._load_error is not None:
+                return None
+            if not self.is_available():
+                self._load_error = FileNotFoundError(
+                    f"hybrid evaluator artifact not found at {self._model_dir}"
+                )
+                logger.error("hybrid_evaluator_artifact_missing", model_dir=str(self._model_dir))
+                return None
+            try:
+                self._evaluator = await asyncio.to_thread(
+                    HybridEvaluator.load_state, str(self._model_dir)
+                )
+                logger.info(
+                    "hybrid_evaluator_loaded",
+                    model_dir=str(self._model_dir),
+                    providers=self._evaluator.provider_ids(),
+                )
+            except Exception as exc:  # pragma: no cover - defensive
+                self._load_error = exc
+                logger.error("hybrid_evaluator_load_failed", exc_info=True)
+                return None
+        return self._evaluator
+
+    async def detect(self, prompt: str, features: PromptFeatures) -> DetectionResult:
+        """Score a prompt through the trained model and merge results.
+
+        Args:
+            prompt: The normalized prompt text.
+            features: Pre-extracted prompt features (unused by the evaluator,
+                which runs its own feature pipeline internally).
+
+        Returns:
+            DetectionResult with a real fused risk score, ensemble-agreement
+            confidence, and an optional suspicious finding.
+        """
+        evaluator = await self._ensure_loaded()
+        if evaluator is None:
+            return DetectionResult(
+                detector_name=self.name,
+                findings=[],
+                risk_score=0.0,
+                confidence=0.0,
+                metadata={
+                    "status": "unavailable",
+                    "reason": str(self._load_error) if self._load_error else "not_loaded",
+                    "model": ARTIFACT_LABEL,
+                },
+            )
+
+        details = await evaluator.score_text_details(prompt)
+        fused = float(details["fusion"])
+        risk_score = round(max(0.0, min(1.0, fused)), 4)
+        weights = dict(evaluator.provider_weights)
+        active_ids = [pid for pid in evaluator.provider_ids() if pid in details]
+
+        confidence = self._agreement(details, weights, active_ids, fused)
+        metadata: dict[str, Any] = {
+            "status": "loaded",
+            "model": ARTIFACT_LABEL,
+            "fused_score": risk_score,
+            "threshold": self._threshold,
+            "provider_ids": list(active_ids),
+            "provider_weights": {pid: round(float(weights.get(pid, 0.0)), 4) for pid in active_ids},
+            "per_provider_scores": {pid: round(float(details[pid]), 4) for pid in active_ids},
+        }
+
+        findings: list[PromptFinding] = []
+        if risk_score >= self._threshold:
+            findings = [
+                PromptFinding(
+                    rule_id="hybrid-evaluator",
+                    rule_name="HybridEvaluator fused ensemble",
+                    category=PromptCategory.UNKNOWN,
+                    severity=self._severity(risk_score),
+                    description=(
+                        f"HybridEvaluator fused ensemble risk {risk_score:.2f} "
+                        f"exceeds anomaly threshold {self._threshold:.2f} "
+                        f"({len(active_ids)} provider(s))."
+                    ),
+                    matched_text=prompt,
+                    confidence=round(confidence, 4),
+                    metadata={
+                        "fused_score": risk_score,
+                        "threshold": self._threshold,
+                        "per_provider_scores": metadata["per_provider_scores"],
+                        "provider_weights": metadata["provider_weights"],
+                    },
+                )
+            ]
+
+        return DetectionResult(
+            detector_name=self.name,
+            findings=findings,
+            risk_score=risk_score,
+            confidence=round(confidence, 4),
+            metadata=metadata,
+        )
+
+    def _agreement(
+        self,
+        details: dict[str, float],
+        weights: dict[str, float],
+        active_ids: list[str],
+        fused: float,
+    ) -> float:
+        """Return the weighted share of providers agreeing with the fused verdict.
+
+        A provider agrees when its individual risk decision (risk >= threshold)
+        matches the fused decision. This is a real ensemble-agreement value in
+        ``[0, 1]`` — not a calibrated probability, so it is reported honestly.
+        """
+        total = 0.0
+        agreeing = 0.0
+        fused_anomalous = fused >= self._threshold
+        for pid in active_ids:
+            weight = float(weights.get(pid, 0.0))
+            if weight <= 0:
+                continue
+            total += weight
+            provider_anomalous = float(details[pid]) >= self._threshold
+            if provider_anomalous == fused_anomalous:
+                agreeing += weight
+        if total <= 0:
+            return 0.0
+        return max(0.0, min(1.0, agreeing / total))
+
+    @staticmethod
+    def _severity(risk_score: float) -> PromptSeverity:
+        """Map a fused risk score to a documented severity band.
+
+        The banding is a policy mapping of the continuous fused risk; the
+        value that drives it (``risk_score``) is always the real model output.
+        """
+        if risk_score >= 0.85:
+            return PromptSeverity.HIGH
+        if risk_score >= 0.65:
+            return PromptSeverity.MEDIUM
+        return PromptSeverity.LOW
+
+    def health(self) -> dict[str, Any]:
+        """Return detector health truthfully."""
+        if self._evaluator is not None:
+            return {"status": "healthy", "detector": self.name, "loaded": True}
+        if self._load_error is not None:
+            return {
+                "status": "degraded",
+                "detector": self.name,
+                "loaded": False,
+                "reason": str(self._load_error),
+            }
+        return {
+            "status": "healthy" if self.is_available() else "unavailable",
+            "detector": self.name,
+            "loaded": False,
+        }

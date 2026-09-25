@@ -107,7 +107,7 @@
           "<option value=\"training\">training</option>" +
           "<option value=\"analytics\">analytics</option>" +
           "</select></div>" +
-          '<div class="field" style="grid-column: span 2;"><label for="reportSource">Source id</label>' +
+          '<div class="field grid-wide"><label for="reportSource">Source id</label>' +
           '<select id="reportSource">' + reportTargetOptions(entries) + "</select>" +
           '<span class="field-note" id="reportKindNote">' + U.text(KIND_LABELS.scan) + "</span></div>" +
           "</div>" +

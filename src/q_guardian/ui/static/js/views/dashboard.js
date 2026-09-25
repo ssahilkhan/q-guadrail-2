@@ -76,8 +76,8 @@
         U.fmtDateTime(scan.created_at),
         scan.scan_type || scan.kind || "—",
         { value: scan.target || "—", cls: "cell-mono" },
-        U.jobBadge(scan.status),
-        U.verdictBadge(verdict.level),
+        { html: U.jobBadge(scan.status) },
+        { html: U.verdictBadge(verdict.level) },
       ];
     });
     return U.table(["Scan", "Created", "Type", "Target", "Status", "Verdict"], rows);

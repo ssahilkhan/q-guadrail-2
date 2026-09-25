@@ -19,7 +19,13 @@
     ["GET", "/api/v1/console/models", "ML model and quantum status"],
     ["GET", "/api/v1/console/components", "Pipeline stage inventory"],
     ["GET", "/api/v1/console/configuration", "Sanitized configuration"],
+    ["GET", "/api/v1/console/observability", "Live in-process request/scan metrics"],
     ["GET", "/api/v1/console/research", "Research artifact snapshot"],
+    ["GET", "/api/v1/datasets", "Dataset catalog with access metadata"],
+    ["GET", "/api/v1/training", "Training run inventory"],
+    ["GET", "/api/v1/scans", "Security scan history and job creation"],
+    ["GET", "/api/v1/analytics/summary", "Dashboard aggregation over persisted artifacts"],
+    ["GET", "/api/v1/reports", "Generated report inventory"],
     ["GET", "/api/v1/analysis", "Scan history (paginated)"],
     ["GET", "/api/v1/analysis/{id}", "Single scan record"],
     ["POST", "/api/v1/analysis/scan", "Run the detection pipeline on a prompt"],
@@ -67,11 +73,11 @@
         "<li><strong>Validation</strong> — length, line, encoding and structural input limits.</li>" +
         "<li><strong>Feature extraction</strong> — statistical, keyword and structural features.</li>" +
         "<li><strong>Rule engine</strong> — built-in and custom detection rules.</li>" +
-        "<li><strong>Classical ML</strong> — Isolation Forest, Random Forest, XGBoost detectors (when models are loaded and ML is enabled).</li>" +
+        "<li><strong>Classical ML</strong> — Isolation Forest, Random Forest, and (when a trained artifact is present) the HybridEvaluator detector.</li>" +
         "<li><strong>Quantum</strong> — local simulator and optional Qiskit backends for hybrid fusion (research layer, not in the default scan path).</li>" +
         "<li><strong>Decision</strong> — ALLOW / WARN / REVIEW / BLOCK cascade with risk scoring.</li>" +
         "</ul>" +
-        "<p>Scan history is bounded to the most recent 200 analyses and lives in process memory — it resets when the server restarts.</p>" +
+        "<p>Scan history is bounded to the most recent 200 analyses and persists in MongoDB, so records survive server restarts.</p>" +
         "</div>" +
         "</div>" +
 

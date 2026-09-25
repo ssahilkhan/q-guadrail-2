@@ -6,6 +6,11 @@ services:
     container_name: q-guardian-api
     ports:
       - "8000:8000"
+    volumes:
+      # Persistent demo/research data and the trusted trained artifact tree,
+      # honoured via artifacts_root() (QGUARDIAN_ARTIFACTS_DIR override).
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports
     environment:
       - ENVIRONMENT=development
       - DEBUG=true

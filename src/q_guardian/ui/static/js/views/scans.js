@@ -77,9 +77,11 @@
         U.fmtDateTime(scan.created_at),
         scan.scan_type || scan.kind || "—",
         { value: scan.target || "—", cls: "cell-mono" },
-        U.jobBadge(scan.status),
-        U.verdictBadge(verdict.level),
-        (scan.error ? '<span class="text-dim" title="' + U.esc(scan.error) + '">failed</span>' : U.fmtDateTime(scan.finished_at)),
+        { html: U.jobBadge(scan.status) },
+        { html: U.verdictBadge(verdict.level) },
+        (scan.error
+          ? { html: '<span class="text-dim" title="' + U.esc(scan.error) + '">failed</span>' }
+          : U.fmtDateTime(scan.finished_at)),
       ];
     });
     return U.table(["Scan", "Created", "Type", "Target", "Status", "Verdict", "Finished"], rows);

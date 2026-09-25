@@ -104,7 +104,7 @@ Liveness/readiness probe.
 {
   "status": "healthy | degraded",
   "application": "Q-Guardian",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "environment": "...",
   "timestamp": "...",
   "database": { "status": "...", "database": "mongodb", "message": "..." }

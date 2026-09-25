@@ -130,22 +130,16 @@ def observability() -> dict[str, Any]:
             if 500 <= int(status) < 600
         )
         routes: list[dict[str, Any]] = []
-        by_route: dict[tuple[str, str], dict[str, float]] = {}
-        for (method, route, _status), stats in _http_stats.items():
-            key = (method, route)
-            agg = by_route.setdefault(key, {"count": 0.0, "total_ms": 0.0, "max_ms": 0.0})
-            agg["count"] += int(stats["count"])
-            agg["total_ms"] += stats["total_ms"]
-            agg["max_ms"] = max(agg["max_ms"], stats["max_ms"])
-        for (method, route), agg in sorted(by_route.items()):
-            count = int(agg["count"])
+        for (method, route, status), stats in sorted(_http_stats.items()):
+            count = int(stats["count"])
             routes.append(
                 {
                     "method": method,
                     "route": route,
+                    "status_code": int(status),
                     "count": count,
-                    "avg_ms": round(agg["total_ms"] / count, 2) if count else 0.0,
-                    "max_ms": round(agg["max_ms"], 2),
+                    "avg_ms": round(stats["total_ms"] / count, 2) if count else 0.0,
+                    "max_ms": round(stats["max_ms"], 2),
                 }
             )
         error_rate = round(error_count / total_requests, 4) if total_requests else 0.0

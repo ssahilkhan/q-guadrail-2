@@ -24,6 +24,9 @@ python-dotenv==1.2.3
 numpy==2.5.1
 scikit-learn==1.9.0
 joblib==1.5.3
+# XGBoost provider used by the trained HybridEvaluator artifact
+# (canonical range in pyproject.toml [project.optional-dependencies].ml-xgboost).
+xgboost>=2.0.0
 
 # --- Database ---
 motor==3.7.1

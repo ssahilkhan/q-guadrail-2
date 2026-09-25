@@ -206,6 +206,7 @@
       components: "/api/v1/console/components",
       configuration: "/api/v1/console/configuration",
       research: "/api/v1/console/research",
+      observability: "/api/v1/console/observability",
       analysis: "/api/v1/analysis",
       scan: "/api/v1/analysis/scan",
 

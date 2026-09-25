@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -325,12 +326,36 @@ class HybridEvaluator:
             json.dump(state["params"], f, indent=2)
         return path
 
+    @staticmethod
+    def _install_pickle_compat() -> None:
+        """Let joblib unpickle checkpoints saved on Windows hosts.
+
+        Training artifacts persist ``pathlib.WindowsPath`` instances, which
+        POSIX cannot instantiate natively, so ``joblib.load`` of a Windows
+        checkpoint raises ``NotImplementedError``. This shim aliases
+        ``pathlib.WindowsPath`` to a ``PureWindowsPath`` subclass for the
+        duration of the load (no-op on Windows). The artifact file itself is
+        never modified; only the in-memory reconstruction is made portable.
+        """
+        if os.name == "nt":
+            return
+        import pathlib
+
+        # ``pathlib.WindowsPath`` exists on POSIX too, but its ``__new__``
+        # raises NotImplementedError except on Windows. Replace it with a
+        # pure-path subclass so pickled WindowsPath references reconstruct.
+        class _WindowsPath(pathlib.PureWindowsPath):
+            pass
+
+        pathlib.WindowsPath = _WindowsPath
+
     @classmethod
     def load_state(cls, directory: str | Path) -> HybridEvaluator:
         """Load a pipeline checkpoint written by ``save_state``."""
         import joblib
 
         path = Path(directory)
+        cls._install_pickle_compat()
         state: Any = joblib.load(path / "hybrid_evaluator.joblib")
         # Checkpoints saved before semantic-embedding support default to the
         # handcrafted-only representation via __init__ defaults.
@@ -359,6 +384,24 @@ class HybridEvaluator:
             return list(results)
 
         return [row["fusion"] for row in asyncio.run(_run())]
+
+    async def score_text_details(self, text: str) -> dict[str, float]:
+        """Score a single prompt and return per-provider plus fused risk.
+
+        Unlike :meth:`score_texts` this is a coroutine that does not wrap the
+        scoring run in ``asyncio.run``, so it can be awaited safely from a
+        running event loop (e.g. inside a live API request). The returned dict
+        maps every active provider id to its real risk score and includes a
+        ``"fusion"`` key with the fused ensemble score.
+
+        Args:
+            text: Prompt text to score.
+
+        Returns:
+            A dict of ``{provider_id: risk_score, "fusion": fused_score}``.
+        """
+        fusion = self._build_fusion(include_providers=None)
+        return await self._score_one(text, fusion)
 
     # ── Scoring ────────────────────────────────────────────────────────
 

@@ -35,6 +35,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
     documentation:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    observability:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 16 13 11 10 1 20"/><polyline points="17 6 23 6 23 12"/></svg>',
     datasets:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
     scans:
@@ -86,6 +88,7 @@
       group: "System",
       items: [
         { id: "audit", label: "Audit", icon: ICONS.audit },
+        { id: "observability", label: "Observability", icon: ICONS.observability },
         { id: "configuration", label: "Configuration", icon: ICONS.configuration },
         { id: "settings", label: "Settings", icon: ICONS.settings },
         { id: "documentation", label: "Documentation", icon: ICONS.documentation },
@@ -149,6 +152,9 @@
     var view = VIEWS[first];
     if (!view) {
       return { view: null, activeId: first };
+    }
+    if (first === "scans" && params.id && VIEWS.scan_history) {
+      view = VIEWS.scan_history;
     }
     return { view: view, activeId: first, params: params };
   }
@@ -239,6 +245,14 @@
       return;
     }
 
+    /* Signed-in operators are never left on the login view, nor stranded on
+     * an unknown route by a mangled redirect — an active session always
+     * lands on the dashboard. */
+    if ((resolved.activeId === "login" || !resolved.view) && QG.auth && QG.auth.isAuthed()) {
+      window.location.replace("#/dashboard");
+      return;
+    }
+
     if (!resolved.view) {
       renderCrumbs(null, null);
       showError("Unknown route: #/" + resolved.activeId);
@@ -294,7 +308,62 @@
     }
   }
 
+  function initMobileNav() {
+    var menuBtn = document.getElementById("menuBtn");
+    var sidebar = document.querySelector(".sidebar");
+    var backdrop = document.getElementById("navBackdrop");
+    if (!menuBtn || !sidebar || !backdrop) return;
+
+    function small() {
+      return window.matchMedia("(max-width: 1024px)").matches;
+    }
+
+    function openNav() {
+      if (!small()) return;
+      sidebar.classList.add("open");
+      backdrop.classList.add("open");
+      document.body.classList.add("nav-open");
+      menuBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeNav() {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("open");
+      document.body.classList.remove("nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    menuBtn.addEventListener("click", function () {
+      if (sidebar.classList.contains("open")) closeNav();
+      else openNav();
+    });
+
+    backdrop.addEventListener("click", closeNav);
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeNav();
+    });
+
+    document.addEventListener("click", function (event) {
+      var node = event.target;
+      while (node && node !== document) {
+        if (node.classList && node.classList.contains("nav-item")) {
+          closeNav();
+          return;
+        }
+        node = node.parentNode;
+      }
+    });
+
+    window.addEventListener("hashchange", closeNav);
+
+    window.addEventListener("resize", function () {
+      if (!small()) closeNav();
+    });
+  }
+
   function boot() {
+    initMobileNav();
     window.addEventListener("hashchange", render);
     render();
     loadVersion();
@@ -304,7 +373,13 @@
 
   QG.console = {
     requireLogin: function () {
-      var next = window.location.hash || "#/dashboard";
+      var hint = window.location.hash || "";
+      /* Never re-nest a login redirect on top of itself: once the hash is
+       * on #/login?next=..., keep that destination instead of re-encoding
+       * it into an unparseable nested next param. */
+      if (/^#\/login([?#]|$)/.test(hint)) return;
+      var next = hint || "#/dashboard";
+      if (next[0] !== "#") next = "#" + next;
       window.location.hash = "#/login?next=" + encodeURIComponent(next);
     },
 

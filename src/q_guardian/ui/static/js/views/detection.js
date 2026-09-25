@@ -66,7 +66,7 @@
               title: item.analysis_id,
             },
             U.fmtDateTime(item.timestamp),
-            U.decisionBadge(item.decision),
+            { html: U.decisionBadge(item.decision) },
             { value: Math.round(Number(item.risk_score || 0) * 100) + "%", cls: "cell-mono" },
             item.finding_count,
             item.high_severity_count,
@@ -85,7 +85,7 @@
           '<div class="page-head">' +
           "<div>" +
           '<h2 class="page-title">Detection</h2>' +
-          '<p class="page-sub">Scan records produced this session. Each entry links to a full report with findings, features and the pipeline decision.</p>' +
+          '<p class="page-sub">Persisted console-wide scan history. Every prompt scanned through this console is retained here — shared across all authenticated operators and bounded to the last 200 records. Each entry links to a full report with findings, features and the pipeline decision.</p>' +
           "</div>" +
           "</div>" +
           '<div class="toolbar"><div class="chips">' + chips + "</div>" +
@@ -95,7 +95,7 @@
             ["Analysis", "Timestamp", "Decision", "Risk", "Findings", "High / Critical", "Time"],
             rows
           ) +
-          '<div class="pagination"><span>Session history (bounded to the last 200 scans).</span></div>';
+          '<div class="pagination"><span>Shared history persisted in MongoDB and bounded to the last 200 scans.</span></div>';
 
         el.querySelectorAll(".chip").forEach(function (chip) {
           chip.addEventListener("click", function () {

@@ -15,11 +15,31 @@
   var api = QG.api;
   var U = QG.ui;
 
+  /* Resolve the post-login destination to a clean in-app hash. Defends
+   * against nested/encrypted next params (e.g. requireLogin re-encoding a
+   * #/login?next=... onto itself) that would otherwise bounce the operator
+   * back to an "Unknown route" or the sign-in screen. */
+  function safeDestination(raw) {
+    var dest = "#/dashboard";
+    var decoded = raw;
+    try {
+      decoded = decodeURIComponent(String(raw || ""));
+    } catch (e) {
+      decoded = String(raw || "");
+    }
+    var cleaned = decoded.replace(/^#/, "");
+    if (!cleaned || cleaned.indexOf("/login") === 0) return dest;
+    if (cleaned.indexOf("?") !== -1) cleaned = cleaned.split("?")[0];
+    var segs = cleaned.split("/").filter(Boolean);
+    if (!segs.length || !/^[a-z][a-z0-9_-]*$/i.test(segs[0])) return dest;
+    return "#/" + segs.map(function (s) { return encodeURIComponent(s); }).join("/");
+  }
+
   QG.views.login = {
     title: "Login",
     group: "overview",
     render: function (el, params) {
-      var next = params && params.next ? decodeURIComponent(params.next) : "#/dashboard";
+      var next = params && params.next ? safeDestination(params.next) : "#/dashboard";
 
       el.innerHTML =
         '<div class="page-head">' +

@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: q-guardian
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: APP_ENVIRONMENT
+        value: production
+      - key: ENVIRONMENT
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DEBUG
+        value: "false"
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_PORT
+        value: "8000"
+      - key: APP_LOG_LEVEL
+        value: INFO
+      - key: LOG_LEVEL
+        value: INFO
+      - key: APP_LOG_DIR
+        value: /app/data/logs
+      - key: LOG_DIR
+        value: /app/data/logs
+      - key: QGUARDIAN_ARTIFACTS_DIR
+        value: /app/data
+      - key: MONGODB_URL
+        sync: false
+      - key: MONGODB_DATABASE
+        value: q_guardian
+      - key: MONGODB_MIN_POOL_SIZE
+        value: "1"
+      - key: MONGODB_MAX_POOL_SIZE
+        value: "5"
+      - key: MONGODB_TIMEOUT_MS
+        value: "5000"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRATION_MINUTES
+        value: "30"
+      - key: JWT_REFRESH_EXPIRATION_DAYS
+        value: "7"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ALLOW_CREDENTIALS
+        value: "true"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_REQUESTS
+        value: "100"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"

@@ -518,7 +518,7 @@ often scores even benign prompts ~0.60 ("high"), and auto-labels can misfire.
 Regenerated automatically by PEP 517/518 builds and cleaned by `scripts/packaging/build.py`;
 not hand-maintained.
 
-- **`PKG-INFO`** (482 lines) — `Name: q-guardian`, `Version: 1.1.0`, MIT, Python
+- **`PKG-INFO`** (482 lines) — `Name: q-guardian`, `Version: 2.0.0`, MIT, Python
   >=3.12, classifiers (Dev Status 4-Beta), full dependency list with extras
   (`ml`, `ml-xgboost`, `datasets`, `quantum`, `quantum-pennylane`, `dev`) + embedded README.
 - **`requires.txt`** (41 lines) — base runtime deps (fastapi, uvicorn[standard], pydantic,

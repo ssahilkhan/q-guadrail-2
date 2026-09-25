@@ -20,10 +20,10 @@ The project is a "guardian" layer that sits between an autonomous agent and its 
 | Field | Value |
 |---|---|
 | Package name | `q_guardian` |
-| Version | `1.1.0` (declared in `pyproject.toml`) |
+| Version | `2.0.0` (declared in `pyproject.toml`) |
 | Python requirement | `>=3.12` |
 | License | MIT (see `LICENSE`) |
-| Status | public release (v1.1.0), maintained on `main` branch |
+| Status | public release (v2.0.0), maintained on `main` branch |
 
 ## 3. Repository Location
 

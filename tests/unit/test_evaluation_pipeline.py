@@ -176,3 +176,54 @@ class TestEvaluatorPersistence:
         scores = evaluator.score_texts(texts)
         assert len(scores) == 5
         assert all(0.0 <= score <= 1.0 for score in scores)
+
+
+class TestPickleCompatShim:
+    """The Windows-pickled-artifact shim must not break POSIX or Windows."""
+
+    def test_pickle_compat_is_noop_on_windows(self, monkeypatch):
+        import pathlib
+
+        monkeypatch.setattr("q_guardian.evaluation.pipeline.os.name", "nt")
+        original = pathlib.WindowsPath
+        HybridEvaluator._install_pickle_compat()
+        assert pathlib.WindowsPath is original
+
+    def test_pickle_compat_replaces_windows_path_on_posix(self, monkeypatch):
+        import pathlib
+        import pickle
+
+        monkeypatch.setattr("q_guardian.evaluation.pipeline.os.name", "posix")
+        original = getattr(pathlib, "WindowsPath", None)
+
+        class _WindowsRef:
+            """Pickles into the same class reference a Windows-trained
+            checkpoint embeds: ``getattr(pathlib, 'WindowsPath')``."""
+
+            def __reduce__(self):
+                return (getattr(pathlib, "WindowsPath"), (r"C:\artifacts\model",))
+
+        blob = pickle.dumps(_WindowsRef())
+        try:
+            if original is not None:
+                try:
+                    pickle.loads(blob)
+                except (NotImplementedError, TypeError):
+                    pass  # genuine POSIX WindowsPath cannot reconstruct — the bug
+
+            HybridEvaluator._install_pickle_compat()
+            wp = pathlib.WindowsPath
+            assert wp is not original
+            assert issubclass(wp, pathlib.PureWindowsPath)
+
+            restored = pickle.loads(blob)
+            assert isinstance(restored, pathlib.PureWindowsPath)
+            assert str(restored) == r"C:\artifacts\model"
+        finally:
+            if original is None:
+                try:
+                    del pathlib.WindowsPath
+                except AttributeError:
+                    pass
+            else:
+                pathlib.WindowsPath = original

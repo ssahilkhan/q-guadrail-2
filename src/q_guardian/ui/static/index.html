@@ -7,7 +7,7 @@
   <meta name="description" content="Q-Guardian web console — runtime security control plane for the hybrid quantum-classical prompt analysis pipeline." />
   <meta name="color-scheme" content="light" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
-  <link rel="stylesheet" href="css/console.css?v=2" />
+  <link rel="stylesheet" href="css/console.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -27,6 +27,14 @@
 
     <div class="workspace">
       <header class="topbar">
+        <button type="button" id="menuBtn" class="btn ghost menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <span class="menu-btn-label">Menu</span>
+        </button>
         <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
         <div class="topbar-right">
           <div id="userBar" class="user-bar"></div>
@@ -44,6 +52,8 @@
         </div>
       </main>
     </div>
+
+    <div id="navBackdrop" class="nav-backdrop" aria-hidden="true"></div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -64,13 +74,14 @@
   <script src="js/views/scans.js?v=3"></script>
   <script src="js/views/scan_history.js?v=3"></script>
   <script src="js/views/analytics.js?v=3"></script>
-  <script src="js/views/reports.js?v=3"></script>
+  <script src="js/views/reports.js?v=4"></script>
   <script src="js/views/settings.js?v=3"></script>
   <script src="js/views/evaluation.js?v=3"></script>
   <script src="js/views/benchmarks.js?v=3"></script>
   <script src="js/views/audit.js?v=3"></script>
+  <script src="js/views/observability.js?v=3"></script>
   <script src="js/views/configuration.js?v=3"></script>
   <script src="js/views/documentation.js?v=3"></script>
-  <script src="js/console.js?v=3"></script>
+  <script src="js/console.js?v=4"></script>
 </body>
 </html>
