@@ -6,7 +6,6 @@ services:
     dockerfilePath: ./docker/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
-    maxShutdownDelaySeconds: 60
     envVars:
       - key: APP_ENVIRONMENT
         value: production
