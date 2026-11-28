@@ -257,11 +257,23 @@ def _cmd_model_train(args: argparse.Namespace) -> int:
         prepared = _prepared_from_disk(config, run_dir)
 
     trainer = TrainingPipeline()
-    run = trainer.train(config, prepared, max_samples_per_class=config.max_samples_per_class)
-    print(
-        f"\nTrained {len(prepared.train)} train / {len(prepared.validation)} validation samples "
-        f"in {run.elapsed_seconds}s"
+    run = trainer.train(
+        config,
+        prepared,
+        max_samples_per_class=config.max_samples_per_class,
+        resume=args.resume,
     )
+    if run.resumed:
+        fitted_on = f"{run.train_samples} samples" if run.train_samples else "an unrecorded count"
+        print(
+            f"\nResumed from checkpoint fitted on {fitted_on}; re-validated on "
+            f"{len(prepared.validation)} samples in {run.elapsed_seconds}s"
+        )
+    else:
+        print(
+            f"\nTrained {len(prepared.train)} train / "
+            f"{len(prepared.validation)} validation samples in {run.elapsed_seconds}s"
+        )
     print(f"Checkpoint: {run.checkpoint_dir}")
     print(f"Metrics   : {run.output_dir / 'metrics.json'}")
     print(f"Log       : {run.training_log_path}")
@@ -507,6 +519,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_train_cmd.add_argument(
         "--learning-rate", type=float, default=None, help="recorded for CLI parity (not applied)"
+    )
+    p_train_cmd.add_argument(
+        "--resume",
+        action="store_true",
+        help="reload the completed checkpoint in output-dir/model and re-validate "
+        "without fitting (does not continue an interrupted fit)",
     )
     p_train_cmd.set_defaults(func=_cmd_model_train)
     p_eval_cmd = train_sub.add_parser("evaluate", help="evaluate a trained detector")

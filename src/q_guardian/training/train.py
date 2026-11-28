@@ -19,6 +19,7 @@ scikit-learn/quantum based, not a neural trainer.
 
 from __future__ import annotations
 
+import inspect
 import json
 import time
 from dataclasses import dataclass, field
@@ -28,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 from q_guardian.evaluation.dataset import BenchmarkSample, PromptBenchmarkDataset
-from q_guardian.evaluation.pipeline import HybridEvaluator
+from q_guardian.evaluation.pipeline import DEFAULT_PROVIDER_WEIGHTS, HybridEvaluator
 from q_guardian.ml.models.classifier import XGBoostThreatClassifier
 from q_guardian.training.artifacts import label_distribution, write_json
 
@@ -54,6 +55,7 @@ class TrainingRun:
     checkpoint_dir: Path
     training_log_path: Path
     elapsed_seconds: float
+    resumed: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -78,6 +80,7 @@ class TrainingPipeline:
         *,
         output_dir: str | Path | None = None,
         max_samples_per_class: int | None = None,
+        resume: bool = False,
     ) -> TrainingRun:
         """Train the hybrid detector and persist run artifacts.
 
@@ -87,12 +90,24 @@ class TrainingPipeline:
             output_dir: Run directory (defaults to ``prepared.output_dir``).
             max_samples_per_class: Optional override of the configured
                 per-class training cap.
+            resume: If True, reload the completed checkpoint in
+                ``output_dir/model`` and re-run validation without fitting.
+                This does not continue an interrupted fit: a checkpoint is
+                only written after fitting finishes.
 
         Raises:
-            ValueError: If there is no usable training data.
+            ValueError: If there is no usable training data, or if ``resume=True``
+                and the checkpoint was built with a different model configuration.
+            FileNotFoundError: If ``resume=True`` and the checkpoint is missing
+                or incomplete.
         """
         run_dir = Path(output_dir) if output_dir is not None else prepared.output_dir
         run_dir.mkdir(parents=True, exist_ok=True)
+
+        checkpoint_dir = run_dir / "model"
+
+        if resume:
+            return self._resume_training(config, prepared, run_dir, checkpoint_dir)
 
         cap = (
             max_samples_per_class
@@ -112,7 +127,6 @@ class TrainingPipeline:
         )
         elapsed = round(time.monotonic() - start, 3)
 
-        checkpoint_dir = run_dir / "model"
         evaluator.save_state(checkpoint_dir)
 
         validation_metrics = self._validation_metrics(evaluator, config, prepared.validation)
@@ -154,7 +168,151 @@ class TrainingPipeline:
             checkpoint_dir=checkpoint_dir,
             training_log_path=log_path,
             elapsed_seconds=elapsed,
+            resumed=False,
         )
+
+    def _resume_training(
+        self,
+        config: TrainingPipelineConfig,
+        prepared: PreparedDatasets,
+        run_dir: Path,
+        checkpoint_dir: Path,
+    ) -> TrainingRun:
+        """Resume from an existing checkpoint (load and validate only).
+
+        Args:
+            config: Pipeline configuration.
+            prepared: Prepared datasets (used for validation).
+            run_dir: Run directory containing artifacts.
+            checkpoint_dir: Model checkpoint directory.
+
+        Returns:
+            TrainingRun with ``resumed=True`` and validation metrics from
+            the loaded checkpoint.
+
+        Raises:
+            FileNotFoundError: If checkpoint directory or files missing.
+            ValueError: If checkpoint is invalid or incompatible.
+        """
+        if not checkpoint_dir.exists():
+            raise FileNotFoundError(
+                f"Checkpoint directory not found: {checkpoint_dir}. "
+                f"Run training without --resume first."
+            )
+        joblib_path = checkpoint_dir / "hybrid_evaluator.joblib"
+        params_path = checkpoint_dir / "params.json"
+        if not joblib_path.exists() or not params_path.exists():
+            raise FileNotFoundError(
+                f"Incomplete checkpoint in {checkpoint_dir}. "
+                f"Expected hybrid_evaluator.joblib and params.json."
+            )
+
+        logger.info("resuming_from_checkpoint", checkpoint=str(checkpoint_dir))
+
+        # Check compatibility first: never unpickle a checkpoint we will reject.
+        self._validate_checkpoint_config(config, params_path)
+        load_state = getattr(self._evaluator_factory, "load_state", HybridEvaluator.load_state)
+        evaluator = load_state(checkpoint_dir)
+
+        # Run validation on the loaded model
+        start = time.monotonic()
+        validation_metrics = self._validation_metrics(evaluator, config, prepared.validation)
+        elapsed = round(time.monotonic() - start, 3)
+
+        # Update metrics.json with resume info
+        metrics_path = run_dir / "metrics.json"
+        if metrics_path.exists():
+            with open(metrics_path, encoding="utf-8") as f:
+                metrics = json.load(f)
+        else:
+            metrics = {}
+        metrics.update(
+            {
+                "resumed": True,
+                "resume_elapsed_seconds": elapsed,
+                "validation": validation_metrics,
+            }
+        )
+        write_json(metrics_path, metrics)
+
+        # Append to training log
+        log_path = self._append_resume_log(
+            run_dir, prepared.validation, validation_metrics, elapsed
+        )
+
+        logger.info(
+            "resume_completed",
+            validation_samples=len(prepared.validation),
+            elapsed_seconds=elapsed,
+            checkpoint=str(checkpoint_dir),
+        )
+        return TrainingRun(
+            config=config,
+            output_dir=run_dir,
+            # what the checkpoint was fitted on; 0 = not recorded
+            train_samples=int(metrics.get("train_samples", 0)),
+            validation_samples=len(prepared.validation),
+            metrics=metrics,
+            checkpoint_dir=checkpoint_dir,
+            training_log_path=log_path,
+            elapsed_seconds=elapsed,
+            resumed=True,
+        )
+
+    @staticmethod
+    def _validate_checkpoint_config(
+        config: TrainingPipelineConfig,
+        params_path: Path,
+    ) -> None:
+        """Reject a checkpoint built with a different model configuration.
+
+        Compares the values ``HybridEvaluator`` would actually use, so a
+        parameter absent from either side counts as its constructor default.
+        """
+        with open(params_path, encoding="utf-8") as f:
+            saved_params = json.load(f)
+
+        defaults: dict[str, Any] = {
+            name: parameter.default
+            for name, parameter in inspect.signature(HybridEvaluator).parameters.items()
+        }
+        defaults["provider_weights"] = dict(DEFAULT_PROVIDER_WEIGHTS)
+        current = {**defaults, **config.evaluator_kwargs()}
+        saved = {**defaults, **saved_params}
+        mismatches = [
+            f"{key}: current={current[key]}, saved={saved[key]}"
+            for key in defaults
+            if current[key] != saved[key]
+        ]
+
+        if mismatches:
+            msg = "Checkpoint configuration mismatch:\n" + "\n".join(mismatches)
+            raise ValueError(msg)
+
+    @staticmethod
+    def _append_resume_log(
+        run_dir: Path,
+        validation: list[DatasetRecord],
+        validation_metrics: dict[str, Any],
+        elapsed: float,
+    ) -> Path:
+        """Append resume information to the training log."""
+        path = run_dir / "training_log.txt"
+        lines = [
+            "",
+            "=" * 60,
+            "RESUME FROM CHECKPOINT",
+            "=" * 60,
+            f"timestamp            : {time.strftime('%Y-%m-%d %H:%M:%S')}",
+            f"validation samples   : {len(validation)}",
+            f"resume elapsed       : {elapsed}s",
+            "",
+            "Validation metrics (resumed model):",
+            json.dumps(validation_metrics, indent=2, ensure_ascii=False),
+        ]
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return path
 
     @staticmethod
     def _cap_train(

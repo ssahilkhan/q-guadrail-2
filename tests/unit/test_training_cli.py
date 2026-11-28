@@ -227,8 +227,11 @@ class TestCommandModelTrain:
                 return _FakePrepared()
 
         class _FakeTrainer:
-            def train(self, config, prepared, *, max_samples_per_class=None) -> _FakeRun:
+            def train(
+                self, config, prepared, *, max_samples_per_class=None, resume=False
+            ) -> _FakeRun:
                 train_calls["max_samples_per_class"] = max_samples_per_class
+                train_calls["resume"] = resume
                 return _FakeRun(config.output_dir)
 
         class _FakeRun:
@@ -237,6 +240,7 @@ class TestCommandModelTrain:
                 self.checkpoint_dir = output_dir / "model"
                 self.output_dir = output_dir
                 self.training_log_path = output_dir / "training_log.txt"
+                self.resumed = False
 
         class _FakeDownloader:
             def __init__(self, *, token) -> None:
@@ -250,6 +254,7 @@ class TestCommandModelTrain:
         assert cli._cmd_model_train(args) == 0
         assert prepared_calls["output_dir"] == tmp_path / "run"
         assert train_calls["max_samples_per_class"] is None
+        assert train_calls["resume"] is False
 
     def test_train_reuses_existing_splits(self, tmp_path, monkeypatch) -> None:
         run_dir = tmp_path / "run"
@@ -268,7 +273,9 @@ class TestCommandModelTrain:
                 return _FakePrepared()
 
         class _FakeTrainer:
-            def train(self, config, prepared, *, max_samples_per_class=None) -> _FakeRun:
+            def train(
+                self, config, prepared, *, max_samples_per_class=None, resume=False
+            ) -> _FakeRun:
                 assert len(prepared.train) == 1
                 return _FakeRun(config.output_dir)
 
@@ -278,6 +285,7 @@ class TestCommandModelTrain:
                 self.checkpoint_dir = output_dir / "model"
                 self.output_dir = output_dir
                 self.training_log_path = output_dir / "training_log.txt"
+                self.resumed = False
 
         monkeypatch.setattr(cli, "DatasetPreparationPipeline", _FakePipeline)
         monkeypatch.setattr(cli, "TrainingPipeline", _FakeTrainer)
@@ -285,6 +293,38 @@ class TestCommandModelTrain:
 
         assert cli._cmd_model_train(args) == 0
         assert prepare_called["value"] is False
+
+    def test_resume_reports_checkpoint_sample_count(self, tmp_path, monkeypatch, capsys) -> None:
+        run_dir = tmp_path / "run"
+        (run_dir / "splits").mkdir(parents=True)
+        (run_dir / "splits" / "train.jsonl").write_text(
+            "".join(
+                f'{{"text": "{text}", "label": 0, "source": "x"}}\n' for text in ("a", "b", "c")
+            ),
+            encoding="utf-8",
+        )
+        seen: dict = {}
+
+        class _FakeRun:
+            resumed = True
+            train_samples = 2
+            elapsed_seconds = 1.0
+            checkpoint_dir = run_dir / "model"
+            output_dir = run_dir
+            training_log_path = run_dir / "training_log.txt"
+
+        class _FakeTrainer:
+            def train(self, config, prepared, **kwargs) -> _FakeRun:
+                seen.update(kwargs)
+                return _FakeRun()
+
+        monkeypatch.setattr(cli, "TrainingPipeline", _FakeTrainer)
+        args = _parse(["model", "train", "--resume", "--output-dir", str(run_dir)])
+
+        assert cli._cmd_model_train(args) == 0
+        assert seen["resume"] is True
+        out = capsys.readouterr().out
+        assert "Resumed from checkpoint fitted on 2 samples" in out
 
 
 class TestCommandModelEvaluate:
