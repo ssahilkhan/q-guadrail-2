@@ -124,7 +124,16 @@
         });
       } catch (err) {
         /* Even if the revoke call fails, clear the local session so the
-         * browser never keeps a stale credential around. */
+         * browser never keeps a stale credential around. The tokens may
+         * still be valid on the server, so say so. */
+        if (QG.ui && QG.ui.toast) {
+          QG.ui.toast(
+            "Signed out of this browser only: the server could not revoke " +
+              "your session. Its tokens may stay valid until they expire.",
+            "error",
+            10000
+          );
+        }
       }
       this.clear();
       if (window.QG.console && window.QG.console.onLogout) {
