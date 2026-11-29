@@ -37,33 +37,18 @@ if TYPE_CHECKING:
         RegisterRequestSchema,
     )
 
-from q_guardian.config.settings import get_settings
 from q_guardian.exceptions.base import AuthenticationError
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.security.auth import (
     get_authentication_service,
     get_rate_limit_service,
 )
+from q_guardian.security.client_ip import resolve_client_ip
 from q_guardian.security.http_auth import Principal, get_current_principal
 
 logger = structlog.get_logger("api.auth")
 
 router = APIRouter()
-
-FORWARDED_FOR_HEADER = "X-Forwarded-For"
-
-
-def _client_identifier(request: Request) -> str:
-    """Derive rate-limit key from request (IP only, respecting XFF trust setting)."""
-    settings = get_settings().rate_limit
-    if settings.trust_x_forwarded_for:
-        forwarded = request.headers.get(FORWARDED_FOR_HEADER)
-        if forwarded:
-            first_hop = forwarded.split(",")[0].strip()
-            if first_hop:
-                return first_hop
-    return request.client.host if request.client else "unknown"
-
 
 _LOGIN_RATE_LIMIT = 5
 _LOGIN_WINDOW_SECONDS = 900  # 15 minutes
@@ -75,7 +60,7 @@ async def _check_login_rate_limit(request: Request, username: str) -> tuple[bool
     Returns:
         (allowed, retry_after_seconds)
     """
-    identifier = f"{_client_identifier(request)}:{username}"
+    identifier = f"{resolve_client_ip(request)}:{username}"
     svc = get_rate_limit_service()
     allowed = await svc.check_rate_limit(
         identifier, limit=_LOGIN_RATE_LIMIT, window=_LOGIN_WINDOW_SECONDS
@@ -111,7 +96,7 @@ async def login(
         logger.warning(
             "login_rate_limit_exceeded",
             username=username,
-            identifier=_client_identifier(request),
+            identifier=resolve_client_ip(request),
             retry_after=retry_after,
         )
         return JSONResponse(

@@ -57,3 +57,7 @@ services:
         value: "100"
       - key: RATE_LIMIT_WINDOW_SECONDS
         value: "60"
+      # RATE_LIMIT_TRUSTED_PROXIES is deliberately unset, so X-Forwarded-For is
+      # ignored and clients arriving through the same proxy address share one
+      # rate-limit bucket. Set it (JSON list of IPs/CIDRs) only to proxy
+      # addresses you have confirmed for this deployment. See docs/11.

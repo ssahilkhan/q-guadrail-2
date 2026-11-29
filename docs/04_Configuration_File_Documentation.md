@@ -53,7 +53,7 @@ Documented template for `src/q_guardian/config/settings.py`:
 | Security | `SECRET_KEY`, `JWT_ALGORITHM=HS256`, `JWT_EXPIRATION_MINUTES=30`, `JWT_REFRESH_EXPIRATION_DAYS=7` |
 | API Keys | `API_KEY_HEADER=X-API-Key` |
 | CORS | `CORS_ORIGINS=[...]`, `CORS_ALLOW_CREDENTIALS=true`, `CORS_ALLOW_METHODS=["*"]`, `CORS_ALLOW_HEADERS=["*"]` |
-| Rate limiting | `RATE_LIMIT_ENABLED=false`, `RATE_LIMIT_REQUESTS=100`, `RATE_LIMIT_WINDOW_SECONDS=60` |
+| Rate limiting | `RATE_LIMIT_ENABLED=false`, `RATE_LIMIT_REQUESTS=100`, `RATE_LIMIT_WINDOW_SECONDS=60`, `RATE_LIMIT_TRUSTED_PROXIES=[]` (JSON list of proxy IPs/CIDRs whose `X-Forwarded-For` is believed; see `10_Security_Overview.md` §5) |
 | Future services | commented `QUANTUM_SERVICE_URL`, `AI_ANALYSIS_SERVICE_URL`, `THREAT_INTEL_SERVICE_URL` |
 
 > **Warning:** the example ships a placeholder `SECRET_KEY` and dev CORS defaults; `10_Security_Overview.md` and `security-review.md` flag these as findings for production.
@@ -64,7 +64,7 @@ Documented template for `src/q_guardian/config/settings.py`:
 - Installs `gcc` (system dependency), copies `requirements.txt`, `pip install --no-cache-dir -r requirements.txt`, copies `src/` and `pyproject.toml`.
 - Creates non-root user `appuser`; runs as `appuser`.
 - `HEALTHCHECK` pings `http://localhost:8000/api/v1/health` via httpx.
-- `EXPOSE 8000`; `CMD ["uvicorn", "q_guardian.main:app", "--host", "0.0.0.0", "--port", "8000"]`.
+- `EXPOSE 8000`; `CMD ["sh", "-c", "uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]`.
 
 ## 5. `docker-compose.yml` — Local Orchestration
 
@@ -128,7 +128,7 @@ Targets:
 | `lint` | `ruff check src/ tests/` |
 | `format` | `ruff format src/ tests/` |
 | `typecheck` | `mypy src/q_guardian/` |
-| `run` | `uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000` |
+| `run` | `uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000 --no-proxy-headers` |
 | `docker-up/down/build` | compose lifecycle |
 | `build` | `python -m build` |
 | `package-validate` | `python -m scripts.packaging.validate` |

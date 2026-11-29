@@ -26,7 +26,7 @@ typecheck: ## Run type checker
 	mypy src/q_guardian/
 
 run: ## Run the application locally
-	uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000
+	uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000 --no-proxy-headers
 
 docker-up: ## Start Docker services
 	docker-compose up -d

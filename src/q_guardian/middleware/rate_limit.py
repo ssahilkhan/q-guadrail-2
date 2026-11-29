@@ -16,34 +16,13 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from q_guardian.config.settings import get_settings
 from q_guardian.exceptions.base import RateLimitError
 from q_guardian.security.auth import get_rate_limit_service
+from q_guardian.security.client_ip import resolve_client_ip
 
 if TYPE_CHECKING:
     from starlette.requests import Request
     from starlette.responses import Response
 
 logger = structlog.get_logger("middleware.rate_limit")
-
-FORWARDED_FOR_HEADER = "X-Forwarded-For"
-
-
-def _client_identifier(request: Request) -> str:
-    """Derive the rate limit key for a request.
-
-    Prefers the first entry of ``X-Forwarded-For`` when present (reverse
-    proxy deployments) and falls back to the direct client host.
-
-    Args:
-        request: The incoming HTTP request.
-
-    Returns:
-        A stable identifier for the calling client.
-    """
-    forwarded = request.headers.get(FORWARDED_FOR_HEADER)
-    if forwarded:
-        first_hop = forwarded.split(",")[0].strip()
-        if first_hop:
-            return first_hop
-    return request.client.host if request.client else "unknown"
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -74,7 +53,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if not settings.enabled:
             return await call_next_typed(request)
 
-        identifier = _client_identifier(request)
+        identifier = resolve_client_ip(request)
         allowed = await get_rate_limit_service().check_rate_limit(
             identifier,
             limit=settings.requests,

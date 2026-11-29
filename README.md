@@ -370,8 +370,12 @@ from the browser (no Node toolchain or build step — plain HTML/CSS/JS served b
 the FastAPI app):
 
 ```bash
-uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000
+uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
 ```
+
+`--no-proxy-headers` is required: the application resolves `X-Forwarded-For`
+itself, using `RATE_LIMIT_TRUSTED_PROXIES` (see
+[Security Overview](docs/10_Security_Overview.md)).
 
 Then open <http://localhost:8000/ui/>. The console provides:
 

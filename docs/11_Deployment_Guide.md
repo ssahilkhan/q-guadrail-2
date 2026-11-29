@@ -53,6 +53,12 @@ for the full reference. Critical knobs for deployment:
 | `MONGODB_DATABASE` | `q_guardian` | — |
 | `SECRET_KEY` | placeholder | **must change**; validated at boot in production |
 | `CORS_ORIGINS` | localhost:3000/8080 | whitelist real origins |
+| `RATE_LIMIT_TRUSTED_PROXIES` | `[]` | behind a reverse proxy, list its IPs/CIDRs (see `docs/10_Security_Overview.md` §5) |
+
+**Forwarded headers**: the application alone interprets `X-Forwarded-For`, so
+start uvicorn with `--no-proxy-headers` in every deployment. Without it,
+uvicorn applies its own trust list and clients arriving from an address it
+trusts can choose their rate-limit identity.
 
 **Boot safety**: `SecuritySettings.validate_secret_key` refuses to start with the
 default placeholder when `ENVIRONMENT=production`
@@ -74,7 +80,7 @@ Copy-Item .env.example .env      # then edit values
 make dev                         # (POSIX) also runs pre-commit install
 
 # run the API with reload
-uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000
+uvicorn src.q_guardian.api.app:create_app --factory --reload --host 0.0.0.0 --port 8000 --no-proxy-headers
 ```
 
 Verify:
@@ -101,7 +107,7 @@ The Makefile exposes equivalent targets: `install`, `dev`, `run`, `test`,
 - Runs as non-root user `appuser`.
 - Healthcheck every 30s (timeout 10s, start 5s, 3 retries):
   `httpx.get('http://localhost:8000/api/v1/health').raise_for_status()`.
-- `EXPOSE 8000`; `CMD ["uvicorn", "q_guardian.main:app", "--host", "0.0.0.0", "--port", "8000"]`.
+- `EXPOSE 8000`; `CMD ["sh", "-c", "uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]`.
 
 > Note: the image builds from `requirements.txt` pins, not the `[project.dependencies]`
 > extras. `orjson==3.10.13` is pinned in `requirements.txt` but commented out —

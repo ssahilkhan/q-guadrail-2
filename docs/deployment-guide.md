@@ -67,7 +67,8 @@ USER root
 RUN pip install my-custom-package
 USER appuser
 
-CMD ["uvicorn", "q_guardian.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --no-proxy-headers is required: see 10_Security_Overview.md, "Client IP resolution"
+CMD ["uvicorn", "q_guardian.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
 ```
 
 ---
@@ -288,6 +289,7 @@ mongodb+srv://user:password@cluster.xxxxx.mongodb.net/q_guardian?retryWrites=tru
 - [ ] Set `APP_ENVIRONMENT=production`
 - [ ] Configure `CORS_ORIGINS` for your domain only
 - [ ] Enable HTTPS (via reverse proxy)
+- [ ] Behind a reverse proxy, set `RATE_LIMIT_TRUSTED_PROXIES` to its confirmed IPs/CIDRs and keep Uvicorn's `--no-proxy-headers`
 - [ ] Set restrictive `APP_LOG_LEVEL` (WARNING or ERROR)
 - [ ] Use authenticated MongoDB connection
 - [ ] Run container as non-root user (already configured in Dockerfile)

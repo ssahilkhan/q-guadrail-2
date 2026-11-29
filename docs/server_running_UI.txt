@@ -8,11 +8,11 @@ Commands for future reference:
 .\venv\Scripts\Activate.ps1
 
 # Run server
-uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000
+uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
 
 # Or without activating venv
-.\venv\Scripts\python.exe -m uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000
+.\venv\Scripts\python.exe -m uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
 
 # Run with auto-reload (dev mode)
-uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --reload --no-proxy-headers
 Open http://localhost:8000/ui/ in your browser to see the web console.

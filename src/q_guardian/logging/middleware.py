@@ -13,6 +13,7 @@ import structlog
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from q_guardian.core.constants import CORRELATION_ID_HEADER
+from q_guardian.security.client_ip import resolve_client_ip
 from q_guardian.utils.uuid_utils import generate_correlation_id
 
 if TYPE_CHECKING:
@@ -58,7 +59,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         logger.info(
             "request_started",
-            client_host=request.client.host if request.client else "unknown",
+            client_host=resolve_client_ip(request),
             query_params=str(request.query_params),
             user_agent=request.headers.get("user-agent", ""),
         )

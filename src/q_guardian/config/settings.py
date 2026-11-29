@@ -6,6 +6,7 @@ multiple environment profiles (development, testing, production).
 
 from __future__ import annotations
 
+import ipaddress
 import os
 from enum import StrEnum
 from functools import lru_cache
@@ -191,9 +192,23 @@ class RateLimitSettings(BaseSettings):
     enabled: bool = Field(default=False, description="Enable API rate limiting")
     requests: int = Field(default=100, ge=1, description="Max requests per window")
     window_seconds: int = Field(default=60, ge=1, description="Sliding window in seconds")
-    trust_x_forwarded_for: bool = Field(
-        default=True, description="Trust X-Forwarded-For header for client identification"
+    trusted_proxies: list[str] = Field(
+        default_factory=list,
+        description=(
+            "IP addresses or CIDR networks of reverse proxies whose X-Forwarded-For "
+            "entries are believed. Empty means the header is ignored."
+        ),
     )
+
+    @field_validator("trusted_proxies")
+    @classmethod
+    def validate_trusted_proxies(cls, value: list[str]) -> list[str]:
+        """Reject entries that are not IP networks, or that trust every address."""
+        for entry in value:
+            if ipaddress.ip_network(entry).prefixlen == 0:
+                msg = f"RATE_LIMIT_TRUSTED_PROXIES must not trust every address: {entry}"
+                raise ValueError(msg)
+        return value
 
 
 class LoggingSettings(BaseSettings):

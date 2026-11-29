@@ -31,4 +31,4 @@ HEALTHCHECK --interval=30s --timeout=20s --start-period=15s --retries=3 \
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]

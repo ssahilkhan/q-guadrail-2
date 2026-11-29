@@ -190,6 +190,9 @@ following are updated: this page, `docs/04_Configuration_File_Documentation.md`,
 - Per-endpoint rate limiting is still disabled by default
   (`RATE_LIMIT_ENABLED=false`); only the auth login/register routes are
   throttled. Enable the rate-limit middleware (or proxy-side limits) before
-  public deployment.
+  public deployment. Behind a reverse proxy, set `RATE_LIMIT_TRUSTED_PROXIES`
+  and start uvicorn with `--no-proxy-headers`, otherwise clients share the
+  proxy's limit or uvicorn applies its own trust list
+  (`docs/10_Security_Overview.md` §5).
 - The console reports the framework's built-in model/quantum inventory but
   does not train models or retrain anything.

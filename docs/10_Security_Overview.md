@@ -315,6 +315,50 @@ env prefix empty):
 (`ValueError("SECRET_KEY must be changed in production!")`). `.env.example` ships
 the placeholder — rotate it before any real deployment (see `docs/11_Deployment_Guide.md`).
 
+### Client IP resolution (rate-limit identity)
+
+**The application is the only layer that interprets `X-Forwarded-For`.**
+`security/client_ip.py::resolve_client_ip` is shared by the global rate-limit
+middleware, the login/registration limiter and request logging. It has one trust
+setting, `RATE_LIMIT_TRUSTED_PROXIES`: a JSON list of IP addresses or CIDR
+networks, empty by default. Invalid entries, networks with host bits set and
+trust-all networks (`0.0.0.0/0`, `::/0`) fail validation at startup.
+
+- Peer not in the list: every forwarded header is ignored and the TCP peer
+  address is the identity.
+- Peer in the list: the `X-Forwarded-For` chain (all header lines) is read right
+  to left, and the first address not in the list is the client. Anything the
+  client wrote to the left of that hop is ignored. A malformed or missing entry
+  falls back to the peer address. If every hop is trusted, the leftmost is used.
+- `X-Real-IP` and `Forwarded` are not read.
+
+**Uvicorn must be started with `--no-proxy-headers`** (`proxy_headers=False` in
+`uvicorn.run`). Its own proxy-header middleware is on by default, trusts
+`127.0.0.1` (or `FORWARDED_ALLOW_IPS`) and rewrites the peer address before the
+application sees it, which creates a second, conflicting trust list. With the
+flag, `FORWARDED_ALLOW_IPS` has no effect. The Dockerfile, `make run` and
+`run.py` set it; any other launch command, including a custom process manager or
+an overridden container command, must set it too. The application cannot detect
+at runtime that it was omitted.
+
+`RATE_LIMIT_TRUST_X_FORWARDED_FOR` has been removed and is ignored if still
+set. Deployments that used it must list their proxies in
+`RATE_LIMIT_TRUSTED_PROXIES`.
+
+Limitations:
+
+- Behind a proxy that is not listed (the shipped `render.yaml` lists none), all
+  clients share the proxy's rate-limit bucket. List only addresses your hosting
+  provider documents as its proxies, and only if clients cannot reach the app
+  from those addresses without passing through the proxy.
+- A trusted proxy must append the address it saw to `X-Forwarded-For`.
+- Entries that include a port are treated as malformed.
+- IPv6 clients can rotate addresses within their own prefix.
+- Disabling uvicorn's proxy headers also stops it applying
+  `X-Forwarded-Proto`; behind a TLS-terminating proxy, application-generated
+  redirects may use `http`.
+- Limiter state is in memory and per process.
+
 ---
 
 ## 6. Runtime Security State

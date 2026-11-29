@@ -35,6 +35,9 @@ async def limited_context(
     monkeypatch.setenv("RATE_LIMIT_ENABLED", "true")
     monkeypatch.setenv("RATE_LIMIT_REQUESTS", str(LIMIT))
     monkeypatch.setenv("RATE_LIMIT_WINDOW_SECONDS", "60")
+    # ASGITransport connects from 127.0.0.1; declare it as the reverse proxy so
+    # each test can present its own client address in X-Forwarded-For.
+    monkeypatch.setenv("RATE_LIMIT_TRUSTED_PROXIES", '["127.0.0.1"]')
     get_settings.cache_clear()
     try:
         from q_guardian.security.auth import get_jwt_service
@@ -125,20 +128,23 @@ async def test_limits_are_per_client(limited_context) -> None:
 
 
 @pytest.mark.asyncio
-async def test_forwarded_for_first_hop_is_key(limited_context) -> None:
+async def test_forwarded_for_proxy_appended_hop_is_key(limited_context) -> None:
     client, _app = limited_context
-    chain = "203.0.113.7, 70.41.3.18"
 
-    for _ in range(LIMIT):
+    for i in range(LIMIT):
+        chain = f"203.0.113.{i}, 70.41.3.18"
         assert (
             await client.get("/api/v1/health", headers={"X-Forwarded-For": chain})
         ).status_code == 200
-    blocked = await client.get("/api/v1/health", headers={"X-Forwarded-For": chain})
+    # Rewriting the client-written prefix does not buy a new bucket.
+    blocked = await client.get(
+        "/api/v1/health", headers={"X-Forwarded-For": "198.51.100.9, 70.41.3.18"}
+    )
     assert blocked.status_code == 429
 
-    # A different first hop is treated as a different client.
+    # A different proxy-appended hop is a different client.
     other = await client.get(
-        "/api/v1/health", headers={"X-Forwarded-For": "198.51.100.9, 70.41.3.18"}
+        "/api/v1/health", headers={"X-Forwarded-For": "203.0.113.0, 70.41.3.19"}
     )
     assert other.status_code == 200
 
