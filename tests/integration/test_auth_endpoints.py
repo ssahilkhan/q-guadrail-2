@@ -8,6 +8,9 @@ import pytest
 
 from q_guardian.security.auth import reset_auth_singletons
 
+# JWT requests need a revocation store that answers (checks fail closed).
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+
 
 @pytest.fixture(autouse=True)
 def _provision_user() -> None:

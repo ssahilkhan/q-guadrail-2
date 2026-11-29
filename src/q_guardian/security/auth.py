@@ -196,7 +196,8 @@ class JWTService:
 
         Raises:
             AuthenticationError: If the token is malformed, has an
-                invalid signature, or has expired.
+                invalid signature, has expired, or is an access/refresh
+                token without a usable ``jti``.
         """
         if not token or not isinstance(token, str):
             raise AuthenticationError(
@@ -233,6 +234,15 @@ class JWTService:
                     "received": token_type,
                 },
             )
+        if token_type in (self.ACCESS_TOKEN_TYPE, self.REFRESH_TOKEN_TYPE):
+            # Without an identifier the token could never be revoked.
+            jti = payload.get("jti")
+            if not isinstance(jti, str) or not jti.strip():
+                logger.info("jwt_token_missing_jti")
+                raise AuthenticationError(
+                    message="Invalid authentication token",
+                    details={"reason": "token_invalid"},
+                )
         return payload
 
     def _encode(self, payload: dict[str, Any], lifetime: timedelta, token_type: str) -> str:
@@ -263,6 +273,31 @@ class JWTService:
             "jti": uuid_module.uuid4().hex,
         }
         return jwt.encode(claims, self._secret_key, algorithm=self._algorithm)
+
+
+async def verify_unrevoked_token(
+    token: str,
+    expected_type: str,
+    jwt_service: JWTService,
+    blocklist: TokenBlocklistService,
+) -> dict[str, Any]:
+    """Verify a token and confirm it has not been revoked.
+
+    The single revocation check shared by protected routes and refresh.
+
+    Raises:
+        AuthenticationError: If the token is invalid, expired, of the wrong
+            type, or revoked.
+        DatabaseError: If revocation status cannot be verified.
+    """
+    payload = await jwt_service.verify_token(token, expected_type=expected_type)
+    if await blocklist.is_token_blocked(str(payload["jti"])):
+        logger.info("token_revoked", subject=str(payload.get("sub", "")), type=expected_type)
+        raise AuthenticationError(
+            message="Token has been revoked",
+            details={"reason": "token_revoked"},
+        )
+    return payload
 
 
 # =============================================================================
@@ -493,15 +528,19 @@ class AuthenticationService:
         Returns:
             New token pair dictionary, or ``None`` if invalid, expired,
             or revoked by a logout.
+
+        Raises:
+            DatabaseError: If revocation status cannot be verified; no
+                token is issued.
         """
         try:
-            payload = await self._jwt_service.verify_token(
-                refresh_token, expected_type=JWTService.REFRESH_TOKEN_TYPE
+            payload = await verify_unrevoked_token(
+                refresh_token,
+                JWTService.REFRESH_TOKEN_TYPE,
+                self._jwt_service,
+                self._token_blocklist,
             )
         except AuthenticationError:
-            return None
-        if await self._token_blocklist.is_token_blocked(str(payload.get("jti", ""))):
-            logger.info("refresh_token_revoked", username=str(payload.get("sub", "")))
             return None
         subject = str(payload["sub"])
         roles = [str(r) for r in payload.get("roles", [])]
@@ -519,21 +558,24 @@ class AuthenticationService:
     ) -> int:
         """Revoke a token pair so it can no longer authenticate.
 
-        Revocations are recorded until each token's natural expiry; when
-        the backing store is unreachable the revocation is skipped with a
-        warning (fail-open on check, tokens still expire naturally).
+        Revocations are recorded until each token's natural expiry. The
+        refresh token is revoked first: if a write fails part-way, the
+        access token still authenticates and the caller can retry logout.
 
         Args:
             access_token: The access token to revoke.
             refresh_token: The refresh token to revoke.
 
         Returns:
-            Number of tokens successfully revoked.
+            Number of tokens revoked. Invalid or expired tokens are skipped.
+
+        Raises:
+            DatabaseError: If a valid token's revocation was not persisted.
         """
         blocked = 0
         for token, expected_type in (
-            (access_token, JWTService.ACCESS_TOKEN_TYPE),
             (refresh_token, JWTService.REFRESH_TOKEN_TYPE),
+            (access_token, JWTService.ACCESS_TOKEN_TYPE),
         ):
             if not token:
                 continue
@@ -542,12 +584,16 @@ class AuthenticationService:
             except AuthenticationError:
                 logger.info("revocation_skipped_invalid_token")
                 continue
-            if await self._token_blocklist.block_token(
-                str(payload.get("jti", "")),
+            if not await self._token_blocklist.block_token(
+                str(payload["jti"]),
                 datetime.fromtimestamp(payload["exp"], tz=UTC),
                 kind=expected_type,
             ):
-                blocked += 1
+                raise DatabaseError(
+                    message="Token revocation could not be persisted",
+                    details={"reason": "revocation_not_persisted"},
+                )
+            blocked += 1
         return blocked
 
 

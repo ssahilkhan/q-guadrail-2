@@ -5,23 +5,32 @@ actively revoke a token by recording its ``jti`` until it would naturally
 expire. Revocations are persisted to MongoDB with a TTL index, which makes
 them survive process restarts.
 
-When the backing store is unreachable the check fails OPEN (treated as
-not-revoked) and a warning is logged; every token still has a hard
-expiry, so the worst case is the token living out its natural lifetime
-rather than being revocable forever.
+Revocation checks fail CLOSED: when the backing store cannot answer (it is
+unreachable, errors, or exceeds the timeout) a ``DatabaseError`` is raised,
+so the request is refused with a 503 instead of being authorized. Reads and
+writes through the service are bounded by ``MONGODB_TIMEOUT_MS``.
 """
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 import structlog
 
+from q_guardian.config.settings import get_settings
+from q_guardian.exceptions.base import DatabaseError
+
 if TYPE_CHECKING:
     from motor.motor_asyncio import AsyncIOMotorCollection
 
 logger = structlog.get_logger("security.token_blocklist")
+
+
+def _store_timeout_seconds() -> float:
+    """Upper bound for a single revocation read or write."""
+    return get_settings().database.timeout_ms / 1000
 
 
 @runtime_checkable
@@ -66,8 +75,6 @@ class MongoTokenBlocklistRepository:
         """
         self._explicit_collection = collection
         if collection is None:
-            from q_guardian.config.settings import get_settings
-
             self._collection_name = (
                 collection_name
                 if collection_name is not None
@@ -102,8 +109,6 @@ class MongoTokenBlocklistRepository:
         """
         from pymongo.errors import PyMongoError
 
-        from q_guardian.exceptions.base import DatabaseError
-
         try:
             await self.collection.update_one(
                 {"_id": jti},
@@ -124,8 +129,6 @@ class MongoTokenBlocklistRepository:
             DatabaseError: If the query fails.
         """
         from pymongo.errors import PyMongoError
-
-        from q_guardian.exceptions.base import DatabaseError
 
         try:
             document = await self.collection.find_one({"_id": jti})
@@ -164,12 +167,10 @@ class InMemoryTokenBlocklistRepository:
 
 
 class TokenBlocklistService:
-    """Token revocation facade with fail-open semantics.
+    """Token revocation facade: bounded in time and fail-closed.
 
-    All lookups are best-effort: if the backing store cannot be reached the
-    identifier is treated as not revoked (a warning is logged) so the
-    application keeps serving while the database is unavailable. Tokens
-    remain bounded by their natural ``exp`` claims regardless.
+    A lookup that cannot be answered raises, and a revocation that cannot be
+    persisted is reported as such. Neither is ever treated as success.
     """
 
     def __init__(self, repository: TokenBlocklistRepository | None = None) -> None:
@@ -202,29 +203,42 @@ class TokenBlocklistService:
             kind: Human-readable token kind (access/refresh) for debugging.
 
         Returns:
-            True when the revocation was persisted, False when the store
-            was unreachable (revocation not durable).
+            True when the revocation was persisted, False when the write
+            failed or timed out (revocation not durable).
         """
         if not jti:
             return False
         if expires_at <= datetime.now(UTC):
             return True
         try:
-            await self.repository.add(jti, kind, expires_at)
+            await asyncio.wait_for(
+                self.repository.add(jti, kind, expires_at), _store_timeout_seconds()
+            )
             return True
         except Exception as exc:
-            logger.warning("blocklist_unavailable", error=str(exc))
+            logger.warning("blocklist_unavailable", error=str(exc), error_type=type(exc).__name__)
             return False
 
     async def is_token_blocked(self, jti: str) -> bool:
-        """Return True when a token identifier is revoked (fail-open)."""
+        """Return True when a token identifier is revoked.
+
+        Raises:
+            DatabaseError: If revocation status cannot be determined.
+        """
         if not jti:
             return False
         try:
-            return await self.repository.is_blocked(jti)
+            return await asyncio.wait_for(
+                self.repository.is_blocked(jti), _store_timeout_seconds()
+            )
         except Exception as exc:
-            logger.warning("blocklist_check_unavailable", error=str(exc))
-            return False
+            logger.error(
+                "blocklist_check_unavailable", error=str(exc), error_type=type(exc).__name__
+            )
+            raise DatabaseError(
+                message="Unable to verify token revocation status",
+                details={"reason": "revocation_check_unavailable"},
+            ) from exc
 
 
 def default_token_blocklist_service() -> TokenBlocklistService:

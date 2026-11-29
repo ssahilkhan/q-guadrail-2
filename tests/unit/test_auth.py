@@ -25,6 +25,10 @@ from q_guardian.security.auth import (
     hash_password,
     reset_auth_singletons,
 )
+from q_guardian.security.token_blocklist import (
+    InMemoryTokenBlocklistRepository,
+    TokenBlocklistService,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -171,7 +175,10 @@ class TestAuthenticationService:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         self._provision_user(monkeypatch, "svc", "pw", ["service"])
-        service = AuthenticationService()
+        # Refresh must consult the revocation store, which is MongoDB by default.
+        service = AuthenticationService(
+            token_blocklist=TokenBlocklistService(InMemoryTokenBlocklistRepository())
+        )
         first = await service.authenticate("svc", "pw")
         assert first is not None
 

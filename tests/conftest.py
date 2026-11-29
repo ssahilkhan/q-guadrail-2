@@ -92,6 +92,25 @@ async def client(app: Any) -> AsyncGenerator[AsyncClient, None]:
         db_client_module._client_instance = None
 
 
+@pytest.fixture
+def in_memory_token_blocklist(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Back token revocation with the in-memory test double.
+
+    Revocation checks fail closed, so JWT requests need a store that answers.
+    Opt in per module; deliberately not autouse, so tests that exercise
+    real MongoDB revocation keep the production repository.
+    """
+    from q_guardian.security import auth
+    from q_guardian.security.token_blocklist import (
+        InMemoryTokenBlocklistRepository,
+        TokenBlocklistService,
+    )
+
+    monkeypatch.setattr(
+        auth, "_token_blocklist_instance", TokenBlocklistService(InMemoryTokenBlocklistRepository())
+    )
+
+
 @pytest_asyncio.fixture(scope="function")
 async def auth_headers() -> dict[str, str]:
     """Bearer headers carrying a valid JWT access token."""

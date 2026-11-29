@@ -25,6 +25,9 @@ from q_guardian.api.metrics import reset_metrics
 if TYPE_CHECKING:
     from httpx import AsyncClient
 
+# JWT requests need a revocation store that answers (checks fail closed).
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+
 EXPECTED_OBSERVABILITY_PATH = "/api/v1/console/observability"
 
 

@@ -26,6 +26,9 @@ if TYPE_CHECKING:
 
     from httpx import AsyncClient
 
+# JWT requests need a revocation store that answers (checks fail closed).
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+
 _ARTIFACTS_ENV = "QGUARDIAN_ARTIFACTS_DIR"
 _SECRET_SENTINEL = "hf_TEST_SECRET_LEAK_CHECK_12345"
 

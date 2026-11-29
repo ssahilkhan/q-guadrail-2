@@ -26,6 +26,7 @@ from q_guardian.security.auth import (
     get_api_key_service,
     get_jwt_service,
     get_token_blocklist,
+    verify_unrevoked_token,
 )
 
 logger = structlog.get_logger("security.http_auth")
@@ -61,12 +62,16 @@ async def authenticate_bearer(token: str) -> Principal:
         The authenticated principal.
 
     Raises:
-        AuthenticationError: If the token is invalid, expired, or not an
-            access token.
+        AuthenticationError: If the token is invalid, expired, revoked, or
+            not an access token.
+        DatabaseError: If revocation status cannot be verified.
     """
     try:
-        payload = await get_jwt_service().verify_token(
-            token, expected_type=JWTService.ACCESS_TOKEN_TYPE
+        payload = await verify_unrevoked_token(
+            token,
+            JWTService.ACCESS_TOKEN_TYPE,
+            get_jwt_service(),
+            get_token_blocklist(),
         )
     except AuthenticationError as exc:
         reason = str(exc.details.get("reason", "token_invalid"))
@@ -120,11 +125,7 @@ async def get_current_principal(request: Request) -> Principal:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() != BEARER_SCHEME or not token.strip():
             raise _unauthorized("malformed_authorization_header")
-        principal = await authenticate_bearer(token.strip())
-        if principal.jti and await get_token_blocklist().is_token_blocked(principal.jti):
-            logger.info("access_token_revoked", subject=principal.subject)
-            raise _unauthorized("token_revoked")
-        return principal
+        return await authenticate_bearer(token.strip())
 
     api_key = request.headers.get(get_settings().security.api_key_header)
     if api_key:

@@ -9,6 +9,9 @@ import pytest
 if TYPE_CHECKING:
     from httpx import AsyncClient
 
+# JWT requests need a revocation store that answers (checks fail closed).
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+
 
 @pytest.mark.asyncio
 class TestRootEndpoint:

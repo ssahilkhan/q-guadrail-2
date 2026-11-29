@@ -15,6 +15,9 @@ import pytest
 from q_guardian.config.settings import get_settings
 from q_guardian.core.constants import APP_VERSION
 
+# JWT requests need a revocation store that answers (checks fail closed).
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
