@@ -33,7 +33,7 @@ class QuantumBackendConfig(BaseModel):
     timeout_seconds: float = Field(default=30.0, ge=0, description="Execution timeout in seconds")
     max_parallel_jobs: int = Field(default=4, ge=1, description="Max parallel circuit executions")
     provider_options: dict[str, Any] = Field(
-        default_factory=dict, description="Provider-specific options"
+        default_factory=dict, description="Provider-specific options", repr=False
     )
 
 

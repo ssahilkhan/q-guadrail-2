@@ -1,6 +1,11 @@
-"""HTTP authentication for Q-Guardian API.
+"""HTTP authentication and route authorization for Q-Guardian API.
 
-FastAPI dependency that authenticates requests using either:
+Authorization: routes declare ``require_permission("resource:action")``.
+``AUTHZ_MODE=report`` (default) only logs would-be denials and enforces
+nothing; ``enforce`` returns 403. ``validate_route_permissions`` stops
+startup if an API route declares no permission.
+
+Authentication is a FastAPI dependency that accepts either:
 - ``Authorization: Bearer <JWT>`` (access tokens issued by JWTService), or
 - the configured API key header (default ``X-API-Key``) validated by
   APIKeyService.
@@ -12,26 +17,61 @@ converted to a structured 401 response by the global exception handlers.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import structlog
+from fastapi import Depends
+from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
 
 # Runtime import is required: FastAPI resolves dependency annotations
 # through typing.get_type_hints, which cannot see TYPE_CHECKING-only names.
 from starlette.requests import Request  # noqa: TC002
 
 from q_guardian.config.settings import get_settings
-from q_guardian.exceptions.base import AuthenticationError
+from q_guardian.core.constants import API_V1_PREFIX
+from q_guardian.exceptions.base import AuthenticationError, AuthorizationError
 from q_guardian.security.auth import (
+    AuthorizationService,
     JWTService,
     get_api_key_service,
+    get_authorization_service,
     get_jwt_service,
     get_token_blocklist,
     verify_unrevoked_token,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
+    from fastapi import FastAPI
+    from fastapi.dependencies.models import Dependant
+
 logger = structlog.get_logger("security.http_auth")
 
 BEARER_SCHEME = "bearer"
+
+#: Every permission a route may require. ``apikey:manage`` has no routes yet
+#: and is held by ``admin`` alone, through the wildcard.
+PERMISSIONS = frozenset(
+    permission
+    for permissions in AuthorizationService.DEFAULT_ROLE_PERMISSIONS.values()
+    for permission in permissions
+    if permission != "*"
+) | {"apikey:manage"}
+
+_PUBLIC_ROUTES = frozenset(
+    {
+        ("GET", "/"),
+        ("GET", "/metrics"),
+        ("GET", f"{API_V1_PREFIX}/health"),
+        ("GET", f"{API_V1_PREFIX}/health/"),
+        ("POST", f"{API_V1_PREFIX}/auth/login"),
+        ("POST", f"{API_V1_PREFIX}/auth/refresh"),
+        ("POST", f"{API_V1_PREFIX}/auth/register"),
+    }
+)
+#: Any authenticated caller: they authenticate but need no permission.
+_AUTHENTICATED_ONLY_ROUTES = frozenset({("POST", f"{API_V1_PREFIX}/auth/logout")})
 
 
 @dataclass(frozen=True)
@@ -133,3 +173,79 @@ async def get_current_principal(request: Request) -> Principal:
 
     logger.info("authentication_missing")
     raise _unauthorized("missing_credentials")
+
+
+def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
+    """Build the dependency that declares and checks a route's permission.
+
+    Args:
+        permission: A ``resource:action`` string from ``PERMISSIONS``.
+
+    Returns:
+        The dependency. In ``report`` mode it logs a would-be denial and lets
+        the request through; in ``enforce`` mode it raises.
+
+    Raises:
+        ValueError: If the permission is unknown (caught at import time).
+    """
+    if permission not in PERMISSIONS:
+        msg = f"unknown permission: {permission!r}"
+        raise ValueError(msg)
+
+    async def check_route_permission(
+        request: Request, principal: Principal = Depends(get_current_principal)
+    ) -> None:
+        if get_authorization_service().is_allowed(principal.roles, permission):
+            return
+        mode = get_settings().security.authz_mode
+        # An included router's route.path lacks the prefixes; FastAPI keeps
+        # the full template on its effective route context.
+        effective = request.scope.get("fastapi", {}).get("effective_route_context")
+        logger.warning(
+            "authz_decision",
+            principal_id=f"{principal.auth_type}:{principal.subject}",
+            permission=permission,
+            route=getattr(effective or request.scope.get("route"), "path", ""),
+            outcome="would_deny" if mode == "report" else "denied",
+            reason="missing_permission",
+            mode=mode,
+        )
+        if mode != "report":
+            raise AuthorizationError(details={"permission": permission})
+
+    check_route_permission.permission = permission  # type: ignore[attr-defined]
+    return check_route_permission
+
+
+def _declares_permission(dependant: Dependant) -> bool:
+    return any(
+        hasattr(dependency.call, "permission") or _declares_permission(dependency)
+        for dependency in dependant.dependencies
+    )
+
+
+def validate_route_permissions(app: FastAPI) -> None:
+    """Fail startup if an API route or websocket has no declared permission.
+
+    Args:
+        app: The application with all its routes registered.
+
+    Raises:
+        RuntimeError: Naming every undeclared ``METHOD path``.
+    """
+    undeclared: list[str] = []
+    # ponytail: only FastAPI routes are inventoried. Plain Starlette routes
+    # (the docs pages) and mounts (/ui, any sub-app) are not; extend this
+    # before mounting anything that serves data.
+    for context in iter_route_contexts(app.routes):
+        if not isinstance(context.original_route, APIRoute | APIWebSocketRoute):
+            continue
+        for method in sorted(context.methods or {"WEBSOCKET"}):
+            key = (method, context.path)
+            if key in _PUBLIC_ROUTES or key in _AUTHENTICATED_ONLY_ROUTES:
+                continue
+            if not _declares_permission(context.dependant):
+                undeclared.append(f"{method} {context.path}")
+    if undeclared:
+        msg = "Routes without a declared permission: " + ", ".join(undeclared)
+        raise RuntimeError(msg)

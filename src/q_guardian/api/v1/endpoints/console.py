@@ -9,11 +9,12 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 
 from q_guardian.api.metrics import observability as observability_metrics
 from q_guardian.api.services.analysis import get_analysis_service
 from q_guardian.schemas.base import ResponseSchema
+from q_guardian.security.http_auth import require_permission
 
 logger = structlog.get_logger("api.console")
 
@@ -22,7 +23,11 @@ router = APIRouter()
 service = get_analysis_service()
 
 
-@router.get("/rules", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "/rules",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def list_rules(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """List the active detection rules.
 
@@ -40,7 +45,11 @@ async def list_rules(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     )
 
 
-@router.get("/models", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/models",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def models_status(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return ML model and quantum backend status.
 
@@ -58,7 +67,11 @@ async def models_status(request: Request) -> ResponseSchema[dict[str, Any]]:
     )
 
 
-@router.get("/components", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "/components",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def components(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """Return the pipeline stage inventory.
 
@@ -76,7 +89,11 @@ async def components(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     )
 
 
-@router.get("/configuration", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/configuration",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def configuration(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return a sanitized view of the application configuration.
 
@@ -97,7 +114,11 @@ async def configuration(request: Request) -> ResponseSchema[dict[str, Any]]:
     )
 
 
-@router.get("/summary", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/summary",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def summary(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return overview aggregates for the console landing page.
 
@@ -115,7 +136,11 @@ async def summary(request: Request) -> ResponseSchema[dict[str, Any]]:
     )
 
 
-@router.get("/observability", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/observability",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def observability(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return live operational metrics from the in-process registry.
 
@@ -137,7 +162,11 @@ async def observability(request: Request) -> ResponseSchema[dict[str, Any]]:
     )
 
 
-@router.get("/research", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/research",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("console:read"))],
+)
 async def research(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return a read-only snapshot of research artifacts on disk.
 

@@ -9,13 +9,12 @@ A thin read/write layer over the existing dataset subsystems:
 
 Preparation is scheduled on the shared job runner because downloads can take
 minutes. Hugging Face auth is intentionally server-side only: the worker uses
-the ``HF_TOKEN`` environment variable and clients never supply a token.
+the ``HF_TOKEN`` secret and clients never supply a token.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -46,7 +45,7 @@ def _registry() -> DatasetRegistry:
 
 
 def _resolver() -> DatasetAuthResolver:
-    return create_auth_resolver(os.environ.get("HF_TOKEN"))
+    return create_auth_resolver()
 
 
 def _default_groups(dataset_id: str) -> list[str]:
@@ -220,7 +219,7 @@ def _prepare_dataset(context: JobContext, dataset_id: str) -> dict[str, Any]:
     output_dir = context.output_dir or config.output_dir
 
     pipeline = DatasetPreparationPipeline(
-        downloader=DatasetDownloader(token=os.environ.get("HF_TOKEN")),
+        downloader=DatasetDownloader(),
         progress=lambda message: context.progress(message),
     )
     prepared = pipeline.prepare(config, output_dir, include_only={dataset_id})

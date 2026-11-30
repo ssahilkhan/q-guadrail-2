@@ -291,7 +291,7 @@ class TestFailureHandling:
             "mongodb://127.0.0.1:27099",
             serverSelectionTimeoutMS=250,
         )
-        return MongoAnalysisHistoryRepository(client["db"]["coll"]), client
+        return MongoAnalysisHistoryRepository(client["q_guardian_test"]["coll"]), client
 
     async def test_add_failure_raises_database_error(self, unreachable_repo) -> None:
         repo, client = unreachable_repo

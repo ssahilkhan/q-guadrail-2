@@ -96,7 +96,10 @@ class QiskitAerBackend(QuantumBackend):
                 self._backend,
                 optimization_level=self._config.optimization_level,
             )
-            job = self._backend.run(transpiled, shots=shots)
+            run_options: dict[str, Any] = {"shots": shots}
+            if self._config.seed is not None:
+                run_options["seed_simulator"] = self._config.seed
+            job = self._backend.run(transpiled, **run_options)
             result = job.result()
             counts = result.get_counts(transpiled)
 
@@ -181,8 +184,9 @@ class QiskitRuntimeBackend(QuantumBackend):
             logger.info("qiskit_runtime_initialized", backend=backend_name)
         except ImportError:
             logger.warning("qiskit_ibm_runtime_not_available")
-        except Exception:
-            logger.error("qiskit_runtime_init_error", exc_info=True)
+        except Exception as e:
+            # Type only: provider errors and tracebacks can echo the token.
+            logger.error("qiskit_runtime_init_error", error_type=type(e).__name__)
 
     @property
     def name(self) -> str:

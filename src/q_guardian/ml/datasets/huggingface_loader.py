@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 from q_guardian.ml.data import DatasetEntry
+from q_guardian.ml.datasets.auth import read_hf_token
 from q_guardian.ml.datasets.base import DatasetLoader
 from q_guardian.security.enums import PromptCategory, PromptSeverity
 
@@ -18,7 +18,7 @@ class HuggingFaceLoader(DatasetLoader):
 
     Supports authentication via:
     - Explicit token parameter
-    - HF_TOKEN environment variable
+    - The ``HF_TOKEN`` secret, resolved by the secret manager
     - Hugging Face CLI cached credentials (huggingface_hub library)
 
     Example usage::
@@ -40,12 +40,12 @@ class HuggingFaceLoader(DatasetLoader):
         """Initialize the loader.
 
         Args:
-            token: Optional Hugging Face token. If not provided, checks
-                HF_TOKEN environment variable, then falls back to
-                huggingface_hub cached credentials.
+            token: Optional Hugging Face token. If not provided, uses the
+                ``HF_TOKEN`` secret, then falls back to huggingface_hub
+                cached credentials.
         """
         self._available = False
-        self._token = token or os.environ.get("HF_TOKEN")
+        self._token = token or read_hf_token()
         try:
             import datasets  # noqa: F401
 

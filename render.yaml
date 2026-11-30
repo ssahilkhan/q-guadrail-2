@@ -39,6 +39,12 @@ services:
         value: "5"
       - key: MONGODB_TIMEOUT_MS
         value: "5000"
+      # Required in production: startup fails if the provider is not named.
+      - key: SECRETS_PROVIDER
+        value: env
+      # "report" only logs would-be denials; it enforces no permissions.
+      - key: AUTHZ_MODE
+        value: report
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM

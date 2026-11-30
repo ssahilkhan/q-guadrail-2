@@ -19,6 +19,10 @@ class CircuitExecutionError(BackendError):
     """Raised when circuit execution fails."""
 
 
+class InvalidCircuitError(CircuitExecutionError):
+    """Raised when a circuit is malformed or unsupported. Nothing is executed."""
+
+
 class TranspilationError(BackendError):
     """Raised when circuit transpilation fails."""
 

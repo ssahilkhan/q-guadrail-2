@@ -9,11 +9,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from q_guardian.api.services import analytics_service
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.schemas.product import CrossAnalyticsRequest
+from q_guardian.security.http_auth import require_permission
 
 if TYPE_CHECKING:
     from q_guardian.schemas.product import CrossAnalyticsRequest
@@ -23,7 +24,11 @@ logger = structlog.get_logger("api.analytics")
 router = APIRouter()
 
 
-@router.get("/summary", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/summary",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("analytics:read"))],
+)
 async def analytics_summary(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return the aggregated dashboard summary over persisted artifacts."""
     summary = analytics_service.summary()
@@ -34,7 +39,11 @@ async def analytics_summary(request: Request) -> ResponseSchema[dict[str, Any]]:
     )
 
 
-@router.post("/cross", response_model=ResponseSchema[dict[str, Any]])
+@router.post(
+    "/cross",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("analytics:read"))],
+)
 async def cross_analytics(
     request: Request, payload: CrossAnalyticsRequest
 ) -> ResponseSchema[dict[str, Any]]:

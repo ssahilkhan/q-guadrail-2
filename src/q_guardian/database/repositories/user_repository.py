@@ -25,7 +25,7 @@ logger = structlog.get_logger("database.repositories.user_repository")
 #: Fields written internally for bookkeeping but never returned to callers.
 _INTERNAL_FIELDS = ("_id",)
 
-ALLOWED_ROLES = frozenset({"admin", "analyst", "service"})
+ALLOWED_ROLES = frozenset({"admin", "operator", "analyst", "service"})
 
 
 @runtime_checkable

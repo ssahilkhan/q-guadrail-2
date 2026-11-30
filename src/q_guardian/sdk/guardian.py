@@ -7,6 +7,7 @@ to manage plugins, events, hooks, and adapters.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
 import structlog
@@ -35,6 +36,59 @@ if TYPE_CHECKING:
     from q_guardian.runtime.models import Agent, AgentSession
 
 logger = structlog.get_logger("sdk.guardian")
+
+
+@dataclass
+class PluginError:
+    """Error information from a failed plugin execution."""
+
+    plugin_name: str
+    interface: str
+    error_type: str
+    message: str
+    timestamp: str = field(default_factory=lambda: __import__("datetime").datetime.now().isoformat())
+
+
+@dataclass
+class PluginResult:
+    """Result from a plugin execution, including potential error information.
+
+    Supports dict-like access for backward compatibility.
+    """
+
+    plugin_name: str
+    interface: str
+    success: bool
+    data: Any = None
+    error: PluginError | None = None
+
+    @property
+    def is_error(self) -> bool:
+        return not self.success or self.error is not None
+
+    def __getitem__(self, key: str) -> Any:
+        """Support dict-like access for backward compatibility."""
+        if self.error is not None:
+            raise KeyError(key)
+        if self.data is None:
+            raise KeyError(key)
+        return self.data[key]
+
+    def get(self, key: str, default: Any = None) -> Any:
+        """Support dict-like get for backward compatibility."""
+        if self.error is not None:
+            return default
+        if self.data is None:
+            return default
+        return self.data.get(key, default)
+
+    def __contains__(self, key: str) -> bool:
+        """Support 'in' operator for backward compatibility."""
+        if self.error is not None:
+            return False
+        if self.data is None:
+            return False
+        return key in self.data
 
 
 class Guardian:
@@ -404,7 +458,7 @@ class Guardian:
     # Convenience Methods (Plugin Dispatch)
     # ------------------------------------------------------------------
 
-    async def scan_prompt(self, prompt: str, **kwargs: Any) -> dict[str, Any]:
+    async def scan_prompt(self, prompt: str, **kwargs: Any) -> dict[str, PluginResult]:
         """Scan a prompt through registered prompt scanners.
 
         Executes the 'before_prompt' hook, dispatches to plugins
@@ -416,7 +470,7 @@ class Guardian:
             **kwargs: Additional context for scanning.
 
         Returns:
-            Aggregated scan results from all scanners.
+            Aggregated scan results from all scanners, including any errors.
         """
         from q_guardian.events.standard import AfterPrompt, BeforePrompt
 
@@ -430,17 +484,33 @@ class Guardian:
         )
 
         scanners = self._plugin_registry.get_plugins_by_interface("prompt_scanner")
-        results: dict[str, Any] = {}
+        results: dict[str, PluginResult] = {}
         for scanner in scanners:
             if hasattr(scanner, "scan_prompt"):
                 try:
                     result = await scanner.scan_prompt(prompt, **kwargs)
-                    results[scanner.name] = result
-                except Exception:
+                    results[scanner.name] = PluginResult(
+                        plugin_name=scanner.name,
+                        interface="prompt_scanner",
+                        success=True,
+                        data=result,
+                    )
+                except Exception as exc:
                     logger.error(
                         "scanner_error",
                         plugin=scanner.name,
                         exc_info=True,
+                    )
+                    results[scanner.name] = PluginResult(
+                        plugin_name=scanner.name,
+                        interface="prompt_scanner",
+                        success=False,
+                        error=PluginError(
+                            plugin_name=scanner.name,
+                            interface="prompt_scanner",
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        ),
                     )
 
         context = await self._hook_manager.execute_hook(
@@ -454,77 +524,125 @@ class Guardian:
             )
         )
 
-        return cast("dict[str, Any]", context.get("results", results))
+        return cast("dict[str, PluginResult]", context.get("results", results))
 
-    async def monitor(self, event_data: dict[str, Any]) -> dict[str, Any]:
+    async def monitor(self, event_data: dict[str, Any]) -> dict[str, PluginResult]:
         """Monitor runtime activity through registered monitors.
 
         Args:
             event_data: Runtime event data to monitor.
 
         Returns:
-            Aggregated monitoring results.
+            Aggregated monitoring results, including any errors.
         """
         monitors = self._plugin_registry.get_plugins_by_interface("runtime_monitor")
-        results: dict[str, Any] = {}
+        results: dict[str, PluginResult] = {}
         for monitor in monitors:
             if hasattr(monitor, "monitor"):
                 try:
                     result = await monitor.monitor(event_data)
-                    results[monitor.name] = result
-                except Exception:
+                    results[monitor.name] = PluginResult(
+                        plugin_name=monitor.name,
+                        interface="runtime_monitor",
+                        success=True,
+                        data=result,
+                    )
+                except Exception as exc:
                     logger.error(
                         "monitor_error",
                         plugin=monitor.name,
                         exc_info=True,
                     )
+                    results[monitor.name] = PluginResult(
+                        plugin_name=monitor.name,
+                        interface="runtime_monitor",
+                        success=False,
+                        error=PluginError(
+                            plugin_name=monitor.name,
+                            interface="runtime_monitor",
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        ),
+                    )
         return results
 
-    async def calculate_risk(self, data: dict[str, Any]) -> dict[str, Any]:
+    async def calculate_risk(self, data: dict[str, Any]) -> dict[str, PluginResult]:
         """Calculate risk through registered risk engines.
 
         Args:
             data: Data to assess for risk.
 
         Returns:
-            Aggregated risk assessment results.
+            Aggregated risk assessment results, including any errors.
         """
         engines = self._plugin_registry.get_plugins_by_interface("risk_engine")
-        results: dict[str, Any] = {}
+        results: dict[str, PluginResult] = {}
         for engine in engines:
             if hasattr(engine, "calculate_risk"):
                 try:
                     result = await engine.calculate_risk(data)
-                    results[engine.name] = result
-                except Exception:
+                    results[engine.name] = PluginResult(
+                        plugin_name=engine.name,
+                        interface="risk_engine",
+                        success=True,
+                        data=result,
+                    )
+                except Exception as exc:
                     logger.error(
                         "risk_calculation_error",
                         plugin=engine.name,
                         exc_info=True,
                     )
+                    results[engine.name] = PluginResult(
+                        plugin_name=engine.name,
+                        interface="risk_engine",
+                        success=False,
+                        error=PluginError(
+                            plugin_name=engine.name,
+                            interface="risk_engine",
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        ),
+                    )
         return results
 
-    async def enforce_policy(self, data: dict[str, Any]) -> dict[str, Any]:
+    async def enforce_policy(self, data: dict[str, Any]) -> dict[str, PluginResult]:
         """Enforce policies through registered policy engines.
 
         Args:
             data: Data to check against policies.
 
         Returns:
-            Aggregated policy enforcement results.
+            Aggregated policy enforcement results, including any errors.
         """
         engines = self._plugin_registry.get_plugins_by_interface("policy_engine")
-        results: dict[str, Any] = {}
+        results: dict[str, PluginResult] = {}
         for engine in engines:
             if hasattr(engine, "enforce_policy"):
                 try:
                     result = await engine.enforce_policy(data)
-                    results[engine.name] = result
-                except Exception:
+                    results[engine.name] = PluginResult(
+                        plugin_name=engine.name,
+                        interface="policy_engine",
+                        success=True,
+                        data=result,
+                    )
+                except Exception as exc:
                     logger.error(
                         "policy_enforcement_error",
                         plugin=engine.name,
                         exc_info=True,
+                    )
+                    results[engine.name] = PluginResult(
+                        plugin_name=engine.name,
+                        interface="policy_engine",
+                        success=False,
+                        error=PluginError(
+                            plugin_name=engine.name,
+                            interface="policy_engine",
+                            error_type=type(exc).__name__,
+                            message=str(exc),
+                        ),
                     )
         return results
 

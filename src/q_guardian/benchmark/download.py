@@ -61,7 +61,7 @@ class DatasetDownloader:
             ``$QGUARDIAN_BENCHMARK_CACHE`` or ``~/.qguardian/benchmark``.
         timeout: HTTP timeout in seconds.
         token: Hugging Face access token for gated datasets (also read from
-            the ``HF_TOKEN`` environment variable).
+            the ``HF_TOKEN`` secret).
         transport: Optional ``httpx`` transport (test seam).
         auth_config: Optional AuthConfig for centralized auth management.
     """

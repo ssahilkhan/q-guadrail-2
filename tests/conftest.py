@@ -9,11 +9,19 @@ import asyncio
 import contextlib
 import os
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+
+_DB_GUARD_DIR = str(Path(__file__).resolve().parent / "db_guard")
+sys.path.insert(0, _DB_GUARD_DIR)
+
+import qg_test_db_guard  # noqa: E402
+
+from q_guardian.config.settings import get_settings  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
@@ -21,19 +29,44 @@ if TYPE_CHECKING:
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+# A shell pointed at a real database is a mistake to report, not to override.
+_configured_database = os.environ.get("MONGODB_DATABASE")
+if _configured_database and not qg_test_db_guard.is_isolated(_configured_database):
+    pytest.exit(qg_test_db_guard.refusal(_configured_database), returncode=4)
+
+_TEST_ENVIRONMENT = {
+    "ENVIRONMENT": "testing",
+    "DEBUG": "true",
+    "MONGODB_URL": "mongodb://localhost:27017",
+    "MONGODB_DATABASE": "q_guardian_test",
+}
+
+
+def _apply_test_environment() -> None:
+    os.environ.update(_TEST_ENVIRONMENT)
+    get_settings.cache_clear()
+
+
+# At import, not in a fixture: session fixtures such as `app`, and module-level
+# probes in test files, run before any function-scoped fixture.
+qg_test_db_guard.install()
+os.environ["PYTHONPATH"] = os.pathsep.join(
+    [_DB_GUARD_DIR]
+    + [
+        entry
+        for entry in os.environ.get("PYTHONPATH", "").split(os.pathsep)
+        if entry and entry != _DB_GUARD_DIR
+    ]
+)
+_apply_test_environment()
+
 
 @pytest.fixture(autouse=True)
 def _set_test_environment() -> None:
-    """Automatically set the testing environment for all tests."""
-    os.environ["ENVIRONMENT"] = "testing"
-    os.environ["DEBUG"] = "true"
-    os.environ["MONGODB_URL"] = "mongodb://localhost:27017"
-    os.environ["MONGODB_DATABASE"] = "q_guardian_test"
+    """Give every test the test environment and an empty settings cache."""
+    _apply_test_environment()
     yield
-    os.environ.pop("ENVIRONMENT", None)
-    os.environ.pop("DEBUG", None)
-    os.environ.pop("MONGODB_URL", None)
-    os.environ.pop("MONGODB_DATABASE", None)
+    _apply_test_environment()
 
 
 @pytest.fixture(scope="session")

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -18,6 +19,10 @@ logger = structlog.get_logger("database.health")
 _CACHE_TTL_SECONDS = 5.0
 
 _health_cache: dict[str, Any] | None = None
+
+# ponytail: scrubs URL userinfo only (up to the last "@" before a space); a
+# secret quoted outside a URL would still pass.
+_URL_CREDENTIALS = re.compile(r"(://)[^\s]*@")
 
 
 def reset_database_health_cache() -> None:
@@ -62,11 +67,13 @@ async def check_database_health(*, force: bool = False) -> dict[str, Any]:
                 "message": "Ping failed",
             }
     except Exception as e:
-        logger.error("database_health_check_failed", error=str(e))
+        # Driver errors can quote the connection string.
+        error = _URL_CREDENTIALS.sub(r"\1***@", str(e))
+        logger.error("database_health_check_failed", error=error)
         result = {
             "status": "unhealthy",
             "database": "mongodb",
-            "message": str(e),
+            "message": error,
         }
     _health_cache = {"checked_at": now, "result": result}
     return result

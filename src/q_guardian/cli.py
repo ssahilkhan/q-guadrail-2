@@ -9,16 +9,15 @@ existing benchmark runner as subcommands::
     q-guardian model evaluate    --config configs/training.json --output-dir runs/01
     q-guardian benchmark         --config configs/training.json --k 3
 
-Hugging Face authentication uses the ``HF_TOKEN`` environment variable by
-default; ``--hf-token`` overrides it. Tokens are never printed and never
-persisted into config artifacts.
+Hugging Face authentication uses the ``HF_TOKEN`` secret (resolved by the
+secret manager); ``--hf-token`` or a config ``hf_token`` applies when it is not
+provisioned. Tokens are never printed and never persisted into config artifacts.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -26,6 +25,8 @@ from typing import Any, cast
 
 from q_guardian.benchmark.registry import DatasetRegistry
 from q_guardian.benchmark.run import BenchmarkRunner
+from q_guardian.ml.datasets.auth import read_hf_token
+from q_guardian.secret_management.wiring import close_secret_manager
 from q_guardian.training.config import TrainingPipelineConfig
 from q_guardian.training.evaluate import EvaluationPipeline
 from q_guardian.training.normalize import DatasetRecordPreprocessor
@@ -63,10 +64,10 @@ def _load_config(args: argparse.Namespace) -> TrainingPipelineConfig:
 
 
 def _resolve_token(config: TrainingPipelineConfig) -> str | None:
-    """Return the HF token, preferring env var, then config, never printing."""
-    env_token = os.environ.get("HF_TOKEN")
-    if env_token:
-        return env_token
+    """Return the HF token, preferring the secret, then config, never printing."""
+    provisioned = read_hf_token()
+    if provisioned:
+        return provisioned
     if config.hf_token is not None:
         return config.hf_token.get_secret_value()
     return None
@@ -582,7 +583,10 @@ def main(argv: list[str] | None = None) -> int:
     """Run the CLI. Return value is used as the process exit code."""
     parser = _build_parser()
     args = parser.parse_args(argv)
-    return cast("int", args.func(args))
+    try:
+        return cast("int", args.func(args))
+    finally:
+        close_secret_manager()
 
 
 if __name__ == "__main__":

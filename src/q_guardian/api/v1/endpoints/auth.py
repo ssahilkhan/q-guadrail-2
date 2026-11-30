@@ -163,9 +163,9 @@ async def refresh(request: Request, body: RefreshRequestSchema) -> ResponseSchem
 async def register(
     request: Request, body: RegisterRequestSchema
 ) -> ResponseSchema[dict[str, Any]] | JSONResponse:
-    """Create a new operator account and persist it durably.
+    """Create a new user account and persist it durably.
 
-    Registration is public so a first-time operator can create an
+    Registration is public so a first-time user can create an
     account, but it is rate-limited like login to slow brute-forcing.
     New accounts always receive the standard ``analyst`` role — self
     registration grants no elevated permissions. The password is hashed

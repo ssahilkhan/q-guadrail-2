@@ -11,10 +11,22 @@ from q_guardian.database.repositories.analysis_history import (
     InMemoryAnalysisHistoryRepository,
     MongoAnalysisHistoryRepository,
 )
+from q_guardian.database.repositories.api_keys import (
+    APIKeyRepository,
+    InMemoryAPIKeyRepository,
+    MongoAPIKeyRepository,
+    build_default_api_key_repository,
+    build_test_api_key_repository,
+)
 
 __all__ = [
     "MAX_HISTORY",
     "AnalysisHistoryRepository",
     "InMemoryAnalysisHistoryRepository",
     "MongoAnalysisHistoryRepository",
+    "APIKeyRepository",
+    "InMemoryAPIKeyRepository",
+    "MongoAPIKeyRepository",
+    "build_default_api_key_repository",
+    "build_test_api_key_repository",
 ]

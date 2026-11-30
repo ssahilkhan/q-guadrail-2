@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends
 from q_guardian.api.v1.endpoints import (
     analysis,
     analytics,
+    api_keys,
     console,
     datasets,
     health,
@@ -86,6 +87,11 @@ api_v1_router.include_router(
     reports.router,
     tags=["Reports"],
     prefix="/reports",
+)
+api_v1_router.include_router(
+    api_keys.router,
+    tags=["API Keys"],
+    prefix="/api-keys",
 )
 
 # =============================================================================

@@ -11,11 +11,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from q_guardian.api.services import reporting_service
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.schemas.product import GenerateReportRequest
+from q_guardian.security.http_auth import require_permission
 
 if TYPE_CHECKING:
     from q_guardian.schemas.product import GenerateReportRequest
@@ -31,7 +32,11 @@ _MEDIA_TYPES = {
 }
 
 
-@router.get("", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("report:read"))],
+)
 async def list_reports(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """List available report artifacts (newest first)."""
     entries = reporting_service.list_reports()
@@ -42,7 +47,11 @@ async def list_reports(request: Request) -> ResponseSchema[list[dict[str, Any]]]
     )
 
 
-@router.post("", response_model=ResponseSchema[dict[str, Any]])
+@router.post(
+    "",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("report:create"))],
+)
 async def generate_report(
     request: Request, payload: GenerateReportRequest
 ) -> ResponseSchema[dict[str, Any]]:
@@ -59,7 +68,10 @@ async def generate_report(
     )
 
 
-@router.get("/{report_id}/download")
+@router.get(
+    "/{report_id}/download",
+    dependencies=[Depends(require_permission("report:read"))],
+)
 async def download_report(
     request: Request,
     report_id: str,

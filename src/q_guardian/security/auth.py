@@ -7,8 +7,10 @@ Implements the authentication infrastructure:
 - API key generation/validation/revocation
 - Sliding-window rate limiting
 
-All secrets and security parameters are sourced from configuration
-(``SecuritySettings`` / environment variables), never hard-coded.
+``SECRET_KEY``, ``AUTH_USERS`` and ``API_KEYS`` are read through the secret
+manager. Other security parameters come from ``SecuritySettings``. No secret
+is hard-coded; outside production the signing key falls back to the
+``SecuritySettings`` placeholder.
 """
 
 from __future__ import annotations
@@ -16,15 +18,15 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import os
 import re
 import secrets
 import time
 import uuid as uuid_module
 from collections import defaultdict, deque
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import jwt
 import structlog
@@ -36,11 +38,21 @@ from q_guardian.database.repositories.user_repository import (
     UserRepository,
     build_default_user_repository,
 )
+from q_guardian.database.repositories.api_keys import (
+    APIKeyRepository,
+    build_default_api_key_repository,
+    build_test_api_key_repository,
+)
 from q_guardian.exceptions.base import AuthenticationError, DatabaseError, SecurityError
+from q_guardian.secret_management.wiring import get_secret_manager
+from q_guardian.security.api_keys import APIKeyRecord
 from q_guardian.security.token_blocklist import (
     TokenBlocklistService,
     default_token_blocklist_service,
 )
+
+if TYPE_CHECKING:
+    from q_guardian.secret_management.manager import SecretManager
 
 logger = structlog.get_logger("security.auth")
 
@@ -101,6 +113,26 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
 
 
+def _read_bootstrap(name: str, secrets: SecretManager | None) -> str:
+    """Return a bootstrap credential secret, or "" when it is not provisioned."""
+    manager = secrets or get_secret_manager()
+    secret = manager.get_optional(name, consumer="auth.bootstrap")
+    return "" if secret is None else secret.value.get_secret_value()
+
+
+def _resolve_signing_secret(secrets: SecretManager | None) -> str:
+    """Return the JWT signing secret; production never uses the settings default."""
+    manager = secrets or get_secret_manager()
+    secret = manager.get_optional("SECRET_KEY", consumer="auth.jwt")
+    if secret is not None:
+        value = secret.value.get_secret_value()
+        ensure_production_secret(value)
+        return value
+    if is_production_environment():
+        manager.get("SECRET_KEY", consumer="auth.jwt")  # raises, audited
+    return get_settings().security.secret_key
+
+
 # =============================================================================
 # JWT Service
 # =============================================================================
@@ -124,17 +156,27 @@ class JWTService:
         algorithm: str | None = None,
         access_expires_minutes: int | None = None,
         refresh_expires_days: int | None = None,
+        secrets: SecretManager | None = None,
     ) -> None:
         """Initialize the service, falling back to application settings.
 
         Args:
-            secret_key: Signing secret. Defaults to ``SECURITY.secret_key``.
+            secret_key: Signing secret. Defaults to ``SECRET_KEY`` from the
+                secret manager.
             algorithm: JWT algorithm. Defaults to ``JWT_ALGORITHM`` setting.
             access_expires_minutes: Access lifetime override in minutes.
             refresh_expires_days: Refresh lifetime override in days.
+            secrets: Source of ``SECRET_KEY``. Defaults to the application
+                manager.
+
+        Raises:
+            SecretNotFoundError: Production has no ``SECRET_KEY``.
+            SecurityError: The production secret is the known placeholder.
         """
+        if secret_key is None:
+            secret_key = _resolve_signing_secret(secrets)
         settings = get_settings().security
-        self._secret_key = secret_key if secret_key is not None else settings.secret_key
+        self._secret_key = secret_key
         self._algorithm = algorithm if algorithm is not None else settings.jwt_algorithm
         self._access_expires_minutes = (
             access_expires_minutes
@@ -333,6 +375,7 @@ class AuthenticationService:
         jwt_service: JWTService | None = None,
         user_repository: UserRepository | None = None,
         token_blocklist: TokenBlocklistService | None = None,
+        secrets: SecretManager | None = None,
     ) -> None:
         """Initialize the authentication service.
 
@@ -343,10 +386,12 @@ class AuthenticationService:
                 Defaults to the MongoDB-backed repository.
             token_blocklist: Optional token revocation service (mainly
                 tests). Defaults to the MongoDB-backed blocklist.
+            secrets: Source of ``AUTH_USERS``. Defaults to the application
+                manager.
         """
         self._jwt_service = jwt_service or get_jwt_service()
         self._users: dict[str, dict[str, Any]] = {}
-        self._load_users_from_env()
+        self._load_users(_read_bootstrap(AUTH_USERS_ENV_VAR, secrets))
         self._user_repository = user_repository
         self._token_blocklist = token_blocklist or get_token_blocklist()
 
@@ -367,9 +412,8 @@ class AuthenticationService:
         """Return the token revocation service."""
         return self._token_blocklist
 
-    def _load_users_from_env(self) -> None:
-        """Load provisioned users from the ``AUTH_USERS`` environment variable."""
-        raw = os.getenv(AUTH_USERS_ENV_VAR, "")
+    def _load_users(self, raw: str) -> None:
+        """Load provisioned users from the ``AUTH_USERS`` JSON value."""
         if not raw:
             logger.info("auth_users_not_configured")
             return
@@ -527,10 +571,10 @@ class AuthenticationService:
 
         Returns:
             New token pair dictionary, or ``None`` if invalid, expired,
-            or revoked by a logout.
+            revoked by a logout, or the user no longer exists.
 
         Raises:
-            DatabaseError: If revocation status cannot be verified; no
+            DatabaseError: If revocation status or user status cannot be verified; no
                 token is issued.
         """
         try:
@@ -543,7 +587,36 @@ class AuthenticationService:
         except AuthenticationError:
             return None
         subject = str(payload["sub"])
-        roles = [str(r) for r in payload.get("roles", [])]
+
+        # Re-verify the user still exists and load current roles.
+        # Check environment-provisioned users first, then the persistent store.
+        user = self._users.get(subject)
+        if user is not None:
+            roles = [str(r) for r in user.get("roles", [])]
+        else:
+            # Re-verify the user still exists in the persistent store and load current roles.
+            try:
+                record = await self.user_repository.get_by_username(subject)
+            except Exception as exc:
+                # Covers DatabaseError and the "MongoDB not connected" RuntimeError.
+                if get_settings().app.is_production:
+                    raise DatabaseError(
+                        message=(
+                            "Authentication store unavailable; "
+                            "check database connectivity and configuration"
+                        ),
+                        details={"module": "user_repository"},
+                    ) from exc
+                logger.warning("registered_authentication_store_unavailable", username=subject)
+                return None
+
+            if record is None:
+                logger.info("refresh_failed_user_not_found", username=subject)
+                return None
+
+            # Load current roles from the database (not from the token)
+            roles = [str(r) for r in record.get("roles", []) if r in ALLOWED_ROLES]
+
         access = await self._jwt_service.create_access_token({"sub": subject, "roles": roles})
         return {
             "username": subject,
@@ -612,7 +685,36 @@ class AuthorizationService:
 
     DEFAULT_ROLE_PERMISSIONS: ClassVar[dict[str, list[str]]] = {
         "admin": ["*"],
-        "analyst": ["analysis:read", "scan:create"],
+        "operator": [
+            "scan:create",
+            "analysis:read",
+            "evaluation:read",
+            "evaluation:create",
+            "dataset:read",
+            "dataset:prepare",
+            "training:read",
+            "training:run",
+            "training:evaluate",
+            "report:read",
+            "report:create",
+            "analytics:read",
+            "console:read",
+            "system:read",
+        ],
+        # Self-registered accounts get this role: nothing that runs evaluation,
+        # training or dataset preparation.
+        "analyst": [
+            "analysis:read",
+            "scan:create",
+            "evaluation:read",
+            "dataset:read",
+            "training:read",
+            "report:read",
+            "report:create",
+            "analytics:read",
+            "console:read",
+            "system:read",
+        ],
         "service": ["scan:create", "analysis:read"],
     }
 
@@ -625,6 +727,43 @@ class AuthorizationService:
         """
         self._role_permissions = role_permissions or dict(self.DEFAULT_ROLE_PERMISSIONS)
         self._user_roles: dict[str, list[str]] = {}
+
+    def is_allowed(
+        self,
+        roles: Collection[str],
+        permission: str,
+        *,
+        scopes: Collection[str] | None = None,
+    ) -> bool:
+        """Decide whether a principal holds a permission.
+
+        Routes call this through ``http_auth.require_permission``; a denial
+        blocks the request only when ``AUTHZ_MODE=enforce``.
+
+        Args:
+            roles: Role names held by the principal. Unknown roles grant nothing.
+            permission: Required ``resource:action`` string.
+            scopes: Optional narrowing. ``None`` means not narrowed; otherwise
+                the permission must also be listed, so scopes never add access
+                and an empty collection denies everything.
+
+        Returns:
+            True if authorized.
+
+        Raises:
+            TypeError: If ``roles`` or ``scopes`` is a bare string, where
+                membership would silently become a substring match.
+        """
+        if isinstance(roles, str) or isinstance(scopes, str):
+            msg = "roles and scopes must be collections of strings, not a string"
+            raise TypeError(msg)
+        if scopes is not None and permission not in scopes:
+            return False
+        for role in roles:
+            permissions = self._role_permissions.get(role, [])
+            if "*" in permissions or permission in permissions:
+                return True
+        return False
 
     def assign_role(self, user_id: str, role: str) -> None:
         """Assign a role to a user.
@@ -719,8 +858,9 @@ class APIKeyService:
     """API key management service.
 
     Raw keys look like ``qg_<64 hex chars>`` and are shown exactly once
-    at creation time. Only salted SHA-256 digests are retained, so a
-    database/store leak never exposes usable keys. Additional bootstrap
+    at creation time. Only unsalted SHA-256 digests are retained; generated
+    keys carry 256 random bits, so a store leak does not expose usable keys.
+    That does not hold for weak, hand-chosen bootstrap keys. Additional bootstrap
     keys may be provided via the ``API_KEYS`` environment variable
     (comma-separated raw keys or ``sha256:<hexdigest>`` entries).
     """
@@ -731,23 +871,39 @@ class APIKeyService:
 
     def __init__(
         self,
-        store: dict[str, APIKeyRecord] | None = None,
+        repository: APIKeyRepository | None = None,
         load_env_keys: bool = True,
+        secrets: SecretManager | None = None,
     ) -> None:
         """Initialize the service.
 
         Args:
-            store: Optional pre-populated hash->record store (mainly tests).
-            load_env_keys: Whether to bootstrap keys from ``API_KEYS`` env var.
+            repository: Optional pre-configured repository (mainly tests).
+                Defaults to an in-memory repository for backward compatibility.
+            load_env_keys: Whether to bootstrap keys from the ``API_KEYS``
+                secret.
+            secrets: Source of ``API_KEYS``. Defaults to the application
+                manager.
         """
-        self._store: dict[str, APIKeyRecord] = store if store is not None else {}
-        self._raw_hashes: set[str] = set(self._store.keys())
+        self._repository = repository or build_test_api_key_repository()
         if load_env_keys:
-            self._load_keys_from_env()
+            self._load_keys(_read_bootstrap(API_KEYS_ENV_VAR, secrets))
 
-    def _load_keys_from_env(self) -> None:
-        """Bootstrap API keys from the ``API_KEYS`` environment variable."""
-        raw_value = os.getenv(API_KEYS_ENV_VAR, "")
+    @classmethod
+    def create_production(cls, load_env_keys: bool = True, secrets: SecretManager | None = None) -> "APIKeyService":
+        """Create an APIKeyService with a production MongoDB-backed repository.
+
+        Args:
+            load_env_keys: Whether to bootstrap keys from the ``API_KEYS`` secret.
+            secrets: Source of ``API_KEYS``. Defaults to the application manager.
+
+        Returns:
+            An APIKeyService instance with a MongoDB-backed repository.
+        """
+        return cls(repository=build_default_api_key_repository(), load_env_keys=load_env_keys, secrets=secrets)
+
+    def _load_keys(self, raw_value: str) -> None:
+        """Bootstrap API keys from the comma-separated ``API_KEYS`` value."""
         if not raw_value:
             logger.info("api_keys_env_not_configured")
             return
@@ -771,8 +927,7 @@ class APIKeyService:
                 owner=f"env-principal-{index}",
                 roles=["service"],
             )
-            self._store[key_hash] = record
-            self._raw_hashes.add(key_hash)
+            self._repository.add(record)
         logger.info("api_keys_loaded_from_env", count=len(raw_value.split(",")))
 
     @staticmethod
@@ -816,8 +971,7 @@ class APIKeyService:
             roles=list(roles or []),
             expires_at=expires_at,
         )
-        self._store[record.key_hash] = record
-        self._raw_hashes.add(record.key_hash)
+        self._repository.add(record)
         logger.info("api_key_generated", key_id=record.key_id, owner=owner)
         return raw_key, record
 
@@ -845,21 +999,17 @@ class APIKeyService:
         if not api_key:
             return None
         candidate = self._hash_key(api_key)
-        match = None
-        for known_hash, record in self._store.items():
-            if hmac.compare_digest(candidate, known_hash):
-                match = record
-                break
-        if match is None:
+        record = self._repository.get_by_hash(candidate)
+        if record is None:
             logger.info("api_key_rejected", reason="unknown_key")
             return None
-        if match.revoked:
-            logger.info("api_key_rejected", reason="revoked", key_id=match.key_id)
+        if record.revoked:
+            logger.info("api_key_rejected", reason="revoked", key_id=record.key_id)
             return None
-        if match.expires_at is not None and datetime.now(UTC) >= match.expires_at:
-            logger.info("api_key_rejected", reason="expired", key_id=match.key_id)
+        if record.expires_at is not None and datetime.now(UTC) >= record.expires_at:
+            logger.info("api_key_rejected", reason="expired", key_id=record.key_id)
             return None
-        return match
+        return record
 
     def revoke_api_key(self, key_id: str) -> bool:
         """Revoke an API key by its identifier.
@@ -870,21 +1020,36 @@ class APIKeyService:
         Returns:
             True if a matching active key was revoked.
         """
-        for record in self._store.values():
-            if record.key_id == key_id and not record.revoked:
-                record.revoked = True
-                logger.info("api_key_revoked", key_id=key_id)
-                return True
-        return False
+        record = self._repository.get_by_id(key_id)
+        if record is None or record.revoked:
+            return False
+        record.revoked = True
+        self._repository.update(record)
+        logger.info("api_key_revoked", key_id=key_id)
+        return True
 
     def list_api_keys(self) -> list[dict[str, Any]]:
         """List metadata for all provisioned keys (no secrets)."""
-        return [record.public_dict() for record in self._store.values()]
+        records = self._repository.list_all()
+        return [record.public_dict() for record in records]
+
+    def get_api_key_by_id(self, key_id: str) -> APIKeyRecord | None:
+        """Get an API key record by its ID."""
+        return self._repository.get_by_id(key_id)
 
     @property
     def key_count(self) -> int:
         """Number of provisioned keys."""
-        return len(self._store)
+        records = self._repository.list_all()
+        return len(records)
+
+    @property
+    def _store(self) -> dict[str, APIKeyRecord]:
+        """Backward compatibility: expose the internal store for tests."""
+        if hasattr(self._repository, "_store"):
+            return self._repository._store
+        # For repositories without _store (e.g., MongoDB), return empty dict
+        return {}
 
 
 # =============================================================================
@@ -944,7 +1109,7 @@ class RateLimitService:
         if not bucket:
             return 1
         elapsed = time.monotonic() - bucket[0]
-        remaining = max(1, int(window - elapsed) + 1)
+        remaining = max(1, int(window - elapsed))
         return remaining
 
     def reset(self, identifier: str) -> None:
@@ -1061,7 +1226,7 @@ def get_rate_limit_service() -> RateLimitService:
 
 
 def reset_auth_singletons() -> None:
-    """Reset all auth singletons. Used in testing."""
+    """Drop all auth singletons and the secrets they hold (shutdown and tests)."""
     global _jwt_service_instance
     global _authentication_service_instance
     global _authorization_service_instance

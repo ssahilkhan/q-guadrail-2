@@ -10,12 +10,13 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from q_guardian.api.metrics import record_scan_decision
 from q_guardian.api.services.analysis import get_analysis_service
 from q_guardian.schemas.base import PaginatedResponseSchema, ResponseSchema
 from q_guardian.schemas.console import AnalysisItemSchema, ScanRequestSchema
+from q_guardian.security.http_auth import require_permission
 
 logger = structlog.get_logger("api.analysis")
 
@@ -45,7 +46,11 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
     )
 
 
-@router.post("/scan", response_model=ResponseSchema[AnalysisItemSchema])
+@router.post(
+    "/scan",
+    response_model=ResponseSchema[AnalysisItemSchema],
+    dependencies=[Depends(require_permission("scan:create"))],
+)
 async def scan_prompt(
     request: Request, body: ScanRequestSchema
 ) -> ResponseSchema[AnalysisItemSchema]:
@@ -68,7 +73,11 @@ async def scan_prompt(
     )
 
 
-@router.get("/{analysis_id}", response_model=ResponseSchema[AnalysisItemSchema])
+@router.get(
+    "/{analysis_id}",
+    response_model=ResponseSchema[AnalysisItemSchema],
+    dependencies=[Depends(require_permission("analysis:read"))],
+)
 async def get_analysis(request: Request, analysis_id: str) -> ResponseSchema[AnalysisItemSchema]:
     """Return a single analysis result by ID.
 
@@ -89,7 +98,11 @@ async def get_analysis(request: Request, analysis_id: str) -> ResponseSchema[Ana
     )
 
 
-@router.get("", response_model=PaginatedResponseSchema[AnalysisItemSchema])
+@router.get(
+    "",
+    response_model=PaginatedResponseSchema[AnalysisItemSchema],
+    dependencies=[Depends(require_permission("analysis:read"))],
+)
 async def list_analysis(
     request: Request,
     limit: int = Query(default=20, ge=1, le=200, description="Max items to return"),

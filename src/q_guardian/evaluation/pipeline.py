@@ -238,6 +238,7 @@ class HybridEvaluator:
             backend = LocalSimulatorBackend(
                 num_qubits=self.quantum_feature_count,
                 shots=self.quantum_shots,
+                seed=self.random_state,
             )
             feature_map = AngleEncodingMap(num_qubits=self.quantum_feature_count)
             kernel = QuantumKernelEstimator(

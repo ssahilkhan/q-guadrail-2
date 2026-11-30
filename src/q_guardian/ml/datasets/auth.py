@@ -7,9 +7,13 @@ initially prioritizing Hugging Face Hub.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
+
+from q_guardian.config.settings import is_production_environment
+from q_guardian.secret_management.errors import SecretConfigurationError
+from q_guardian.secret_management.wiring import get_secret_manager
 
 if TYPE_CHECKING:
     from q_guardian.benchmark.registry import DatasetSpec
@@ -70,46 +74,64 @@ class DatasetAccessInfo:
         )
 
 
+def read_hf_token(token_env_var: str = "HF_TOKEN") -> str | None:
+    """Return the Hugging Face token, or None when it is not provisioned.
+
+    ``HF_TOKEN`` comes from the secret manager. Any other variable name is read
+    from the process environment, which production does not allow.
+
+    Raises:
+        SecretConfigurationError: A custom variable name was used in production.
+    """
+    if token_env_var != "HF_TOKEN":
+        if is_production_environment():
+            msg = "Production reads only HF_TOKEN, through the secret manager"
+            raise SecretConfigurationError(msg)
+        return os.environ.get(token_env_var)
+    secret = get_secret_manager().get_optional("HF_TOKEN", consumer="ml.datasets")
+    return None if secret is None else secret.value.get_secret_value()
+
+
 @dataclass(frozen=True)
 class AuthConfig:
     """Configuration for dataset authentication.
 
     Attributes:
-        hf_token: Hugging Face token (prefer HF_TOKEN environment variable).
-        token_env_var: Environment variable name for HF token.
+        hf_token: Hugging Face token (prefer provisioning ``HF_TOKEN``).
+        token_env_var: Secret name for the HF token.
     """
 
-    hf_token: str | None = None
+    hf_token: str | None = field(default=None, repr=False)
     token_env_var: str = "HF_TOKEN"
 
     @classmethod
     def from_env(cls, token_env_var: str = "HF_TOKEN") -> AuthConfig:
-        """Create config from environment variables.
+        """Create config from the provisioned token.
 
         Args:
-            token_env_var: Environment variable name for the HF token.
+            token_env_var: Secret name for the HF token.
 
         Returns:
-            AuthConfig instance with token from environment.
+            AuthConfig instance with the provisioned token, if any.
         """
         return cls(
-            hf_token=os.environ.get(token_env_var),
+            hf_token=read_hf_token(token_env_var),
             token_env_var=token_env_var,
         )
 
     @classmethod
     def from_config(cls, hf_token: str | None, token_env_var: str = "HF_TOKEN") -> AuthConfig:
-        """Create config from explicit token and environment fallback.
+        """Create config from an explicit token, else the provisioned one.
 
         Args:
             hf_token: Explicit Hugging Face token (e.g., from config file).
-            token_env_var: Environment variable name for fallback.
+            token_env_var: Secret name for the fallback.
 
         Returns:
             AuthConfig instance with resolved token.
         """
         return cls(
-            hf_token=hf_token or os.environ.get(token_env_var),
+            hf_token=hf_token or read_hf_token(token_env_var),
             token_env_var=token_env_var,
         )
 

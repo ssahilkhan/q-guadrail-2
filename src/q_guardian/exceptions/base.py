@@ -145,6 +145,22 @@ class AuthenticationError(ApplicationError):
         )
 
 
+class AuthorizationError(ApplicationError):
+    """Raised when an authenticated principal lacks a required permission."""
+
+    def __init__(
+        self,
+        message: str = "Permission denied",
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="AUTHORIZATION_ERROR",
+            status_code=403,
+            details=details,
+        )
+
+
 class RateLimitError(ApplicationError):
     """Raised when rate limit is exceeded."""
 

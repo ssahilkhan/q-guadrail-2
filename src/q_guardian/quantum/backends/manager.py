@@ -7,12 +7,15 @@ from typing import TYPE_CHECKING
 import structlog
 
 from q_guardian.quantum.config import QuantumBackendConfig
+from q_guardian.quantum.enums import QuantumBackendType
 from q_guardian.quantum.exceptions import BackendNotAvailableError
 
 if TYPE_CHECKING:
     from q_guardian.quantum.backends.base import QuantumBackend
 
 logger = structlog.get_logger("quantum.backend_manager")
+
+_HARDWARE_TYPES = frozenset({QuantumBackendType.QISKIT_RUNTIME, QuantumBackendType.IBM_QUANTUM})
 
 
 class BackendManager:
@@ -104,32 +107,59 @@ class BackendManager:
         self._active_backend = backend
         logger.info("active_backend_set", backend=name)
 
-    def get_active_or_fallback(self) -> QuantumBackend:
+    @property
+    def hardware_requested(self) -> bool:
+        """True if the configuration or the active backend asks for real hardware."""
+        if self._config.backend_type in _HARDWARE_TYPES:
+            return True
+        active = self._active_backend
+        return active is not None and active.backend_info.supports_hardware
+
+    def _is_usable(self, backend: QuantumBackend, hardware: bool) -> bool:
+        return backend.is_available() and (not hardware or backend.backend_info.supports_hardware)
+
+    def has_usable_backend(self) -> bool:
+        """True if some registered backend can serve what was requested."""
+        hardware = self.hardware_requested
+        return any(self._is_usable(b, hardware) for b in self._backends.values())
+
+    def get_active_or_fallback(self, require_hardware: bool = False) -> QuantumBackend:
         """Get the active backend, or find an available fallback.
+
+        When hardware is required (argument, configured ``backend_type`` or a
+        hardware active backend), only hardware backends are considered. A
+        simulator is never substituted for hardware.
+
+        Args:
+            require_hardware: Force the hardware requirement for this call.
 
         Returns:
             An available quantum backend.
 
         Raises:
-            BackendNotAvailableError: If no backends are available.
+            BackendNotAvailableError: If no suitable backend is available.
         """
-        if self._active_backend and self._active_backend.is_available():
-            return self._active_backend
+        hardware = require_hardware or self.hardware_requested
+        active = self._active_backend
+        if active and self._is_usable(active, hardware):
+            return active
 
-        for name in self._fallback_order:
+        for name in [*self._fallback_order, *self._backends]:
             backend = self._backends.get(name)
-            if backend and backend.is_available():
+            if backend and self._is_usable(backend, hardware):
                 self._active_backend = backend
-                logger.info("fallback_backend_selected", backend=name)
+                logger.warning(
+                    "fallback_backend_selected",
+                    backend=name,
+                    replaced=active.name if active else None,
+                )
                 return backend
 
-        for name, backend in self._backends.items():
-            if backend.is_available():
-                self._active_backend = backend
-                logger.info("auto_selected_backend", backend=name)
-                return backend
-
-        msg = "No quantum backends are available"
+        msg = (
+            "No quantum hardware backend is available; simulators are not substituted for hardware"
+            if hardware
+            else "No quantum backends are available"
+        )
         raise BackendNotAvailableError(msg)
 
     def set_fallback_order(self, names: list[str]) -> None:
@@ -160,14 +190,37 @@ class BackendManager:
         return [name for name, backend in self._backends.items() if backend.is_available()]
 
     def create_default_backend(self) -> QuantumBackend:
-        """Create and register a default simulator backend.
+        """Create and register the backend named by ``config.backend_type``.
+
+        A Qiskit backend is registered even when its SDK or provider is
+        unavailable, so health reports it; nothing is substituted for it.
 
         Returns:
             The newly created backend.
-        """
-        from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
 
-        backend = LocalSimulatorBackend(num_qubits=self._config.num_qubits)
+        Raises:
+            BackendNotAvailableError: If no adapter exists for the type.
+        """
+        backend_type = self._config.backend_type
+        backend: QuantumBackend
+        if backend_type in (QuantumBackendType.SIMULATOR, QuantumBackendType.LOCAL):
+            from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
+
+            backend = LocalSimulatorBackend(
+                num_qubits=self._config.num_qubits, seed=self._config.seed
+            )
+        elif backend_type is QuantumBackendType.QISKIT_AER:
+            from q_guardian.quantum.backends.qiskit_backend import QiskitAerBackend
+
+            backend = QiskitAerBackend(self._config)
+        elif backend_type in _HARDWARE_TYPES:
+            from q_guardian.quantum.backends.qiskit_backend import QiskitRuntimeBackend
+
+            backend = QiskitRuntimeBackend(self._config)
+        else:
+            msg = f"No backend adapter is implemented for backend_type '{backend_type.value}'"
+            raise BackendNotAvailableError(msg)
+
         self.register_backend(backend)
         if self._active_backend is None:
             self._active_backend = backend

@@ -20,7 +20,7 @@ from q_guardian.api.metrics import render_metrics
 from q_guardian.api.services.analysis import get_analysis_service
 from q_guardian.api.v1.endpoints.auth import router as auth_router
 from q_guardian.api.v1.router import api_v1_router, public_router
-from q_guardian.config.settings import get_settings
+from q_guardian.config.settings import get_settings, is_production_environment
 from q_guardian.core.constants import API_V1_PREFIX, APP_DESCRIPTION, APP_TITLE, APP_VERSION
 from q_guardian.database.client import get_db_client
 from q_guardian.exceptions.handlers import register_exception_handlers
@@ -29,8 +29,15 @@ from q_guardian.middleware.correlation import CorrelationIDMiddleware
 from q_guardian.middleware.exception import ExceptionLoggingMiddleware
 from q_guardian.middleware.rate_limit import RateLimitMiddleware
 from q_guardian.middleware.timing import ResponseTimingMiddleware
+from q_guardian.secret_management.wiring import (
+    build_secret_manager,
+    close_secret_manager,
+    set_secret_manager,
+)
+from q_guardian.security.auth import ensure_production_secret, reset_auth_singletons
 from q_guardian.security.cors import get_cors_middleware
 from q_guardian.security.headers import SecurityHeadersMiddleware
+from q_guardian.security.http_auth import validate_route_permissions
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
@@ -44,11 +51,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     On startup:
     - Configures logging
+    - Installs the secret manager and, in production, checks required secrets
     - Connects to MongoDB
     - Logs application readiness
 
     On shutdown:
     - Disconnects from MongoDB
+    - Drops auth singletons and closes the secret manager
     - Logs shutdown
 
     Args:
@@ -56,6 +65,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     Yields:
         None during the application lifecycle.
+
+    Raises:
+        SecretConfigurationError: The provider selection or a required
+            production secret is missing.
+        SecurityError: The production signing secret is a known placeholder.
     """
     settings = get_settings()
     setup_logging(
@@ -71,28 +85,46 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         environment=settings.app.environment.value,
     )
 
-    db_client = get_db_client()
+    secret_manager = build_secret_manager()
+    set_secret_manager(secret_manager)
     try:
-        await db_client.connect()
-        from q_guardian.database.repositories.user_repository import build_default_user_repository
-        from q_guardian.security.token_blocklist import default_token_blocklist_service
+        if is_production_environment():
+            # Outside the MongoDB try block: a misconfigured production must not start.
+            secret_manager.require(
+                [("SECRET_KEY", "auth.jwt"), ("MONGODB_URL", "database.mongo")]
+            )
+            signing_secret = secret_manager.get("SECRET_KEY", consumer="auth.jwt")
+            ensure_production_secret(signing_secret.value.get_secret_value())
 
-        await get_analysis_service().history_repository.ensure_indexes()
-        await build_default_user_repository().ensure_indexes()
-        await default_token_blocklist_service().repository.ensure_indexes()
-    except Exception as e:
-        logger.warning("mongodb_connection_failed", error=str(e))
+        db_client = get_db_client()
+        try:
+            await db_client.connect()
+            from q_guardian.database.repositories.user_repository import (
+                build_default_user_repository,
+            )
+            from q_guardian.security.token_blocklist import default_token_blocklist_service
 
-    logger.info(
-        "application_started",
-        name=settings.app.name,
-        version=settings.app.version,
-    )
+            await get_analysis_service().history_repository.ensure_indexes()
+            await build_default_user_repository().ensure_indexes()
+            await default_token_blocklist_service().repository.ensure_indexes()
+        except Exception as e:
+            # The message can quote the connection string, so log the type only.
+            logger.warning("mongodb_connection_failed", error_type=type(e).__name__)
 
-    yield
+        logger.info(
+            "application_started",
+            name=settings.app.name,
+            version=settings.app.version,
+        )
 
-    logger.info("application_shutting_down")
-    await db_client.disconnect()
+        try:
+            yield
+        finally:
+            logger.info("application_shutting_down")
+            await db_client.disconnect()
+    finally:
+        reset_auth_singletons()
+        close_secret_manager()
     logger.info("application_shutdown_complete")
 
 
@@ -120,6 +152,7 @@ def create_app() -> FastAPI:
     _register_middleware(app)
     register_exception_handlers(app)
     _register_routes(app)
+    validate_route_permissions(app)
 
     return app
 

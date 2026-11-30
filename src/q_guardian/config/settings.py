@@ -10,7 +10,7 @@ import ipaddress
 import os
 from enum import StrEnum
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -92,9 +92,12 @@ class DatabaseSettings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
-    url: str = Field(default="mongodb://localhost:27017", description="MongoDB connection URL")
+    url: str = Field(
+        default="mongodb://localhost:27017", description="MongoDB connection URL", repr=False
+    )
     database: str = Field(default="q_guardian", description="Database name")
     min_pool_size: int = Field(default=1, description="Minimum connection pool size")
     max_pool_size: int = Field(default=10, description="Maximum connection pool size")
@@ -110,6 +113,10 @@ class DatabaseSettings(BaseSettings):
     token_blocklist_collection: str = Field(
         default="token_blocklist",
         description="Collection used to persist revoked token identifiers",
+    )
+    api_key_collection: str = Field(
+        default="api_keys",
+        description="Collection used to persist API key records",
     )
 
     @property
@@ -131,16 +138,25 @@ class SecuritySettings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     secret_key: str = Field(
         default="change-me-to-a-random-secret-key",
         description="Application secret key",
+        repr=False,
     )
     jwt_algorithm: str = Field(default="HS256", description="JWT signing algorithm")
     jwt_expiration_minutes: int = Field(default=30, description="JWT token expiration")
     jwt_refresh_expiration_days: int = Field(default=7, description="JWT refresh expiration")
     api_key_header: str = Field(default="X-API-Key", description="API key header name")
+    authz_mode: Literal["report", "enforce"] = Field(
+        default="report",
+        description=(
+            "Route authorization mode (AUTHZ_MODE). 'report' only logs would-be denials "
+            "and enforces nothing; 'enforce' returns 403."
+        ),
+    )
 
     @field_validator("secret_key")
     @classmethod
@@ -156,6 +172,30 @@ class SecuritySettings(BaseSettings):
             msg = "SECRET_KEY must be changed in production!"
             raise ValueError(msg)
         return value
+
+
+class SecretSettings(BaseSettings):
+    """Secret provider selection.
+
+    Read by ``q_guardian.secret_management.wiring`` when it builds the
+    application manager, so it is not part of the composite settings object.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="SECRETS_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    provider: str | None = Field(
+        default=None,
+        description="Secret provider name. Unset means 'env'; production must set it.",
+    )
+    cache_ttl_seconds: float = Field(
+        default=300, ge=0, description="Secret cache lifetime; 0 disables caching"
+    )
 
 
 class CORSSettings(BaseSettings):

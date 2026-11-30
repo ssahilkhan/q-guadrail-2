@@ -10,7 +10,6 @@ the shared job runner and persisted under ``artifacts/training``.
 from __future__ import annotations
 
 import json
-import os
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -168,7 +167,7 @@ def _train_worker(context: JobContext, config: TrainingPipelineConfig) -> dict[s
     run_dir = context.output_dir or config.output_dir
     run_dir.mkdir(parents=True, exist_ok=True)
     pipeline = DatasetPreparationPipeline(
-        downloader=DatasetDownloader(token=os.environ.get("HF_TOKEN")),
+        downloader=DatasetDownloader(),
         progress=lambda message: context.progress(message),
     )
     context.progress("preparing datasets")

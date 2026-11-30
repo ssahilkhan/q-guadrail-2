@@ -52,6 +52,8 @@ for the full reference. Critical knobs for deployment:
 | `MONGODB_URL` | `mongodb://localhost:27017` | use your replica-set URI |
 | `MONGODB_DATABASE` | `q_guardian` | — |
 | `SECRET_KEY` | placeholder | **must change**; validated at boot in production |
+| `SECRETS_PROVIDER` | unset (= `env`) | **required** in production; `env` is the only implemented provider |
+| `AUTHZ_MODE` | `report` | `report` logs would-be denials and **enforces nothing**; `enforce` returns 403; any other value fails startup |
 | `CORS_ORIGINS` | localhost:3000/8080 | whitelist real origins |
 | `RATE_LIMIT_TRUSTED_PROXIES` | `[]` | behind a reverse proxy, list its IPs/CIDRs (see `docs/10_Security_Overview.md` §5) |
 
@@ -64,6 +66,23 @@ trusts can choose their rate-limit identity.
 default placeholder when `ENVIRONMENT=production`
 (`ValueError("SECRET_KEY must be changed in production!")`). Rotate it with e.g.
 `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
+Replacing `SECRET_KEY` invalidates every issued token; there is no key ring.
+
+Production startup also fails unless `SECRETS_PROVIDER` is set and the
+provider supplies both `SECRET_KEY` and `MONGODB_URL`. `SECRET_KEY`,
+`MONGODB_URL`, `AUTH_USERS`, `API_KEYS` and `HF_TOKEN` are read through the
+secret manager (process environment first, then `.env`). In production,
+custom Hugging Face token variable names are rejected.
+
+**Route authorization.** Every API route declares a permission, but the default
+`AUTHZ_MODE=report` only logs `authz_decision` with `outcome=would_deny` and lets
+the request through, so any authenticated caller can still use any route. Review
+those logs before setting `enforce`: self-registered (`analyst`) accounts lose
+evaluation job creation, dataset preparation and training run/evaluate; keys from
+`API_KEYS` (role `service`) keep only scan creation and analysis reads; accounts
+with no or unknown roles are denied everything. There is no API to grant
+`operator`; set it in `AUTH_USERS` or in the user store. See
+`docs/architecture/SDK_AUTHORIZATION_ARCHITECTURE.md`.
 
 ---
 
@@ -267,6 +286,7 @@ app logs to `LOG_DIR` (default `logs/`) with rotation (10 MB × 30 backups, from
 ## 9. Deployment Checklist
 
 - [ ] `SECRET_KEY` rotated; `ENVIRONMENT=production`, `DEBUG=false`
+- [ ] `AUTHZ_MODE` chosen deliberately; `report` is not access control
 - [ ] `CORS_ORIGINS` whitelist set
 - [ ] `MONGODB_URL` points at HA Mongo; pools sized via `MONGODB_MIN/MAX_POOL_SIZE`
 - [ ] Persistent volumes for `logs/`, `*_storage/`, `models/`

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import numbers
 import time
 from typing import Any
 
@@ -12,8 +13,21 @@ import structlog
 from q_guardian.quantum.backends.base import QuantumBackend
 from q_guardian.quantum.data import BackendInfo, CircuitResult
 from q_guardian.quantum.enums import BackendStatus, QuantumBackendType
+from q_guardian.quantum.exceptions import InvalidCircuitError
 
 logger = structlog.get_logger("quantum.local_simulator")
+
+# gate type -> (number of qubits, number of required parameters)
+_GATES: dict[str, tuple[int, int]] = {
+    **{g: (1, 0) for g in ("h", "x", "y", "z")},
+    **{g: (1, 1) for g in ("rx", "ry", "rz")},
+    **{g: (2, 0) for g in ("cx", "cz", "swap")},
+    "cswap": (3, 0),
+}
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, numbers.Integral) and not isinstance(value, bool)
 
 
 class _LocalCircuit:
@@ -50,15 +64,19 @@ class _LocalCircuit:
 class LocalSimulatorBackend(QuantumBackend):
     """Pure-Python statevector simulator backend.
 
-    No external quantum SDK required. Provides deterministic simulation
-    of quantum circuits for development, testing, and CI environments.
+    No external quantum SDK required. The statevector is computed exactly;
+    measurement counts are random samples from it. Counts are reproducible only
+    when ``seed`` is set (same circuit, shots, seed and numpy version).
 
-    Supports: H, X, Y, Z, Rx, Ry, Rz, CX, CZ, Measure.
+    Supports: H, X, Y, Z, Rx, Ry, Rz, CX, CZ, SWAP, CSWAP. Any other gate
+    raises ``InvalidCircuitError``. Measurement lists are range-checked but not
+    applied: every qubit is sampled.
     """
 
-    def __init__(self, num_qubits: int = 5, shots: int = 1024) -> None:
+    def __init__(self, num_qubits: int = 5, shots: int = 1024, seed: int | None = None) -> None:
         self._num_qubits = num_qubits
         self._shots = shots
+        self._seed = seed
         self._available = True
         self._execution_count = 0
 
@@ -94,14 +112,9 @@ class LocalSimulatorBackend(QuantumBackend):
     ) -> CircuitResult:
         start = time.monotonic()
 
-        if isinstance(circuit, _LocalCircuit):
-            local_circuit = circuit
-        elif isinstance(circuit, dict):
-            local_circuit = self._from_dict(circuit)
-        else:
-            local_circuit = (
-                self._from_dict(circuit) if hasattr(circuit, "__dict__") else self._from_dict({})
-            )
+        local_circuit = (
+            circuit if isinstance(circuit, _LocalCircuit) else self._from_dict(circuit)
+        )
 
         actual_shots = min(shots, 65536)
         counts = self._simulate(local_circuit, actual_shots)
@@ -121,6 +134,7 @@ class LocalSimulatorBackend(QuantumBackend):
                 "num_qubits": local_circuit.num_qubits,
                 "circuit_depth": local_circuit.depth,
                 "gate_count": local_circuit.gate_count,
+                "seed": self._seed,
             },
         )
 
@@ -128,6 +142,7 @@ class LocalSimulatorBackend(QuantumBackend):
         return circuit
 
     def _simulate(self, circuit: _LocalCircuit, shots: int) -> dict[str, int]:
+        self._validate(circuit)
         n = circuit.num_qubits
         state = np.zeros(2**n, dtype=complex)
         state[0] = 1.0
@@ -136,7 +151,10 @@ class LocalSimulatorBackend(QuantumBackend):
             state = self._apply_gate(state, gate_type, qubits, params, n)
 
         probs = np.abs(state) ** 2
-        counts_array = np.random.choice(2**n, size=shots, p=probs)
+        # ponytail: a fresh generator per call, so a seed replays the same noise for
+        # every circuit (correlated across circuits). Spawn per-circuit streams if
+        # experiments need independent noise that is still reproducible.
+        counts_array = np.random.default_rng(self._seed).choice(2**n, size=shots, p=probs)
         counts: dict[str, int] = {}
         for idx in counts_array:
             key = format(int(idx), f"0{n}b")
@@ -173,7 +191,8 @@ class LocalSimulatorBackend(QuantumBackend):
             return self._apply_swap(state, qubits[0], qubits[1], num_qubits)
         elif gate_type == "cswap":
             return self._apply_cswap(state, qubits[0], qubits[1], qubits[2], num_qubits)
-        return state
+        msg = f"Unsupported gate: {gate_type!r}"
+        raise InvalidCircuitError(msg)
 
     @staticmethod
     def _hadamard() -> np.ndarray:
@@ -275,15 +294,63 @@ class LocalSimulatorBackend(QuantumBackend):
         out[mask] *= -1
         return out
 
-    def _from_dict(self, data: Any) -> _LocalCircuit:
-        if isinstance(data, dict) and "num_qubits" in data:
-            c = _LocalCircuit(data["num_qubits"])
-            for gate in data.get("gates", []):
-                c.add_gate(gate["type"], gate["qubits"], gate.get("params"))
-            if "measurements" in data:
-                c.add_measurement(data["measurements"])
-            return c
-        return _LocalCircuit(self._num_qubits)
+    @staticmethod
+    def _from_dict(data: Any) -> _LocalCircuit:
+        """Convert a circuit dict. Checks shape only; :meth:`_validate` checks content."""
+        if not isinstance(data, dict):
+            msg = f"Unsupported circuit object: {type(data).__name__}"
+            raise InvalidCircuitError(msg)
+        if "num_qubits" not in data or not isinstance(data.get("gates"), list):
+            msg = "Circuit dict needs 'num_qubits' and a 'gates' list"
+            raise InvalidCircuitError(msg)
+        c = _LocalCircuit(data["num_qubits"])
+        for gate in data["gates"]:
+            if not isinstance(gate, dict) or "type" not in gate or "qubits" not in gate:
+                msg = "Each gate needs 'type' and 'qubits'"
+                raise InvalidCircuitError(msg)
+            c.add_gate(gate["type"], gate["qubits"], gate.get("params"))
+        measurements = data.get("measurements", [])
+        if not isinstance(measurements, list):
+            msg = "'measurements' must be a list of qubit indices"
+            raise InvalidCircuitError(msg)
+        c.add_measurement(measurements)
+        return c
+
+    @staticmethod
+    def _validate(circuit: _LocalCircuit) -> None:
+        """Reject a circuit that cannot be simulated exactly as written."""
+        n = circuit.num_qubits
+        if not _is_int(n) or n < 1:
+            msg = f"num_qubits must be a positive integer, got {n!r}"
+            raise InvalidCircuitError(msg)
+
+        def in_range(qubit: Any) -> bool:
+            return _is_int(qubit) and 0 <= qubit < n
+
+        for gate_type, qubits, params in circuit.gates:
+            if not isinstance(gate_type, str) or gate_type not in _GATES:
+                msg = f"Unsupported gate: {gate_type!r}"
+                raise InvalidCircuitError(msg)
+            arity, num_params = _GATES[gate_type]
+            if (
+                not isinstance(qubits, (list, tuple))
+                or len(qubits) != arity
+                or not all(in_range(q) for q in qubits)
+                or len(set(qubits)) != arity
+            ):
+                msg = f"Gate '{gate_type}' needs {arity} distinct qubits below {n}, got {qubits!r}"
+                raise InvalidCircuitError(msg)
+            # Extra params are tolerated: the Pauli feature map attaches a phase to cz.
+            angles = params[:num_params] if isinstance(params, (list, tuple)) else []
+            if len(angles) != num_params or not all(
+                isinstance(a, numbers.Real) and math.isfinite(a) for a in angles
+            ):
+                msg = f"Gate '{gate_type}' needs {num_params} finite numeric parameter(s)"
+                raise InvalidCircuitError(msg)
+
+        if not all(in_range(q) for q in circuit.measurements):
+            msg = f"Measurement indices must be qubits below {n}"
+            raise InvalidCircuitError(msg)
 
     def create_circuit(self, num_qubits: int | None = None) -> _LocalCircuit:
         """Create an empty local circuit.

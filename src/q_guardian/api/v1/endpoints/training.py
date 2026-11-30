@@ -10,11 +10,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import structlog
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from q_guardian.api.services import training_service
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.schemas.product import StartTrainingRequest
+from q_guardian.security.http_auth import require_permission
 
 if TYPE_CHECKING:
     from q_guardian.schemas.product import StartTrainingRequest
@@ -24,7 +25,11 @@ logger = structlog.get_logger("api.training")
 router = APIRouter()
 
 
-@router.get("", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("training:read"))],
+)
 async def list_runs(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """List persisted training runs (newest first)."""
     runs = training_service.runs()
@@ -35,7 +40,11 @@ async def list_runs(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     )
 
 
-@router.get("/{name}", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/{name}",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("training:read"))],
+)
 async def get_run(request: Request, name: str) -> ResponseSchema[dict[str, Any]]:
     """Return one training run."""
     run = training_service.run(name)
@@ -48,7 +57,11 @@ async def get_run(request: Request, name: str) -> ResponseSchema[dict[str, Any]]
     )
 
 
-@router.post("", response_model=ResponseSchema[dict[str, Any]])
+@router.post(
+    "",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("training:run"))],
+)
 async def start_training(
     request: Request, payload: StartTrainingRequest
 ) -> ResponseSchema[dict[str, Any]]:
@@ -77,7 +90,11 @@ async def start_training(
     )
 
 
-@router.post("/{name}/evaluate", response_model=ResponseSchema[dict[str, Any]])
+@router.post(
+    "/{name}/evaluate",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("training:evaluate"))],
+)
 async def start_evaluation(
     request: Request, name: str
 ) -> ResponseSchema[dict[str, Any]]:

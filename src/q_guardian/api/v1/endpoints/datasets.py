@@ -10,17 +10,22 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from q_guardian.api.services import dataset_service
 from q_guardian.schemas.base import ResponseSchema
+from q_guardian.security.http_auth import require_permission
 
 logger = structlog.get_logger("api.datasets")
 
 router = APIRouter()
 
 
-@router.get("", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("dataset:read"))],
+)
 async def list_datasets(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """List the full dataset catalog with access status."""
     catalog = dataset_service.catalog()
@@ -31,7 +36,11 @@ async def list_datasets(request: Request) -> ResponseSchema[list[dict[str, Any]]
     )
 
 
-@router.get("/auth-status", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/auth-status",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("dataset:read"))],
+)
 async def dataset_auth_status(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Return dataset-authentication configuration (never the token itself)."""
     status = dataset_service.auth_status()
@@ -42,7 +51,11 @@ async def dataset_auth_status(request: Request) -> ResponseSchema[dict[str, Any]
     )
 
 
-@router.get("/prepared", response_model=ResponseSchema[list[dict[str, Any]]])
+@router.get(
+    "/prepared",
+    response_model=ResponseSchema[list[dict[str, Any]]],
+    dependencies=[Depends(require_permission("dataset:read"))],
+)
 async def list_prepared(request: Request) -> ResponseSchema[list[dict[str, Any]]]:
     """Inventory datasets already prepared on disk."""
     prepared = dataset_service.prepared()
@@ -53,7 +66,11 @@ async def list_prepared(request: Request) -> ResponseSchema[list[dict[str, Any]]
     )
 
 
-@router.get("/{dataset_id}", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/{dataset_id}",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("dataset:read"))],
+)
 async def get_dataset(
     request: Request, dataset_id: str
 ) -> ResponseSchema[dict[str, Any]]:
@@ -68,7 +85,11 @@ async def get_dataset(
     )
 
 
-@router.get("/{dataset_id}/access", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/{dataset_id}/access",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("dataset:read"))],
+)
 async def get_dataset_access(
     request: Request, dataset_id: str
 ) -> ResponseSchema[dict[str, Any]]:
@@ -83,7 +104,11 @@ async def get_dataset_access(
     )
 
 
-@router.post("/{dataset_id}/prepare", response_model=ResponseSchema[dict[str, Any]])
+@router.post(
+    "/{dataset_id}/prepare",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("dataset:prepare"))],
+)
 async def prepare_dataset(
     request: Request, dataset_id: str
 ) -> ResponseSchema[dict[str, Any]]:

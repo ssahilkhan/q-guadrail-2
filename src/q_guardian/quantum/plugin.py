@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import structlog
+from pydantic import BaseModel
 
 from q_guardian.plugins.base import Plugin
 from q_guardian.quantum.backends.manager import BackendManager
-from q_guardian.quantum.config import QuantumConfig
+from q_guardian.quantum.config import QuantumBackendConfig, QuantumConfig
 from q_guardian.quantum.execution.executor import CircuitExecutor
 
 if TYPE_CHECKING:
@@ -16,6 +17,28 @@ if TYPE_CHECKING:
     from q_guardian.quantum.models.base import BaseQuantumModel
 
 logger = structlog.get_logger("quantum.plugin")
+
+_REDACTED = "***REDACTED***"
+# Deny by default: only these provider_options values are known to be non-sensitive.
+_SAFE_PROVIDER_OPTIONS = frozenset({"backend"})
+
+
+def _redact(model: BaseModel, data: dict[str, Any]) -> dict[str, Any]:
+    """Redact, in the dumped copy, provider options and every undeclared field."""
+    for key in model.model_extra or {}:
+        data[key] = _REDACTED
+    for name in type(model).model_fields:
+        value = getattr(model, name)
+        if isinstance(value, BaseModel):
+            _redact(value, data[name])
+    if isinstance(model, QuantumBackendConfig):
+        data["provider_options"] = {
+            key: value
+            if key in _SAFE_PROVIDER_OPTIONS and isinstance(value, str)
+            else _REDACTED
+            for key, value in data["provider_options"].items()
+        }
+    return data
 
 
 class QuantumAnalysisPlugin(Plugin):
@@ -142,8 +165,12 @@ class QuantumAnalysisPlugin(Plugin):
 
     def health(self) -> dict[str, Any]:
         """Return plugin health status."""
+        unusable = (
+            self._backend_manager.backend_count > 0
+            and not self._backend_manager.has_usable_backend()
+        )
         return {
-            "status": "healthy",
+            "status": "unhealthy" if unusable else "healthy",
             "plugin": self.name,
             "enabled": self._config.enabled,
             "models": len(self._models),
@@ -152,5 +179,5 @@ class QuantumAnalysisPlugin(Plugin):
         }
 
     def configuration(self) -> dict[str, Any]:
-        """Return plugin configuration."""
-        return self._config.model_dump()
+        """Return plugin configuration with provider settings redacted."""
+        return _redact(self._config, self._config.model_dump())

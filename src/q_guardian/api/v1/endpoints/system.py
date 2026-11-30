@@ -10,18 +10,23 @@ from datetime import UTC, datetime
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 
 from q_guardian.config.settings import get_settings
 from q_guardian.database.health import check_database_health
 from q_guardian.schemas.base import ResponseSchema, VersionResponseSchema
+from q_guardian.security.http_auth import require_permission
 
 logger = structlog.get_logger("api.system")
 
 router = APIRouter()
 
 
-@router.get("/version", response_model=ResponseSchema[VersionResponseSchema])
+@router.get(
+    "/version",
+    response_model=ResponseSchema[VersionResponseSchema],
+    dependencies=[Depends(require_permission("system:read"))],
+)
 async def get_version(request: Request) -> ResponseSchema[VersionResponseSchema]:
     """Get application version and system information.
 
@@ -43,7 +48,11 @@ async def get_version(request: Request) -> ResponseSchema[VersionResponseSchema]
     )
 
 
-@router.get("/status", response_model=ResponseSchema[dict[str, Any]])
+@router.get(
+    "/status",
+    response_model=ResponseSchema[dict[str, Any]],
+    dependencies=[Depends(require_permission("system:read"))],
+)
 async def get_status(request: Request) -> ResponseSchema[dict[str, Any]]:
     """Get the real current application status.
 

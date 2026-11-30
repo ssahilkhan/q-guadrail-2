@@ -112,11 +112,16 @@ class CircuitExecutor:
 
         Args:
             num_qubits: Number of qubits needed.
-            needs_hardware: Whether real quantum hardware is required.
+            needs_hardware: Whether real quantum hardware is required. Also
+                implied by a hardware ``backend_type`` or active backend.
 
         Returns:
-            The most suitable available backend.
+            The first available backend that meets every requirement.
+
+        Raises:
+            CircuitExecutionError: If no backend meets them.
         """
+        needs_hardware = needs_hardware or self._backend_manager.hardware_requested
         available = self._backend_manager.get_available_backends()
         if not available:
             msg = "No quantum backends available"
@@ -132,7 +137,9 @@ class CircuitExecutor:
                     continue
                 return backend
 
-        return self._backend_manager.get_active_or_fallback()
+        kind = "hardware backend" if needs_hardware else "backend"
+        msg = f"No available {kind} with at least {num_qubits} qubits"
+        raise CircuitExecutionError(msg)
 
     def health(self) -> dict[str, Any]:
         """Return executor health status."""
