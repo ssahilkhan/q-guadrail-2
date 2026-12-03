@@ -11,16 +11,27 @@
   var api = QG.api;
   var U = QG.ui;
 
+  // Mirrors _BOOKKEEPING_KEYS in q_guardian/analytics/normalizer.py.
+  var BOOKKEEPING = {
+    support: true,
+    folds_scored: true,
+    folds_total: true,
+    scored_samples: true,
+    total_samples: true,
+    exclusion_reasons: true,
+  };
+
   function metricRows(report) {
     var rows = [];
     var cross = (report.cross_validation || {}).metrics || {};
     Object.keys(cross).forEach(function (provider) {
       var metrics = cross[provider] || {};
       Object.keys(metrics).forEach(function (metricName) {
-        // Counts (support, folds_scored, ...) are bookkeeping, not metrics with a mean/std.
-        if (metricName === "support" || metricName === "folds_scored" || metricName === "folds_total") return;
-        var stat = metrics[metricName] || {};
-        var mean = stat.mean;
+        // Counts (support, folds_scored, scored_samples, ...) and annotations such as
+        // exclusion_reasons are bookkeeping: only mean/std statistics are metric rows.
+        if (BOOKKEEPING[metricName]) return;
+        var stat = metrics[metricName];
+        if (!stat || typeof stat !== "object" || typeof stat.mean !== "number") return;
         rows.push({
           provider: provider,
           metric: metricName,
@@ -40,6 +51,8 @@
       ];
     });
   }
+
+  QG.evaluationMetricRows = metricRows; // exposed for the Phase 7 UI test
 
   function reportBody(report) {
     if (!report) return U.emptyState("No evaluation report content available.");
