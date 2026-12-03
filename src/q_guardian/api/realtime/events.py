@@ -45,7 +45,7 @@ TERMINAL_EVENT_TYPES = frozenset({EVENT_COMPLETED, EVENT_FAILED})
 _TERMINAL_STATUSES = frozenset({"succeeded", "failed"})
 
 
-def job_to_scan_event(job: "Job", *, message: str | None = None) -> dict[str, Any]:
+def job_to_scan_event(job: Job, *, message: str | None = None) -> dict[str, Any]:
     """Build a realtime scan event dict from a live ``Job`` record.
 
     Args:
@@ -76,9 +76,10 @@ def job_to_scan_event(job: "Job", *, message: str | None = None) -> dict[str, An
         "type": event_type,
         "scan_id": job.id,
         "job_id": job.id,
-        "owner": job.owner,
+        # ``Job`` has no owner or numeric progress (it is __slots__-only); the schema allows null.
+        "owner": getattr(job, "owner", None),
         "status": job.status,
-        "progress": job.progress_value,
+        "progress": getattr(job, "progress_value", None),
         "message": message if message is not None else (job.label or ""),
         "timestamp": job.finished_at or job.started_at or job.created_at,
         "result": job.result if job.status == "succeeded" else None,

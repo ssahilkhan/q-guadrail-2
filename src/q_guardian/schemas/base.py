@@ -61,6 +61,17 @@ class HealthResponseSchema(BaseSchema):
     database: dict[str, Any] | None = Field(default=None, description="Database health status")
 
 
+class ReadyResponseSchema(BaseSchema):
+    """Readiness check response schema."""
+
+    ready: bool = Field(description="Whether the application is ready to serve traffic")
+    application: str = Field(description="Application name")
+    version: str = Field(description="Application version")
+    environment: str = Field(description="Current environment")
+    timestamp: datetime = Field(description="Check timestamp")
+    database: bool = Field(description="Database connectivity status")
+
+
 class ErrorResponseSchema(BaseSchema):
     """Error response schema."""
 

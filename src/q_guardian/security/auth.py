@@ -24,7 +24,6 @@ import time
 import uuid as uuid_module
 from collections import defaultdict, deque
 from collections.abc import Collection
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -94,6 +93,9 @@ def hash_password(password: str) -> str:
         msg = f"Password exceeds bcrypt limit of {BCRYPT_MAX_PASSWORD_BYTES} bytes"
         raise ValueError(msg)
     return hashpw(encoded, gensalt()).decode("utf-8")
+
+
+_DUMMY_HASH = hashpw(b"timing-equaliser", gensalt()).decode("ascii")
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
@@ -464,6 +466,11 @@ class AuthenticationService:
                 ),
                 details={"field": "username"},
             )
+        if username in self._users:
+            raise ValidationError(
+                message="A user with that name is already registered",
+                details={"field": "username", "reason": "duplicate"},
+            )
         if len(password) < self.MIN_PASSWORD_LENGTH:
             raise ValidationError(
                 message=(f"Password must be at least {self.MIN_PASSWORD_LENGTH} characters"),
@@ -543,6 +550,8 @@ class AuthenticationService:
             return None
 
         if record is None:
+            # Burn one bcrypt verification so unknown users cost the same as known ones.
+            verify_password(password, _DUMMY_HASH)
             logger.info("authentication_failed", username=username)
             return None
         if not verify_password(password, str(record.get("password_hash", ""))):
@@ -814,46 +823,6 @@ class AuthorizationService:
 # =============================================================================
 
 
-@dataclass
-class APIKeyRecord:
-    """Metadata for a provisioned API key.
-
-    Attributes:
-        key_id: Unique identifier for the key.
-        key_hash: SHA-256 hex digest of the raw key material.
-        key_prefix: Short plaintext prefix for display/log correlation.
-        name: Human-readable key name.
-        owner: Owner/principal the key acts as.
-        roles: Roles granted to this key's principal.
-        created_at: Creation timestamp (UTC).
-        expires_at: Optional expiry timestamp (UTC).
-        revoked: Whether the key has been revoked.
-    """
-
-    key_id: str
-    key_hash: str
-    key_prefix: str
-    name: str
-    owner: str
-    roles: list[str] = field(default_factory=list)
-    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    expires_at: datetime | None = None
-    revoked: bool = False
-
-    def public_dict(self) -> dict[str, Any]:
-        """Serialize safe-for-display metadata (never includes hashes)."""
-        return {
-            "key_id": self.key_id,
-            "key_prefix": self.key_prefix,
-            "name": self.name,
-            "owner": self.owner,
-            "roles": list(self.roles),
-            "created_at": self.created_at.isoformat(),
-            "expires_at": self.expires_at.isoformat() if self.expires_at else None,
-            "revoked": self.revoked,
-        }
-
-
 class APIKeyService:
     """API key management service.
 
@@ -862,7 +831,9 @@ class APIKeyService:
     keys carry 256 random bits, so a store leak does not expose usable keys.
     That does not hold for weak, hand-chosen bootstrap keys. Additional bootstrap
     keys may be provided via the ``API_KEYS`` environment variable
-    (comma-separated raw keys or ``sha256:<hexdigest>`` entries).
+    (comma-separated raw keys or ``sha256:<hexdigest>`` entries). Those stay
+    in memory: the secret is their source of truth, so they are never written
+    to the repository and cannot be revoked or rotated here.
     """
 
     KEY_PREFIX = "qg_"
@@ -886,6 +857,7 @@ class APIKeyService:
                 manager.
         """
         self._repository = repository or build_test_api_key_repository()
+        self._env: dict[str, APIKeyRecord] = {}
         if load_env_keys:
             self._load_keys(_read_bootstrap(API_KEYS_ENV_VAR, secrets))
 
@@ -927,8 +899,8 @@ class APIKeyService:
                 owner=f"env-principal-{index}",
                 roles=["service"],
             )
-            self._repository.add(record)
-        logger.info("api_keys_loaded_from_env", count=len(raw_value.split(",")))
+            self._env[key_hash] = record
+        logger.info("api_keys_loaded_from_env", count=len(self._env))
 
     @staticmethod
     def _hash_key(raw_key: str) -> str:
@@ -948,6 +920,9 @@ class APIKeyService:
         owner: str = "unknown",
         roles: list[str] | None = None,
         ttl_days: int | None = None,
+        *,
+        scopes: list[str] | None = None,
+        expires_at: datetime | None = None,
     ) -> tuple[str, APIKeyRecord]:
         """Generate a new API key.
 
@@ -956,12 +931,16 @@ class APIKeyService:
             owner: Owner/principal for audit purposes.
             roles: Roles granted to this key's principal.
             ttl_days: Optional expiry window in days.
+            scopes: Permissions the key is narrowed to. ``None`` leaves the
+                roles unnarrowed; an empty list allows nothing.
+            expires_at: Absolute expiry, used when ``ttl_days`` is omitted.
 
         Returns:
             Tuple ``(raw_key, record)``. The raw key is shown exactly once.
         """
         raw_key = f"{self.KEY_PREFIX}{secrets.token_hex(32)}"
-        expires_at = datetime.now(UTC) + timedelta(days=ttl_days) if ttl_days is not None else None
+        if ttl_days is not None:
+            expires_at = datetime.now(UTC) + timedelta(days=ttl_days)
         record = APIKeyRecord(
             key_id=uuid_module.uuid4().hex,
             key_hash=self._hash_key(raw_key),
@@ -969,6 +948,7 @@ class APIKeyService:
             name=name,
             owner=owner,
             roles=list(roles or []),
+            scopes=None if scopes is None else list(scopes),
             expires_at=expires_at,
         )
         self._repository.add(record)
@@ -998,8 +978,10 @@ class APIKeyService:
         """
         if not api_key:
             return None
+        # ponytail: last_used_at is never written; it would cost a store write
+        # per request. Add it with write throttling if audits need it.
         candidate = self._hash_key(api_key)
-        record = self._repository.get_by_hash(candidate)
+        record = self._env.get(candidate) or self._repository.get_by_hash(candidate)
         if record is None:
             logger.info("api_key_rejected", reason="unknown_key")
             return None
@@ -1020,36 +1002,43 @@ class APIKeyService:
         Returns:
             True if a matching active key was revoked.
         """
-        record = self._repository.get_by_id(key_id)
+        record = self.get_api_key_by_id(key_id)
         if record is None or record.revoked:
             return False
         record.revoked = True
-        self._repository.update(record)
+        record.revoked_at = datetime.now(UTC)
+        if not self.is_env_key(key_id):
+            self._repository.update(record)
         logger.info("api_key_revoked", key_id=key_id)
         return True
 
+    def is_env_key(self, key_id: str) -> bool:
+        """Whether the key came from the ``API_KEYS`` secret."""
+        return any(record.key_id == key_id for record in self._env.values())
+
     def list_api_keys(self) -> list[dict[str, Any]]:
         """List metadata for all provisioned keys (no secrets)."""
-        records = self._repository.list_all()
-        return [record.public_dict() for record in records]
+        return [record.public_dict() for record in self._records()]
 
     def get_api_key_by_id(self, key_id: str) -> APIKeyRecord | None:
         """Get an API key record by its ID."""
+        for record in self._env.values():
+            if record.key_id == key_id:
+                return record
         return self._repository.get_by_id(key_id)
+
+    def _records(self) -> list[APIKeyRecord]:
+        return [*self._env.values(), *self._repository.list_all()]
 
     @property
     def key_count(self) -> int:
         """Number of provisioned keys."""
-        records = self._repository.list_all()
-        return len(records)
+        return len(self._records())
 
     @property
     def _store(self) -> dict[str, APIKeyRecord]:
-        """Backward compatibility: expose the internal store for tests."""
-        if hasattr(self._repository, "_store"):
-            return self._repository._store
-        # For repositories without _store (e.g., MongoDB), return empty dict
-        return {}
+        """Backward compatibility: records held in memory, keyed by hash (tests)."""
+        return {**getattr(self._repository, "_store", {}), **self._env}
 
 
 # =============================================================================
@@ -1209,7 +1198,7 @@ def get_api_key_service() -> APIKeyService:
     """
     global _api_key_service_instance
     if _api_key_service_instance is None:
-        _api_key_service_instance = APIKeyService()
+        _api_key_service_instance = APIKeyService.create_production()
     return _api_key_service_instance
 
 

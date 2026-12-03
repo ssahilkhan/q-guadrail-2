@@ -182,12 +182,7 @@ def _manifest_dataset_ids(manifest: dict[str, Any]) -> list[str]:
     if not isinstance(groups, dict):
         return []
     return sorted(
-        {
-            dataset_id
-            for pool in groups.values()
-            if isinstance(pool, list)
-            for dataset_id in pool
-        }
+        {dataset_id for pool in groups.values() if isinstance(pool, list) for dataset_id in pool}
     )
 
 
@@ -238,11 +233,7 @@ def _prepare_dataset(context: JobContext, dataset_id: str) -> dict[str, Any]:
         "leaked_removed": prepared.leakage_report.total_leaked,
     }
     entry = next(
-        (
-            item
-            for item in prepared.manifest.datasets.values()
-            if item.source == dataset_id
-        ),
+        (item for item in prepared.manifest.datasets.values() if item.source == dataset_id),
         None,
     )
     if entry is not None:

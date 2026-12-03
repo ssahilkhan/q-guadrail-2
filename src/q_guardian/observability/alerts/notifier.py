@@ -55,12 +55,9 @@ class WebhookNotifier(AlertNotifier):
     def notify(self, alert: Alert) -> bool:
         payload = alert.model_dump(mode="json")
         self._payloads.append(payload)
-        logger.info(
-            "webhook_notification_sent",
-            alert_id=alert.alert_id,
-            url=self._url,
-        )
-        return True
+        # No HTTP transport is implemented. The URL is not logged: it may embed a token.
+        logger.warning("webhook_notification_not_delivered", alert_id=alert.alert_id)
+        return False
 
     @property
     def payloads(self) -> list[dict[str, Any]]:

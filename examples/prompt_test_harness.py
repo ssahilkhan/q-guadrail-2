@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import sys
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -38,6 +39,7 @@ from q_guardian.risk.assessment.risk_engine import RiskAssessmentEngine
 from q_guardian.risk.config import RiskConfig, ScoringWeights
 from q_guardian.risk.data import NormalizedPrediction
 from q_guardian.risk.policy.policy_engine import PolicyEngine
+from q_guardian.security.artifact_integrity import restricted_pickle_load, write_sidecar
 from q_guardian.security.decision import SecurityDecisionEngine
 from q_guardian.security.pipeline import (
     PromptFeatureExtractor,
@@ -383,6 +385,8 @@ class Pipeline:
             pickle.dump(self.anomaly, f)
         with open(os.path.join(state_dir, "rf.pkl"), "wb") as f:
             pickle.dump(self.rf, f)
+        for nm in ("scaler", "anomaly", "rf"):
+            write_sidecar(Path(state_dir) / f"{nm}.pkl")
         with open(os.path.join(state_dir, "qsvm.json"), "w") as f:
             json.dump(self.qsvm.save(), f)
         with open(os.path.join(state_dir, "corpus.json"), "w") as f:
@@ -393,7 +397,6 @@ class Pipeline:
         """Load persisted models + corpus from disk (skips retraining)."""
         import json
         import os
-        import pickle
 
         self._q_backend = LocalSimulatorBackend(
             num_qubits=QUANTUM_FEATURE_COUNT, shots=QUANTUM_SHOTS
@@ -402,12 +405,9 @@ class Pipeline:
         self._q_kernel = QuantumKernelEstimator(
             feature_map=self._q_feature_map, backend=self._q_backend, shots=QUANTUM_SHOTS
         )
-        with open(os.path.join(state_dir, "scaler.pkl"), "rb") as f:
-            self.scaler = pickle.load(f)
-        with open(os.path.join(state_dir, "anomaly.pkl"), "rb") as f:
-            self.anomaly = pickle.load(f)
-        with open(os.path.join(state_dir, "rf.pkl"), "rb") as f:
-            self.rf = pickle.load(f)
+        self.scaler = restricted_pickle_load(Path(state_dir) / "scaler.pkl", state_dir)
+        self.anomaly = restricted_pickle_load(Path(state_dir) / "anomaly.pkl", state_dir)
+        self.rf = restricted_pickle_load(Path(state_dir) / "rf.pkl", state_dir)
         self.qsvm = QSVMModel(kernel=self._q_kernel, feature_map=self._q_feature_map)
         with open(os.path.join(state_dir, "qsvm.json")) as f:
             self.qsvm.load(json.load(f))

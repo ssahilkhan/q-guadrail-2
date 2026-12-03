@@ -31,6 +31,13 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         "Pragma": "no-cache",
     }
 
+    # Console uses same-origin scripts and inline style attributes only.
+    CSP: ClassVar[str] = (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+        "base-uri 'self'; frame-ancestors 'none'"
+    )
+
     async def dispatch(self, request: Request, call_next: object) -> Response:
         """Process request and add security headers to response.
 
@@ -48,5 +55,16 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
         for header, value in self.SECURITY_HEADERS.items():
             response.headers[header] = value
+
+        # Swagger/ReDoc load scripts from a CDN, so they keep the default policy.
+        if not request.url.path.startswith(("/docs", "/redoc")):
+            response.headers["Content-Security-Policy"] = self.CSP
+
+        # HSTS is only meaningful (RFC 6797) over HTTPS; never advertise it on plain HTTP.
+        proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+        if proto == "https":
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains; preload"
+            )
 
         return response

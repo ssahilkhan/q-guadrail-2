@@ -95,9 +95,7 @@ async def start_training(
     response_model=ResponseSchema[dict[str, Any]],
     dependencies=[Depends(require_permission("training:evaluate"))],
 )
-async def start_evaluation(
-    request: Request, name: str
-) -> ResponseSchema[dict[str, Any]]:
+async def start_evaluation(request: Request, name: str) -> ResponseSchema[dict[str, Any]]:
     """Schedule evaluation of a trained checkpoint."""
     run = training_service.run(name)
     if run is None:

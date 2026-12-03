@@ -31,7 +31,10 @@ def _pyproject_version() -> str:
     "source_name,getter",
     [
         ("pyproject.toml", _pyproject_version),
-        ("package __version__", lambda: __import__("q_guardian", fromlist=["__version__"]).__version__),
+        (
+            "package __version__",
+            lambda: __import__("q_guardian", fromlist=["__version__"]).__version__,
+        ),
         ("APP_VERSION constant", lambda: APP_VERSION),
         ("settings.app.version", lambda: get_settings().app.version),
     ],

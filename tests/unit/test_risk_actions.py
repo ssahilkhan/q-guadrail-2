@@ -68,21 +68,21 @@ class TestResponders:
         r = AlertResponder()
         d = _make_decision()
         result = r.execute(d)
-        assert result.success is True
+        assert result.success is False
         assert len(r.notifications) == 1
 
     def test_notify_admin_responder(self):
         r = NotifyAdminResponder()
         d = _make_decision()
         result = r.execute(d)
-        assert result.success is True
+        assert result.success is False
         assert len(r.notifications) == 1
 
     def test_webhook_responder(self):
         r = WebhookResponder()
         d = _make_decision()
         result = r.execute(d)
-        assert result.success is True
+        assert result.success is False
         assert result.details.get("placeholder") is True
 
     def test_responder_health(self):
@@ -106,7 +106,9 @@ class TestResponders:
         r = AlertResponder()
         d = _make_decision(risk_score=0.9)
         result = r.execute(d)
-        assert result.success
+        assert result.success is False
+        assert result.details["delivered"] is False
+        assert r.notifications[0].severity == Severity.HIGH
 
 
 class TestNotifier:
@@ -114,7 +116,8 @@ class TestNotifier:
         n = Notifier()
         notif = Notification(title="Test", message="msg", severity=Severity.LOW)
         sent = n.send(notif)
-        assert sent is True
+        assert sent is False
+        assert notif.sent is False
         assert n.notification_count == 1
 
     def test_disabled_channel(self):
@@ -130,13 +133,13 @@ class TestNotifier:
         n.disable_channel("alert")
         n.enable_channel("alert")
         notif = Notification(title="Test", message="msg", channel="alert")
-        sent = n.send(notif)
-        assert sent is True
+        n.send(notif)
+        assert n.notification_count == 1
 
     def test_send_alert(self):
         n = Notifier()
         notif = n.send_alert("Alert!", "Something happened", Severity.HIGH)
-        assert notif.sent is True
+        assert notif.sent is False
         assert n.notification_count == 1
 
     def test_get_notifications_filtered(self):

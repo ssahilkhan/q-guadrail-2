@@ -1,9 +1,11 @@
 """HTTP authentication and route authorization for Q-Guardian API.
 
 Authorization: routes declare ``require_permission("resource:action")``.
-``AUTHZ_MODE=report`` (default) only logs would-be denials and enforces
-nothing; ``enforce`` returns 403. ``validate_route_permissions`` stops
-startup if an API route declares no permission.
+``AUTHZ_MODE=report`` (default) logs would-be role denials and lets them
+through; ``enforce`` returns 403. Two checks are enforced in both modes:
+API-key management (``apikey:manage``) and an API key's own scopes.
+``validate_route_permissions`` stops startup if an API route declares no
+permission.
 
 Authentication is a FastAPI dependency that accepts either:
 - ``Authorization: Bearer <JWT>`` (access tokens issued by JWTService), or
@@ -22,6 +24,7 @@ from typing import TYPE_CHECKING
 import structlog
 from fastapi import Depends
 from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
+from starlette.concurrency import run_in_threadpool
 
 # Runtime import is required: FastAPI resolves dependency annotations
 # through typing.get_type_hints, which cannot see TYPE_CHECKING-only names.
@@ -50,8 +53,8 @@ logger = structlog.get_logger("security.http_auth")
 
 BEARER_SCHEME = "bearer"
 
-#: Every permission a route may require. ``apikey:manage`` has no routes yet
-#: and is held by ``admin`` alone, through the wildcard.
+#: Every permission a route may require. ``apikey:manage`` is held by ``admin``
+#: alone, through the wildcard.
 PERMISSIONS = frozenset(
     permission
     for permissions in AuthorizationService.DEFAULT_ROLE_PERMISSIONS.values()
@@ -59,12 +62,17 @@ PERMISSIONS = frozenset(
     if permission != "*"
 ) | {"apikey:manage"}
 
+#: Never relaxed by report mode: these routes mint credentials, so letting a
+#: would-be denial through would let any caller make themselves an admin.
+_ALWAYS_ENFORCED = frozenset({"apikey:manage"})
+
 _PUBLIC_ROUTES = frozenset(
     {
         ("GET", "/"),
         ("GET", "/metrics"),
         ("GET", f"{API_V1_PREFIX}/health"),
         ("GET", f"{API_V1_PREFIX}/health/"),
+        ("GET", f"{API_V1_PREFIX}/health/ready"),
         ("POST", f"{API_V1_PREFIX}/auth/login"),
         ("POST", f"{API_V1_PREFIX}/auth/refresh"),
         ("POST", f"{API_V1_PREFIX}/auth/register"),
@@ -82,6 +90,8 @@ class Principal:
     subject: str
     roles: list[str] = field(default_factory=list)
     jti: str = ""
+    #: API-key scopes; ``None`` means the roles are not narrowed.
+    scopes: list[str] | None = None
 
 
 def _unauthorized(reason: str) -> AuthenticationError:
@@ -140,7 +150,12 @@ def authenticate_api_key(raw_key: str) -> Principal:
     record = get_api_key_service().authenticate_api_key(raw_key)
     if record is None:
         raise _unauthorized("invalid_api_key")
-    return Principal(auth_type="api_key", subject=record.owner, roles=list(record.roles))
+    return Principal(
+        auth_type="api_key",
+        subject=record.owner,
+        roles=list(record.roles),
+        scopes=record.scopes,
+    )
 
 
 async def get_current_principal(request: Request) -> Principal:
@@ -169,7 +184,8 @@ async def get_current_principal(request: Request) -> Principal:
 
     api_key = request.headers.get(get_settings().security.api_key_header)
     if api_key:
-        return authenticate_api_key(api_key.strip())
+        # The key store uses the synchronous driver: keep it off the event loop.
+        return await run_in_threadpool(authenticate_api_key, api_key.strip())
 
     logger.info("authentication_missing")
     raise _unauthorized("missing_credentials")
@@ -182,8 +198,9 @@ def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
         permission: A ``resource:action`` string from ``PERMISSIONS``.
 
     Returns:
-        The dependency. In ``report`` mode it logs a would-be denial and lets
-        the request through; in ``enforce`` mode it raises.
+        The dependency. In ``enforce`` mode a denial raises. In ``report``
+        mode a role denial is only logged, except for ``_ALWAYS_ENFORCED``
+        permissions and permissions outside an API key's scopes.
 
     Raises:
         ValueError: If the permission is unknown (caught at import time).
@@ -195,9 +212,16 @@ def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
     async def check_route_permission(
         request: Request, principal: Principal = Depends(get_current_principal)
     ) -> None:
-        if get_authorization_service().is_allowed(principal.roles, permission):
+        if get_authorization_service().is_allowed(
+            principal.roles, permission, scopes=principal.scopes
+        ):
             return
         mode = get_settings().security.authz_mode
+        enforced = (
+            mode != "report"
+            or permission in _ALWAYS_ENFORCED
+            or (principal.scopes is not None and permission not in principal.scopes)
+        )
         # An included router's route.path lacks the prefixes; FastAPI keeps
         # the full template on its effective route context.
         effective = request.scope.get("fastapi", {}).get("effective_route_context")
@@ -206,11 +230,11 @@ def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
             principal_id=f"{principal.auth_type}:{principal.subject}",
             permission=permission,
             route=getattr(effective or request.scope.get("route"), "path", ""),
-            outcome="would_deny" if mode == "report" else "denied",
+            outcome="denied" if enforced else "would_deny",
             reason="missing_permission",
             mode=mode,
         )
-        if mode != "report":
+        if enforced:
             raise AuthorizationError(details={"permission": permission})
 
     check_route_permission.permission = permission  # type: ignore[attr-defined]

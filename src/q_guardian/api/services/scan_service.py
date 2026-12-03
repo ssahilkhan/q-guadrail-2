@@ -124,7 +124,9 @@ def _run_scan(
             msg = f"run '{target}' has no model checkpoint; train it first"
             raise ValueError(msg)
         context.progress(f"loading fitted evaluator from {run_dir.name}")
-        evaluator = HybridEvaluator.load_state(model_dir)
+        evaluator = HybridEvaluator.load_state(
+            model_dir, trusted_root=artifacts.training_root(), require_integrity=True
+        )
         config["model"] = {"run": target}
         context.progress(f"scoring {len(dataset)} samples")
         result = evaluator.evaluate(dataset, threshold=threshold, include_providers=None)
@@ -198,18 +200,15 @@ def _eval_dataset(base_dir: Path) -> PromptBenchmarkDataset:
 
 
 def _resolve_target_dir(target: str) -> Path | None:
-    dataset_dir = artifacts.datasets_root() / target
-    if (dataset_dir / "dataset_manifest.json").is_file():
+    dataset_dir = artifacts.child(artifacts.datasets_root(), target)
+    if dataset_dir and (dataset_dir / "dataset_manifest.json").is_file():
         return dataset_dir
-    run_dir = artifacts.training_root() / target
-    if (run_dir / "training_config.json").is_file():
-        return run_dir
-    return None
+    return _resolve_run_dir(target)
 
 
 def _resolve_run_dir(target: str) -> Path | None:
-    run_dir = artifacts.training_root() / target
-    if (run_dir / "training_config.json").is_file():
+    run_dir = artifacts.child(artifacts.training_root(), target)
+    if run_dir and (run_dir / "training_config.json").is_file():
         return run_dir
     return None
 

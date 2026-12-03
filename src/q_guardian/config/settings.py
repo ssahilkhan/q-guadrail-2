@@ -12,7 +12,7 @@ from enum import StrEnum
 from functools import lru_cache
 from typing import Any, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -151,12 +151,25 @@ class SecuritySettings(BaseSettings):
     jwt_refresh_expiration_days: int = Field(default=7, description="JWT refresh expiration")
     api_key_header: str = Field(default="X-API-Key", description="API key header name")
     authz_mode: Literal["report", "enforce"] = Field(
-        default="report",
+        default="enforce",
         description=(
-            "Route authorization mode (AUTHZ_MODE). 'report' only logs would-be denials "
-            "and enforces nothing; 'enforce' returns 403."
+            "Route authorization mode (AUTHZ_MODE). 'enforce' (default) returns 403 for a "
+            "missing permission; 'report' is an explicit diagnostic mode that only logs "
+            "would-be denials and enforces nothing. Any other value fails validation."
         ),
     )
+
+    @model_validator(mode="after")
+    def require_enforced_authz_in_production(self) -> SecuritySettings:
+        """Refuse to run production with authorization in report-only mode.
+
+        Report mode enforces nothing, so production must not select it. The default is
+        ``enforce``; ``report`` is a deliberate diagnostic opt-in and is refused here.
+        """
+        if self.authz_mode != "enforce" and is_production_environment():
+            msg = "AUTHZ_MODE must be 'enforce' in production (report mode enforces nothing)"
+            raise ValueError(msg)
+        return self
 
     @field_validator("secret_key")
     @classmethod

@@ -12,7 +12,7 @@ permissions:
 env:
   # Test configuration
   AUTH_USERS: '{"tester": {"password_hash": "test_hash", "roles": ["analyst"]}, "admin": {"password_hash": "test_hash", "roles": ["admin"]}, "service": {"password_hash": "test_hash", "roles": ["service"]}}'
-  MONGODB_URI: "mongodb://localhost:27017"
+  MONGODB_URL: "mongodb://localhost:27017"
   MONGODB_DATABASE: "q_guardian_test"
   RATE_LIMIT_ENABLED: "false"
   APP_ENVIRONMENT: "testing"
@@ -78,7 +78,7 @@ jobs:
           python scripts/ci_init_db.py
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
       - name: Run full test suite with coverage gate
         run: >
@@ -87,7 +87,7 @@ jobs:
           --cov-fail-under=80
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
           RATE_LIMIT_ENABLED: ${{ env.RATE_LIMIT_ENABLED }}
           APP_ENVIRONMENT: ${{ env.APP_ENVIRONMENT }}
@@ -129,13 +129,13 @@ jobs:
           python scripts/ci_init_db.py
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
       - name: Injection / jailbreak / obfuscation / false-positive regression
         run: pytest tests/security/ -c pytest-ci.ini -v --tb=short
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
           RATE_LIMIT_ENABLED: ${{ env.RATE_LIMIT_ENABLED }}
           APP_ENVIRONMENT: ${{ env.APP_ENVIRONMENT }}
@@ -150,13 +150,13 @@ jobs:
         run: python -m scripts.qa.security_report
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
       - name: Fail on regression below documented gates
         run: pytest tests/security/test_security_metrics.py -c pytest-ci.ini -q
         env:
           AUTH_USERS: ${{ env.AUTH_USERS }}
-          MONGODB_URI: ${{ env.MONGODB_URI }}
+          MONGODB_URL: ${{ env.MONGODB_URL }}
           MONGODB_DATABASE: ${{ env.MONGODB_DATABASE }}
 
   dependency-scan:

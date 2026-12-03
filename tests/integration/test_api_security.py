@@ -138,3 +138,24 @@ class TestApiDocsExposed:
         schema = response.json()
         assert schema["info"]["title"]
         assert "/api/v1/health" in schema["paths"]
+
+
+@pytest.mark.asyncio
+async def test_csp_on_api_and_hsts_on_https(client: AsyncClient) -> None:
+    """API responses carry a strict CSP; HSTS only when the request was HTTPS."""
+    plain = await client.get("/api/v1/definitely-not-a-route")
+    assert "frame-ancestors" in plain.headers.get("Content-Security-Policy", "")
+    assert "Strict-Transport-Security" not in plain.headers
+    secure = await client.get(
+        "/api/v1/definitely-not-a-route", headers={"X-Forwarded-Proto": "https"}
+    )
+    assert "max-age" in secure.headers.get("Strict-Transport-Security", "")
+
+
+@pytest.mark.asyncio
+async def test_hostile_correlation_id_is_replaced(client: AsyncClient) -> None:
+    """Oversized or non-token correlation IDs are never echoed back."""
+    for bad in ("x" * 500, "a b;c"):
+        response = await client.get("/api/v1/health", headers={"X-Correlation-ID": bad})
+        echoed = response.headers.get("X-Correlation-ID", "")
+        assert echoed != bad and 0 < len(echoed) <= 64

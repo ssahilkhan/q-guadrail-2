@@ -91,7 +91,6 @@ api_v1_router.include_router(
 api_v1_router.include_router(
     api_keys.router,
     tags=["API Keys"],
-    prefix="/api-keys",
 )
 
 # =============================================================================

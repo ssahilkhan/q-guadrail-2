@@ -14,7 +14,6 @@ from q_guardian.database.repositories.analysis_history import (
 from q_guardian.database.repositories.api_keys import (
     APIKeyRepository,
     InMemoryAPIKeyRepository,
-    MongoAPIKeyRepository,
     build_default_api_key_repository,
     build_test_api_key_repository,
 )
@@ -26,7 +25,6 @@ __all__ = [
     "MongoAnalysisHistoryRepository",
     "APIKeyRepository",
     "InMemoryAPIKeyRepository",
-    "MongoAPIKeyRepository",
     "build_default_api_key_repository",
     "build_test_api_key_repository",
 ]

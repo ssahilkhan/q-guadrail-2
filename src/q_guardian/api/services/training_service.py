@@ -114,7 +114,7 @@ def run(name: str) -> dict[str, Any] | None:
             evaluation = None
     splits = _split_counts(directory)
     return {
-        **_run_summary(directory),
+        **(_run_summary(directory) or {}),
         "config": config,
         "metrics": metrics,
         "label_distribution": labels,
@@ -221,11 +221,7 @@ def _build_config(
     **overrides: Any,
 ) -> TrainingPipelineConfig:
     base = Path("configs/training.json")
-    config = (
-        TrainingPipelineConfig.from_file(base)
-        if base.is_file()
-        else TrainingPipelineConfig()
-    )
+    config = TrainingPipelineConfig.from_file(base) if base.is_file() else TrainingPipelineConfig()
     requested = [dataset_id.strip() for dataset_id in (dataset_ids or []) if dataset_id.strip()]
     if requested:
         known = {spec.dataset_id for spec in DatasetRegistry.builtin().all()}
@@ -271,9 +267,8 @@ def _run_id(name: str | None) -> str:
 
 
 def _resolve_run_dir(name: str) -> Path | None:
-    root = artifacts.training_root()
-    directory = root / name
-    if directory.is_dir() and (directory / "training_config.json").is_file():
+    directory = artifacts.child(artifacts.training_root(), name)
+    if directory and directory.is_dir() and (directory / "training_config.json").is_file():
         return directory
     return None
 

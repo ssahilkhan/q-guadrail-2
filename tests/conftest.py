@@ -37,7 +37,7 @@ if _configured_database and not qg_test_db_guard.is_isolated(_configured_databas
 _TEST_ENVIRONMENT = {
     "ENVIRONMENT": "testing",
     "DEBUG": "true",
-    "MONGODB_URL": "mongodb://localhost:27017",
+    "MONGODB_URL": "mongodb://localhost:27018",
     "MONGODB_DATABASE": "q_guardian_test",
 }
 
@@ -144,6 +144,22 @@ def in_memory_token_blocklist(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+@pytest.fixture
+def in_memory_api_key_service(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Back API keys with the in-memory test double.
+
+    The application singleton persists to MongoDB. Opt in per module, like
+    ``in_memory_token_blocklist``.
+    """
+    from q_guardian.security import auth
+
+    monkeypatch.setattr(
+        auth,
+        "_api_key_service_instance",
+        auth.APIKeyService(repository=auth.build_test_api_key_repository()),
+    )
+
+
 @pytest_asyncio.fixture(scope="function")
 async def auth_headers() -> dict[str, str]:
     """Bearer headers carrying a valid JWT access token."""
@@ -165,7 +181,7 @@ async def authorized_client(
 
 
 @pytest.fixture
-def api_key_headers() -> dict[str, str]:
+def api_key_headers(in_memory_api_key_service: None) -> dict[str, str]:
     """Headers carrying a freshly provisioned, valid API key."""
     from q_guardian.config.settings import get_settings
     from q_guardian.security.auth import get_api_key_service
@@ -210,3 +226,11 @@ def sample_correlation_id() -> str:
     from q_guardian.utils.uuid_utils import generate_correlation_id
 
     return generate_correlation_id()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limit_service(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give each test its own rate-limit counters (registration is limited per IP)."""
+    from q_guardian.security import auth
+
+    monkeypatch.setattr(auth, "_rate_limit_service_instance", None)

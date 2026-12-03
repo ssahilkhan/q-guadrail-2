@@ -1,37 +1,54 @@
 """API Key management endpoints.
 
 Provides admin-only endpoints for creating, listing, revoking and rotating API keys.
-All routes require the ``apikey:manage`` permission (admin role only).
+All routes require the ``apikey:manage`` permission (admin role only), which is
+enforced even when ``AUTHZ_MODE=report``. The raw key is returned only by the
+create and rotate calls and is never logged or stored.
+
+Handlers are plain ``def`` so FastAPI runs the synchronous key store in its
+threadpool.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Annotated
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from q_guardian.exceptions.base import AuthorizationError
 from q_guardian.schemas.base import ResponseSchema
-from q_guardian.security.api_keys import APIKeyRecord
-from q_guardian.security.auth import get_api_key_service, get_authorization_service
-from q_guardian.security.http_auth import Principal, get_current_principal, require_permission
-
-if TYPE_CHECKING:
-    from q_guardian.security.auth import APIKeyService
+from q_guardian.security.api_keys import APIKeyRecord  # noqa: TC001
+from q_guardian.security.auth import get_api_key_service
+from q_guardian.security.http_auth import (
+    PERMISSIONS,
+    Principal,
+    get_current_principal,
+    require_permission,
+)
 
 logger = structlog.get_logger("api.api_keys")
 
 router = APIRouter(prefix="/api-keys", tags=["API Keys"])
+
+_MANAGE = [Depends(require_permission("apikey:manage"))]
 
 
 class APIKeyCreateRequest(BaseModel):
     """Request model for creating a new API key."""
 
     name: str = Field(..., min_length=1, max_length=128, description="Human-readable key name")
+    # Free-form on purpose: only admins reach this route. It becomes the subject
+    # in audit logs for requests made with the key.
     owner: str = Field(default="admin", max_length=128, description="Owner/principal for audit")
-    roles: list[str] = Field(default_factory=lambda: ["service"], description="Roles granted to this key")
-    scopes: list[str] | None = Field(default=None, description="Optional narrowing scopes")
+    roles: list[str] = Field(
+        default_factory=lambda: ["service"], description="Roles granted to this key"
+    )
+    scopes: list[str] | None = Field(
+        default=None, description="Optional permissions narrowing the roles; [] denies all"
+    )
     ttl_days: int | None = Field(default=None, ge=1, le=365, description="Optional expiry in days")
 
     @field_validator("roles")
@@ -39,15 +56,25 @@ class APIKeyCreateRequest(BaseModel):
     def validate_roles(cls, v: list[str]) -> list[str]:
         allowed = {"admin", "operator", "analyst", "service"}
         for role in v:
-            if role not in {"admin", "operator", "analyst", "service"}:
-                raise ValueError(f"Invalid role: {role}. Allowed: {allowed}")
+            if role not in allowed:
+                raise ValueError(f"Invalid role: {role}. Allowed: {sorted(allowed)}")
+        return v
+
+    @field_validator("scopes")
+    @classmethod
+    def validate_scopes(cls, v: list[str] | None) -> list[str] | None:
+        unknown = sorted(set(v or []) - PERMISSIONS)
+        if unknown:
+            raise ValueError(f"Unknown scopes: {unknown}. Allowed: {sorted(PERMISSIONS)}")
         return v
 
 
 class APIKeyRotateRequest(BaseModel):
     """Request model for rotating an API key."""
 
-    ttl_days: int | None = Field(default=None, ge=1, le=365, description="Optional new expiry in days")
+    ttl_days: int | None = Field(
+        default=None, ge=1, le=365, description="New expiry in days; omit to keep the current one"
+    )
 
 
 class APIKeyResponse(BaseModel):
@@ -66,88 +93,78 @@ class APIKeyResponse(BaseModel):
     last_used_at: str | None = None
 
     @classmethod
-    def from_record(cls, record: APIKeyRecord | dict) -> "APIKeyResponse":
+    def from_record(cls, record: APIKeyRecord | dict[str, Any]) -> APIKeyResponse:
         """Create response from either APIKeyRecord or dict (from public_dict)."""
-        if isinstance(record, dict):
-            return cls(
-                key_id=record["key_id"],
-                key_prefix=record["key_prefix"],
-                name=record["name"],
-                owner=record["owner"],
-                roles=list(record["roles"]),
-                scopes=record.get("scopes"),
-                created_at=record["created_at"],
-                expires_at=record.get("expires_at"),
-                revoked=record.get("revoked", False),
-                revoked_at=record.get("revoked_at"),
-                last_used_at=record.get("last_used_at"),
-            )
-        return cls(
-            key_id=record.key_id,
-            key_prefix=record.key_prefix,
-            name=record.name,
-            owner=record.owner,
-            roles=list(record.roles),
-            scopes=getattr(record, "scopes", None),
-            created_at=record.created_at.isoformat(),
-            expires_at=record.expires_at.isoformat() if record.expires_at else None,
-            revoked=record.revoked,
-            revoked_at=getattr(record, "revoked_at", None).isoformat() if getattr(record, "revoked_at", None) else None,
-            last_used_at=getattr(record, "last_used_at", None).isoformat() if getattr(record, "last_used_at", None) else None,
-        )
+        return cls.model_validate(record if isinstance(record, dict) else record.public_dict())
+
+
+class APIKeyCreatedResponse(APIKeyResponse):
+    """Create/rotate response: the only time the raw key is ever shown."""
+
+    api_key: str
+
+    @classmethod
+    def issue(cls, record: APIKeyRecord, raw_key: str) -> APIKeyCreatedResponse:
+        return cls(**APIKeyResponse.from_record(record).model_dump(), api_key=raw_key)
+
+
+def _check_delegation(principal: Principal, scopes: list[str] | None) -> None:
+    """A scoped key may only issue keys no broader than itself."""
+    if principal.scopes is not None and (
+        scopes is None or not set(scopes) <= set(principal.scopes)
+    ):
+        raise AuthorizationError(details={"reason": "scope_escalation"})
+
+
+def _invalid_state(message: str) -> HTTPException:
+    return HTTPException(status_code=400, detail={"code": "INVALID_KEY_STATE", "message": message})
+
+
+def _reject_env_key(key_id: str) -> None:
+    if get_api_key_service().is_env_key(key_id):
+        raise _invalid_state("Environment keys are managed through the API_KEYS secret")
 
 
 @router.post(
     "",
-    response_model=ResponseSchema[APIKeyResponse],
+    response_model=ResponseSchema[APIKeyCreatedResponse],
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=_MANAGE,
 )
-async def create_api_key(
+def create_api_key(
     body: APIKeyCreateRequest,
     principal: Annotated[Principal, Depends(get_current_principal)],
-) -> ResponseSchema[APIKeyResponse]:
+) -> ResponseSchema[APIKeyCreatedResponse]:
     """Create a new API key.
 
     Only admins can create keys. The raw key is returned exactly once in the response.
     """
-    from q_guardian.security.auth import get_api_key_service
-    api_key_service = get_api_key_service()
-
-    raw_key, record = api_key_service.generate_api_key(
+    _check_delegation(principal, body.scopes)
+    raw_key, record = get_api_key_service().generate_api_key(
         name=body.name,
         owner=body.owner,
         roles=body.roles,
         ttl_days=body.ttl_days,
+        scopes=body.scopes,
     )
 
-    # Add scopes if provided (stored in record metadata)
-    if body.scopes is not None:
-        record.scopes = body.scopes  # type: ignore[attr-defined]
-
-    logger.info("api_key_created", key_id=record.key_id, owner=body.owner, principal=principal.subject)
+    logger.info(
+        "api_key_created", key_id=record.key_id, owner=body.owner, principal=principal.subject
+    )
 
     return ResponseSchema(
         success=True,
         message="API key created successfully",
-        data=APIKeyResponse.from_record(record),
+        data=APIKeyCreatedResponse.issue(record, raw_key),
     )
 
 
-@router.get(
-    "",
-    response_model=ResponseSchema[list[APIKeyResponse]],
-    dependencies=[Depends(require_permission("apikey:manage"))],
-)
-async def list_api_keys(
-    principal: Annotated[Principal, Depends(get_current_principal)],
+@router.get("", response_model=ResponseSchema[list[APIKeyResponse]], dependencies=_MANAGE)
+def list_api_keys(
     include_revoked: bool = Query(default=False, description="Include revoked keys"),
 ) -> ResponseSchema[list[APIKeyResponse]]:
     """List all API keys (admin only)."""
-    from q_guardian.security.auth import get_api_key_service
-    api_key_service = get_api_key_service()
-
-    records = api_key_service.list_api_keys()
+    records = get_api_key_service().list_api_keys()
     if not include_revoked:
         records = [r for r in records if not r["revoked"]]
 
@@ -158,20 +175,10 @@ async def list_api_keys(
     )
 
 
-@router.get(
-    "/{key_id}",
-    response_model=ResponseSchema[APIKeyResponse],
-    dependencies=[Depends(require_permission("apikey:manage"))],
-)
-async def get_api_key(
-    key_id: str,
-    principal: Annotated[Principal, Depends(get_current_principal)],
-) -> ResponseSchema[APIKeyResponse]:
+@router.get("/{key_id}", response_model=ResponseSchema[APIKeyResponse], dependencies=_MANAGE)
+def get_api_key(key_id: str) -> ResponseSchema[APIKeyResponse]:
     """Get a specific API key by ID (admin only)."""
-    from q_guardian.security.auth import get_api_key_service
-    api_key_service = get_api_key_service()
-
-    record = api_key_service.get_api_key_by_id(key_id)
+    record = get_api_key_service().get_api_key_by_id(key_id)
     if record is None:
         raise HTTPException(status_code=404, detail="API key not found")
 
@@ -183,20 +190,15 @@ async def get_api_key(
 
 
 @router.post(
-    "/{key_id}/revoke",
-    response_model=ResponseSchema[dict[str, Any]],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    "/{key_id}/revoke", response_model=ResponseSchema[dict[str, Any]], dependencies=_MANAGE
 )
-async def revoke_api_key(
+def revoke_api_key(
     key_id: str,
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> ResponseSchema[dict[str, Any]]:
     """Revoke an API key by ID."""
-    from q_guardian.security.auth import get_api_key_service
-    api_key_service = get_api_key_service()
-
-    success = api_key_service.revoke_api_key(key_id)
-    if not success:
+    _reject_env_key(key_id)
+    if not get_api_key_service().revoke_api_key(key_id):
         raise HTTPException(status_code=404, detail="API key not found or already revoked")
 
     logger.info("api_key_revoked", key_id=key_id, principal=principal.subject)
@@ -210,54 +212,50 @@ async def revoke_api_key(
 
 @router.post(
     "/{key_id}/rotate",
-    response_model=ResponseSchema[APIKeyResponse],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    response_model=ResponseSchema[APIKeyCreatedResponse],
+    dependencies=_MANAGE,
 )
-async def rotate_api_key(
+def rotate_api_key(
     key_id: str,
     body: APIKeyRotateRequest,
     principal: Annotated[Principal, Depends(get_current_principal)],
-) -> ResponseSchema[APIKeyResponse]:
-    """Rotate an API key: revoke the old one and create a new one with the same metadata."""
-    from q_guardian.security.auth import get_api_key_service
-    api_key_service = get_api_key_service()
-
-    # Get the existing key
-    record = api_key_service.get_api_key_by_id(key_id)
+) -> ResponseSchema[APIKeyCreatedResponse]:
+    """Replace a key with a new one carrying the same roles, scopes and expiry."""
+    service = get_api_key_service()
+    record = service.get_api_key_by_id(key_id)
     if record is None:
         raise HTTPException(status_code=404, detail="API key not found")
-
+    _reject_env_key(key_id)
     if record.revoked:
-        raise HTTPException(
-            status_code=400,
-            detail={"code": "INVALID_KEY_STATE", "message": "Cannot rotate a revoked key"},
-        )
+        raise _invalid_state("Cannot rotate a revoked key")
+    if body.ttl_days is None and record.expires_at and record.expires_at <= datetime.now(UTC):
+        raise _invalid_state("Cannot rotate an expired key without ttl_days")
+    _check_delegation(principal, record.scopes)
 
-    # Store old metadata
-    old_name = record.name
-    old_owner = record.owner
-    old_roles = list(record.roles)
-    old_scopes = getattr(record, "scopes", None)
-
-    # Revoke the old key
-    api_key_service.revoke_api_key(key_id)
-
-    # Create new key with same metadata
-    raw_key, new_record = api_key_service.generate_api_key(
-        name=old_name,
-        owner=old_owner,
-        roles=old_roles,
+    # Create first, so a failed write leaves the old key working.
+    # ponytail: two writes, not atomic. If the revoke fails both keys stay valid
+    # (the caller gets an error; the new raw key is never disclosed), and two
+    # concurrent rotations can each issue a key. Use a conditional update or a
+    # transaction if rotation is ever automated.
+    raw_key, new_record = service.generate_api_key(
+        name=record.name,
+        owner=record.owner,
+        roles=list(record.roles),
         ttl_days=body.ttl_days,
+        scopes=record.scopes,
+        expires_at=record.expires_at,
     )
+    service.revoke_api_key(key_id)
 
-    # Preserve scopes if they existed
-    if old_scopes is not None:
-        new_record.scopes = old_scopes  # type: ignore[attr-defined]
-
-    logger.info("api_key_rotated", old_key_id=key_id, new_key_id=new_record.key_id, principal=principal.subject)
+    logger.info(
+        "api_key_rotated",
+        old_key_id=key_id,
+        new_key_id=new_record.key_id,
+        principal=principal.subject,
+    )
 
     return ResponseSchema(
         success=True,
         message="API key rotated successfully",
-        data=APIKeyResponse.from_record(new_record),
+        data=APIKeyCreatedResponse.issue(new_record, raw_key),
     )

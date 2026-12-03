@@ -90,7 +90,7 @@ class AuditLogResponder(BaseResponder):
 
 
 class AlertResponder(BaseResponder):
-    """Sends an alert notification."""
+    """Records an alert notification (not delivered: no transport)."""
 
     @property
     def action_type(self) -> PolicyAction:
@@ -119,14 +119,14 @@ class AlertResponder(BaseResponder):
         self._notifications.append(notification)
 
         elapsed = (time.monotonic() - start) * 1000
-        logger.info("alert_sent", notification_id=notification.notification_id)
+        logger.warning("alert_not_delivered", notification_id=notification.notification_id)
 
         return ActionResult(
             decision_id=decision.decision_id,
             action_type="alert",
-            success=True,
-            message=f"Alert {notification.notification_id} sent",
-            details={"notification_id": notification.notification_id},
+            success=False,
+            message=f"Alert {notification.notification_id} recorded, not delivered",
+            details={"notification_id": notification.notification_id, "delivered": False},
             execution_time_ms=elapsed,
         )
 
@@ -178,7 +178,7 @@ class ContinueResponder(BaseResponder):
 
 
 class NotifyAdminResponder(BaseResponder):
-    """Notifies the administrator."""
+    """Records an administrator notification (not delivered: no transport)."""
 
     @property
     def action_type(self) -> PolicyAction:
@@ -206,14 +206,14 @@ class NotifyAdminResponder(BaseResponder):
         self._notifications.append(notification)
 
         elapsed = (time.monotonic() - start) * 1000
-        logger.info("admin_notified", notification_id=notification.notification_id)
+        logger.warning("admin_not_notified", notification_id=notification.notification_id)
 
         return ActionResult(
             decision_id=decision.decision_id,
             action_type="notify_admin",
-            success=True,
-            message=f"Administrator notified: {notification.notification_id}",
-            details={"notification_id": notification.notification_id},
+            success=False,
+            message=f"Administrator not notified, recorded: {notification.notification_id}",
+            details={"notification_id": notification.notification_id, "delivered": False},
             execution_time_ms=elapsed,
         )
 
@@ -231,7 +231,7 @@ class WebhookResponder(BaseResponder):
         return ActionResult(
             decision_id=decision.decision_id,
             action_type="webhook",
-            success=True,
-            message="Webhook interface placeholder",
-            details={"placeholder": True},
+            success=False,
+            message="Webhook delivery is not implemented",
+            details={"placeholder": True, "delivered": False},
         )

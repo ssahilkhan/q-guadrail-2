@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from httpx import AsyncClient
 
 # JWT requests need a revocation store that answers (checks fail closed).
-pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist")
+pytestmark = pytest.mark.usefixtures("in_memory_token_blocklist", "in_memory_api_key_service")
 
 # Every protected operation exposed under /api/v1 (11 total; the root
 # ``/`` and ``/api/v1/health`` routes are public by design).
@@ -57,7 +57,7 @@ async def _request(client: AsyncClient, method: str, path: str) -> AsyncClient |
 def api_key_headers() -> dict[str, str]:
     """Headers carrying a freshly provisioned valid API key."""
     raw_key, _record = get_api_key_service().generate_api_key(
-        name="auth-test", owner="auth-tests", roles=["service"]
+        name="auth-test", owner="auth-tests", roles=["analyst"]
     )
     return {"X-API-Key": raw_key}
 

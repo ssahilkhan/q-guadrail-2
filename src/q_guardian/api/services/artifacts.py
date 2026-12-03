@@ -54,3 +54,14 @@ def scans_root() -> Path:
 def reports_root() -> Path:
     """Return the generated-reports root directory."""
     return artifacts_root() / REPORTS_SUBDIR
+
+
+def child(root: Path, name: str) -> Path | None:
+    """Return ``root / name`` only if ``name`` is one plain path component.
+
+    Rejects empty names, ``.``/``..``, separators, drive letters and NULs so
+    user-supplied run/target names can never escape ``root``.
+    """
+    if not isinstance(name, str) or name in {"", ".", ".."} or any(ch in name for ch in "/\\:\x00"):
+        return None
+    return root / name

@@ -6,11 +6,13 @@ import time
 from typing import TYPE_CHECKING, Any
 
 import structlog
+from pydantic import ValidationError
 
 from q_guardian.plugins.base import Plugin
 from q_guardian.risk.actions.action_engine import ActionEngine
 from q_guardian.risk.assessment.risk_engine import RiskAssessmentEngine
 from q_guardian.risk.config import RiskConfig
+from q_guardian.risk.data import NormalizedPrediction
 from q_guardian.risk.enums import DecisionOutcome
 from q_guardian.risk.explainability.explanation_engine import ExplanationEngine
 from q_guardian.risk.policy.policy_engine import PolicyEngine
@@ -18,7 +20,7 @@ from q_guardian.risk.storage import RiskStorage
 
 if TYPE_CHECKING:
     from q_guardian.framework.context import FrameworkContext
-    from q_guardian.risk.data import NormalizedPrediction, RiskAssessment
+    from q_guardian.risk.data import RiskAssessment
 
 logger = structlog.get_logger("risk.plugin")
 
@@ -65,7 +67,8 @@ class RiskAnalysisPlugin(Plugin):
 
     @property
     def interfaces(self) -> list[str]:
-        return ["risk_analyzer"]
+        # "risk_engine" is the interface Guardian.calculate_risk() dispatches to.
+        return ["risk_analyzer", "risk_engine"]
 
     @property
     def config(self) -> RiskConfig:
@@ -149,6 +152,18 @@ class RiskAnalysisPlugin(Plugin):
         await self._publish_events(assessment, decision)
 
         return result
+
+    async def calculate_risk(self, data: dict[str, Any]) -> dict[str, Any]:
+        """SDK entry point: validate ``data`` as a NormalizedPrediction and assess it."""
+        try:
+            prediction = NormalizedPrediction.model_validate(data)
+        except ValidationError as exc:
+            # Field names only: the SDK logs this error and the input may hold prompt text.
+            fields = sorted({".".join(str(part) for part in e["loc"]) for e in exc.errors()})
+            raise ValueError(
+                f"data is not a NormalizedPrediction; invalid fields: {', '.join(fields)}"
+            ) from None
+        return await self.assess(prediction)
 
     async def assess_batch(self, predictions: list[NormalizedPrediction]) -> list[dict[str, Any]]:
         """Assess a batch of predictions."""

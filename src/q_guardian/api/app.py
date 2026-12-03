@@ -6,15 +6,18 @@ exception handlers, routes, and lifecycle events.
 
 from __future__ import annotations
 
+import hmac
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import structlog
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from q_guardian.api.metrics import render_metrics
 from q_guardian.api.services.analysis import get_analysis_service
@@ -90,15 +93,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     try:
         if is_production_environment():
             # Outside the MongoDB try block: a misconfigured production must not start.
-            secret_manager.require(
-                [("SECRET_KEY", "auth.jwt"), ("MONGODB_URL", "database.mongo")]
-            )
+            secret_manager.require([("SECRET_KEY", "auth.jwt"), ("MONGODB_URL", "database.mongo")])
             signing_secret = secret_manager.get("SECRET_KEY", consumer="auth.jwt")
             ensure_production_secret(signing_secret.value.get_secret_value())
 
         db_client = get_db_client()
         try:
             await db_client.connect()
+            from q_guardian.database.repositories.api_keys import (
+                build_default_api_key_repository,
+            )
             from q_guardian.database.repositories.user_repository import (
                 build_default_user_repository,
             )
@@ -107,6 +111,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await get_analysis_service().history_repository.ensure_indexes()
             await build_default_user_repository().ensure_indexes()
             await default_token_blocklist_service().repository.ensure_indexes()
+            await run_in_threadpool(build_default_api_key_repository().ensure_indexes)
         except Exception as e:
             # The message can quote the connection string, so log the type only.
             logger.warning("mongodb_connection_failed", error_type=type(e).__name__)
@@ -211,8 +216,22 @@ def _register_routes(app: FastAPI) -> None:
     app.include_router(auth_router, prefix=f"{API_V1_PREFIX}/auth", tags=["auth"])
 
     @app.get("/metrics", include_in_schema=False, tags=["Ops"])
-    async def metrics() -> PlainTextResponse:
-        """Expose operational metrics in Prometheus text format."""
+    async def metrics(request: Request) -> PlainTextResponse:
+        """Expose operational metrics in Prometheus text format.
+
+        ``QGUARDIAN_METRICS_TOKEN`` must be set: a matching bearer token is required
+        in all environments.
+        """
+        token = os.environ.get("QGUARDIAN_METRICS_TOKEN", "")
+        if not token:
+            return PlainTextResponse(
+                "metrics disabled: set QGUARDIAN_METRICS_TOKEN", status_code=403
+            )
+        supplied = request.headers.get("authorization", "")
+        if not hmac.compare_digest(supplied.encode(), f"Bearer {token}".encode()):
+            return PlainTextResponse(
+                "unauthorized", status_code=401, headers={"WWW-Authenticate": "Bearer"}
+            )
         return PlainTextResponse(
             render_metrics(),
             media_type="text/plain; version=0.0.4; charset=utf-8",

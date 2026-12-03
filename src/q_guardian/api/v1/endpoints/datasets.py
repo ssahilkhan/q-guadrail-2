@@ -71,9 +71,7 @@ async def list_prepared(request: Request) -> ResponseSchema[list[dict[str, Any]]
     response_model=ResponseSchema[dict[str, Any]],
     dependencies=[Depends(require_permission("dataset:read"))],
 )
-async def get_dataset(
-    request: Request, dataset_id: str
-) -> ResponseSchema[dict[str, Any]]:
+async def get_dataset(request: Request, dataset_id: str) -> ResponseSchema[dict[str, Any]]:
     """Return one catalog entry."""
     entry = dataset_service.get_dataset(dataset_id)
     if entry is None:
@@ -90,9 +88,7 @@ async def get_dataset(
     response_model=ResponseSchema[dict[str, Any]],
     dependencies=[Depends(require_permission("dataset:read"))],
 )
-async def get_dataset_access(
-    request: Request, dataset_id: str
-) -> ResponseSchema[dict[str, Any]]:
+async def get_dataset_access(request: Request, dataset_id: str) -> ResponseSchema[dict[str, Any]]:
     """Return the access classification for one dataset."""
     info = dataset_service.access(dataset_id)
     if info is None:
@@ -109,9 +105,7 @@ async def get_dataset_access(
     response_model=ResponseSchema[dict[str, Any]],
     dependencies=[Depends(require_permission("dataset:prepare"))],
 )
-async def prepare_dataset(
-    request: Request, dataset_id: str
-) -> ResponseSchema[dict[str, Any]]:
+async def prepare_dataset(request: Request, dataset_id: str) -> ResponseSchema[dict[str, Any]]:
     """Schedule dataset preparation (downloads via the server-side HF token)."""
     if dataset_service.get_dataset(dataset_id) is None:
         raise HTTPException(status_code=404, detail="Dataset not found")

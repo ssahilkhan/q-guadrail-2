@@ -6,17 +6,15 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 
-@pytest.mark.usefixtures("in_memory_token_blocklist")
+@pytest.mark.usefixtures("in_memory_token_blocklist", "in_memory_api_key_service")
 class TestAPIKeyEndpoints:
     """Test API key management endpoints."""
 
-    async def test_create_api_key_requires_admin(
-        self, app, authorized_client
-    ) -> None:
+    async def test_create_api_key_requires_admin(self, app, authorized_client) -> None:
         """Non-admin users cannot create API keys."""
         # authorized_client has admin role by default
         response = await authorized_client.post(
-            "/api/v1/api-keys/api-keys",
+            "/api/v1/api-keys",
             json={"name": "test-key", "owner": "tests", "roles": ["service"]},
         )
         assert response.status_code == 201
@@ -27,49 +25,44 @@ class TestAPIKeyEndpoints:
         assert data["data"]["key_prefix"] is not None
         assert data["data"]["name"] == "test-key"
         assert data["data"]["roles"] == ["service"]
-        # Raw key is returned once in the record metadata
-        # Note: The raw key itself is not in the response for security
+        # The raw key is returned by create only; reads never expose it.
+        raw_key = data["data"]["api_key"]
+        assert raw_key.startswith(data["data"]["key_prefix"])
+        fetched = await authorized_client.get(f"/api/v1/api-keys/{data['data']['key_id']}")
+        assert "api_key" not in fetched.json()["data"]
+        assert raw_key not in fetched.text
 
-    async def test_create_api_key_rejects_non_admin(
-        self, app, client, auth_headers, monkeypatch
-    ) -> None:
+    async def test_create_api_key_rejects_non_admin(self, app, client, auth_headers) -> None:
         """Analyst users cannot create API keys (need apikey:manage)."""
         # Create analyst token
         from q_guardian.security.auth import get_jwt_service
+
         token = await get_jwt_service().create_access_token(
             {"sub": "analyst-user", "roles": ["analyst"]}
         )
         analyst_headers = {"Authorization": f"Bearer {token}"}
 
-        # Enable enforcement mode for this test
-        monkeypatch.setenv("AUTHZ_MODE", "enforce")
-        from q_guardian.config.settings import get_settings
-        get_settings.cache_clear()
-
         response = await client.post(
-            "/api/v1/api-keys/api-keys",
+            "/api/v1/api-keys",
             json={"name": "test-key", "owner": "tests", "roles": ["service"]},
             headers=analyst_headers,
         )
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "AUTHORIZATION_ERROR"
 
-    async def test_list_api_keys_admin_only(
-        self, app, authorized_client
-    ) -> None:
+    async def test_list_api_keys_admin_only(self, app, authorized_client) -> None:
         """Admin can list API keys."""
-        response = await authorized_client.get("/api/v1/api-keys/api-keys")
+        response = await authorized_client.get("/api/v1/api-keys")
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
         assert isinstance(data["data"], list)
 
-    async def test_list_api_keys_filters_revoked(
-        self, app, authorized_client
-    ) -> None:
+    async def test_list_api_keys_filters_revoked(self, app, authorized_client) -> None:
         """List endpoint can filter revoked keys."""
         # First create a key
         from q_guardian.security.auth import get_api_key_service
+
         api_key_service = get_api_key_service()
         raw_key, record = api_key_service.generate_api_key(
             name="to-revoke", owner="tests", roles=["service"]
@@ -80,64 +73,52 @@ class TestAPIKeyEndpoints:
         api_key_service.revoke_api_key(key_id)
 
         # List without revoked
-        response = await authorized_client.get(
-            "/api/v1/api-keys/api-keys?include_revoked=false"
-        )
+        response = await authorized_client.get("/api/v1/api-keys?include_revoked=false")
         assert response.status_code == 200
         data = response.json()
         key_ids = [k["key_id"] for k in data["data"]]
         assert key_id not in key_ids
 
         # List with revoked
-        response = await authorized_client.get(
-            "/api/v1/api-keys/api-keys?include_revoked=true"
-        )
+        response = await authorized_client.get("/api/v1/api-keys?include_revoked=true")
         assert response.status_code == 200
         data = response.json()
         key_ids = [k["key_id"] for k in data["data"]]
         assert key_id in key_ids
 
-    async def test_get_api_key_by_id(
-        self, app, authorized_client
-    ) -> None:
+    async def test_get_api_key_by_id(self, app, authorized_client) -> None:
         """Get a specific API key by ID."""
         from q_guardian.security.auth import get_api_key_service
+
         api_key_service = get_api_key_service()
         _, record = api_key_service.generate_api_key(
             name="test-get", owner="tests", roles=["service"]
         )
         key_id = record.key_id
 
-        response = await authorized_client.get(f"/api/v1/api-keys/api-keys/{key_id}")
+        response = await authorized_client.get(f"/api/v1/api-keys/{key_id}")
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
         assert data["data"]["key_id"] == key_id
         assert data["data"]["name"] == "test-get"
 
-    async def test_get_nonexistent_api_key(
-        self, app, authorized_client
-    ) -> None:
+    async def test_get_nonexistent_api_key(self, app, authorized_client) -> None:
         """Getting non-existent API key returns 404."""
-        response = await authorized_client.get(
-            "/api/v1/api-keys/api-keys/nonexistent-id"
-        )
+        response = await authorized_client.get("/api/v1/api-keys/nonexistent-id")
         assert response.status_code == 404
 
-    async def test_revoke_api_key(
-        self, app, authorized_client
-    ) -> None:
+    async def test_revoke_api_key(self, app, authorized_client) -> None:
         """Revoke an API key."""
         from q_guardian.security.auth import get_api_key_service
+
         api_key_service = get_api_key_service()
         _, record = api_key_service.generate_api_key(
             name="to-revoke", owner="tests", roles=["service"]
         )
         key_id = record.key_id
 
-        response = await authorized_client.post(
-            f"/api/v1/api-keys/api-keys/{key_id}/revoke"
-        )
+        response = await authorized_client.post(f"/api/v1/api-keys/{key_id}/revoke")
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
@@ -148,20 +129,15 @@ class TestAPIKeyEndpoints:
         record = api_key_service.get_api_key_by_id(key_id)
         assert record.revoked is True
 
-    async def test_revoke_nonexistent_key(
-        self, app, authorized_client
-    ) -> None:
+    async def test_revoke_nonexistent_key(self, app, authorized_client) -> None:
         """Revoking non-existent key returns 404."""
-        response = await authorized_client.post(
-            "/api/v1/api-keys/api-keys/nonexistent-id/revoke"
-        )
+        response = await authorized_client.post("/api/v1/api-keys/nonexistent-id/revoke")
         assert response.status_code == 404
 
-    async def test_rotate_api_key(
-        self, app, authorized_client
-    ) -> None:
+    async def test_rotate_api_key(self, app, authorized_client) -> None:
         """Rotate an API key (revoke old, create new with same metadata)."""
         from q_guardian.security.auth import get_api_key_service
+
         api_key_service = get_api_key_service()
         _, record = api_key_service.generate_api_key(
             name="to-rotate", owner="tests", roles=["service"]
@@ -169,7 +145,7 @@ class TestAPIKeyEndpoints:
         key_id = record.key_id
 
         response = await authorized_client.post(
-            f"/api/v1/api-keys/api-keys/{key_id}/rotate",
+            f"/api/v1/api-keys/{key_id}/rotate",
             json={},
         )
         assert response.status_code == 200
@@ -189,11 +165,10 @@ class TestAPIKeyEndpoints:
         assert new_record is not None
         assert new_record.revoked is False
 
-    async def test_rotate_revoked_key_fails(
-        self, app, authorized_client
-    ) -> None:
+    async def test_rotate_revoked_key_fails(self, app, authorized_client) -> None:
         """Cannot rotate an already revoked key."""
         from q_guardian.security.auth import get_api_key_service
+
         api_key_service = get_api_key_service()
         _, record = api_key_service.generate_api_key(
             name="already-revoked", owner="tests", roles=["service"]
@@ -205,7 +180,7 @@ class TestAPIKeyEndpoints:
 
         # Try to rotate
         response = await authorized_client.post(
-            f"/api/v1/api-keys/api-keys/{key_id}/rotate",
+            f"/api/v1/api-keys/{key_id}/rotate",
             json={},
         )
         assert response.status_code == 400
@@ -213,12 +188,10 @@ class TestAPIKeyEndpoints:
         detail = response.json()["detail"]
         assert "revoked" in detail.get("message", "").lower()
 
-    async def test_create_api_key_with_scopes(
-        self, app, authorized_client
-    ) -> None:
+    async def test_create_api_key_with_scopes(self, app, authorized_client) -> None:
         """Create API key with custom scopes."""
         response = await authorized_client.post(
-            "/api/v1/api-keys/api-keys",
+            "/api/v1/api-keys",
             json={
                 "name": "scoped-key",
                 "owner": "tests",
@@ -233,12 +206,10 @@ class TestAPIKeyEndpoints:
         assert data["data"]["scopes"] == ["scan:create", "analysis:read"]
         assert data["data"]["expires_at"] is not None
 
-    async def test_create_api_key_invalid_role(
-        self, app, authorized_client
-    ) -> None:
+    async def test_create_api_key_invalid_role(self, app, authorized_client) -> None:
         """Creating key with invalid role fails."""
         response = await authorized_client.post(
-            "/api/v1/api-keys/api-keys",
+            "/api/v1/api-keys",
             json={
                 "name": "bad-role",
                 "owner": "tests",
@@ -248,16 +219,14 @@ class TestAPIKeyEndpoints:
         assert response.status_code == 422
         assert "invalid-role" in str(response.json())
 
-    async def test_unauthenticated_access_denied(
-        self, app, client
-    ) -> None:
+    async def test_unauthenticated_access_denied(self, app, client) -> None:
         """Unauthenticated requests to API key endpoints are rejected."""
         endpoints = [
-            ("GET", "/api/v1/api-keys/api-keys"),
-            ("POST", "/api/v1/api-keys/api-keys"),
-            ("GET", "/api/v1/api-keys/api-keys/some-id"),
-            ("POST", "/api/v1/api-keys/api-keys/some-id/revoke"),
-            ("POST", "/api/v1/api-keys/api-keys/some-id/rotate"),
+            ("GET", "/api/v1/api-keys"),
+            ("POST", "/api/v1/api-keys"),
+            ("GET", "/api/v1/api-keys/some-id"),
+            ("POST", "/api/v1/api-keys/some-id/revoke"),
+            ("POST", "/api/v1/api-keys/some-id/rotate"),
         ]
         for method, path in endpoints:
             if method == "GET":
@@ -266,23 +235,17 @@ class TestAPIKeyEndpoints:
                 response = await client.post(path, json={})
             assert response.status_code == 401
 
-    async def test_non_admin_cannot_manage_keys(
-        self, app, client, monkeypatch
-    ) -> None:
+    async def test_non_admin_cannot_manage_keys(self, app, client) -> None:
         """Service role cannot manage API keys."""
         from q_guardian.security.auth import get_jwt_service
+
         token = await get_jwt_service().create_access_token(
             {"sub": "service-user", "roles": ["service"]}
         )
         headers = {"Authorization": f"Bearer {token}"}
 
-        # Enable enforcement mode for this test
-        monkeypatch.setenv("AUTHZ_MODE", "enforce")
-        from q_guardian.config.settings import get_settings
-        get_settings.cache_clear()
-
         response = await client.post(
-            "/api/v1/api-keys/api-keys",
+            "/api/v1/api-keys",
             json={"name": "test", "owner": "tests", "roles": ["service"]},
             headers=headers,
         )

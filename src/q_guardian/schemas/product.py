@@ -9,6 +9,13 @@ from pydantic import Field
 from q_guardian.schemas.base import BaseSchema
 
 MAX_TARGET_LENGTH = 200
+# Upper bounds protect the shared job runner from resource exhaustion; the
+# simulated QSVM kernel costs O(n^2) circuit runs, so its caps are the tightest.
+MAX_SEED = 2**31 - 1
+MAX_SAMPLES_PER_CLASS = 50_000
+MAX_QUANTUM_CAP = 1_000
+MAX_QUANTUM_SHOTS = 100_000
+MAX_ESTIMATORS = 1_000
 
 
 class StartScanRequest(BaseSchema):
@@ -27,7 +34,7 @@ class StartScanRequest(BaseSchema):
         description="Dataset id (prepared under artifacts/datasets) or training run name",
     )
     k: int = Field(default=3, ge=2, le=10, description="Cross-validation folds")
-    seed: int = Field(default=42, ge=0, description="Fold/seed RNG seed")
+    seed: int = Field(default=42, ge=0, le=MAX_SEED, description="Fold/seed RNG seed")
     threshold: float = Field(default=0.5, ge=0.0, le=1.0, description="Decision threshold")
     ablate: bool = Field(default=False, description="Also run provider ablation")
 
@@ -48,14 +55,14 @@ class StartTrainingRequest(BaseSchema):
         description="Optional run directory name",
     )
     validation_ratio: float | None = Field(default=None, ge=0.0, lt=1.0)
-    seed: int | None = Field(default=None, ge=0)
-    max_samples_per_class: int | None = Field(default=None, ge=1)
+    seed: int | None = Field(default=None, ge=0, le=MAX_SEED)
+    max_samples_per_class: int | None = Field(default=None, ge=1, le=MAX_SAMPLES_PER_CLASS)
     quantum: bool | None = Field(default=None, description="Enable the QSVM provider")
-    quantum_shots: int | None = Field(default=None, ge=1, le=1_000_000)
+    quantum_shots: int | None = Field(default=None, ge=1, le=MAX_QUANTUM_SHOTS)
     quantum_feature_count: int | None = Field(default=None, ge=1, le=64)
-    quantum_cap: int | None = Field(default=None, ge=1)
-    n_estimators: int | None = Field(default=None, ge=1)
-    contamination: float | None = Field(default=None, ge=0.0, le=1.0)
+    quantum_cap: int | None = Field(default=None, ge=1, le=MAX_QUANTUM_CAP)
+    n_estimators: int | None = Field(default=None, ge=1, le=MAX_ESTIMATORS)
+    contamination: float | None = Field(default=None, gt=0.0, le=0.5)
     threshold: float | None = Field(default=None, ge=0.0, le=1.0)
 
 

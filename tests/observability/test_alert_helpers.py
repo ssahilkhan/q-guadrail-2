@@ -140,7 +140,7 @@ class TestNotifiers:
         assert notifier.notify(alert) is True
         assert notifier.name == "log"
 
-    def test_webhook_notifier_notify_returns_true(self) -> None:
+    def test_webhook_notifier_reports_not_delivered(self) -> None:
         notifier = WebhookNotifier(url="https://example.com")
         alert = Alert(
             alert_id="a1",
@@ -148,7 +148,7 @@ class TestNotifiers:
             state=AlertState.FIRING,
             severity=AlertSeverity.HIGH,
         )
-        assert notifier.notify(alert) is True
+        assert notifier.notify(alert) is False
         assert len(notifier.payloads) == 1
 
     def test_callback_notifier_with_custom_callback(self) -> None:

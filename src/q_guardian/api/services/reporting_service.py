@@ -130,9 +130,7 @@ def _generate_training(report_id: str) -> dict[str, Any]:
 
 def _generate_analytics(report_id: str) -> dict[str, Any]:
     raw = (
-        report_id.replace("analytics:", "", 1)
-        if report_id.startswith("analytics:")
-        else report_id
+        report_id.replace("analytics:", "", 1) if report_id.startswith("analytics:") else report_id
     )
     if not raw:
         msg = "analytics report name is required"
@@ -172,20 +170,20 @@ def download(report_id: str, fmt: str) -> str | None:
 
 def _resolve_content_path(report_id: str, fmt: str) -> Path | None:
     if report_id.startswith("scan:"):
-        scan = scan_service.get(report_id[len("scan:"):])
+        scan = scan_service.get(report_id[len("scan:") :])
         if scan is None:
             return None
         path = artifacts.scans_root() / f"{scan['scan_id']}.summary.{fmt}"
         return path if path.is_file() else None
     if report_id.startswith("training:"):
-        name = report_id[len("training:"):]
+        name = report_id[len("training:") :]
         run = training_service.run(name)
         if run is None:
             return None
         path = artifacts.training_root() / name / f"evaluation.{fmt}"
         return path if path.is_file() else None
     if report_id.startswith("analytics:"):
-        name = report_id[len("analytics:"):]
+        name = report_id[len("analytics:") :]
         path = artifacts.reports_root() / "analytics" / _safe_name(name) / f"report.{fmt}"
         return path if path.is_file() else None
     return None
@@ -273,4 +271,4 @@ def _mtime(path: Path) -> str:
 
 def _safe_name(name: str) -> str:
     safe = "".join(ch for ch in name if ch.isalnum() or ch in "-_.")
-    return safe or "report"
+    return "report" if not safe.strip(".") else safe

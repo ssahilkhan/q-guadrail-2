@@ -697,12 +697,13 @@ class ExplainableRunner:
         svm = self.pipeline.qsvm
         print("  support vectors : " + str(len(svm.support_vectors)))
         print(
-            "  dual coeffs     : alpha_j = " + str(sorted({round(a, 4) for a in svm._dual_coeffs}))
+            "  dual coeffs     : alpha_j * y_j = "
+            + str(sorted({round(a, 4) for row in svm._dual_coeffs for a in row}))
         )
         print("  bias            : " + f"{svm.bias:.4f}")
         print(
-            "  decision formula: score_c = sum_j [ s_j * alpha_j * K(x, sv_j) ] "
-            "+ bias,  s_j = +1 if y_j == c else -1"
+            "  decision formula: score = sum_j [ coeff_j * K(x, sv_j) ] + bias,  "
+            "coeff_j = alpha_j * y_j (SVM dual); binary: class scores are -score, +score"
         )
         for cls, score in qr["scores"].items():
             print(f"    class {cls}: score = {score:.4f}")

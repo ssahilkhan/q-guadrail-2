@@ -32,6 +32,7 @@ import structlog
 from q_guardian.api.services import artifacts
 
 if TYPE_CHECKING:
+    import builtins
     from collections.abc import Callable, Iterable
 
 logger = structlog.get_logger("api.jobs")
@@ -207,16 +208,17 @@ class JobRunner:
                 continue
             for record in self._iter_records(root()):
                 _merge(record)
+
         def _finished_at(job: Job) -> str:
             return job.finished_at or job.created_at
 
         return sorted(seen.values(), key=_finished_at, reverse=True)
 
     @staticmethod
-    def _iter_records(root: Path) -> list[Job]:
+    def _iter_records(root: Path) -> builtins.list[Job]:
         if not root.is_dir():
             return []
-        records: list[Job] = []
+        records: builtins.list[Job] = []
         for path in sorted(root.glob("*.job.json")):
             try:
                 if path.stat().st_size > 2 * 1024 * 1024:

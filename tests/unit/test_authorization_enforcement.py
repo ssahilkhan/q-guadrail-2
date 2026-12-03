@@ -57,11 +57,11 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/console/research"): "console:read",
     ("GET", "/api/v1/system/version"): "system:read",
     ("GET", "/api/v1/system/status"): "system:read",
-    ("POST", "/api/v1/api-keys/api-keys"): "apikey:manage",
-    ("GET", "/api/v1/api-keys/api-keys"): "apikey:manage",
-    ("GET", "/api/v1/api-keys/api-keys/{key_id}"): "apikey:manage",
-    ("POST", "/api/v1/api-keys/api-keys/{key_id}/revoke"): "apikey:manage",
-    ("POST", "/api/v1/api-keys/api-keys/{key_id}/rotate"): "apikey:manage",
+    ("POST", "/api/v1/api-keys"): "apikey:manage",
+    ("GET", "/api/v1/api-keys"): "apikey:manage",
+    ("GET", "/api/v1/api-keys/{key_id}"): "apikey:manage",
+    ("POST", "/api/v1/api-keys/{key_id}/revoke"): "apikey:manage",
+    ("POST", "/api/v1/api-keys/{key_id}/rotate"): "apikey:manage",
 }
 
 # Routes that deliberately declare no permission.
@@ -70,6 +70,7 @@ UNGUARDED = {
     ("GET", "/metrics"),
     ("GET", "/api/v1/health"),
     ("GET", "/api/v1/health/"),
+    ("GET", "/api/v1/health/ready"),
     ("POST", "/api/v1/auth/login"),
     ("POST", "/api/v1/auth/refresh"),
     ("POST", "/api/v1/auth/register"),
@@ -152,9 +153,7 @@ class TestInventory:
         with pytest.raises(RuntimeError, match="/api/v1/stream"):
             http_auth.validate_route_permissions(app)
 
-    def test_application_startup_runs_the_validation(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_application_startup_runs_the_validation(self, monkeypatch: pytest.MonkeyPatch) -> None:
         from q_guardian.api import app as app_module
 
         original = app_module._register_routes
@@ -173,13 +172,12 @@ class TestInventory:
 
 
 class TestMode:
-    def test_default_mode_is_report(self) -> None:
-        assert SecuritySettings(_env_file=None).authz_mode == "report"
+    def test_default_mode_is_enforce(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("AUTHZ_MODE", raising=False)
+        assert SecuritySettings(_env_file=None).authz_mode == "enforce"
 
     @pytest.mark.parametrize("value", ["", "off", "disabled", "Enforce ", "warn"])
-    def test_invalid_mode_fails_startup(
-        self, monkeypatch: pytest.MonkeyPatch, value: str
-    ) -> None:
+    def test_invalid_mode_fails_startup(self, monkeypatch: pytest.MonkeyPatch, value: str) -> None:
         from q_guardian.api.app import create_app
 
         _set_mode(monkeypatch, value)
@@ -189,6 +187,7 @@ class TestMode:
     async def test_report_mode_allows_and_logs_the_would_be_denial(
         self, app: Any, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        _set_mode(monkeypatch, "report")  # explicit diagnostic opt-in, no longer the default
         log = MagicMock()
         monkeypatch.setattr(http_auth, "logger", log)
         response = await _call(app, "GET", "/api/v1/system/version", await _headers("service"))
@@ -311,9 +310,7 @@ class TestNoSelfElevation:
         monkeypatch.setattr(
             auth,
             "_authentication_service_instance",
-            auth.AuthenticationService(
-                jwt_service=auth.JWTService(), user_repository=repository
-            ),
+            auth.AuthenticationService(jwt_service=auth.JWTService(), user_repository=repository),
         )
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:

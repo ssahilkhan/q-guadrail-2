@@ -134,17 +134,16 @@ class TestConsoleEndpoints:
     ) -> None:
         """Verify quantum fusion strategies reflect the implemented registry.
 
-        Phantom strategies (``max_confidence``) must not be advertised as
-        implemented. As of the Bayesian fusion implementation, ``bayesian``
-        is an implemented strategy.
+        The advertised list is exactly the implemented registry (no phantom
+        strategies), and interface-only strategies are reported separately.
         """
         response = await authorized_client.get("/api/v1/console/models")
         assert response.status_code == 200
         quantum = response.json()["data"]["quantum"]
         strategies = quantum["fusion_strategies"]
         assert set(strategies) == set(IMPLEMENTED_STRATEGIES)
-        assert "max_confidence" not in strategies
         assert "bayesian" in strategies
+        assert not set(strategies) & set(INTERFACE_ONLY_STRATEGIES)
         assert quantum["fusion_interface_only"] == list(INTERFACE_ONLY_STRATEGIES)
 
     async def test_configuration_redacts_secrets(self, authorized_client: AsyncClient) -> None:

@@ -327,9 +327,11 @@ async def test_partially_failed_logout_can_be_retried_to_completion(client, repo
 
 
 @pytest.mark.asyncio
-async def test_api_key_checks_do_not_depend_on_the_blocklist(client, repository) -> None:
+async def test_api_key_checks_do_not_depend_on_the_blocklist(
+    client, repository, in_memory_api_key_service
+) -> None:
     repository.read_error = ConnectionError("store down")
-    raw_key, _ = auth_module.get_api_key_service().generate_api_key(roles=["service"])
+    raw_key, _ = auth_module.get_api_key_service().generate_api_key(roles=["analyst"])
 
     good = await client.get(PROTECTED, headers={"X-API-Key": raw_key})
     bad = await client.get(PROTECTED, headers={"X-API-Key": "qg_" + "0" * 64})

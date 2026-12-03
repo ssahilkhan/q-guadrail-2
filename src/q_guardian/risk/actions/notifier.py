@@ -13,9 +13,9 @@ logger = structlog.get_logger("risk.notifier")
 class Notifier:
     """Manages notification dispatch across channels.
 
-    Collects notifications and provides a simple interface for
-    sending them. In production, channels would connect to
-    external services (email, Slack, PagerDuty, etc.).
+    Collects notifications in memory. No transport to an external
+    service (email, Slack, PagerDuty, etc.) is implemented, so
+    nothing is ever reported as sent.
     """
 
     def __init__(self) -> None:
@@ -27,30 +27,30 @@ class Notifier:
         return len(self._notifications)
 
     def send(self, notification: Notification) -> bool:
-        """Send a notification.
+        """Record a notification.
 
         Args:
             notification: The notification to send.
 
         Returns:
-            True if the notification was sent successfully.
+            True if the notification was delivered. Always False until a
+            transport exists.
         """
         channel = notification.channel
         if channel not in self._channels or not self._channels[channel]:
             logger.warning("notification_channel_disabled", channel=channel)
             return False
 
-        notification.sent = True
         self._notifications.append(notification)
 
         logger.info(
-            "notification_sent",
+            "notification_not_delivered",
             notification_id=notification.notification_id,
             title=notification.title,
             severity=notification.severity.value,
             channel=channel,
         )
-        return True
+        return False
 
     def send_alert(
         self,
@@ -59,7 +59,7 @@ class Notifier:
         severity: Severity = Severity.MEDIUM,
         recipient: str = "admin",
     ) -> Notification:
-        """Convenience method to send an alert."""
+        """Convenience method to record an alert."""
         notification = Notification(
             title=title,
             message=message,

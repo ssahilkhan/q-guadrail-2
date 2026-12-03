@@ -13,7 +13,8 @@ services:
       - ./reports:/app/reports
     environment:
       - ENVIRONMENT=development
-      - DEBUG=true
+      - DEBUG=false
+      - AUTHZ_MODE=enforce
       - MONGODB_URL=mongodb://mongo:27017
       - MONGODB_DATABASE=q_guardian
       - LOG_LEVEL=INFO
@@ -29,7 +30,7 @@ services:
     image: mongo:7
     container_name: q-guardian-mongo
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:

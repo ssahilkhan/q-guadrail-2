@@ -1,7 +1,7 @@
 """AnalysisService — thin API facade over the existing detection pipeline.
 
 Reuses :class:`ThreatAnalysisPlugin` (normalize -> validate -> features ->
-rules -> optional ML/quantum -> decision) without duplicating any detection
+rules -> optional ML/quantum -> policy -> decision) without duplicating any detection
 logic, and persists a bounded scan history in MongoDB for the console UI.
 
 The service is deliberately read-mostly: the only mutation it exposes is
@@ -17,6 +17,13 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 from q_guardian.api.services.research import research_snapshot
+from q_guardian.audit import (
+    EventType,
+    Outcome,
+    emit_audit_event,
+    get_correlation_id,
+    set_correlation_id,
+)
 from q_guardian.config.settings import SecuritySettings, get_settings
 from q_guardian.database.repositories.analysis_history import (
     AnalysisHistoryRepository,
@@ -24,6 +31,9 @@ from q_guardian.database.repositories.analysis_history import (
 )
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.plugin import ThreatAnalysisPlugin
+from q_guardian.policy.config import PolicyEngineConfig
+from q_guardian.policy.engine import AdvancedPolicyEngine
+from q_guardian.policy.exceptions import PolicyNotFoundError
 from q_guardian.quantum.fusion.strategies import (
     IMPLEMENTED_STRATEGIES,
     INTERFACE_ONLY_STRATEGIES,
@@ -33,6 +43,8 @@ from q_guardian.security.enums import PromptDecision
 
 if TYPE_CHECKING:
     from q_guardian.security.pipeline import RuleEngine
+
+logger = structlog.get_logger("api.analysis")
 
 # Quantum backends shipped with the framework. Names match the `name`
 # properties in q_guardian.quantum.backends. `requires` is the optional
@@ -94,6 +106,12 @@ _COMPONENTS: tuple[dict[str, Any], ...] = (
         "detail": "Local simulator plus optional Qiskit backends",
     },
     {
+        "id": "policy",
+        "name": "Policy Engine",
+        "status": "active",
+        "detail": "Advanced policy evaluation with default-deny",
+    },
+    {
         "id": "decision",
         "name": "Decision Engine",
         "status": "active",
@@ -102,8 +120,10 @@ _COMPONENTS: tuple[dict[str, Any], ...] = (
     {
         "id": "response",
         "name": "Response Orchestration",
-        "status": "available",
-        "detail": "Playbooks, quarantine and recovery actions",
+        "status": "inactive",
+        "detail": (
+            "Library only: not connected to the scan path; no notification or SIEM transport"
+        ),
     },
 )
 
@@ -129,13 +149,19 @@ def _redact_url(url: str) -> str:
 class AnalysisService:
     """Facade exposing the existing pipeline to the API layer."""
 
-    def __init__(self, history_repository: AnalysisHistoryRepository | None = None) -> None:
+    def __init__(
+        self,
+        history_repository: AnalysisHistoryRepository | None = None,
+        policy_engine: AdvancedPolicyEngine | None = None,
+    ) -> None:
         """Initialize the service.
 
         Args:
             history_repository: Persistent scan-history store. Defaults
                 to the MongoDB-backed repository; tests may inject an
                 in-memory double.
+            policy_engine: Advanced policy engine for policy evaluation.
+                Defaults to a new engine with default config.
         """
         self._plugin = ThreatAnalysisPlugin()
         if MLConfig().enabled:
@@ -145,6 +171,7 @@ class AnalysisService:
             if history_repository is not None
             else build_default_history_repository()
         )
+        self._policy_engine = policy_engine or AdvancedPolicyEngine(PolicyEngineConfig())
 
     def _register_hybrid_evaluator_detector(self) -> None:
         """Register the trained HybridEvaluator as the runtime ML detector.
@@ -168,7 +195,6 @@ class AnalysisService:
         try:
             _attempt_registration()
         except Exception:
-            logger = structlog.get_logger("api.analysis")
             logger.warning("ml_detector_registration_skipped", exc_info=True)
 
     @property
@@ -182,15 +208,147 @@ class AnalysisService:
         return self._plugin.rule_engine
 
     @property
+    def policy_engine(self) -> AdvancedPolicyEngine:
+        """Return the advanced policy engine."""
+        return self._policy_engine
+
+    @property
     def history_repository(self) -> AnalysisHistoryRepository:
         """Return the persistent scan-history repository."""
         return self._history
 
-    async def scan(self, prompt: str) -> dict[str, Any]:
-        """Run the existing scan pipeline on a prompt and persist the result."""
-        result = await self._plugin.scan_prompt(prompt)
-        await self._history.add(result)
-        return result
+    async def scan(self, prompt: str, correlation_id: str | None = None) -> dict[str, Any]:
+        """Run the existing scan pipeline on a prompt and persist the result.
+
+        Pipeline:
+        1. Normalize & Validate
+        2. Extract features
+        3. Rule analysis
+        4. ML inference (if enabled)
+        5. Policy evaluation (NEW - F-01)
+        6. Decision
+        """
+        # Set correlation ID for audit trail (F-08)
+        cid = correlation_id or get_correlation_id()
+        if cid:
+            set_correlation_id(cid)
+
+        # Emit scan initiated audit event (F-08)
+        # No explicit actor: build_event binds the authenticated principal set by the endpoint
+        # (falling back to the system actor for internal callers), so audit names the caller.
+        await emit_audit_event(
+            source_module="api.services.analysis",
+            event_type=EventType.SCAN_INITIATED,
+            resource={"type": "scan", "identifier": "", "action": "scan"},
+            decision={"outcome": Outcome.STARTED, "reason": "scan_initiated"},
+            context={"request_id": cid} if cid else None,
+        )
+
+        try:
+            # Run the existing threat analysis plugin scan
+            result = await self._plugin.scan_prompt(prompt)
+
+            # Extract context for policy evaluation
+            policy_context = self._build_policy_context(result, prompt)
+
+            # Evaluate policy engine (F-01). The policy layer only escalates the detection
+            # decision, so "no active policy" leaves that decision standing (and says so);
+            # any other policy error still propagates and fails the scan closed.
+            try:
+                policy_result = self._policy_engine.evaluate(policy_context)
+            except PolicyNotFoundError:
+                policy_result = None
+                result["policy_evaluation"] = {"status": "no_active_policy", "action": None}
+                logger.warning("policy_not_configured", detail="detection decision unchanged")
+
+            if policy_result is not None:
+                result["policy_evaluation"] = {
+                    "policy_id": policy_result.policy_id,
+                    "policy_name": policy_result.policy_name,
+                    "action": policy_result.action,
+                    "matched_rules": policy_result.matched_rules,
+                    "severity": policy_result.severity,
+                    "execution_time_ms": policy_result.execution_time_ms,
+                }
+
+                # Override decision if policy says deny/block/review/warn
+                policy_action = str(policy_result.action).strip().lower()
+                if policy_action in ("deny", "block", "reject"):
+                    result["decision"] = PromptDecision.BLOCK.value
+                    result["policy_override"] = True
+                elif policy_action == "review":
+                    result["decision"] = PromptDecision.REVIEW.value
+                    result["policy_override"] = True
+                elif policy_action == "warn":
+                    result["decision"] = PromptDecision.WARN.value
+                    result["policy_override"] = True
+
+            # Persist result
+            await self._history.add(result)
+
+            # Emit scan completed audit event (F-08)
+            await emit_audit_event(
+                source_module="api.services.analysis",
+                event_type=EventType.SCAN_COMPLETED,
+                resource={
+                    "type": "scan",
+                    "identifier": result.get("analysis_id", ""),
+                    "action": "scan",
+                },
+                decision={
+                    "outcome": Outcome.ALLOWED
+                    if result.get("decision") == "allow"
+                    else Outcome.DENIED,
+                    "reason": "scan_completed",
+                    "policy_id": policy_result.policy_id if policy_result else "",
+                    "matched_rules": policy_result.matched_rules if policy_result else [],
+                },
+                context={"request_id": cid} if cid else None,
+            )
+
+            return result
+
+        except Exception as e:
+            # Emit scan failed audit event (F-08)
+            await emit_audit_event(
+                source_module="api.services.analysis",
+                event_type=EventType.SCAN_FAILED,
+                resource={"type": "scan", "identifier": "", "action": "scan"},
+                decision={"outcome": Outcome.ERROR, "reason": "scan_failed"},
+                context={"request_id": cid} if cid else None,
+                failure_details={
+                    "error_type": type(e).__name__,
+                    "message": str(e),
+                    "retryable": False,
+                },
+            )
+            raise
+
+    def _build_policy_context(self, analysis_result: dict[str, Any], prompt: str) -> dict[str, Any]:
+        """Build context dictionary for policy evaluation from analysis result."""
+        findings = analysis_result.get("findings", [])
+        ml_risk_score = analysis_result.get("metadata", {}).get("ml_risk_score", 0.0)
+        ml_anomaly_score = analysis_result.get("metadata", {}).get("ml_anomaly_score", 0.0)
+
+        # Count findings by severity
+        severity_counts: dict[str, int] = {}
+        for f in findings:
+            severity = f.get("severity", "low")
+            severity_counts[severity] = severity_counts.get(severity, 0) + 1
+
+        return {
+            "prompt": prompt,
+            "prompt_length": len(prompt),
+            "findings_count": len(findings),
+            "critical_findings": severity_counts.get("critical", 0),
+            "high_findings": severity_counts.get("high", 0),
+            "medium_findings": severity_counts.get("medium", 0),
+            "low_findings": severity_counts.get("low", 0),
+            "ml_risk_score": ml_risk_score,
+            "ml_anomaly_score": ml_anomaly_score,
+            "decision": analysis_result.get("decision", "allow"),
+            "risk_score": analysis_result.get("risk_score", 0.0),
+        }
 
     async def history(self) -> list[dict[str, Any]]:
         """Return the bounded scan history (most recent first)."""
@@ -337,6 +495,8 @@ class AnalysisService:
                 if ml_active
                 else "Isolation Forest, Random Forest and XGBoost detectors (no models loaded)"
             )
+        if component["id"] == "policy":
+            return "Advanced policy evaluation with default-deny semantics"
         return str(component["detail"])
 
     @staticmethod

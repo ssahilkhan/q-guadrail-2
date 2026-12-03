@@ -32,7 +32,7 @@ def summary() -> dict[str, Any]:
     scans = scan_service.history(limit=500)
 
     trained = sum(1 for run in runs if run.get("model", {}).get("exists"))
-    verdicts = defaultdict(int)
+    verdicts: defaultdict[str, int] = defaultdict(int)
     detection_rates: list[float] = []
     for scan in scans:
         level = (scan.get("verdict") or {}).get("level", "unknown")
@@ -75,9 +75,7 @@ def summary() -> dict[str, Any]:
             "total": len(scans),
             "by_verdict": {level: verdicts[level] for level in _VERDICT_LEVELS},
             "avg_detection_rate": (
-                round(sum(detection_rates) / len(detection_rates), 4)
-                if detection_rates
-                else None
+                round(sum(detection_rates) / len(detection_rates), 4) if detection_rates else None
             ),
             "scans_with_metrics": len(detection_rates),
         },
@@ -107,7 +105,8 @@ def cross(report_files: list[str], *, mode: str = "macro", strict: bool = True) 
         raise ValueError(msg)
     service = CrossDatasetAnalytics(aggregation_mode=mode, strict=strict)
     report = service.analyze(paths)
-    return report.as_dict()
+    result: dict[str, Any] = report.as_dict()
+    return result
 
 
 def _resolve_within_root(raw: str) -> Path:

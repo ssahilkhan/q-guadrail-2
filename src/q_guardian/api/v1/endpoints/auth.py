@@ -52,6 +52,8 @@ router = APIRouter()
 
 _LOGIN_RATE_LIMIT = 5
 _LOGIN_WINDOW_SECONDS = 900  # 15 minutes
+_REGISTER_RATE_LIMIT = 5
+_REGISTER_WINDOW_SECONDS = 3600  # 1 hour
 
 
 async def _check_login_rate_limit(request: Request, username: str) -> tuple[bool, int]:
@@ -68,6 +70,22 @@ async def _check_login_rate_limit(request: Request, username: str) -> tuple[bool
     if not allowed:
         retry_after = svc.retry_after(identifier, window=_LOGIN_WINDOW_SECONDS)
         return False, retry_after
+    return True, 0
+
+
+async def _check_register_rate_limit(request: Request) -> tuple[bool, int]:
+    """Rate-limit registration per client IP (F-22).
+
+    Keyed on the IP alone, not IP+username: otherwise rotating usernames would
+    sidestep the limit and allow mass account creation.
+    """
+    identifier = f"register:{resolve_client_ip(request)}"
+    svc = get_rate_limit_service()
+    allowed = await svc.check_rate_limit(
+        identifier, limit=_REGISTER_RATE_LIMIT, window=_REGISTER_WINDOW_SECONDS
+    )
+    if not allowed:
+        return False, svc.retry_after(identifier, window=_REGISTER_WINDOW_SECONDS)
     return True, 0
 
 
@@ -184,7 +202,7 @@ async def register(
         DatabaseError: 503 when the user store cannot be reached.
     """
     username = body.username.strip()
-    allowed, retry_after = await _check_login_rate_limit(request, username)
+    allowed, retry_after = await _check_register_rate_limit(request)
     if not allowed:
         return JSONResponse(
             status_code=429,

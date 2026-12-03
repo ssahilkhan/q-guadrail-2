@@ -14,9 +14,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from q_guardian.api.metrics import record_scan_decision
 from q_guardian.api.services.analysis import get_analysis_service
+from q_guardian.audit import set_audit_actor
 from q_guardian.schemas.base import PaginatedResponseSchema, ResponseSchema
 from q_guardian.schemas.console import AnalysisItemSchema, ScanRequestSchema
-from q_guardian.security.http_auth import require_permission
+from q_guardian.security.http_auth import Principal, get_current_principal, require_permission
 
 logger = structlog.get_logger("api.analysis")
 
@@ -52,7 +53,9 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
     dependencies=[Depends(require_permission("scan:create"))],
 )
 async def scan_prompt(
-    request: Request, body: ScanRequestSchema
+    request: Request,
+    body: ScanRequestSchema,
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
 ) -> ResponseSchema[AnalysisItemSchema]:
     """Run the detection pipeline on a prompt.
 
@@ -63,6 +66,15 @@ async def scan_prompt(
     Returns:
         The full analysis result wrapped in the standard envelope.
     """
+    set_audit_actor(
+        {
+            "type": principal.auth_type,
+            "subject": principal.subject,
+            "roles": principal.roles,
+            "scopes": principal.scopes,
+            "jti": principal.jti,
+        }
+    )
     result = await service.scan(body.prompt)
     item = _to_item(result)
     record_scan_decision(item.decision)
