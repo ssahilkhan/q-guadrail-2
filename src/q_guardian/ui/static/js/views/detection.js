@@ -206,6 +206,9 @@
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Risk Assessment</div></div>' +
           U.riskBar(item.risk_score) +
+          (U.mlRiskNote(metadata)
+            ? '<div class="text-dim">Rule-based score. ' + U.text(U.mlRiskNote(metadata)) + "</div>"
+            : "") +
           '<div class="section-title">Metadata</div>' +
           (metaItems.length
             ? U.keyValue(metaItems)

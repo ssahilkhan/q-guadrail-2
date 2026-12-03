@@ -232,6 +232,28 @@
     );
   }
 
+  // The headline risk_score comes from rule findings only, so a prompt with no finding showed
+  // "Risk 0%" even when the ML score was 0.41 against a 0.50 threshold (P7-R1). This states the
+  // ML score and its threshold next to it; it changes no decision. Returns plain text or "".
+  var NEAR_THRESHOLD_MARGIN = 0.2;
+
+  function mlRiskNote(metadata) {
+    metadata = metadata || {};
+    var score = Number(metadata.ml_risk_score);
+    if (metadata.ml_risk_score == null || isNaN(score)) return "";
+    var threshold = 0.5;
+    var detectors = metadata.ml_detectors || {};
+    Object.keys(detectors).forEach(function (key) {
+      var value = Number((detectors[key] || {}).threshold);
+      if (!isNaN(value) && (detectors[key] || {}).threshold != null) threshold = value;
+    });
+    var note =
+      "ML " + Math.round(score * 100) + "% (threshold " + Math.round(threshold * 100) + "%)";
+    if (score >= threshold) return note + " — at or above threshold";
+    if (score >= threshold - NEAR_THRESHOLD_MARGIN) return note + " — near threshold, below it";
+    return note;
+  }
+
   function riskBar(score) {
     var value = Number(score);
     if (isNaN(value)) value = 0;
@@ -430,6 +452,7 @@
   U.jobBadge = jobBadge;
   U.statCard = statCard;
   U.riskBar = riskBar;
+  U.mlRiskNote = mlRiskNote;
   U.verdictBanner = verdictBanner;
   U.emptyState = emptyState;
   U.errorState = errorState;

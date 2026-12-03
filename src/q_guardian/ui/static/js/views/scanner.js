@@ -108,7 +108,12 @@
       U.keyValue([
         { label: "Analysis ID", value: item.analysis_id, mono: true },
         { label: "Decision", html: U.decisionBadge(item.decision) },
-        { label: "Risk Score", value: Math.round(Number(item.risk_score || 0) * 100) + "%" },
+        {
+          label: "Risk Score",
+          value:
+            Math.round(Number(item.risk_score || 0) * 100) + "% (rule findings)" +
+            (U.mlRiskNote((item.payload || {}).metadata) ? " · " + U.mlRiskNote((item.payload || {}).metadata) : ""),
+        },
         { label: "Findings", value: item.finding_count },
         { label: "High / Critical", value: item.high_severity_count },
         { label: "Processing Time", value: item.processing_time_ms == null ? "—" : item.processing_time_ms + " ms" },
