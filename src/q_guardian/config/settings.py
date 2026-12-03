@@ -26,7 +26,6 @@ class Environment(StrEnum):
 
 _PRODUCTION_ENV_VARS = ("APP_ENVIRONMENT", "ENVIRONMENT")
 _PRODUCTION_JWT_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
-_PRODUCTION_MIN_SECRET_LENGTH = 32
 
 
 def is_production_environment() -> bool:
@@ -186,22 +185,21 @@ class SecuritySettings(BaseSettings):
     @field_validator("secret_key")
     @classmethod
     def validate_secret_key(cls, value: str) -> str:
-        """Validate that the secret key has been changed from default.
+        """Refuse example, placeholder, default and weak signing secrets in production.
 
         Production is detected through :func:`is_production_environment`,
         which honours both ``APP_ENVIRONMENT`` (the variable the
         application reads for its ``environment`` setting) and the bare
-        ``ENVIRONMENT`` used by the security env helpers.
+        ``ENVIRONMENT`` used by the security env helpers. The rules live in
+        :mod:`q_guardian.security.secret_policy` so the settings check and the
+        runtime signing-secret guard cannot drift apart.
         """
-        if value == "change-me-to-a-random-secret-key" and is_production_environment():
-            msg = "SECRET_KEY must be changed in production!"
-            raise ValueError(msg)
-        if is_production_environment() and len(value) < _PRODUCTION_MIN_SECRET_LENGTH:
-            msg = (
-                "SECRET_KEY must be at least "
-                f"{_PRODUCTION_MIN_SECRET_LENGTH} characters in production"
-            )
-            raise ValueError(msg)
+        if is_production_environment():
+            from q_guardian.security.secret_policy import production_secret_problem
+
+            problem = production_secret_problem(value, name="SECRET_KEY")
+            if problem is not None:
+                raise ValueError(problem)
         return value
 
     @field_validator("jwt_algorithm")

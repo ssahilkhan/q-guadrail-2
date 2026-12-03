@@ -370,7 +370,15 @@ class TestEnsureProductionSecret:
 
     def test_strong_secret_accepted_in_production(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("ENVIRONMENT", "production")
-        ensure_production_secret("a-very-strong-random-secret")
+        ensure_production_secret("a-very-strong-random-secret-0123456789")
+
+    def test_short_secret_rejected_at_runtime_in_production(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Phase 7: the runtime guard applies the same 32-character minimum as settings."""
+        monkeypatch.setenv("ENVIRONMENT", "production")
+        with pytest.raises(SecurityError):
+            ensure_production_secret("a-very-strong-random-secret")
 
     def test_placeholder_tolerated_outside_production(
         self, monkeypatch: pytest.MonkeyPatch

@@ -1115,19 +1115,28 @@ class RateLimitService:
         return len(self._requests)
 
 
-def ensure_production_secret(secret_key: str) -> None:
-    """Guard against running production with the placeholder secret.
+def ensure_production_secret(secret_key: str, *, name: str = "SECRET_KEY") -> None:
+    """Refuse an example, placeholder, default or weak secret in production.
+
+    This is the runtime boundary: it runs at startup and whenever the JWT signing secret is
+    resolved from the secret manager, whichever provider (env, file, vault) supplied it. The
+    settings validator only sees environment values, so it cannot be the only check.
 
     Args:
-        secret_key: The configured secret key.
+        secret_key: The secret value to check.
+        name: Variable name used in the error (the value is never included).
 
     Raises:
-        SecurityError: When the value equals the well-known placeholder
-            and the runtime environment is production.
+        SecurityError: In production, when the value fails
+            :func:`q_guardian.security.secret_policy.production_secret_problem`.
     """
-    if secret_key == "change-me-to-a-random-secret-key" and is_production_environment():
-        msg = "SECRET_KEY must be changed in production!"
-        raise SecurityError(msg)
+    if not is_production_environment():
+        return
+    from q_guardian.security.secret_policy import production_secret_problem
+
+    problem = production_secret_problem(secret_key, name=name)
+    if problem is not None:
+        raise SecurityError(problem)
 
 
 # =============================================================================

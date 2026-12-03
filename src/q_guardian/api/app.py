@@ -97,6 +97,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             secret_manager.require([("SECRET_KEY", "auth.jwt"), ("MONGODB_URL", "database.mongo")])
             signing_secret = secret_manager.get("SECRET_KEY", consumer="auth.jwt")
             ensure_production_secret(signing_secret.value.get_secret_value())
+            metrics_token = os.environ.get("QGUARDIAN_METRICS_TOKEN", "")
+            if metrics_token:
+                # Unset keeps /metrics disabled; a set token must be a real secret.
+                ensure_production_secret(metrics_token, name="QGUARDIAN_METRICS_TOKEN")
 
         db_client = get_db_client()
         try:
@@ -223,13 +227,22 @@ def _register_routes(app: FastAPI) -> None:
         """Expose operational metrics in Prometheus text format.
 
         ``QGUARDIAN_METRICS_TOKEN`` must be set: a matching bearer token is required
-        in all environments.
+        in all environments. In production an example or weak token disables the
+        endpoint (startup already refuses one; this covers a token changed later).
         """
         token = os.environ.get("QGUARDIAN_METRICS_TOKEN", "")
         if not token:
             return PlainTextResponse(
                 "metrics disabled: set QGUARDIAN_METRICS_TOKEN", status_code=403
             )
+        if is_production_environment():
+            from q_guardian.security.secret_policy import production_secret_problem
+
+            if production_secret_problem(token, name="QGUARDIAN_METRICS_TOKEN") is not None:
+                return PlainTextResponse(
+                    "metrics disabled: QGUARDIAN_METRICS_TOKEN is not a secure value",
+                    status_code=403,
+                )
         supplied = request.headers.get("authorization", "")
         if not hmac.compare_digest(supplied.encode(), f"Bearer {token}".encode()):
             return PlainTextResponse(
