@@ -54,14 +54,15 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/console/configuration"): "console:read",
     ("GET", "/api/v1/console/summary"): "console:read",
     ("GET", "/api/v1/console/observability"): "console:read",
+    ("GET", "/api/v1/security/dashboard"): "console:read",
     ("GET", "/api/v1/console/research"): "console:read",
     ("GET", "/api/v1/system/version"): "system:read",
     ("GET", "/api/v1/system/status"): "system:read",
-    ("POST", "/api/v1/api-keys/api-keys"): "apikey:manage",
-    ("GET", "/api/v1/api-keys/api-keys"): "apikey:manage",
-    ("GET", "/api/v1/api-keys/api-keys/{key_id}"): "apikey:manage",
-    ("POST", "/api/v1/api-keys/api-keys/{key_id}/revoke"): "apikey:manage",
-    ("POST", "/api/v1/api-keys/api-keys/{key_id}/rotate"): "apikey:manage",
+    ("POST", "/api/v1/api-keys"): "apikey:manage",
+    ("GET", "/api/v1/api-keys"): "apikey:manage",
+    ("GET", "/api/v1/api-keys/{key_id}"): "apikey:manage",
+    ("POST", "/api/v1/api-keys/{key_id}/revoke"): "apikey:manage",
+    ("POST", "/api/v1/api-keys/{key_id}/rotate"): "apikey:manage",
 }
 
 # Routes that deliberately declare no permission.
@@ -293,7 +294,7 @@ class TestRoles:
         assert self._granted("service") == SERVICE_PERMISSIONS
 
     def test_declarable_permissions_cover_the_matrix(self) -> None:
-        assert http_auth.PERMISSIONS == ALL_PERMISSIONS | {"apikey:manage"}
+        assert ALL_PERMISSIONS | {"apikey:manage"} == http_auth.PERMISSIONS
 
     def test_operator_is_a_persistable_role(self) -> None:
         assert "operator" in ALLOWED_ROLES

@@ -17,7 +17,7 @@ converted to a structured 401 response by the global exception handlers.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
 import structlog
 from fastapi import Depends
@@ -82,6 +82,8 @@ class Principal:
     subject: str
     roles: list[str] = field(default_factory=list)
     jti: str = ""
+    #: API-key scopes that narrow what ``roles`` grant; ``None`` = unnarrowed.
+    scopes: tuple[str, ...] | None = None
 
 
 def _unauthorized(reason: str) -> AuthenticationError:
@@ -140,7 +142,12 @@ def authenticate_api_key(raw_key: str) -> Principal:
     record = get_api_key_service().authenticate_api_key(raw_key)
     if record is None:
         raise _unauthorized("invalid_api_key")
-    return Principal(auth_type="api_key", subject=record.owner, roles=list(record.roles))
+    return Principal(
+        auth_type="api_key",
+        subject=record.owner,
+        roles=list(record.roles),
+        scopes=tuple(record.scopes) if record.scopes is not None else None,
+    )
 
 
 async def get_current_principal(request: Request) -> Principal:
@@ -175,15 +182,21 @@ async def get_current_principal(request: Request) -> Principal:
     raise _unauthorized("missing_credentials")
 
 
-def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
+def require_permission(
+    permission: str, *, always_enforce: bool = False
+) -> Callable[..., Awaitable[None]]:
     """Build the dependency that declares and checks a route's permission.
 
     Args:
         permission: A ``resource:action`` string from ``PERMISSIONS``.
+        always_enforce: Enforce this permission even in ``report`` mode. Use
+            for security-critical administration routes where a report-only
+            rollout would expose the control itself.
 
     Returns:
         The dependency. In ``report`` mode it logs a would-be denial and lets
-        the request through; in ``enforce`` mode it raises.
+        the request through unless ``always_enforce`` is set; in ``enforce``
+        mode it always raises.
 
     Raises:
         ValueError: If the permission is unknown (caught at import time).
@@ -193,11 +206,19 @@ def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
         raise ValueError(msg)
 
     async def check_route_permission(
-        request: Request, principal: Principal = Depends(get_current_principal)
+        request: Request,
+        principal: Annotated[Principal, Depends(get_current_principal)],
     ) -> None:
-        if get_authorization_service().is_allowed(principal.roles, permission):
+        if get_authorization_service().is_allowed(
+            principal.roles, permission, scopes=principal.scopes
+        ):
             return
         mode = get_settings().security.authz_mode
+        # Scopes are an explicit restriction chosen by whoever issued the key,
+        # not part of the role rollout that report mode exists for: a
+        # permission outside the key's scopes is always denied.
+        out_of_scope = principal.scopes is not None and permission not in principal.scopes
+        denied = mode != "report" or always_enforce or out_of_scope
         # An included router's route.path lacks the prefixes; FastAPI keeps
         # the full template on its effective route context.
         effective = request.scope.get("fastapi", {}).get("effective_route_context")
@@ -206,14 +227,15 @@ def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
             principal_id=f"{principal.auth_type}:{principal.subject}",
             permission=permission,
             route=getattr(effective or request.scope.get("route"), "path", ""),
-            outcome="would_deny" if mode == "report" else "denied",
-            reason="missing_permission",
+            outcome="denied" if denied else "would_deny",
+            reason="outside_key_scope" if out_of_scope else "missing_permission",
             mode=mode,
         )
-        if mode != "report":
+        if denied:
             raise AuthorizationError(details={"permission": permission})
 
     check_route_permission.permission = permission  # type: ignore[attr-defined]
+    check_route_permission.always_enforce = always_enforce  # type: ignore[attr-defined]
     return check_route_permission
 
 

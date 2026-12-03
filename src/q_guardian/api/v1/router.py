@@ -24,6 +24,7 @@ from q_guardian.api.v1.endpoints import (
     health,
     reports,
     scans,
+    security,
     system,
     training,
 )
@@ -77,6 +78,11 @@ api_v1_router.include_router(
     scans.router,
     tags=["Scans"],
     prefix="/scans",
+)
+api_v1_router.include_router(
+    security.router,
+    tags=["Security"],
+    prefix="/security",
 )
 api_v1_router.include_router(
     analytics.router,

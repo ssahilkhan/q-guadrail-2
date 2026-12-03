@@ -99,6 +99,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         db_client = get_db_client()
         try:
             await db_client.connect()
+            from q_guardian.database.repositories.api_keys import (
+                build_default_api_key_repository,
+            )
             from q_guardian.database.repositories.user_repository import (
                 build_default_user_repository,
             )
@@ -107,6 +110,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await get_analysis_service().history_repository.ensure_indexes()
             await build_default_user_repository().ensure_indexes()
             await default_token_blocklist_service().repository.ensure_indexes()
+            build_default_api_key_repository().ensure_indexes()
         except Exception as e:
             # The message can quote the connection string, so log the type only.
             logger.warning("mongodb_connection_failed", error_type=type(e).__name__)

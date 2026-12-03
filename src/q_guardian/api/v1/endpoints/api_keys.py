@@ -6,33 +6,49 @@ All routes require the ``apikey:manage`` permission (admin role only).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
 from q_guardian.schemas.base import ResponseSchema
-from q_guardian.security.api_keys import APIKeyRecord
-from q_guardian.security.auth import get_api_key_service, get_authorization_service
-from q_guardian.security.http_auth import Principal, get_current_principal, require_permission
+from q_guardian.security.auth import get_api_key_service
+from q_guardian.security.http_auth import (
+    PERMISSIONS,
+    Principal,
+    get_current_principal,
+    require_permission,
+)
 
 if TYPE_CHECKING:
-    from q_guardian.security.auth import APIKeyService
+    from q_guardian.security.api_keys import APIKeyRecord
 
 logger = structlog.get_logger("api.api_keys")
 
-router = APIRouter(prefix="/api-keys", tags=["API Keys"])
+# The prefix is declared once, centrally, in ``api/v1/router.py`` so the
+# effective path is ``/api/v1/api-keys`` (not a duplicated prefix).
+router = APIRouter(tags=["API Keys"])
 
 
 class APIKeyCreateRequest(BaseModel):
     """Request model for creating a new API key."""
 
-    name: str = Field(..., min_length=1, max_length=128, description="Human-readable key name")
-    owner: str = Field(default="admin", max_length=128, description="Owner/principal for audit")
-    roles: list[str] = Field(default_factory=lambda: ["service"], description="Roles granted to this key")
-    scopes: list[str] | None = Field(default=None, description="Optional narrowing scopes")
-    ttl_days: int | None = Field(default=None, ge=1, le=365, description="Optional expiry in days")
+    name: str = Field(
+        ..., min_length=1, max_length=128, description="Human-readable key name"
+    )
+    owner: str = Field(
+        default="admin", max_length=128, description="Owner/principal for audit"
+    )
+    roles: list[str] = Field(
+        default_factory=lambda: ["service"], description="Roles granted to this key"
+    )
+    scopes: list[str] | None = Field(
+        default=None, description="Optional narrowing scopes"
+    )
+    ttl_days: int | None = Field(
+        default=None, ge=1, le=365, description="Optional expiry in days"
+    )
 
     @field_validator("roles")
     @classmethod
@@ -43,15 +59,37 @@ class APIKeyCreateRequest(BaseModel):
                 raise ValueError(f"Invalid role: {role}. Allowed: {allowed}")
         return v
 
+    @field_validator("scopes")
+    @classmethod
+    def validate_scopes(cls, v: list[str] | None) -> list[str] | None:
+        """Accept only known ``resource:action`` permissions as scopes.
+
+        Scopes only ever narrow role access, so an unknown entry cannot grant
+        anything; rejecting it stops a typo from silently locking a key out.
+        """
+        if v is None:
+            return v
+        unknown = sorted({scope for scope in v if scope not in PERMISSIONS})
+        if unknown:
+            raise ValueError(f"Unknown scopes: {unknown}. Allowed: {sorted(PERMISSIONS)}")
+        return list(dict.fromkeys(v))
+
 
 class APIKeyRotateRequest(BaseModel):
     """Request model for rotating an API key."""
 
-    ttl_days: int | None = Field(default=None, ge=1, le=365, description="Optional new expiry in days")
+    ttl_days: int | None = Field(
+        default=None, ge=1, le=365, description="Optional new expiry in days"
+    )
 
 
 class APIKeyResponse(BaseModel):
-    """Response model for API key metadata (never includes the raw key)."""
+    """Response model for API key metadata.
+
+    ``api_key`` is populated exactly once, in the creation and rotation
+    responses. Every other response omits it (``None``), because only a digest
+    of the raw key is stored and it can never be retrieved again.
+    """
 
     key_id: str
     key_prefix: str
@@ -64,10 +102,24 @@ class APIKeyResponse(BaseModel):
     revoked: bool
     revoked_at: str | None = None
     last_used_at: str | None = None
+    api_key: str | None = Field(
+        default=None,
+        description="Raw API key. Returned only once, at creation or rotation.",
+    )
 
     @classmethod
-    def from_record(cls, record: APIKeyRecord | dict) -> "APIKeyResponse":
-        """Create response from either APIKeyRecord or dict (from public_dict)."""
+    def from_record(
+        cls,
+        record: APIKeyRecord | dict[str, Any],
+        *,
+        raw_key: str | None = None,
+    ) -> APIKeyResponse:
+        """Create a response from an ``APIKeyRecord`` or public dict.
+
+        Args:
+            record: The stored key record.
+            raw_key: The raw key, supplied only by creation and rotation.
+        """
         if isinstance(record, dict):
             return cls(
                 key_id=record["key_id"],
@@ -81,7 +133,10 @@ class APIKeyResponse(BaseModel):
                 revoked=record.get("revoked", False),
                 revoked_at=record.get("revoked_at"),
                 last_used_at=record.get("last_used_at"),
+                api_key=raw_key,
             )
+        revoked_at = getattr(record, "revoked_at", None)
+        last_used_at = getattr(record, "last_used_at", None)
         return cls(
             key_id=record.key_id,
             key_prefix=record.key_prefix,
@@ -92,8 +147,9 @@ class APIKeyResponse(BaseModel):
             created_at=record.created_at.isoformat(),
             expires_at=record.expires_at.isoformat() if record.expires_at else None,
             revoked=record.revoked,
-            revoked_at=getattr(record, "revoked_at", None).isoformat() if getattr(record, "revoked_at", None) else None,
-            last_used_at=getattr(record, "last_used_at", None).isoformat() if getattr(record, "last_used_at", None) else None,
+            revoked_at=revoked_at.isoformat() if revoked_at else None,
+            last_used_at=last_used_at.isoformat() if last_used_at else None,
+            api_key=raw_key,
         )
 
 
@@ -101,7 +157,7 @@ class APIKeyResponse(BaseModel):
     "",
     response_model=ResponseSchema[APIKeyResponse],
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=[Depends(require_permission("apikey:manage", always_enforce=True))],
 )
 async def create_api_key(
     body: APIKeyCreateRequest,
@@ -111,7 +167,6 @@ async def create_api_key(
 
     Only admins can create keys. The raw key is returned exactly once in the response.
     """
-    from q_guardian.security.auth import get_api_key_service
     api_key_service = get_api_key_service()
 
     raw_key, record = api_key_service.generate_api_key(
@@ -119,32 +174,33 @@ async def create_api_key(
         owner=body.owner,
         roles=body.roles,
         ttl_days=body.ttl_days,
+        scopes=body.scopes,
     )
 
-    # Add scopes if provided (stored in record metadata)
-    if body.scopes is not None:
-        record.scopes = body.scopes  # type: ignore[attr-defined]
-
-    logger.info("api_key_created", key_id=record.key_id, owner=body.owner, principal=principal.subject)
+    logger.info(
+        "api_key_created",
+        key_id=record.key_id,
+        owner=body.owner,
+        principal=principal.subject,
+    )
 
     return ResponseSchema(
         success=True,
         message="API key created successfully",
-        data=APIKeyResponse.from_record(record),
+        data=APIKeyResponse.from_record(record, raw_key=raw_key),
     )
 
 
 @router.get(
     "",
     response_model=ResponseSchema[list[APIKeyResponse]],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=[Depends(require_permission("apikey:manage", always_enforce=True))],
 )
 async def list_api_keys(
     principal: Annotated[Principal, Depends(get_current_principal)],
     include_revoked: bool = Query(default=False, description="Include revoked keys"),
 ) -> ResponseSchema[list[APIKeyResponse]]:
     """List all API keys (admin only)."""
-    from q_guardian.security.auth import get_api_key_service
     api_key_service = get_api_key_service()
 
     records = api_key_service.list_api_keys()
@@ -161,14 +217,13 @@ async def list_api_keys(
 @router.get(
     "/{key_id}",
     response_model=ResponseSchema[APIKeyResponse],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=[Depends(require_permission("apikey:manage", always_enforce=True))],
 )
 async def get_api_key(
     key_id: str,
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> ResponseSchema[APIKeyResponse]:
     """Get a specific API key by ID (admin only)."""
-    from q_guardian.security.auth import get_api_key_service
     api_key_service = get_api_key_service()
 
     record = api_key_service.get_api_key_by_id(key_id)
@@ -185,14 +240,13 @@ async def get_api_key(
 @router.post(
     "/{key_id}/revoke",
     response_model=ResponseSchema[dict[str, Any]],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=[Depends(require_permission("apikey:manage", always_enforce=True))],
 )
 async def revoke_api_key(
     key_id: str,
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> ResponseSchema[dict[str, Any]]:
     """Revoke an API key by ID."""
-    from q_guardian.security.auth import get_api_key_service
     api_key_service = get_api_key_service()
 
     success = api_key_service.revoke_api_key(key_id)
@@ -211,7 +265,7 @@ async def revoke_api_key(
 @router.post(
     "/{key_id}/rotate",
     response_model=ResponseSchema[APIKeyResponse],
-    dependencies=[Depends(require_permission("apikey:manage"))],
+    dependencies=[Depends(require_permission("apikey:manage", always_enforce=True))],
 )
 async def rotate_api_key(
     key_id: str,
@@ -219,7 +273,6 @@ async def rotate_api_key(
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> ResponseSchema[APIKeyResponse]:
     """Rotate an API key: revoke the old one and create a new one with the same metadata."""
-    from q_guardian.security.auth import get_api_key_service
     api_key_service = get_api_key_service()
 
     # Get the existing key
@@ -239,8 +292,16 @@ async def rotate_api_key(
     old_roles = list(record.roles)
     old_scopes = getattr(record, "scopes", None)
 
-    # Revoke the old key
-    api_key_service.revoke_api_key(key_id)
+    # Revoke the old key. The revoke is atomic: if a concurrent request
+    # revoked it first, do not mint a replacement for a dead credential.
+    if not api_key_service.revoke_api_key(key_id):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "INVALID_KEY_STATE",
+                "message": "API key was revoked concurrently; not rotated",
+            },
+        )
 
     # Create new key with same metadata
     raw_key, new_record = api_key_service.generate_api_key(
@@ -248,16 +309,18 @@ async def rotate_api_key(
         owner=old_owner,
         roles=old_roles,
         ttl_days=body.ttl_days,
+        scopes=old_scopes,
     )
 
-    # Preserve scopes if they existed
-    if old_scopes is not None:
-        new_record.scopes = old_scopes  # type: ignore[attr-defined]
-
-    logger.info("api_key_rotated", old_key_id=key_id, new_key_id=new_record.key_id, principal=principal.subject)
+    logger.info(
+        "api_key_rotated",
+        old_key_id=key_id,
+        new_key_id=new_record.key_id,
+        principal=principal.subject,
+    )
 
     return ResponseSchema(
         success=True,
         message="API key rotated successfully",
-        data=APIKeyResponse.from_record(new_record),
+        data=APIKeyResponse.from_record(new_record, raw_key=raw_key),
     )

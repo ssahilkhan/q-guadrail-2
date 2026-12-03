@@ -16,32 +16,29 @@ is hard-coded; outside production the signing key falls back to the
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import re
 import secrets
 import time
 import uuid as uuid_module
 from collections import defaultdict, deque
-from collections.abc import Collection
-from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 import jwt
 import structlog
 from bcrypt import checkpw, gensalt, hashpw
 
 from q_guardian.config.settings import get_settings, is_production_environment
-from q_guardian.database.repositories.user_repository import (
-    ALLOWED_ROLES,
-    UserRepository,
-    build_default_user_repository,
-)
 from q_guardian.database.repositories.api_keys import (
     APIKeyRepository,
     build_default_api_key_repository,
     build_test_api_key_repository,
+)
+from q_guardian.database.repositories.user_repository import (
+    ALLOWED_ROLES,
+    UserRepository,
+    build_default_user_repository,
 )
 from q_guardian.exceptions.base import AuthenticationError, DatabaseError, SecurityError
 from q_guardian.secret_management.wiring import get_secret_manager
@@ -52,6 +49,8 @@ from q_guardian.security.token_blocklist import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
     from q_guardian.secret_management.manager import SecretManager
 
 logger = structlog.get_logger("security.auth")
@@ -814,46 +813,6 @@ class AuthorizationService:
 # =============================================================================
 
 
-@dataclass
-class APIKeyRecord:
-    """Metadata for a provisioned API key.
-
-    Attributes:
-        key_id: Unique identifier for the key.
-        key_hash: SHA-256 hex digest of the raw key material.
-        key_prefix: Short plaintext prefix for display/log correlation.
-        name: Human-readable key name.
-        owner: Owner/principal the key acts as.
-        roles: Roles granted to this key's principal.
-        created_at: Creation timestamp (UTC).
-        expires_at: Optional expiry timestamp (UTC).
-        revoked: Whether the key has been revoked.
-    """
-
-    key_id: str
-    key_hash: str
-    key_prefix: str
-    name: str
-    owner: str
-    roles: list[str] = field(default_factory=list)
-    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    expires_at: datetime | None = None
-    revoked: bool = False
-
-    def public_dict(self) -> dict[str, Any]:
-        """Serialize safe-for-display metadata (never includes hashes)."""
-        return {
-            "key_id": self.key_id,
-            "key_prefix": self.key_prefix,
-            "name": self.name,
-            "owner": self.owner,
-            "roles": list(self.roles),
-            "created_at": self.created_at.isoformat(),
-            "expires_at": self.expires_at.isoformat() if self.expires_at else None,
-            "revoked": self.revoked,
-        }
-
-
 class APIKeyService:
     """API key management service.
 
@@ -879,7 +838,10 @@ class APIKeyService:
 
         Args:
             repository: Optional pre-configured repository (mainly tests).
-                Defaults to an in-memory repository for backward compatibility.
+                Defaults to the in-memory test repository. Production callers
+                must use :meth:`create_production` or
+                :func:`get_api_key_service`, which selects the durable
+                MongoDB-backed repository.
             load_env_keys: Whether to bootstrap keys from the ``API_KEYS``
                 secret.
             secrets: Source of ``API_KEYS``. Defaults to the application
@@ -890,7 +852,11 @@ class APIKeyService:
             self._load_keys(_read_bootstrap(API_KEYS_ENV_VAR, secrets))
 
     @classmethod
-    def create_production(cls, load_env_keys: bool = True, secrets: SecretManager | None = None) -> "APIKeyService":
+    def create_production(
+        cls,
+        load_env_keys: bool = True,
+        secrets: SecretManager | None = None,
+    ) -> APIKeyService:
         """Create an APIKeyService with a production MongoDB-backed repository.
 
         Args:
@@ -900,7 +866,11 @@ class APIKeyService:
         Returns:
             An APIKeyService instance with a MongoDB-backed repository.
         """
-        return cls(repository=build_default_api_key_repository(), load_env_keys=load_env_keys, secrets=secrets)
+        return cls(
+            repository=build_default_api_key_repository(),
+            load_env_keys=load_env_keys,
+            secrets=secrets,
+        )
 
     def _load_keys(self, raw_value: str) -> None:
         """Bootstrap API keys from the comma-separated ``API_KEYS`` value."""
@@ -919,15 +889,32 @@ class APIKeyService:
             else:
                 key_hash = self._hash_key(entry)
                 prefix = entry[: self.DISPLAY_PREFIX_LENGTH]
+            key_id = f"env-{index}"
+            if self._repository.get_by_hash(key_hash) is not None:
+                logger.info("api_key_env_already_present", key_id=key_id)
+                continue
+            existing = self._repository.get_by_id(key_id)
+            if existing is not None:
+                existing.key_hash = key_hash
+                existing.key_prefix = prefix
+                self._repository.update(existing)
+                logger.info("api_key_env_rotated", key_id=key_id)
+                continue
             record = APIKeyRecord(
-                key_id=f"env-{index}",
+                key_id=key_id,
                 key_hash=key_hash,
                 key_prefix=prefix,
                 name=f"env-key-{index}",
                 owner=f"env-principal-{index}",
                 roles=["service"],
             )
-            self._repository.add(record)
+            try:
+                self._repository.add(record)
+            except DatabaseError as exc:
+                if exc.details.get("reason") == "duplicate":
+                    logger.info("api_key_env_already_present", key_id=key_id)
+                    continue
+                raise
         logger.info("api_keys_loaded_from_env", count=len(raw_value.split(",")))
 
     @staticmethod
@@ -948,14 +935,16 @@ class APIKeyService:
         owner: str = "unknown",
         roles: list[str] | None = None,
         ttl_days: int | None = None,
+        scopes: list[str] | None = None,
     ) -> tuple[str, APIKeyRecord]:
-        """Generate a new API key.
+        """Generate and persist a new API key.
 
         Args:
             name: Human-readable key name.
             owner: Owner/principal for audit purposes.
             roles: Roles granted to this key's principal.
             ttl_days: Optional expiry window in days.
+            scopes: Optional narrowing scopes to persist with the key.
 
         Returns:
             Tuple ``(raw_key, record)``. The raw key is shown exactly once.
@@ -969,6 +958,7 @@ class APIKeyService:
             name=name,
             owner=owner,
             roles=list(roles or []),
+            scopes=list(scopes) if scopes is not None else None,
             expires_at=expires_at,
         )
         self._repository.add(record)
@@ -1009,6 +999,16 @@ class APIKeyService:
         if record.expires_at is not None and datetime.now(UTC) >= record.expires_at:
             logger.info("api_key_rejected", reason="expired", key_id=record.key_id)
             return None
+        used_at = datetime.now(UTC)
+        try:
+            # Field-level write guarded by the current hash: never replace the
+            # whole record, or a concurrent revoke/rotation could be undone.
+            self._repository.record_usage(record.key_id, record.key_hash, used_at)
+            record.last_used_at = used_at
+        except DatabaseError:
+            # The lookup already succeeded; a best-effort usage timestamp must
+            # not turn a valid credential into an outage.
+            logger.warning("api_key_last_used_update_failed", key_id=record.key_id)
         return record
 
     def revoke_api_key(self, key_id: str) -> bool:
@@ -1020,11 +1020,8 @@ class APIKeyService:
         Returns:
             True if a matching active key was revoked.
         """
-        record = self._repository.get_by_id(key_id)
-        if record is None or record.revoked:
+        if not self._repository.mark_revoked(key_id, datetime.now(UTC)):
             return False
-        record.revoked = True
-        self._repository.update(record)
         logger.info("api_key_revoked", key_id=key_id)
         return True
 
@@ -1046,8 +1043,9 @@ class APIKeyService:
     @property
     def _store(self) -> dict[str, APIKeyRecord]:
         """Backward compatibility: expose the internal store for tests."""
-        if hasattr(self._repository, "_store"):
-            return self._repository._store
+        store = getattr(self._repository, "_store", None)
+        if isinstance(store, dict):
+            return cast("dict[str, APIKeyRecord]", store)
         # For repositories without _store (e.g., MongoDB), return empty dict
         return {}
 
@@ -1209,7 +1207,10 @@ def get_api_key_service() -> APIKeyService:
     """
     global _api_key_service_instance
     if _api_key_service_instance is None:
-        _api_key_service_instance = APIKeyService()
+        if is_production_environment():
+            _api_key_service_instance = APIKeyService.create_production()
+        else:
+            _api_key_service_instance = APIKeyService()
     return _api_key_service_instance
 
 
