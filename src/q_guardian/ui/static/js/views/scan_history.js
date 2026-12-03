@@ -15,6 +15,26 @@
     return reason || "No verdict was recorded for this scan.";
   }
 
+  // Providers that scored only part of the pool (e.g. QSVM timeouts): their metrics cover a subset.
+  function partialNote(partial) {
+    var providers = Object.keys(partial || {});
+    if (!providers.length) return "";
+    var parts = providers.map(function (provider) {
+      var entry = partial[provider] || {};
+      var span =
+        entry.scored_samples != null
+          ? entry.scored_samples + " of " + entry.total_samples + " samples"
+          : entry.folds_scored + " of " + entry.folds_total + " folds";
+      return provider + ": " + span;
+    });
+    return U.note("Partial scoring - metrics cover a subset for " + parts.join("; ") + ".");
+  }
+
+  function quantumNote(status) {
+    if (!status || status.state !== "incompatible") return "";
+    return U.note("Quantum provider not used: " + (status.reason || "incompatible checkpoint") + ".");
+  }
+
   function renderMetrics(metrics) {
     if (!metrics || !Object.keys(metrics).length) {
       return U.emptyState("No provider metrics recorded for this scan.");
@@ -90,6 +110,7 @@
             { label: "Status", html: U.jobBadge(scan.status) },
             { label: "Type", value: scan.scan_type || scan.kind || "—" },
             { label: "Target", value: scan.target || "—", mono: true },
+            { label: "Method", value: scan.method || "—" },
             { label: "Label", value: scan.label || "—" },
             { label: "Created", value: U.fmtDateTime(scan.created_at) },
             { label: "Started", value: U.fmtDateTime(scan.started_at) },
@@ -124,6 +145,8 @@
           '<div class="card"><div class="card-head"><div class="card-title">Provider Metrics</div>' +
           '<div class="card-sub">Per-provider detection metrics collected by the framework pipeline</div></div>' +
           renderMetrics(scan.metrics) +
+          partialNote(scan.partial_scoring) +
+          quantumNote(scan.quantum_status) +
           "</div>" +
 
           (scan.note ? U.note(scan.note) : "");

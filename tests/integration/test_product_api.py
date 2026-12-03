@@ -618,6 +618,12 @@ class TestProductWorkflowSmoke:
         assert record["verdict"]["level"] in {"low_risk", "review", "high_risk", "unknown"}
         assert record["metrics"]["fusion"]["recall"]["mean"] > 0
         assert record["scores_summary"]["samples"] >= 1
+        # Phase 7: the record says a cv scan retrains per fold, and carries partial-scoring
+        # and quantum provenance instead of dropping them.
+        assert "fresh model is trained on each fold" in record["method"]
+        assert "use model_eval" in record["method"]
+        assert record["partial_scoring"] == {}
+        assert record["quantum_status"] == {"state": "absent", "reason": ""}
 
         output_dir = scans_root(artifacts_root)
         assert (output_dir / f"{job_id}.job.json").is_file()
@@ -644,6 +650,7 @@ class TestProductWorkflowSmoke:
         assert downloaded.status_code == 200
         assert _SECRET_SENTINEL not in downloaded.text
         assert f"`{job_id}`" in downloaded.text
+        assert "- Method: K-fold cross-validation" in downloaded.text
 
         # Setting a token must never surface anywhere in the flow.
         monkeypatch.setenv("HF_TOKEN", _SECRET_SENTINEL)

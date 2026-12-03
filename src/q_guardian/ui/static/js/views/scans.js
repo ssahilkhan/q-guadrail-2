@@ -111,7 +111,7 @@
 
           '<div class="card">' +
           '<div class="card-head"><div><div class="card-title">Start a Security Scan</div>' +
-          '<div class="card-sub">Scanning runs asynchronously; the verdict below is derived from the measured fusion detection rate (recall).</div></div></div>' +
+          '<div class="card-sub">Scanning runs asynchronously; the verdict below is derived from the measured fusion detection rate (recall). Cross-validation trains fresh models per fold on the evaluation pools; to measure a trained run's saved model, use model evaluation.</div></div></div>' +
           '<form id="scanForm">' +
           '<div class="row grid grid-3">' +
           '<div class="field"><label for="scanType">Scan type</label>' +

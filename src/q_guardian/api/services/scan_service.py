@@ -169,6 +169,7 @@ def _run_scan(
 
     verdict, reason = _verdict(metrics)
     summary: dict[str, Any] = {
+        "method": _method(kind, target),
         "scan_id": context.job_id,
         "kind": kind,
         "target": target,
@@ -199,6 +200,20 @@ def _run_scan(
         )
     context.progress(f"scan complete — verdict {verdict['level']}")
     return summary
+
+
+def _method(kind: str, target: str) -> str:
+    """State what was measured, so a cv result is never read as an evaluation of a saved model."""
+    if kind == "model_eval":
+        return (
+            f"Scored the saved model of training run '{target}' on its evaluation pools "
+            "(test + external_eval). No retraining."
+        )
+    return (
+        "K-fold cross-validation: a fresh model is trained on each fold's training part of the "
+        "evaluation pools (test + external_eval) and scored on the held-out fold. It does not "
+        f"evaluate a saved model of '{target}'; use model_eval for that."
+    )
 
 
 def _eval_dataset(base_dir: Path) -> PromptBenchmarkDataset:
@@ -330,6 +345,7 @@ def _to_markdown(summary: dict[str, Any]) -> str:
         f"- Scan: `{summary.get('scan_id')}`",
         f"- Type: {summary.get('kind')}",
         f"- Target: {summary.get('target')}",
+        f"- Method: {summary.get('method', '')}",
         f"- Dataset: {summary['dataset'].get('total')} samples "
         f"({summary['dataset'].get('malicious')} threats / "
         f"{summary['dataset'].get('benign')} benign)",
@@ -372,5 +388,8 @@ def _project(job: Any) -> dict[str, Any]:
         "scores_summary": result.get("scores_summary"),
         "verdict": result.get("verdict"),
         "verdict_reason": result.get("verdict_reason"),
+        "method": result.get("method"),
+        "partial_scoring": result.get("partial_scoring"),
+        "quantum_status": result.get("quantum_status"),
         "note": result.get("note"),
     }
