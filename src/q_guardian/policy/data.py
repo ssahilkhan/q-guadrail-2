@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from q_guardian.policy.core import safe_regex
 from q_guardian.policy.enums import (
     ComparisonOperator,
     ConditionType,
@@ -18,6 +20,7 @@ from q_guardian.policy.enums import (
     Permission,
     PolicyStatus,
 )
+from q_guardian.policy.exceptions import PolicyEvaluationError
 
 
 def _utcnow() -> datetime:
@@ -26,6 +29,17 @@ def _utcnow() -> datetime:
 
 def _uuid() -> str:
     return str(uuid.uuid4())
+
+
+MAX_CONDITION_DEPTH = 32
+
+
+def _finite(value: Any) -> float:
+    """float(value), refusing NaN/inf (they compare False, so a deny rule would miss)."""
+    number = float(value)
+    if not math.isfinite(number):
+        raise PolicyEvaluationError("numeric comparison needs a finite number")
+    return number
 
 
 # ---------------------------------------------------------------------------
@@ -44,16 +58,18 @@ class Condition(BaseModel):
     condition_type: ConditionType = ConditionType.COMPARISON
     metadata: dict[str, Any] = Field(default_factory=dict)
 
-    def evaluate(self, context: dict[str, Any]) -> bool:
+    def evaluate(self, context: dict[str, Any], _depth: int = 0) -> bool:
         """Evaluate this condition against a context dict."""
         actual = context.get(self.field)
+        # Missing-field rule: the positive comparison is false (EQ/NEQ compare against None);
+        # only the "not" operators are true for a missing field. ``negated`` then inverts.
         if actual is None and self.operator not in (
             ComparisonOperator.EQ,
             ComparisonOperator.NEQ,
         ):
-            return False
-
-        result = self._compare(actual, self.operator, self.value)
+            result = self.operator in (ComparisonOperator.NOT_IN, ComparisonOperator.NOT_MATCHES)
+        else:
+            result = self._compare(actual, self.operator, self.value)
         return not result if self.negated else result
 
     def _compare(self, actual: Any, op: ComparisonOperator, expected: Any) -> bool:
@@ -62,25 +78,23 @@ class Condition(BaseModel):
         if op == ComparisonOperator.NEQ:
             return not self._coerce_equal(actual, expected)
         if op == ComparisonOperator.GT:
-            return float(actual) > float(expected)
+            return _finite(actual) > _finite(expected)
         if op == ComparisonOperator.GTE:
-            return float(actual) >= float(expected)
+            return _finite(actual) >= _finite(expected)
         if op == ComparisonOperator.LT:
-            return float(actual) < float(expected)
+            return _finite(actual) < _finite(expected)
         if op == ComparisonOperator.LTE:
-            return float(actual) <= float(expected)
+            return _finite(actual) <= _finite(expected)
         if op == ComparisonOperator.MATCHES:
-            import re
-
-            return bool(re.search(str(expected), str(actual)))
+            return safe_regex.search(str(expected), str(actual))
         if op == ComparisonOperator.NOT_MATCHES:
-            import re
-
-            return not bool(re.search(str(expected), str(actual)))
-        if op == ComparisonOperator.IN:
-            return str(actual) in [str(v) for v in expected]
-        if op == ComparisonOperator.NOT_IN:
-            return str(actual) not in [str(v) for v in expected]
+            return not safe_regex.search(str(expected), str(actual))
+        if op in (ComparisonOperator.IN, ComparisonOperator.NOT_IN):
+            # A str is iterable: ``"a" in "admin"`` style matching would hit single characters.
+            if not isinstance(expected, (list, tuple, set, frozenset)):
+                raise PolicyEvaluationError("IN/NOT_IN needs a list of values")
+            found = str(actual) in [str(v) for v in expected]
+            return found if op == ComparisonOperator.IN else not found
         if op == ComparisonOperator.CONTAINS:
             return str(expected) in str(actual)
         if op == ComparisonOperator.STARTS_WITH:
@@ -107,31 +121,22 @@ class CompoundCondition(BaseModel):
     conditions: list[Condition | CompoundCondition] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
-    def evaluate(self, context: dict[str, Any]) -> bool:
+    def evaluate(self, context: dict[str, Any], _depth: int = 0) -> bool:
         """Evaluate this compound condition against a context dict."""
+        if _depth > MAX_CONDITION_DEPTH:
+            raise PolicyEvaluationError("condition nesting is too deep")
         if not self.conditions:
             return True
 
+        def sub(c: Condition | CompoundCondition) -> bool:
+            return c.evaluate(context, _depth + 1)
+
         if self.operator == LogicalOperator.NOT:
-            inner = self.conditions[0]
-            result = (
-                inner.evaluate(context)
-                if isinstance(inner, (Condition, CompoundCondition))
-                else bool(inner)
-            )
-            return not result
-
+            return not sub(self.conditions[0])
         if self.operator == LogicalOperator.AND:
-            return all(
-                c.evaluate(context) if isinstance(c, (Condition, CompoundCondition)) else bool(c)
-                for c in self.conditions
-            )
-
+            return all(sub(c) for c in self.conditions)
         if self.operator == LogicalOperator.OR:
-            return any(
-                c.evaluate(context) if isinstance(c, (Condition, CompoundCondition)) else bool(c)
-                for c in self.conditions
-            )
+            return any(sub(c) for c in self.conditions)
 
         return False
 
@@ -157,6 +162,15 @@ class AdvancedRule(BaseModel):
     valid_from: datetime | None = None
     valid_until: datetime | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("valid_from", "valid_until")
+    @classmethod
+    def _require_timezone(cls, value: datetime | None) -> datetime | None:
+        # A naive datetime cannot be compared with the UTC clock; reject it at the boundary.
+        if value is not None and value.tzinfo is None:
+            msg = "validity timestamps must be timezone-aware"
+            raise ValueError(msg)
+        return value
 
     def is_temporal(self) -> bool:
         return self.valid_from is not None or self.valid_until is not None
@@ -184,7 +198,7 @@ class AdvancedPolicyDefinition(BaseModel):
     version: str = "1.0.0"
     status: PolicyStatus = PolicyStatus.DRAFT
     rules: list[AdvancedRule] = Field(default_factory=list)
-    default_action: str = "allow"
+    default_action: str = "deny"
     default_action_params: dict[str, Any] = Field(default_factory=dict)
     default_severity: str = "low"
     tags: list[str] = Field(default_factory=list)
@@ -196,6 +210,25 @@ class AdvancedPolicyDefinition(BaseModel):
 
     def enabled_rules(self) -> list[AdvancedRule]:
         return [r for r in self.rules if r.enabled]
+
+    @classmethod
+    def from_persisted(cls, data: dict[str, Any]) -> AdvancedPolicyDefinition:
+        """Load a stored policy without changing what it meant when it was saved.
+
+        Policies written before default-deny had no stored ``default_action`` and
+        behaved as "allow"; keep that for them. New policies omit it and deny.
+        """
+        if "default_action" not in data:
+            data = {**data, "default_action": "allow"}
+        return cls(**data)
+
+    @field_validator("default_action")
+    @classmethod
+    def _validate_default_action(cls, value: str) -> str:
+        allowed = {"allow", "deny", "review", "warn", "block"}
+        if value not in allowed:
+            raise ValueError(f"default_action must be one of {allowed}, got {value!r}")
+        return value
 
 
 class PolicyVersion(BaseModel):
@@ -257,6 +290,8 @@ class PolicyEvaluationResult(BaseModel):
     policy_version: str = ""
     matched_rules: list[str] = Field(default_factory=list)
     all_matching_rules: list[str] = Field(default_factory=list)
+    # Rules that raised or were skipped on timeout; if non-empty, `action` is unreliable.
+    errored_rules: list[str] = Field(default_factory=list)
     action: str = "allow"
     action_params: dict[str, Any] = Field(default_factory=dict)
     severity: str = "low"

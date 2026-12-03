@@ -1,0 +1,51 @@
+"""Audit module for Q-Guardian unified audit trail."""
+
+from q_guardian.audit.contract import (
+    Actor,
+    AuditEvent,
+    Context,
+    Decision,
+    EventType,
+    FailureDetails,
+    Integrity,
+    Outcome,
+    Resource,
+)
+from q_guardian.audit.emitter import (
+    AuditEmitter,
+    AuditEmitterRegistry,
+    StructuredLogEmitter,
+    build_event,
+    emit_audit_event,
+    emit_audit_event_nowait,
+    get_correlation_id,
+    get_emitter_registry,
+    redact,
+    set_audit_actor,
+    set_audit_request_context,
+    set_correlation_id,
+)
+
+__all__ = [
+    "Actor",
+    "AuditEmitter",
+    "AuditEmitterRegistry",
+    "AuditEvent",
+    "Context",
+    "Decision",
+    "EventType",
+    "FailureDetails",
+    "Integrity",
+    "Outcome",
+    "Resource",
+    "StructuredLogEmitter",
+    "build_event",
+    "emit_audit_event",
+    "emit_audit_event_nowait",
+    "get_correlation_id",
+    "get_emitter_registry",
+    "redact",
+    "set_audit_actor",
+    "set_audit_request_context",
+    "set_correlation_id",
+]

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import copy
 import time
 from typing import Any
 
 import structlog
 
+from q_guardian.logging.redaction import redact_sensitive
 from q_guardian.policy.core.evaluator import PolicyEvaluator
 from q_guardian.policy.data import (
     AdvancedPolicyDefinition,
@@ -37,7 +39,7 @@ class SimulationEngine:
         sim = SimulationResult(
             policy_id=policy.policy_id,
             policy_name=policy.name,
-            input_context=context,
+            input_context=redact_sensitive(None, "", {"c": context})["c"],
             matched_rules=result.all_matching_rules,
             action=result.action,
             action_params=result.action_params,
@@ -54,7 +56,7 @@ class SimulationEngine:
             action=sim.action,
             matched_count=len(sim.matched_rules),
         )
-        return sim
+        return sim.model_copy(deep=True)  # history keeps its own instance
 
     def simulate_batch(
         self,
@@ -112,7 +114,7 @@ class SimulationEngine:
             result = SimulationResult(
                 policy_id=policy.policy_id,
                 policy_name=policy.name,
-                input_context=sim.input_context,
+                input_context=copy.deepcopy(sim.input_context),
                 matched_rules=new_result.all_matching_rules,
                 action=new_result.action,
                 action_params=new_result.action_params,
@@ -125,7 +127,7 @@ class SimulationEngine:
         return results
 
     def get_history(self) -> list[SimulationResult]:
-        return list(self._history)
+        return [s.model_copy(deep=True) for s in self._history]
 
     def clear_history(self) -> None:
         self._history.clear()

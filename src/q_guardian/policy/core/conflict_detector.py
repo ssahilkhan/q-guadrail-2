@@ -16,7 +16,11 @@ class ConflictDetector:
     """Detects conflicts between rules within and across policies."""
 
     def __init__(self, resolution: ConflictResolution = ConflictResolution.PRIORITY) -> None:
-        self._resolution = resolution
+        self._resolution = ConflictResolution(resolution)  # rejects arbitrary values
+
+    @property
+    def resolution(self) -> ConflictResolution:
+        return self._resolution
 
     def detect_rule_conflicts(
         self,

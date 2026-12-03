@@ -59,3 +59,10 @@ class PolicyCompositionError(PolicyEngineError):
     """Raised when policy composition fails."""
 
     pass
+
+
+class PolicyEvaluationError(PolicyEngineError):
+    """Raised when a condition or evaluation input cannot be evaluated safely.
+
+    The message never contains request values.
+    """

@@ -61,6 +61,9 @@ _TOKEN_SPEC = [
     ("SKIP", r"\s+"),
 ]
 
+MAX_PARSE_DEPTH = 32
+MAX_EXPRESSION_LEN = 10_000
+
 _TOKEN_RE = re.compile("|".join(f"(?P<{name}>{pattern})" for name, pattern in _TOKEN_SPEC))
 
 
@@ -110,6 +113,7 @@ class _Parser:
     def __init__(self, tokens: list[_Token]) -> None:
         self._tokens = tokens
         self._pos = 0
+        self._depth = 0
 
     def _peek(self) -> _Token | None:
         return self._tokens[self._pos] if self._pos < len(self._tokens) else None
@@ -178,7 +182,11 @@ class _Parser:
         # Parenthesized expression
         if tok.type == "LPAREN":
             self._advance()
+            self._depth += 1
+            if self._depth > MAX_PARSE_DEPTH:
+                raise ConditionParseError("Expression nesting is too deep")
             expr = self._parse_or()
+            self._depth -= 1
             self._expect("RPAREN")
             return expr
 
@@ -330,8 +338,12 @@ def parse_condition(expression: str) -> Condition | CompoundCondition:
     """
     if not expression or not expression.strip():
         raise ConditionParseError("Empty condition expression")
+    if len(expression) > MAX_EXPRESSION_LEN:
+        raise ConditionParseError("Expression is too long")
     tokens = _tokenize(expression)
     if not tokens:
         raise ConditionParseError(f"No tokens found in expression: {expression!r}")
-    parser = _Parser(tokens)
-    return parser.parse()
+    try:
+        return _Parser(tokens).parse()
+    except RecursionError:
+        raise ConditionParseError("Expression nesting is too deep") from None

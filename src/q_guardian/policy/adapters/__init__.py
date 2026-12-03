@@ -21,10 +21,58 @@ from q_guardian.policy.exceptions import DSLAdapterError
 logger = structlog.get_logger(__name__)
 
 
+MAX_DSL_BYTES = 1_000_000
+
+_ALLOW_NAMES = {"allow", "permit"}
+_DENY_NAMES = {"deny", "block"}
+_VALID_DEFAULTS = {"allow", "deny", "review", "warn", "block"}
+
+
+def _rego_default_action(rule: str, value: str) -> str:
+    """Map ``default <rule> = <value>`` onto a policy default action, failing closed."""
+    flag = value.lower()
+    if rule in _ALLOW_NAMES:
+        return "allow" if flag == "true" else "deny"
+    if rule in _DENY_NAMES:
+        return "allow" if flag == "false" else rule
+    if rule in _VALID_DEFAULTS and flag == "true":
+        return rule
+    return "deny"
+
+
+def _rego_default_line(action: str) -> str:
+    if action == "allow":
+        return "default allow = true"
+    if action in ("deny", "block"):
+        return "default allow = false"
+    return f"default {action} = true"
+
+
 class DSLAdapter:
-    """Base class for DSL adapters."""
+    """Base class for DSL adapters.
+
+    Every subclass's ``to_policy`` is wrapped so oversized input is refused as a failed result
+    rather than parsed.
+    """
 
     format: DSLFormat = DSLFormat.CUSTOM
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        inner = cls.__dict__.get("to_policy")
+        if inner is None:
+            return
+
+        def guarded(self: DSLAdapter, raw: str) -> DSLAdapterResult:
+            if not isinstance(raw, str) or len(raw) > MAX_DSL_BYTES:
+                return DSLAdapterResult(
+                    source_format=self.format,
+                    success=False,
+                    errors=["policy source is not text or exceeds the size limit"],
+                )
+            return inner(self, raw)  # type: ignore[no-any-return]
+
+        cls.to_policy = guarded  # type: ignore[method-assign]
 
     def to_policy(self, raw: str) -> DSLAdapterResult:
         raise NotImplementedError
@@ -70,7 +118,12 @@ class RegoAdapter(DSLAdapter):
 
         # Extract default
         default_match = re.search(r"default\s+(\w+)\s*=\s*(\w+)", raw)
-        default_action = default_match.group(2) if default_match else "allow"
+        # Rego's undefined decision is "not allowed", so an absent default denies.
+        default_action = (
+            _rego_default_action(default_match.group(1), default_match.group(2))
+            if default_match
+            else "deny"
+        )
 
         # Extract rule blocks
         rule_pattern = re.compile(r"(\w+)\s*\{([^}]+)\}", re.MULTILINE | re.DOTALL)
@@ -89,6 +142,8 @@ class RegoAdapter(DSLAdapter):
                     conditions.append(cond)
                 else:
                     warnings.append(f"Could not parse Rego condition: {line}")
+                    # Dropping it would widen the rule (or drop a deny), so refuse the import.
+                    errors.append(f"unparsable condition in '{action}' rule")
 
             if conditions:
                 condition: Condition | CompoundCondition
@@ -116,7 +171,8 @@ class RegoAdapter(DSLAdapter):
         return DSLAdapterResult(
             source_format=DSLFormat.REGO,
             raw_source=raw,
-            policy=policy,
+            policy=None if errors else policy,
+            success=not errors,
             errors=errors,
             warnings=warnings,
         )
@@ -151,7 +207,7 @@ class RegoAdapter(DSLAdapter):
 
     def from_policy(self, policy: AdvancedPolicyDefinition) -> DSLAdapterResult:
         lines = [f"package {policy.name}", ""]
-        lines.append(f"default {policy.default_action} = false")
+        lines.append(_rego_default_line(policy.default_action))
         lines.append("")
 
         for rule in policy.rules:
@@ -241,6 +297,7 @@ class CedarAdapter(DSLAdapter):
                         conditions.append(cond)
                     else:
                         warnings.append(f"Could not parse Cedar condition: {line}")
+                        errors.append(f"unparsable condition in '{effect}' policy")
 
             if conditions:
                 condition: Condition | CompoundCondition
@@ -274,7 +331,8 @@ class CedarAdapter(DSLAdapter):
         return DSLAdapterResult(
             source_format=DSLFormat.CEDAR,
             raw_source=raw,
-            policy=policy,
+            policy=None if errors else policy,
+            success=not errors,
             errors=errors,
             warnings=warnings,
         )
@@ -403,7 +461,7 @@ class YAMLAdapter(DSLAdapter):
             name=data.get("name", "yaml-imported"),
             description=data.get("description", ""),
             rules=rules,
-            default_action=data.get("default_action", "allow"),
+            default_action=data.get("default_action", "deny"),
         )
 
         return DSLAdapterResult(
@@ -479,7 +537,7 @@ class JSONAdapter(DSLAdapter):
             name=data.get("name", "json-imported"),
             description=data.get("description", ""),
             rules=rules,
-            default_action=data.get("default_action", "allow"),
+            default_action=data.get("default_action", "deny"),
         )
 
         return DSLAdapterResult(

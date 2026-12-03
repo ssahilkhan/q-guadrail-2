@@ -386,7 +386,7 @@ class TestAdvancedPolicyDefinition:
     def test_policy_defaults(self):
         policy = AdvancedPolicyDefinition(name="test")
         assert policy.version == "1.0.0"
-        assert policy.default_action == "allow"
+        assert policy.default_action == "deny"  # F-07: default-deny
         assert policy.default_severity == "low"
         assert policy.tags == []
 

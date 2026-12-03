@@ -39,6 +39,7 @@ class VersionManager:
 
         versions = self._versions[policy.policy_id]
         versions.append(snapshot)
+        # ponytail: callers only ever get copies; the stored snapshot is never handed out
 
         # Enforce max versions
         if len(versions) > self._max_versions:
@@ -49,20 +50,20 @@ class VersionManager:
             policy_id=policy.policy_id,
             version=policy.version,
         )
-        return snapshot
+        return snapshot.model_copy(deep=True)
 
     def get_versions(self, policy_id: str) -> list[PolicyVersion]:
-        return self._versions.get(policy_id, [])
+        return [v.model_copy(deep=True) for v in self._versions.get(policy_id, [])]
 
     def get_version(self, policy_id: str, version: str) -> PolicyVersion:
         for v in self._versions.get(policy_id, []):
             if v.version == version:
-                return v
+                return v.model_copy(deep=True)
         raise PolicyVersionError(f"Version '{version}' not found for policy {policy_id}")
 
     def get_latest(self, policy_id: str) -> PolicyVersion | None:
         versions = self._versions.get(policy_id, [])
-        return versions[-1] if versions else None
+        return versions[-1].model_copy(deep=True) if versions else None
 
     def rollback(
         self,
@@ -97,7 +98,7 @@ class VersionManager:
     @staticmethod
     def _bump_version(current: str, level: str) -> str:
         parts = current.split(".")
-        if len(parts) != 3:
+        if len(parts) != 3 or not all(x.isdigit() for x in parts):
             return "1.0.0"
         major, minor, patch = int(parts[0]), int(parts[1]), int(parts[2])
         if level == "major":
