@@ -186,12 +186,25 @@ class QSVMModel(BaseQuantumModel):
             tags=["quantum", "qsvm"],
         )
 
+    def _provenance(self) -> dict[str, Any]:
+        """How this model's kernel was executed; never claims hardware without evidence."""
+        backend = getattr(self._kernel, "backend", None)
+        if backend is None:
+            return {"execution_kind": "unknown", "backend_type": "", "is_hardware": False}
+        p = backend.provenance()
+        return {**p, "is_hardware": p["execution_kind"] == "hardware"}
+
     @property
     def quantum_metadata(self) -> QuantumModelMetadata:
+        backend = getattr(self._kernel, "backend", None)
         return QuantumModelMetadata(
             name=self._name,
             model_type=QuantumModelType.QSVM,
-            backend_type=QuantumBackendType.LOCAL,
+            backend_type=(
+                backend.backend_info.backend_type
+                if backend is not None
+                else QuantumBackendType.LOCAL
+            ),
             version=self._version,
             num_qubits=self._feature_map.num_qubits,
             feature_count=len(self._train_X[0]) if self._train_X else 0,
@@ -207,6 +220,7 @@ class QSVMModel(BaseQuantumModel):
                 "C": self._C,
                 "psd_validation": self._psd_validation,
                 "conditioning": self._conditioning_diagnostics,
+                **self._provenance(),
             },
         )
 
@@ -422,6 +436,7 @@ class QSVMModel(BaseQuantumModel):
                 "num_classes": len(self._classes),
                 "C": self._C,
                 "conditioning": self._conditioning_diagnostics,
+                **self._provenance(),
             },
         )
 

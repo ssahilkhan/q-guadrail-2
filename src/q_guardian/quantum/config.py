@@ -64,7 +64,18 @@ class QuantumFeatureMapConfig(BaseModel):
     feature_range: tuple[float, float] = Field(
         default=(0.0, 3.14159), description="Range for feature normalization"
     )
-    normalize_features: bool = Field(default=True, description="Normalize features before encoding")
+    input_range: tuple[float, float] = Field(
+        default=(-3.0, 3.0),
+        description=(
+            "Fixed expected range of each input feature (default suits standardised features). "
+            "Values are clipped to it and mapped linearly onto feature_range, per feature, with "
+            "the same function for every sample."
+        ),
+    )
+    normalize_features: bool = Field(
+        default=True,
+        description="Map each feature from input_range onto feature_range before encoding",
+    )
     max_features: int = Field(default=32, ge=1, le=100, description="Maximum features to encode")
 
 

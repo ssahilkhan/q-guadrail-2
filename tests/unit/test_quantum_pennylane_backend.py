@@ -64,8 +64,21 @@ def _install_fake_pennylane(probs: list[float]) -> types.ModuleType:
     return qml
 
 
+_ORIGINAL_PL = sys.modules.get("pennylane")
+
+
 def _remove_fake_pennylane() -> None:
-    sys.modules.pop("pennylane", None)
+    # None in sys.modules makes `import pennylane` raise ImportError even when it is installed.
+    sys.modules["pennylane"] = None  # type: ignore[assignment]
+
+
+@pytest.fixture(autouse=True)
+def _restore_pennylane():
+    yield
+    if _ORIGINAL_PL is None:
+        sys.modules.pop("pennylane", None)
+    else:
+        sys.modules["pennylane"] = _ORIGINAL_PL
 
 
 # ── Construction / availability ─────────────────────────────────────
@@ -84,7 +97,7 @@ class TestPennyLaneBackendConstruction:
         b = PennyLaneBackend(QuantumBackendConfig(num_qubits=3))
         assert b.is_available() is False
         assert b.import_error() is not None
-        assert "No module named 'pennylane'" in b.import_error()
+        assert "pennylane" in b.import_error()
 
     def test_backend_info_reports_unavailable(self) -> None:
         _remove_fake_pennylane()

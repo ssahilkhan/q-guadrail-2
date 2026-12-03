@@ -86,16 +86,17 @@ class AngleEncodingMap(QuantumFeatureMap):
         if not self._config.normalize_features:
             return features
 
+        # A feature map must be one fixed function phi(x). Rescaling by each sample's own
+        # min/max would make the encoding depend on the other features of that sample (two
+        # features always became (lo, hi)), so the kernel would not compare magnitudes at
+        # all. Each feature is instead mapped from a fixed input range, independently.
         lo, hi = self._config.feature_range
-        min_val = min(features) if features else 0.0
-        max_val = max(features) if features else 1.0
-        range_val = max_val - min_val
-
-        if range_val == 0:
-            mid = (lo + hi) / 2
-            return [mid] * len(features)
-
-        return [lo + (v - min_val) / range_val * (hi - lo) for v in features]
+        in_lo, in_hi = self._config.input_range
+        if not in_hi > in_lo:
+            msg = f"input_range must be increasing, got {self._config.input_range!r}"
+            raise EncodingDimensionError(msg)
+        span = in_hi - in_lo
+        return [lo + (min(max(v, in_lo), in_hi) - in_lo) / span * (hi - lo) for v in features]
 
     def _build_circuit(self, features: list[float], num_qubits: int) -> dict[str, Any]:
         gates: list[dict[str, Any]] = []

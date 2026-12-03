@@ -103,3 +103,17 @@ async def test_untrained_model_raises_model_not_trained() -> None:
 async def test_untrained_model_predict_raises() -> None:
     with pytest.raises(ModelNotTrainedError):
         await _model().predict([1.0])
+
+
+async def test_metadata_labels_provenance_and_never_claims_hardware() -> None:
+    from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
+    from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator as Est
+
+    fm = AngleEncodingMap(num_qubits=2)
+    model = QSVMModel(kernel=Est(fm, backend=LocalSimulatorBackend(num_qubits=2, seed=1)), feature_map=fm)
+    meta = model.quantum_metadata.metadata
+    assert meta["execution_kind"] == "simulated" and meta["is_hardware"] is False
+    assert model.quantum_metadata.backend_type.value == meta["backend_type"]
+    # a kernel with no backend reports unknown, still not hardware
+    assert _model().quantum_metadata.metadata["execution_kind"] == "unknown"
+    assert _model().quantum_metadata.metadata["is_hardware"] is False

@@ -244,3 +244,40 @@ class TestPauliFeatureMap:
     def test_measurements(self) -> None:
         result = self.fm.encode([0.5, 1.0, 1.5])
         assert result.circuit["measurements"] == [0, 1, 2]
+
+
+class TestAngleEncodingIsAFixedFunction:
+    """Per-sample min/max rescaling made phi(x) depend on the other features (Phase 4 defect)."""
+
+    @staticmethod
+    def _angles(fm, x):
+        return [g["params"][0] for g in fm.encode(x).circuit["gates"]]
+
+    def test_feature_encoding_is_independent_of_other_features(self) -> None:
+        fm = AngleEncodingMap(num_qubits=3)
+        assert self._angles(fm, [0.5, -2.0, 2.5])[0] == pytest.approx(
+            self._angles(fm, [0.5, 1.0, -0.4])[0]
+        )
+
+    def test_two_different_vectors_do_not_collapse_to_one_encoding(self) -> None:
+        fm = AngleEncodingMap(num_qubits=2)
+        assert self._angles(fm, [0.1, 0.4]) != pytest.approx(self._angles(fm, [1.2, 0.3]))
+        assert self._angles(fm, [0.1, 0.4]) != pytest.approx(self._angles(fm, [0.6, 2.4]))
+
+    def test_single_feature_encoding_is_not_a_constant(self) -> None:
+        fm = AngleEncodingMap(num_qubits=1)
+        assert self._angles(fm, [-1.0]) != pytest.approx(self._angles(fm, [1.0]))
+
+    def test_mapping_is_monotone_clipped_and_in_feature_range(self) -> None:
+        fm = AngleEncodingMap(num_qubits=1)
+        lo, hi = fm._config.feature_range
+        a = [self._angles(fm, [v])[0] for v in (-9.0, -3.0, 0.0, 3.0, 9.0)]
+        assert a[0] == pytest.approx(lo) and a[-1] == pytest.approx(hi)
+        assert a[0] == pytest.approx(a[1]) and a[3] == pytest.approx(a[4])
+        assert a[2] == pytest.approx((lo + hi) / 2)
+        assert a == sorted(a)
+
+    def test_invalid_input_range_rejected(self) -> None:
+        config = QuantumFeatureMapConfig(input_range=(1.0, 1.0))
+        with pytest.raises(EncodingDimensionError):
+            AngleEncodingMap(num_qubits=1, config=config).encode([0.0])

@@ -11,6 +11,7 @@ substituted for another backend.
 
 from __future__ import annotations
 
+import asyncio
 import math
 import time
 from typing import Any
@@ -30,6 +31,8 @@ from q_guardian.quantum.exceptions import (
 )
 
 logger = structlog.get_logger("quantum.pennylane_backend")
+
+_MAX_SHOTS = 65536
 
 # gate type -> (number of qubits, number of required parameters)
 _GATES: dict[str, tuple[int, int]] = {
@@ -96,7 +99,7 @@ class PennyLaneBackend(QuantumBackend):
             backend_type=QuantumBackendType.PENNYLANE,
             status=BackendStatus.HEALTHY if self._available else BackendStatus.UNAVAILABLE,
             num_qubits=self._config.num_qubits,
-            max_shots=65536,
+            max_shots=_MAX_SHOTS,
             supports_simulation=True,
             supports_hardware=False,
             capabilities=["statevector", "measurements", "expectation_values"],
@@ -124,22 +127,35 @@ class PennyLaneBackend(QuantumBackend):
 
         import pennylane as qml  # type: ignore[import-not-found]
 
+        # Validation errors are the caller's fault: raised as InvalidCircuitError, never wrapped.
+        local_circuit = self._from_dict(circuit)
+        n = local_circuit["num_qubits"]
+        if not _is_int(shots) or not 1 <= shots <= _MAX_SHOTS:
+            msg = f"shots must be an integer between 1 and {_MAX_SHOTS}"
+            raise InvalidCircuitError(msg)
+        if n > self._config.num_qubits:
+            msg = f"Circuit needs {n} qubits; backend is configured for {self._config.num_qubits}"
+            raise InvalidCircuitError(msg)
+
         start = time.monotonic()
 
-        try:
-            local_circuit = self._from_dict(circuit)
-            n = local_circuit["num_qubits"]
+        def _simulate() -> np.ndarray:
+            device = qml.device("default.qubit", wires=n, seed=self._config.seed)
 
-            @qml.qnode(self._device)
+            @qml.qnode(device)
             def _circuit() -> Any:
                 for gate in local_circuit.get("gates", []):
                     self._apply_gate(qml, gate)
                 return qml.probs(wires=list(range(n)))
 
-            probs = np.array(_circuit(), dtype=np.float64)
+            return np.array(_circuit(), dtype=np.float64)
 
-            actual_shots = min(shots, 65536)
-            counts = self._sample_counts(probs, actual_shots)
+        try:
+            # Off the event loop so the executor's timeout can actually fire.
+            probs = await asyncio.to_thread(_simulate)
+
+            actual_shots = shots
+            counts = self._sample_counts(probs, actual_shots, self._config.seed)
             total = sum(counts.values())
             probabilities = (
                 {k: v / total for k, v in counts.items()} if total > 0 else {}
@@ -152,16 +168,16 @@ class PennyLaneBackend(QuantumBackend):
                 counts=counts,
                 probabilities=probabilities,
                 backend=self.name,
+                **self.provenance(),
                 shots=actual_shots,
                 execution_time_ms=round(elapsed_ms, 3),
                 metadata={
                     "num_qubits": n,
                     "gate_count": len(local_circuit.get("gates", [])),
                     "seed": self._config.seed,
-                    "analytic": actual_shots == 0,
                 },
             )
-        except BackendNotAvailableError:
+        except (BackendNotAvailableError, InvalidCircuitError):
             raise
         except Exception as e:
             elapsed_ms = (time.monotonic() - start) * 1000
@@ -287,9 +303,11 @@ class PennyLaneBackend(QuantumBackend):
             raise InvalidCircuitError(msg)
 
     @staticmethod
-    def _sample_counts(probs: np.ndarray, shots: int) -> dict[str, int]:
+    def _sample_counts(probs: np.ndarray, shots: int, seed: int | None = None) -> dict[str, int]:
         n = int(math.log2(probs.shape[0]))
-        rng = np.random.default_rng(None)  # PennyLane device already owns the seed
+        probs = np.clip(probs, 0.0, None)
+        probs = probs / probs.sum()  # guard float drift so rng.choice accepts it
+        rng = np.random.default_rng(seed)
         indices = rng.choice(probs.shape[0], size=shots, p=probs)
         counts: dict[str, int] = {}
         for idx in indices:
