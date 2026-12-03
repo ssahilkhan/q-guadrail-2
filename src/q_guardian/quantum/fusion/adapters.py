@@ -347,6 +347,23 @@ class QuantumModelProvider(PredictionProvider):
                 error_message="Quantum model returned no decision",
             )
 
+        # A model trained on one class learned nothing to discriminate: its constant
+        # "confidence" is not evidence, so it must not enter fusion as a signal.
+        qm_meta = getattr(getattr(self._model, "quantum_metadata", None), "metadata", {}) or {}
+        raw_meta = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+        if (
+            raw.get("degenerate")
+            or raw_meta.get("degenerate")
+            or qm_meta.get("degenerate_single_class")
+        ):
+            return ThreatPrediction(
+                provider_id=self._provider_id,
+                predicted_label="unknown",
+                confidence=0.0,
+                is_valid=False,
+                error_message="Quantum model was trained on a single class",
+            )
+
         raw_risk = raw.get("risk_score")
         benign_prob = None
         if isinstance(probs, dict) and ("0" in probs or "benign" in probs):

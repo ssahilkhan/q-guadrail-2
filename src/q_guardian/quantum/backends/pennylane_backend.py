@@ -103,6 +103,10 @@ class PennyLaneBackend(QuantumBackend):
     # ── Backend interface ───────────────────────────────────────────
 
     @property
+    def max_circuit_qubits(self) -> int:
+        return _MAX_QUBITS
+
+    @property
     def name(self) -> str:
         return "pennylane"
 

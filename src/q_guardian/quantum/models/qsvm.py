@@ -440,6 +440,7 @@ class QSVMModel(BaseQuantumModel):
                 "num_classes": len(self._classes),
                 "C": self._C,
                 "conditioning": self._conditioning_diagnostics,
+                "degenerate": bool(result.get("degenerate", False)),
                 **self._provenance(),
             },
         )

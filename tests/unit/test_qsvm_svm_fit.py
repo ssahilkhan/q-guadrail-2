@@ -128,3 +128,28 @@ async def test_single_class_model_is_flagged_degenerate() -> None:
     two.train(IMBALANCED_X, IMBALANCED_Y)
     assert (await two.predict([0.0]))["degenerate"] is False
     assert two.quantum_metadata.metadata["degenerate_single_class"] is False
+
+
+async def test_degenerate_model_is_excluded_from_fusion_not_treated_as_evidence() -> None:
+    from q_guardian.quantum.fusion.adapters import QuantumModelProvider
+
+    for label in (0, 1):
+        model = _model()
+        model.train([[0.0], [0.5], [1.0]], [label] * 3)
+        pred = await QuantumModelProvider(model).predict("anything", features={"feature_vector": [0.2]})
+        assert pred.is_valid is False and pred.confidence == 0.0
+        assert "single class" in pred.error_message
+
+    healthy = _model()
+    healthy.train(IMBALANCED_X, IMBALANCED_Y)
+    assert (await QuantumModelProvider(healthy).predict("x", features={"feature_vector": [1.0]})).is_valid is True
+
+
+def test_kernel_wider_than_backend_fails_early_with_a_clear_message() -> None:
+    from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
+    from q_guardian.quantum.exceptions import EncodingDimensionError
+    from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator as Est
+
+    with pytest.raises(EncodingDimensionError, match="at most 11 features"):
+        Est(AngleEncodingMap(num_qubits=12), LocalSimulatorBackend(num_qubits=12))
+    Est(AngleEncodingMap(num_qubits=11), LocalSimulatorBackend(num_qubits=11))  # 23 qubits: ok

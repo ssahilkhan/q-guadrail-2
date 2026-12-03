@@ -59,7 +59,8 @@ class StartTrainingRequest(BaseSchema):
     max_samples_per_class: int | None = Field(default=None, ge=1, le=MAX_SAMPLES_PER_CLASS)
     quantum: bool | None = Field(default=None, description="Enable the QSVM provider")
     quantum_shots: int | None = Field(default=None, ge=1, le=MAX_QUANTUM_SHOTS)
-    quantum_feature_count: int | None = Field(default=None, ge=1, le=64)
+    # The SWAP-test kernel needs 2n+1 qubits; the simulators allow 24, so n <= 11.
+    quantum_feature_count: int | None = Field(default=None, ge=1, le=11)
     quantum_cap: int | None = Field(default=None, ge=1, le=MAX_QUANTUM_CAP)
     n_estimators: int | None = Field(default=None, ge=1, le=MAX_ESTIMATORS)
     contamination: float | None = Field(default=None, gt=0.0, le=0.5)

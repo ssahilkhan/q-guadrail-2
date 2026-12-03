@@ -148,6 +148,10 @@ class LocalSimulatorBackend(QuantumBackend):
         self._noise_config = noise_config or NoiseConfig()
 
     @property
+    def max_circuit_qubits(self) -> int:
+        return MAX_SIMULATOR_QUBITS
+
+    @property
     def name(self) -> str:
         return "local-simulator"
 

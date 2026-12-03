@@ -12,7 +12,7 @@ import structlog
 
 from q_guardian.quantum.data import QuantumCircuitInfo
 from q_guardian.quantum.enums import CircuitType
-from q_guardian.quantum.exceptions import CircuitTimeoutError
+from q_guardian.quantum.exceptions import CircuitTimeoutError, EncodingDimensionError
 from q_guardian.quantum.kernels.base import QuantumKernel
 
 if TYPE_CHECKING:
@@ -64,6 +64,15 @@ class QuantumKernelEstimator(QuantumKernel):
         shots: int = 4096,
         timeout_s: float | None = None,
     ) -> None:
+        limit = getattr(backend, "max_circuit_qubits", None)
+        needed = 2 * feature_map.num_qubits + 1  # SWAP test: ancilla + two registers
+        if isinstance(limit, int) and needed > limit:
+            msg = (
+                f"The SWAP-test kernel needs 2n+1 = {needed} qubits for {feature_map.num_qubits} "
+                f"features, but backend '{backend.name}' allows {limit}: use at most "
+                f"{(limit - 1) // 2} features"
+            )
+            raise EncodingDimensionError(msg)
         self._feature_map = feature_map
         self._backend = backend
         self._shots = shots

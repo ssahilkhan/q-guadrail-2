@@ -54,7 +54,7 @@ EXCESSIVE = [
     {"seed": 2**31},
     {"contamination": 0.51},
     {"contamination": 1.0},
-    {"quantum_feature_count": 65},
+    {"quantum_feature_count": 12},  # SWAP-test kernel needs 2n+1 > 24 qubits
     {"validation_ratio": 1.0},
     {"threshold": 1.01},
 ]
@@ -111,7 +111,7 @@ async def test_values_at_the_upper_bounds_are_accepted(
         "max_samples_per_class": 50_000,
         "seed": 2**31 - 1,
         "contamination": 0.5,
-        "quantum_feature_count": 64,
+        "quantum_feature_count": 11,  # largest n with 2n+1 <= 24 qubits
         "threshold": 1.0,
     }
     response = await authorized_client.post(URL, json=params)
