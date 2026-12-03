@@ -17,6 +17,8 @@
     Object.keys(cross).forEach(function (provider) {
       var metrics = cross[provider] || {};
       Object.keys(metrics).forEach(function (metricName) {
+        // Counts (support, folds_scored, ...) are bookkeeping, not metrics with a mean/std.
+        if (metricName === "support" || metricName === "folds_scored" || metricName === "folds_total") return;
         var stat = metrics[metricName] || {};
         var mean = stat.mean;
         rows.push({

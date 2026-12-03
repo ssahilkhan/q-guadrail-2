@@ -277,3 +277,10 @@ class TestLoading:
     def test_unsupported_type_raises(self) -> None:
         with pytest.raises(NormalizationError):
             normalize(123)  # type: ignore[arg-type]
+
+
+def test_partial_scoring_counts_are_bookkeeping_not_metrics() -> None:
+    """folds_scored/folds_total/scored_samples/total_samples are counts, never metrics."""
+    from q_guardian.analytics.normalizer import _BOOKKEEPING_KEYS
+
+    assert {"folds_scored", "folds_total", "scored_samples", "total_samples"} <= _BOOKKEEPING_KEYS

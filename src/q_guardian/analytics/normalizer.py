@@ -54,6 +54,10 @@ _EVALUATION_METRIC_MAP = {
 # rather than detection metrics; they are excluded from metric aggregation.
 _BOOKKEEPING_KEYS = {
     "support",
+    "folds_scored",
+    "folds_total",
+    "scored_samples",
+    "total_samples",
     "threshold",
     "true_positives",
     "false_positives",
