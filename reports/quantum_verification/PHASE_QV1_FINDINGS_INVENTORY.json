@@ -1,0 +1,162 @@
+{
+  "audit": {
+    "phase": "QV-1",
+    "title": "Complete Independent Quantum Ecosystem Audit",
+    "worktree": "Q_Gaudrail_phase2",
+    "branch": "feature/auth-middleware-wiring",
+    "head": "2c8b14fa8560b34bbc68dd729bdf8b3487a82028",
+    "auditor": "Independent Senior Quantum Computing Architect / Quantum ML Researcher / Quantum Algorithm Verification Engineer / Python Systems Auditor",
+    "safety_mode": "audit-only, no source modified",
+    "git_state": {
+      "modified_files": 54,
+      "insertions": 802,
+      "deletions": 646,
+      "untracked_files": 36,
+      "stashes": 3,
+      "tree_preserved": true
+    },
+    "line_counts": {
+      "core_quantum_package_actual": 7420,
+      "core_quantum_package_baseline_claim": 7803,
+      "quantum_tests_actual": 5381,
+      "quantum_tests_baseline_claim": 3556
+    },
+    "test_execution": {
+      "total_quantum_tests_run": 646,
+      "passed": 646,
+      "failed": 0,
+      "errors": 0,
+      "hardware_executed": false,
+      "real_simulator_used": true,
+      "commands": [
+        ".venv\\Scripts\\python.exe -m pytest tests/unit/test_quantum_kernels.py tests/unit/test_quantum_qsvm.py tests/unit/test_qsvm_svm_fit.py tests/unit/test_quantum_backends.py tests/unit/test_fusion_engine.py tests/unit/test_fusion_bayesian.py -p no:cacheprovider --tb=short -q",
+        ".venv\\Scripts\\python.exe -m pytest tests/unit/test_quantum_feature_maps.py tests/unit/test_quantum_inference_engine.py tests/unit/test_quantum_kernel_trainer.py tests/unit/test_quantum_model_manager.py tests/unit/test_quantum_models_training.py tests/unit/test_quantum_storage.py tests/unit/test_quantum_config_data.py tests/unit/test_quantum_events.py tests/unit/test_quantum_execution_plugin.py tests/unit/test_quantum_correctness.py tests/unit/test_quantum_phase2_events.py tests/unit/test_fusion_strategies.py tests/unit/test_fusion_prediction.py tests/unit/test_fusion_events.py tests/unit/test_fusion_calibrator.py tests/unit/test_fusion_adapters.py tests/unit/test_embeddings_fusion.py -p no:cacheprovider --tb=short -q"
+      ]
+    },
+    "verdicts": {
+      "A_architecture_completeness": "PARTIAL",
+      "B_fusion_correctness": "PASS",
+      "C_quantum_backend_correctness": "PARTIAL",
+      "D_quantum_circuit_correctness": "PASS",
+      "E_qsvm_and_kernel_correctness": "PASS",
+      "F_feature_map_correctness": "PASS",
+      "G_training_correctness": "PASS",
+      "H_inference_correctness": "PASS",
+      "I_external_integration_correctness": "PASS",
+      "J_test_quality": "PASS",
+      "K_overall_readiness": "PARTIAL"
+    },
+    "final_readiness": "PARTIAL - core quantum stack mathematically sound and well tested; ready for targeted remediation (DEF-01/03/04 first) before full QV-2. Additional investigation not necessary for implemented core.",
+    "defects": [
+      {
+        "id": "QV1-DEF-01",
+        "severity": "MEDIUM",
+        "file": "src/q_guardian/quantum/enums.py:15; src/q_guardian/quantum/backends/manager.py:204-222",
+        "function": "BackendManager.create_default_backend",
+        "finding": "PENNYLANE declared in QuantumBackendType enum but no pennylane_backend.py implementation; raises BackendNotAvailableError",
+        "evidence": "No pennylane_backend.py exists; grep yields zero source matches for pennylane outside enum and unused dependency group",
+        "impact": "Configuration requesting backend_type=pennylane fails at runtime despite being a declared supported type",
+        "reproduction": "BackendManager(QuantumBackendConfig(backend_type=QuantumBackendType.PENNYLANE)).create_default_backend() -> BackendNotAvailableError",
+        "fix": "Implement PennylaneBackend or remove PENNYLANE from enum/dependency group",
+        "regression_test": "Assert create_default_backend() returns a backend (or documents error) for PENNYLANE"
+      },
+      {
+        "id": "QV1-DEF-02",
+        "severity": "LOW",
+        "file": "src/q_guardian/quantum/enums.py:100; src/q_guardian/quantum/fusion/strategies/__init__.py:24-30",
+        "function": "FusionStrategyType.MAX_CONFIDENCE; IMPLEMENTED_STRATEGIES",
+        "finding": "max_confidence declared in enum but no implementation exists (enum-only, acknowledged in source comment)",
+        "evidence": "Source comment: 'max_confidence is deliberately absent — no implementation exists (enum-only)'",
+        "impact": "set_strategy('max_confidence') raises ConfigurationError; strategy advertised but unusable",
+        "reproduction": "HybridFusionEngine(); engine.set_strategy('max_confidence') -> ConfigurationError",
+        "fix": "Implement strategy or remove from enum",
+        "regression_test": "Assert max_confidence is either implemented or absent from FusionStrategyType"
+      },
+      {
+        "id": "QV1-DEF-03",
+        "severity": "MEDIUM",
+        "file": "tests/unit/test_quantum_kernels.py",
+        "function": "test suite",
+        "finding": "No kernel positive-semidefiniteness (PSD) invariant test; only symmetry and diagonal >= 0 tested",
+        "evidence": "Tests assert symmetry and diagonal >= 0; no eigenvalue/PSD check anywhere",
+        "impact": "Finite-shot empirical kernel matrices not verified PSD; silent acceptance of non-PSD kernels could affect QSVM convergence",
+        "reproduction": "Compute small kernel matrix; check np.linalg.eigvalsh min >= -tol (no test asserts this)",
+        "fix": "Add test asserting all eigenvalues >= -1e-6 for small kernel matrices",
+        "regression_test": "np.linalg.eigvalsh(kernel_matrix).min() >= -1e-6"
+      },
+      {
+        "id": "QV1-DEF-04",
+        "severity": "MEDIUM",
+        "file": "src/q_guardian/quantum/evaluation/metrics.py:72-87",
+        "function": "QuantumEvaluator.evaluate",
+        "finding": "Binary-only TP/TN/FP/FN logic (pred == true -> tp) incorrect for multiclass",
+        "evidence": "Every correct prediction counted as TP regardless of class; precision/recall/f1 only valid for binary",
+        "impact": "Multiclass evaluation reports misleading precision/recall/f1",
+        "reproduction": "Run evaluate() on multiclass QSVM; per-class precision != reported value",
+        "fix": "Per-class TP/FP/FN computation or restrict to binary with documentation",
+        "regression_test": "Multiclass case asserting per-class precision equals reported value"
+      },
+      {
+        "id": "QV1-DEF-05",
+        "severity": "LOW",
+        "file": "src/q_guardian/quantum/feature_maps/angle_encoding.py:54-73",
+        "function": "AngleEncodingMap.encode",
+        "finding": "Silent feature dropping when len(features) > num_qubits; only recorded in metadata",
+        "evidence": "encode() uses features[:n_qubits]; validate_features permits up to num_qubits * 10",
+        "impact": "Callers passing more features than qubits lose data silently",
+        "reproduction": "encode([...10 features...]) with num_qubits=4; features_dropped=6 in metadata, no error",
+        "fix": "Raise on overflow or document truncation clearly",
+        "regression_test": "Assert features_dropped metadata > 0 when len(features) > num_qubits"
+      },
+      {
+        "id": "QV1-DEF-06",
+        "severity": "LOW",
+        "file": "src/q_guardian/quantum/training/trainer.py:67",
+        "function": "QuantumTrainer.train validation loop",
+        "finding": "zip(x_val, y_val, strict=False) silently truncates mismatched sequences",
+        "evidence": "strict=False used in validation accuracy loop",
+        "impact": "Mismatched validation sets produce inaccurate accuracy without error",
+        "reproduction": "Pass x_val/y_val of different lengths; accuracy computed on truncated pairs",
+        "fix": "Use strict=True or validate lengths explicitly",
+        "regression_test": "Mismatched x_val/y_val lengths raise or are handled explicitly"
+      },
+      {
+        "id": "QV1-DEF-07",
+        "severity": "LOW",
+        "file": "src/q_guardian/quantum/models/qsvm.py:237-238; src/q_guardian/quantum/exceptions.py:42",
+        "function": "QSVMModel.predict; ModelNotTrainedError",
+        "finding": "Untrained QSVM.predict returns {'predicted_class': 'unknown', ...} instead of raising ModelNotTrainedError (defined but unused by QSVM)",
+        "evidence": "ModelNotTrainedError defined in exceptions.py but never raised by QSVM predict path",
+        "impact": "Callers cannot distinguish untrained from predicted-unknown-class via exception",
+        "reproduction": "QSVMModel(...).predict([...]) before train -> returns unknown, confidence 0, no exception",
+        "fix": "Raise ModelNotTrainedError or document silent behavior",
+        "regression_test": "Untrained predict raises ModelNotTrainedError (if behavior changed) or returns unknown (if documented)"
+      }
+    ],
+    "concerns_unverified": [
+      "Qiskit Aer / IBM Runtime runtime correctness (Qiskit not installed in venv)",
+      "Real IBM hardware execution (no credentials, no evidence, not claimed)",
+      "SWAP test correctness on Qiskit Aer (only LocalSimulator tested)",
+      "ConfidenceCalibrator calibration quality against ground truth",
+      "Stacking meta-learner generalization / overfitting"
+    ],
+    "performance_reliability": [
+      {"id": "QV1-PERF-01", "severity": "LOW", "finding": "Unbounded kernel caches (QuantumKernelEstimator._cache, QuantumKernelTrainer._cache)"},
+      {"id": "QV1-PERF-02", "severity": "LOW", "finding": "Kernel matrix O(n^2) circuit executions; no cap enforced inside QuantumKernelEstimator/QSVMModel"},
+      {"id": "QV1-PERF-03", "severity": "LOW", "finding": "QuantumKernelTrainer.cross_validate uses unseeded np.random.permutation"},
+      {"id": "QV1-REL-01", "severity": "MEDIUM", "finding": "AngleEncodingMap silently drops features beyond num_qubits"},
+      {"id": "QV1-REL-02", "severity": "LOW", "finding": "QuantumTrainer validation zip strict=False truncation"},
+      {"id": "QV1-REL-03", "severity": "LOW", "finding": "QSVM untrained predict silent degradation instead of ModelNotTrainedError"},
+      {"id": "QV1-REL-04", "severity": "INFORMATIONAL", "finding": "Simulator counts reproducible only with fixed seed; per-call default_rng(seed) correlates noise across circuits"}
+    ],
+    "scientific_findings": [
+      {"id": "QV1-SCI-01", "severity": "INFORMATIONAL", "finding": "Bayesian fusion mathematically verified (neutral=prior, single=p, agreeing=sigmoid(2*logit), conflicting=0.5, boundaries stable)"},
+      {"id": "QV1-SCI-02", "severity": "INFORMATIONAL", "finding": "SWAP-test kernel K = 2*P(0)-1 correctly implemented; verified against angle-encoding closed form and analytic Pauli controlled-phase value (1/8)"},
+      {"id": "QV1-SCI-03", "severity": "INFORMATIONAL", "finding": "Angle-encoding kernel matches classical closed form prod cos^2((a-b)/2) within shot noise (65536 shots, tol 0.015)"},
+      {"id": "QV1-SCI-04", "severity": "INFORMATIONAL", "finding": "Fusion is classical ensemble; documentation accurate; no false quantum claim in fusion"},
+      {"id": "QV1-SCI-05", "severity": "MEDIUM", "finding": "QuantumEvaluator precision/recall/f1 binary-only logic incorrect for multiclass"},
+      {"id": "QV1-SCI-06", "severity": "MEDIUM", "finding": "No kernel PSD invariant test"},
+      {"id": "QV1-SCI-07", "severity": "LOW", "finding": "QSVM probabilities are softmax of SVM margins, not calibrated (docstring acknowledges)"}
+    ]
+  }
+}

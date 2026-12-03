@@ -7,7 +7,7 @@ import pytest
 
 from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
 from q_guardian.quantum.enums import QuantumModelType
-from q_guardian.quantum.exceptions import TrainingError
+from q_guardian.quantum.exceptions import ModelNotTrainedError, TrainingError
 from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
 from q_guardian.quantum.feature_maps.zz_feature_map import ZZFeatureMap
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
@@ -114,12 +114,19 @@ class TestQSVMTraining:
     def test_train_populates_support_vectors(self, qsvm: QSVMModel, sample_data: tuple):
         x, y = sample_data
         qsvm.train(x, y)
-        assert len(qsvm.support_vectors) == len(x)
+        # Support vectors are a subset of training data (pruned zero dual coeffs)
+        assert len(qsvm.support_vectors) <= len(x)
+        assert len(qsvm.support_vectors) > 0
+        # All support vectors should be from the training data
+        for sv in qsvm.support_vectors:
+            assert sv in x
 
     def test_train_populates_support_labels(self, qsvm: QSVMModel, sample_data: tuple):
         x, y = sample_data
         qsvm.train(x, y)
-        assert len(qsvm.support_labels) == len(y)
+        assert len(qsvm.support_labels) == len(qsvm.support_vectors)
+        assert len(qsvm.support_labels) > 0
+        assert len(qsvm.support_labels) <= len(y)
 
     def test_train_multiclass(self, qsvm: QSVMModel, multiclass_data: tuple):
         x, y = multiclass_data
@@ -180,9 +187,8 @@ class TestQSVMMetadata:
 
 class TestQSVMPrediction:
     async def test_predict_before_training(self, qsvm: QSVMModel):
-        result = await qsvm.predict([1.0, 2.0, 3.0, 4.0])
-        assert result["predicted_class"] == "unknown"
-        assert result["confidence"] == 0.0
+        with pytest.raises(ModelNotTrainedError):
+            await qsvm.predict([1.0, 2.0, 3.0, 4.0])
 
     async def test_predict_after_training(self, qsvm: QSVMModel, sample_data: tuple):
         x, y = sample_data
@@ -207,9 +213,8 @@ class TestQSVMPrediction:
         assert 0.0 <= qr.confidence <= 1.0
 
     async def test_predict_quantum_before_training(self, qsvm: QSVMModel):
-        qr = await qsvm.predict_quantum([1.0, 2.0, 3.0, 4.0])
-        assert qr.model_name == "qsvm"
-        assert qr.confidence == 0.0
+        with pytest.raises(ModelNotTrainedError):
+            await qsvm.predict_quantum([1.0, 2.0, 3.0, 4.0])
 
     async def test_predict_probabilities_sum(self, qsvm: QSVMModel, sample_data: tuple):
         x, y = sample_data
@@ -247,9 +252,8 @@ class TestQSVMClassifyQuantum:
 
     async def test_classify_quantum_untrained(self, qsvm: QSVMModel):
         features = self._make_features()
-        result = await qsvm.classify_quantum("test", features)
-        assert result.detector_name == "qsvm"
-        assert result.risk_score == 0.0
+        with pytest.raises(ModelNotTrainedError):
+            await qsvm.classify_quantum("test", features)
 
     async def test_classify_quantum_feature_vector_length(
         self, qsvm: QSVMModel, sample_data: tuple
@@ -303,7 +307,10 @@ class TestQSVMSaveLoad:
 
         qsvm2 = QSVMModel(kernel=qsvm.kernel, feature_map=qsvm.feature_map)
         qsvm2.load(state)
-        assert len(qsvm2.support_vectors) == len(x)
+        assert len(qsvm2.support_vectors) == len(qsvm.support_vectors)
+        assert len(qsvm2.support_vectors) <= len(x)
+        for sv in qsvm2.support_vectors:
+            assert sv in x
 
 
 class TestQSVMHealth:
@@ -319,7 +326,9 @@ class TestQSVMHealth:
         qsvm.train(x, y)
         h = qsvm.health()
         assert h["num_classes"] == 2
-        assert h["num_support_vectors"] == len(x)
+        assert h["num_support_vectors"] == len(qsvm.support_vectors)
+        assert h["num_support_vectors"] > 0
+        assert h["num_support_vectors"] <= len(x)
         assert h["training_time_s"] > 0
 
 

@@ -99,3 +99,13 @@ class FusionStrategyType(StrEnum):
     ADAPTIVE = "adaptive"
     BAYESIAN = "bayesian"
     MAX_CONFIDENCE = "max_confidence"
+
+
+class JobStatus(StrEnum):
+    """Lifecycle of a submitted quantum job."""
+
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    CANCELLED = "cancelled"
+    ERROR = "error"

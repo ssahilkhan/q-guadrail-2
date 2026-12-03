@@ -357,7 +357,7 @@ async def test_plugin_does_not_substitute_a_simulator_for_aer(monkeypatch):
 
 @pytest.mark.parametrize(
     "backend_type",
-    [QuantumBackendType.PENNYLANE, QuantumBackendType.CUDAQ, QuantumBackendType.CUSTOM],
+    [QuantumBackendType.CUDAQ, QuantumBackendType.CUSTOM],
 )
 async def test_plugin_rejects_types_without_an_adapter(backend_type):
     with pytest.raises(BackendNotAvailableError, match=backend_type.value):

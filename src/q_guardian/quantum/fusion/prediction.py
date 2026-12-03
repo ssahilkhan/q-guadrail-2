@@ -58,6 +58,10 @@ class ThreatPrediction(BaseModel):
     latency_ms: float = Field(default=0.0, ge=0.0, description="Inference latency in ms")
     backend: str = Field(default="", description="Backend that produced this prediction")
     model_name: str = Field(default="", description="Name of the model")
+    execution_kind: str = Field(
+        default="", description="simulated | hardware | unknown; empty for non-quantum sources"
+    )
+    is_hardware: bool = Field(default=False, description="True only for real quantum hardware")
     model_version: str = Field(default="", description="Model version")
 
     reasoning: ReasoningTrace | None = Field(default=None, description="Explainability trace")

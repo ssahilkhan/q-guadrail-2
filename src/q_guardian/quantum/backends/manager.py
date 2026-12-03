@@ -12,6 +12,7 @@ from q_guardian.quantum.exceptions import BackendNotAvailableError
 
 if TYPE_CHECKING:
     from q_guardian.quantum.backends.base import QuantumBackend
+    from q_guardian.secret_management.manager import SecretManager
 
 logger = structlog.get_logger("quantum.backend_manager")
 
@@ -25,8 +26,11 @@ class BackendManager:
     and fallback strategies when preferred backends are unavailable.
     """
 
-    def __init__(self, config: QuantumBackendConfig | None = None) -> None:
+    def __init__(
+        self, config: QuantumBackendConfig | None = None, secrets: SecretManager | None = None
+    ) -> None:
         self._config = config or QuantumBackendConfig()
+        self._secrets = secrets
         self._backends: dict[str, QuantumBackend] = {}
         self._active_backend: QuantumBackend | None = None
         self._fallback_order: list[str] = []
@@ -204,19 +208,31 @@ class BackendManager:
         backend_type = self._config.backend_type
         backend: QuantumBackend
         if backend_type in (QuantumBackendType.SIMULATOR, QuantumBackendType.LOCAL):
-            from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
+            from q_guardian.quantum.backends.simulator import LocalSimulatorBackend, NoiseConfig, NoiseModel
+
+            noise_config = NoiseConfig(
+                model=NoiseModel(self._config.noise_model),
+                depolarizing_prob=self._config.noise_depolarizing_prob,
+                bit_flip_prob=self._config.noise_bit_flip_prob,
+                phase_flip_prob=self._config.noise_phase_flip_prob,
+                amplitude_damping_prob=self._config.noise_amplitude_damping_prob,
+            )
 
             backend = LocalSimulatorBackend(
-                num_qubits=self._config.num_qubits, seed=self._config.seed
+                num_qubits=self._config.num_qubits, seed=self._config.seed, noise_config=noise_config
             )
         elif backend_type is QuantumBackendType.QISKIT_AER:
             from q_guardian.quantum.backends.qiskit_backend import QiskitAerBackend
 
             backend = QiskitAerBackend(self._config)
+        elif backend_type is QuantumBackendType.PENNYLANE:
+            from q_guardian.quantum.backends.pennylane_backend import PennyLaneBackend
+
+            backend = PennyLaneBackend(self._config)
         elif backend_type in _HARDWARE_TYPES:
             from q_guardian.quantum.backends.qiskit_backend import QiskitRuntimeBackend
 
-            backend = QiskitRuntimeBackend(self._config)
+            backend = QiskitRuntimeBackend(self._config, self._secrets)
         else:
             msg = f"No backend adapter is implemented for backend_type '{backend_type.value}'"
             raise BackendNotAvailableError(msg)

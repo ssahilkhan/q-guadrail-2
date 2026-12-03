@@ -33,9 +33,7 @@ def _redact(model: BaseModel, data: dict[str, Any]) -> dict[str, Any]:
             _redact(value, data[name])
     if isinstance(model, QuantumBackendConfig):
         data["provider_options"] = {
-            key: value
-            if key in _SAFE_PROVIDER_OPTIONS and isinstance(value, str)
-            else _REDACTED
+            key: value if key in _SAFE_PROVIDER_OPTIONS and isinstance(value, str) else _REDACTED
             for key, value in data["provider_options"].items()
         }
     return data

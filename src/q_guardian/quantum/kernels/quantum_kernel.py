@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import threading
 from typing import TYPE_CHECKING, Any
 
@@ -11,6 +12,7 @@ import structlog
 
 from q_guardian.quantum.data import QuantumCircuitInfo
 from q_guardian.quantum.enums import CircuitType
+from q_guardian.quantum.exceptions import CircuitTimeoutError
 from q_guardian.quantum.kernels.base import QuantumKernel
 
 if TYPE_CHECKING:
@@ -52,8 +54,7 @@ class QuantumKernelEstimator(QuantumKernel):
 
     K(x1, x2) = |<φ(x1)|φ(x2)>|²
 
-    This is computed via the SWAP test or by running the combined
-    circuit and measuring probability of the all-zero outcome.
+    The overlap is estimated with a SWAP test on 2n + 1 qubits.
     """
 
     def __init__(
@@ -61,11 +62,18 @@ class QuantumKernelEstimator(QuantumKernel):
         feature_map: QuantumFeatureMap,
         backend: QuantumBackend,
         shots: int = 4096,
+        timeout_s: float | None = None,
     ) -> None:
         self._feature_map = feature_map
         self._backend = backend
         self._shots = shots
-        self._cache: dict[tuple[int, int], float] = {}
+        # F7: explicit arg, else the backend's configured timeout (0 = none), else 30 s.
+        if timeout_s is None:
+            cfg = getattr(backend, "_config", None)
+            timeout_s = getattr(cfg, "timeout_seconds", 30.0)
+        self._timeout_s = timeout_s or None
+        # ponytail: unbounded; add an LRU bound if one estimator serves live traffic.
+        self._cache: dict[tuple[tuple[float, ...], tuple[float, ...]], float] = {}
 
     @property
     def name(self) -> str:
@@ -106,10 +114,8 @@ class QuantumKernelEstimator(QuantumKernel):
         return matrix.tolist()
 
     def evaluate(self, x1: list[float], x2: list[float]) -> float:
-        cache_key = (
-            id(x1) if len(x1) < 50 else hash(tuple(x1)),
-            id(x2) if len(x2) < 50 else hash(tuple(x2)),
-        )
+        # Keyed by value: object ids are reused and lists can be mutated.
+        cache_key = (tuple(x1), tuple(x2))
         if cache_key in self._cache:
             return self._cache[cache_key]
 
@@ -169,7 +175,12 @@ class QuantumKernelEstimator(QuantumKernel):
     def _execute_kernel_circuit(self, circuit: dict[str, Any]) -> dict[str, float]:
         coro = self._backend.execute_circuit(circuit, shots=self._shots)
         future = asyncio.run_coroutine_threadsafe(coro, _kernel_loop())
-        result = future.result(timeout=30.0)
+        try:
+            result = future.result(timeout=self._timeout_s)
+        except concurrent.futures.TimeoutError:
+            future.cancel()
+            msg = f"Kernel circuit timed out after {self._timeout_s}s"
+            raise CircuitTimeoutError(msg) from None
         return result.probabilities
 
     def get_circuit_info(self) -> QuantumCircuitInfo:

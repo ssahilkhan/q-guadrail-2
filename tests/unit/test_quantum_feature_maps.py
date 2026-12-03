@@ -90,9 +90,15 @@ class TestAngleEncodingMap:
         result = self.fm.encode([0.1, 0.2, 0.3, 0.4, 0.5])
         assert result.num_qubits == 5
 
-    def test_encode_more_features_than_qubits(self) -> None:
-        result = self.fm.encode([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7])
-        assert result.num_qubits == 5
+    def test_encode_more_features_than_qubits_raises(self) -> None:
+        with pytest.raises(EncodingDimensionError, match="qubits"):
+            self.fm.encode([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7])
+
+    def test_encode_fewer_features_than_qubits(self) -> None:
+        result = self.fm.encode([0.1, 0.2])
+        assert result.num_qubits == 2
+        assert len(result.circuit["gates"]) == 2
+        assert result.metadata["features_dropped"] == 0
 
     def test_encode_empty_raises(self) -> None:
         with pytest.raises(EncodingDimensionError):

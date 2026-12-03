@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -9,7 +10,12 @@ import structlog
 
 from q_guardian.quantum.backends.manager import BackendManager
 from q_guardian.quantum.config import QuantumBackendConfig
-from q_guardian.quantum.exceptions import CircuitExecutionError
+from q_guardian.quantum.exceptions import (
+    BackendNotAvailableError,
+    CircuitExecutionError,
+    CircuitTimeoutError,
+    InvalidCircuitError,
+)
 
 if TYPE_CHECKING:
     from q_guardian.quantum.backends.base import QuantumBackend
@@ -32,6 +38,7 @@ class CircuitExecutor:
     ) -> None:
         self._backend_manager = backend_manager or BackendManager(config)
         self._config = config or QuantumBackendConfig()
+        self._slots = asyncio.Semaphore(self._config.max_parallel_jobs)
         self._execution_count = 0
         self._total_execution_time_ms = 0.0
 
@@ -80,28 +87,52 @@ class CircuitExecutor:
         else:
             backend = self._backend_manager.get_active_or_fallback()
 
+        info = backend.backend_info
+        # Retry only idempotent simulator work; hardware is never auto-resubmitted.
+        simulated_only = info.supports_simulation and not info.supports_hardware
+        attempts = 1 + (self._config.max_retries if simulated_only else 0)
+        timeout = self._config.timeout_seconds or None  # 0 disables the timeout
         start = time.monotonic()
 
-        try:
-            result = await backend.execute_circuit(circuit, shots=actual_shots, **kwargs)
-            elapsed_ms = (time.monotonic() - start) * 1000
-
-            self._execution_count += 1
-            self._total_execution_time_ms += elapsed_ms
-
-            logger.info(
-                "circuit_executed",
-                backend=backend.name,
-                shots=actual_shots,
-                execution_time_ms=round(elapsed_ms, 3),
-            )
-            return result
-        except CircuitExecutionError:
-            raise
-        except Exception as e:
-            msg = f"Circuit execution failed: {e}"
-            logger.error("circuit_execution_error", error=str(e))
-            raise CircuitExecutionError(msg) from e
+        async with self._slots:
+            for attempt in range(1, attempts + 1):
+                try:
+                    result = await asyncio.wait_for(
+                        backend.execute_circuit(circuit, shots=actual_shots, **kwargs),
+                        timeout=timeout,
+                    )
+                except TimeoutError as e:
+                    # ponytail: a blocking sync backend cannot be interrupted here.
+                    logger.error("circuit_timeout", backend=backend.name, timeout_s=timeout)
+                    msg = f"Circuit execution timed out after {timeout}s"
+                    raise CircuitTimeoutError(msg) from e
+                except (InvalidCircuitError, BackendNotAvailableError):
+                    raise
+                except Exception as e:
+                    # Type only: backend errors can echo credentials or payloads.
+                    logger.error(
+                        "circuit_execution_error",
+                        backend=backend.name,
+                        error_type=type(e).__name__,
+                        attempt=attempt,
+                    )
+                    if attempt < attempts:
+                        continue
+                    if isinstance(e, CircuitExecutionError):
+                        raise
+                    msg = f"Circuit execution failed: {type(e).__name__}"
+                    raise CircuitExecutionError(msg) from e
+                elapsed_ms = (time.monotonic() - start) * 1000
+                self._execution_count += 1
+                self._total_execution_time_ms += elapsed_ms
+                logger.info(
+                    "circuit_executed",
+                    backend=backend.name,
+                    shots=actual_shots,
+                    execution_time_ms=round(elapsed_ms, 3),
+                )
+                return result
+        raise CircuitExecutionError("unreachable")  # pragma: no cover
 
     def get_backend_for_model(
         self,

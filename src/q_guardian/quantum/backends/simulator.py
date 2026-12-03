@@ -1,28 +1,63 @@
-"""Local statevector simulator backend (no external dependencies)."""
+"""Local statevector simulator backend (no external dependencies).
 
+Supports noise models: depolarizing, bit-flip, phase-flip, amplitude damping.
+"""
 from __future__ import annotations
 
 import math
 import numbers
 import time
+from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any
 
 import numpy as np
 import structlog
 
 from q_guardian.quantum.backends.base import QuantumBackend
+from q_guardian.quantum.config import QuantumBackendConfig
 from q_guardian.quantum.data import BackendInfo, CircuitResult
 from q_guardian.quantum.enums import BackendStatus, QuantumBackendType
 from q_guardian.quantum.exceptions import InvalidCircuitError
 
 logger = structlog.get_logger("quantum.local_simulator")
 
+
+class NoiseModel(StrEnum):
+    """Supported noise models for noisy simulation."""
+    NONE = "none"
+    DEPOLARIZING = "depolarizing"
+    BIT_FLIP = "bit_flip"
+    PHASE_FLIP = "phase_flip"
+    AMPLITUDE_DAMPING = "amplitude_damping"
+
+
+@dataclass
+class NoiseConfig:
+    """Configuration for noise model."""
+    model: NoiseModel = NoiseModel.NONE
+    # Depolarizing: probability of depolarizing error per gate
+    depolarizing_prob: float = 0.0
+    # Bit-flip: probability of X error per qubit per gate
+    bit_flip_prob: float = 0.0
+    # Phase-flip: probability of Z error per qubit per gate
+    phase_flip_prob: float = 0.0
+    # Amplitude damping: probability of energy loss per qubit per gate
+    amplitude_damping_prob: float = 0.0
+
+    def __post_init__(self):
+        if isinstance(self.model, str):
+            self.model = NoiseModel(self.model)
+
+
 # gate type -> (number of qubits, number of required parameters)
+# arity -1 means "all qubits" (used by amplitude_init).
 _GATES: dict[str, tuple[int, int]] = {
-    **{g: (1, 0) for g in ("h", "x", "y", "z")},
-    **{g: (1, 1) for g in ("rx", "ry", "rz")},
-    **{g: (2, 0) for g in ("cx", "cz", "swap")},
+    **dict.fromkeys(("h", "x", "y", "z"), (1, 0)),
+    **dict.fromkeys(("rx", "ry", "rz"), (1, 1)),
+    **dict.fromkeys(("cx", "cz", "swap"), (2, 0)),
     "cswap": (3, 0),
+    "amplitude_init": (-1, 0),  # validated specially: all qubits, 2^n params
 }
 
 
@@ -60,6 +95,23 @@ class _LocalCircuit:
     def gate_count(self) -> int:
         return len(self.gates)
 
+    def add_gate(
+        self, gate_type: str, qubits: list[int], params: list[float] | None = None
+    ) -> None:
+        self.gates.append((gate_type, qubits, params or []))
+        self._depth += 1
+
+    def add_measurement(self, qubits: list[int]) -> None:
+        self.measurements.extend(qubits)
+
+    @property
+    def depth(self) -> int:
+        return self._depth
+
+    @property
+    def gate_count(self) -> int:
+        return len(self.gates)
+
 
 class LocalSimulatorBackend(QuantumBackend):
     """Pure-Python statevector simulator backend.
@@ -68,21 +120,40 @@ class LocalSimulatorBackend(QuantumBackend):
     measurement counts are random samples from it. Counts are reproducible only
     when ``seed`` is set (same circuit, shots, seed and numpy version).
 
-    Supports: H, X, Y, Z, Rx, Ry, Rz, CX, CZ, SWAP, CSWAP. Any other gate
+    Supports: H, X, Y, Z, Rx, Ry, Rz, CX, CZ, SWAP, CSWAP. CZ takes an optional
+    angle and then applies a controlled phase exp(i*angle) to |11>. Any other gate
     raises ``InvalidCircuitError``. Measurement lists are range-checked but not
     applied: every qubit is sampled.
+
+    QV-5 Enhancement: Supports noise models (depolarizing, bit-flip, phase-flip,
+    amplitude damping) applied after each gate for noisy simulation.
     """
 
-    def __init__(self, num_qubits: int = 5, shots: int = 1024, seed: int | None = None) -> None:
+    def __init__(
+        self,
+        num_qubits: int = 5,
+        shots: int = 1024,
+        seed: int | None = None,
+        noise_config: NoiseConfig | None = None,
+    ) -> None:
         self._num_qubits = num_qubits
         self._shots = shots
         self._seed = seed
         self._available = True
         self._execution_count = 0
+        self._noise_config = noise_config or NoiseConfig()
 
     @property
     def name(self) -> str:
         return "local-simulator"
+
+    @property
+    def noise_config(self) -> NoiseConfig:
+        return self._noise_config
+
+    def set_noise(self, noise_config: NoiseConfig) -> None:
+        """Update the noise configuration."""
+        self._noise_config = noise_config
 
     @property
     def backend_info(self) -> BackendInfo:
@@ -112,9 +183,7 @@ class LocalSimulatorBackend(QuantumBackend):
     ) -> CircuitResult:
         start = time.monotonic()
 
-        local_circuit = (
-            circuit if isinstance(circuit, _LocalCircuit) else self._from_dict(circuit)
-        )
+        local_circuit = circuit if isinstance(circuit, _LocalCircuit) else self._from_dict(circuit)
 
         actual_shots = min(shots, 65536)
         counts = self._simulate(local_circuit, actual_shots)
@@ -128,6 +197,7 @@ class LocalSimulatorBackend(QuantumBackend):
             counts=counts,
             probabilities=probabilities,
             backend=self.name,
+            **self.provenance(),
             shots=actual_shots,
             execution_time_ms=round(elapsed_ms, 3),
             metadata={
@@ -135,6 +205,7 @@ class LocalSimulatorBackend(QuantumBackend):
                 "circuit_depth": local_circuit.depth,
                 "gate_count": local_circuit.gate_count,
                 "seed": self._seed,
+                "noise_model": self._noise_config.model.value,
             },
         )
 
@@ -150,6 +221,10 @@ class LocalSimulatorBackend(QuantumBackend):
         for gate_type, qubits, params in circuit.gates:
             state = self._apply_gate(state, gate_type, qubits, params, n)
 
+            # Apply noise after each gate if noise is configured
+            if self._noise_config.model != NoiseModel.NONE:
+                state = self._apply_noise(state, qubits)
+
         probs = np.abs(state) ** 2
         # ponytail: a fresh generator per call, so a seed replays the same noise for
         # every circuit (correlated across circuits). Spawn per-circuit streams if
@@ -160,6 +235,99 @@ class LocalSimulatorBackend(QuantumBackend):
             key = format(int(idx), f"0{n}b")
             counts[key] = counts.get(key, 0) + 1
         return counts
+
+    def _apply_noise(self, state: np.ndarray, qubits: list[int]) -> np.ndarray:
+        """Apply configured noise model to the state after a gate."""
+        nc = self._noise_config
+        n = int(np.log2(state.shape[0]))
+
+        if nc.model == NoiseModel.DEPOLARIZING and nc.depolarizing_prob > 0:
+            state = self._apply_depolarizing_noise(state, nc.depolarizing_prob)
+        elif nc.model == NoiseModel.BIT_FLIP and nc.bit_flip_prob > 0:
+            state = self._apply_bit_flip_noise(state, nc.bit_flip_prob)
+        elif nc.model == NoiseModel.PHASE_FLIP and nc.phase_flip_prob > 0:
+            state = self._apply_phase_flip_noise(state, nc.phase_flip_prob)
+        elif nc.model == NoiseModel.AMPLITUDE_DAMPING and nc.amplitude_damping_prob > 0:
+            state = self._apply_amplitude_damping_noise(state, nc.amplitude_damping_prob)
+        return state
+
+    def _apply_depolarizing_noise(self, state: np.ndarray, prob: float) -> np.ndarray:
+        """Apply depolarizing noise: with probability p, apply a random Pauli error (X, Y, or Z).
+        This preserves the state vector norm.
+        """
+        if prob <= 0:
+            return state
+        n = int(np.log2(state.shape[0]))
+        rng = np.random.default_rng()
+        # For each qubit, with probability prob/3 apply X, Y, or Z
+        for q in range(n):
+            r = rng.random()
+            if r < prob / 3:
+                state = self._apply_single(state, self._pauli_x(), q, n)
+            elif r < 2 * prob / 3:
+                state = self._apply_single(state, self._pauli_y(), q, n)
+            elif r < prob:
+                state = self._apply_single(state, self._pauli_z(), q, n)
+        # Renormalize to handle numerical precision
+        norm = np.linalg.norm(state)
+        if norm > 0:
+            state /= norm
+        return state
+
+    def _apply_bit_flip_noise(self, state: np.ndarray, prob: float) -> np.ndarray:
+        """Apply bit-flip (X) noise to each qubit independently with probability prob."""
+        if prob <= 0:
+            return state
+        n = int(np.log2(state.shape[0]))
+        rng = np.random.default_rng()
+        # For each qubit, with probability prob, apply X
+        flipped = rng.random(n) < prob
+        out = state.copy()
+        for q in np.where(flipped)[0]:
+            out = self._apply_single(out, self._pauli_x(), q, n)
+        # Renormalize
+        norm = np.linalg.norm(out)
+        if norm > 0:
+            out /= norm
+        return out
+
+    def _apply_phase_flip_noise(self, state: np.ndarray, prob: float) -> np.ndarray:
+        """Apply phase-flip (Z) noise to each qubit independently."""
+        if prob <= 0:
+            return state
+        n = int(np.log2(state.shape[0]))
+        rng = np.random.default_rng()
+        flipped = rng.random(n) < prob
+        if not np.any(flipped):
+            return state
+        out = state.copy()
+        for q in np.where(flipped)[0]:
+            out = self._apply_single(out, self._pauli_z(), q, n)
+        # Renormalize
+        norm = np.linalg.norm(out)
+        if norm > 0:
+            out /= norm
+        return out
+
+    def _apply_amplitude_damping_noise(self, state: np.ndarray, prob: float) -> np.ndarray:
+        """Apply amplitude damping (energy loss) to each qubit."""
+        if prob <= 0:
+            return state
+        n = int(np.log2(state.shape[0]))
+        if prob <= 0:
+            return state
+        out = state.copy()
+        for q in range(n):
+            bit = n - 1 - q
+            mask = 1 << (n - 1 - q)
+            indices_1 = np.where((np.arange(state.shape[0]) & mask) != 0)[0]
+            if len(indices_1) > 0:
+                out[indices_1] *= np.sqrt(max(0.0, 1 - prob))
+                # Renormalize
+        norm = np.linalg.norm(out)
+        if norm > 0:
+            out /= norm
+        return out
 
     def _apply_gate(
         self,
@@ -186,11 +354,14 @@ class LocalSimulatorBackend(QuantumBackend):
         elif gate_type == "cx":
             return self._apply_cx(state, qubits[0], qubits[1], num_qubits)
         elif gate_type == "cz":
-            return self._apply_cz(state, qubits[0], qubits[1], num_qubits)
+            phase = params[0] if params else math.pi
+            return self._apply_cz(state, qubits[0], qubits[1], num_qubits, phase)
         elif gate_type == "swap":
             return self._apply_swap(state, qubits[0], qubits[1], num_qubits)
         elif gate_type == "cswap":
             return self._apply_cswap(state, qubits[0], qubits[1], qubits[2], num_qubits)
+        elif gate_type == "amplitude_init":
+            return self._apply_amplitude_init(state, params, num_qubits)
         msg = f"Unsupported gate: {gate_type!r}"
         raise InvalidCircuitError(msg)
 
@@ -285,14 +456,37 @@ class LocalSimulatorBackend(QuantumBackend):
         return state[np.where(cbit == 1, mapped, idx)]
 
     @staticmethod
-    def _apply_cz(state: np.ndarray, qubit1: int, qubit2: int, num_qubits: int) -> np.ndarray:
+    def _apply_cz(
+        state: np.ndarray, qubit1: int, qubit2: int, num_qubits: int, phase: float
+    ) -> np.ndarray:
         out = state.copy()
         c = num_qubits - 1 - qubit1
         t = num_qubits - 1 - qubit2
         idx = np.arange(state.shape[0])
-        mask = ((idx >> c) & 1) & ((idx >> t) & 1)
-        out[mask] *= -1
+        mask = (((idx >> c) & 1) & ((idx >> t) & 1)).astype(bool)
+        # The mask must be boolean: an integer array would index amplitudes 0 and 1.
+        out[mask] *= complex(math.cos(phase), math.sin(phase))
         return out
+
+    @staticmethod
+    def _apply_amplitude_init(
+        state: np.ndarray, params: list[float], num_qubits: int
+    ) -> np.ndarray:
+        """Replace the statevector with the given amplitudes.
+
+        The amplitudes are expected to be real, finite, and unit norm
+        (validated upstream). The qubit bit ordering follows the
+        simulator convention: qubit q corresponds to bit (n-1-q).
+        """
+        amplitudes = np.array(params, dtype=complex)
+        # Verify the amplitudes match the statevector size.
+        if amplitudes.shape[0] != state.shape[0]:
+            msg = (
+                f"amplitude_init expects {state.shape[0]} amplitudes for "
+                f"{num_qubits} qubits, got {amplitudes.shape[0]}"
+            )
+            raise InvalidCircuitError(msg)
+        return amplitudes
 
     @staticmethod
     def _from_dict(data: Any) -> _LocalCircuit:
@@ -332,6 +526,37 @@ class LocalSimulatorBackend(QuantumBackend):
                 msg = f"Unsupported gate: {gate_type!r}"
                 raise InvalidCircuitError(msg)
             arity, num_params = _GATES[gate_type]
+
+            if gate_type == "amplitude_init":
+                # amplitude_init acts on all qubits and takes 2^n amplitudes.
+                if not isinstance(qubits, (list, tuple)) or len(qubits) != n:
+                    msg = (
+                        f"Gate 'amplitude_init' needs all {n} qubits, got {qubits!r}"
+                    )
+                    raise InvalidCircuitError(msg)
+                if sorted(qubits) != list(range(n)):
+                    msg = f"Gate 'amplitude_init' qubits must be 0..{n-1}, got {qubits!r}"
+                    raise InvalidCircuitError(msg)
+                if not isinstance(params, (list, tuple)) or len(params) != (1 << n):
+                    msg = (
+                        f"Gate 'amplitude_init' needs {1 << n} amplitudes for "
+                        f"{n} qubits, got {len(params) if isinstance(params, (list, tuple)) else type(params).__name__}"
+                    )
+                    raise InvalidCircuitError(msg)
+                if not all(
+                    isinstance(a, numbers.Real) and math.isfinite(a) for a in params
+                ):
+                    msg = f"Gate 'amplitude_init' needs {1 << n} finite numeric amplitude(s)"
+                    raise InvalidCircuitError(msg)
+                norm_sq = sum(float(a) ** 2 for a in params)
+                if not math.isclose(norm_sq, 1.0, rel_tol=1e-9, abs_tol=1e-9):
+                    msg = (
+                        f"Gate 'amplitude_init' amplitudes must be unit norm, "
+                        f"got norm^2={norm_sq}"
+                    )
+                    raise InvalidCircuitError(msg)
+                continue
+
             if (
                 not isinstance(qubits, (list, tuple))
                 or len(qubits) != arity
@@ -340,7 +565,11 @@ class LocalSimulatorBackend(QuantumBackend):
             ):
                 msg = f"Gate '{gate_type}' needs {arity} distinct qubits below {n}, got {qubits!r}"
                 raise InvalidCircuitError(msg)
-            # Extra params are tolerated: the Pauli feature map attaches a phase to cz.
+            if gate_type == "cz" and params:
+                if not isinstance(params, (list, tuple)) or len(params) != 1:
+                    msg = "Gate 'cz' takes at most one phase parameter"
+                    raise InvalidCircuitError(msg)
+                num_params = 1
             angles = params[:num_params] if isinstance(params, (list, tuple)) else []
             if len(angles) != num_params or not all(
                 isinstance(a, numbers.Real) and math.isfinite(a) for a in angles
@@ -362,3 +591,12 @@ class LocalSimulatorBackend(QuantumBackend):
             A new _LocalCircuit instance.
         """
         return _LocalCircuit(num_qubits or self._num_qubits)
+
+    def health(self) -> dict[str, Any]:
+        base = super().health()
+        base["noise_model"] = self._noise_config.model.value
+        base["depolarizing_prob"] = self._noise_config.depolarizing_prob
+        base["bit_flip_prob"] = self._noise_config.bit_flip_prob
+        base["phase_flip_prob"] = self._noise_config.phase_flip_prob
+        base["amplitude_damping_prob"] = self._noise_config.amplitude_damping_prob
+        return base

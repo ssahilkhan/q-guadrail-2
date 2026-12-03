@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from q_guardian.quantum.enums import (
     BackendStatus,
@@ -39,6 +39,17 @@ class CircuitResult(BaseModel):
     timestamp: datetime = Field(
         default_factory=lambda: datetime.now(UTC), description="Execution timestamp"
     )
+    # F1 provenance. "unknown" = a backend that did not declare itself (never assumed simulated).
+    execution_kind: Literal["simulated", "hardware", "unknown"] = Field(
+        default="unknown", description="Whether counts came from a simulator or real hardware"
+    )
+    backend_type: str = Field(default="", description="Backend type that produced the counts")
+    is_hardware: bool = Field(default=False, description="True only for real quantum hardware")
+
+    @model_validator(mode="after")
+    def _sync_is_hardware(self) -> CircuitResult:
+        self.is_hardware = self.execution_kind == "hardware"
+        return self
 
 
 class QuantumCircuitInfo(BaseModel):

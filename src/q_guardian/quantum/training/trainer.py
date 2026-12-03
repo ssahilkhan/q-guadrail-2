@@ -62,16 +62,23 @@ class QuantumTrainer:
             elapsed = time.monotonic() - start
 
             accuracy = 0.0
-            if x_val and y_val and hasattr(model, "predict"):
-                correct = 0
-                for xi, yi in zip(x_val, y_val, strict=False):
-                    import asyncio
+            if x_val and y_val:
+                if len(x_val) != len(y_val):
+                    msg = (
+                        "Validation feature/label length mismatch: "
+                        f"{len(x_val)} features vs {len(y_val)} labels"
+                    )
+                    raise ValueError(msg)
+                if hasattr(model, "predict"):
+                    correct = 0
+                    for xi, yi in zip(x_val, y_val):
+                        import asyncio
 
-                    result = asyncio.run(model.predict(xi))
-                    predicted = result.get("predicted_class", "")
-                    if str(yi) == str(predicted):
-                        correct += 1
-                accuracy = correct / len(y_val) if y_val else 0.0
+                        result = asyncio.run(model.predict(xi))
+                        predicted = result.get("predicted_class", "")
+                        if str(yi) == str(predicted):
+                            correct += 1
+                    accuracy = correct / len(y_val) if y_val else 0.0
 
             return QuantumTrainingResult(
                 model_name=model.name,

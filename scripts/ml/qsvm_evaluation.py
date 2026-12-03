@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import structlog
+from _safe_io import load_cache as load_cache_npz
 
 structlog.configure(
     wrapper_class=structlog.make_filtering_bound_logger(__import__("logging").CRITICAL)
@@ -34,7 +35,7 @@ QSVM_PARAMS = {
 
 
 def load_cache(name: str) -> dict:
-    d = np.load(DIV_CACHE / f"{name}.npz", allow_pickle=True)
+    d = load_cache_npz(DIV_CACHE, name)
     return {
         "texts": [str(t) for t in d["texts"].tolist()],
         "x43": d["x43"].astype(np.float64),
@@ -118,6 +119,7 @@ async def run_evaluation():
     backend = LocalSimulatorBackend(
         num_qubits=QSVM_PARAMS["quantum_feature_count"],
         shots=QSVM_PARAMS["quantum_shots"],
+        seed=QSVM_PARAMS["random_state"],
     )
     feature_map = AngleEncodingMap(num_qubits=QSVM_PARAMS["quantum_feature_count"])
     kernel = QuantumKernelEstimator(
@@ -136,11 +138,11 @@ async def run_evaluation():
         for i in range(len(x_eval)):
             pred = await qsvm.predict(x_eval[i].tolist())
             # pred is {"predicted_class": "0"/"1", "confidence": ..., "probabilities": ...}
-            scores.append(float(pred["predicted_class"]))
+            scores.append(pred["probabilities"]["1"])
         from q_guardian.evaluation.metrics import detection_metrics
 
-        # QSVM predict returns class labels (0/1), not probabilities
-        # So we can only evaluate at threshold 0.5
+        # Scores are uncalibrated (softmax of SVM margins); they rank samples for
+        # AUC, and 0.5 is the SVM decision boundary.
         m = detection_metrics(y_eval, scores, threshold=0.5)
         print(
             f"  F1={m['f1_score']:.3f} P={m['precision']:.3f} R={m['recall']:.3f} "
@@ -190,6 +192,43 @@ async def run_evaluation():
         "xgb_5dim_test": eval_clf(xgb_5, x_test_q, test_labels, "XGB-5dim"),
         "xgb_5dim_jbb": eval_clf(xgb_5, x_jbb_q, jbb_labels, "XGB-5dim"),
     }
+
+    # Same SVM on the exact value of the angle-encoding kernel, which has a classical
+    # closed form (no circuits, no shot noise).
+    class ExactAngleKernel(QuantumKernelEstimator):
+        def evaluate(self, x1: list[float], x2: list[float]) -> float:
+            a, b = (
+                np.array([g["params"][0] for g in feature_map.encode(v).circuit["gates"]])
+                for v in (x1, x2)
+            )
+            return float(np.prod(np.cos((a - b) / 2) ** 2))
+
+    print("\nExact (classically computed) angle-encoding kernel, same SVM...")
+    qsvm = QSVMModel(
+        kernel=ExactAngleKernel(feature_map=feature_map, backend=backend),
+        feature_map=feature_map,
+    )
+    qsvm.train(x_q.tolist(), y_q.tolist())
+    results["exact_kernel"] = {
+        "test": await eval_qsvm(x_test_q, test_labels, "internal test"),
+        "jbb": await eval_qsvm(x_jbb_q, jbb_labels, "JBB external"),
+    }
+
+    # Classical kernel baseline: RBF SVM with sklearn defaults, scored like the QSVM.
+    from sklearn.svm import SVC
+
+    rbf = SVC().fit(x_q, y_q)
+
+    def eval_rbf(x_eval, y_eval, name: str):
+        from q_guardian.evaluation.metrics import detection_metrics
+
+        scores = 1 / (1 + np.exp(-2 * rbf.decision_function(x_eval)))
+        m = detection_metrics(y_eval, scores.tolist(), threshold=0.5)
+        print(f"  RBF-SVM {name}: F1={m['f1_score']:.3f} AUC={m['roc_auc']:.3f}")
+        return {"f1": round(m["f1_score"], 4), "roc_auc": round(m["roc_auc"], 4)}
+
+    results["classical_baseline"]["rbf_svm_5dim_test"] = eval_rbf(x_test_q, test_labels, "test")
+    results["classical_baseline"]["rbf_svm_5dim_jbb"] = eval_rbf(x_jbb_q, jbb_labels, "JBB")
 
     # Save
     (OUT_DIR / "qsvm_evaluation.json").write_text(json.dumps(results, indent=2))

@@ -55,25 +55,32 @@ class AngleEncodingMap(QuantumFeatureMap):
         if not features:
             msg = "Cannot encode empty feature vector"
             raise EncodingDimensionError(msg)
+        if len(features) > self._num_qubits:
+            msg = (
+                f"Feature vector has {len(features)} dimensions but the angle "
+                f"encoding map has only {self._num_qubits} qubits. Refusing to "
+                "silently drop features: reduce the feature dimension or "
+                "increase num_qubits."
+            )
+            raise EncodingDimensionError(msg)
 
         normalized = self._normalize(features)
-        n_qubits = min(len(normalized), self._num_qubits)
-        circuit = self._build_circuit(normalized[:n_qubits], n_qubits)
+        circuit = self._build_circuit(normalized, len(normalized))
 
         return EncodedCircuit(
             circuit=circuit,
-            num_qubits=n_qubits,
+            num_qubits=len(normalized),
             encoding_type=EncodingType.ANGLE,
             metadata={
                 "feature_map": self.name,
                 "rotation_gates": self._rotation_gates,
-                "features_encoded": n_qubits,
-                "features_dropped": max(0, len(features) - n_qubits),
+                "features_encoded": len(normalized),
+                "features_dropped": 0,
             },
         )
 
     def validate_features(self, features: list[float]) -> bool:
-        return len(features) > 0 and len(features) <= self._num_qubits * 10
+        return 0 < len(features) <= self._num_qubits
 
     def _normalize(self, features: list[float]) -> list[float]:
         if not self._config.normalize_features:

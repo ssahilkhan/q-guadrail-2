@@ -19,6 +19,10 @@ class CircuitExecutionError(BackendError):
     """Raised when circuit execution fails."""
 
 
+class CircuitTimeoutError(CircuitExecutionError):
+    """Raised when circuit execution exceeds ``timeout_seconds``."""
+
+
 class InvalidCircuitError(CircuitExecutionError):
     """Raised when a circuit is malformed or unsupported. Nothing is executed."""
 

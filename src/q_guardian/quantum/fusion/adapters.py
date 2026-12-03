@@ -250,13 +250,10 @@ class ClassicalModelProvider(PredictionProvider):
             else:
                 risk_score = min(1.0, confidence)
 
-        # Normalize into the shared {benign, threat} label space used by the
-        # fusion strategies. Models speak fine-grained categories; fusion
-        # votes aggregate threat probability, so a category other than
-        # "benign" maps to "threat" (the original category is preserved in
-        # metadata for explainability).
-        label = "benign" if category == "benign" else "threat"
+        # Shared {benign, threat} space. The label is derived from the threat probability
+        # only, so it always agrees with the probabilities; the category stays in metadata.
         threat_prob = max(0.0, min(1.0, risk_score))
+        label = "threat" if threat_prob >= 0.5 else "benign"
         benign_prob = 1.0 - threat_prob
         return ThreatPrediction(
             provider_id=self._provider_id,
@@ -340,6 +337,16 @@ class QuantumModelProvider(PredictionProvider):
         probs = raw.get("probabilities", raw.get("predictions", {}))
         category = str(predicted_class)
 
+        # Q-F10: no decision is not a threat. Exclude it from fusion instead of guessing.
+        if category.strip().lower() in ("", "unknown", "none", "null"):
+            return ThreatPrediction(
+                provider_id=self._provider_id,
+                predicted_label="unknown",
+                confidence=0.0,
+                is_valid=False,
+                error_message="Quantum model returned no decision",
+            )
+
         raw_risk = raw.get("risk_score")
         benign_prob = None
         if isinstance(probs, dict) and ("0" in probs or "benign" in probs):
@@ -367,11 +374,11 @@ class QuantumModelProvider(PredictionProvider):
                     else str(qm.backend_type)
                 )
 
-        # Normalize into the shared {benign, threat} label space (see
-        # ClassicalModelProvider). "0"/"benign" -> benign, anything else
-        # (threat class index or category name) -> threat.
-        label = "benign" if category in ("0", "benign") else "threat"
+        qmeta_extra = getattr(getattr(self._model, "quantum_metadata", None), "metadata", {}) or {}
+        kind = str(qmeta_extra.get("execution_kind", "unknown"))
+        # Label from the threat probability only (see ClassicalModelProvider).
         threat_prob = max(0.0, min(1.0, risk_score))
+        label = "threat" if threat_prob >= 0.5 else "benign"
         benign_prob = 1.0 - threat_prob
         return ThreatPrediction(
             provider_id=self._provider_id,
@@ -384,7 +391,9 @@ class QuantumModelProvider(PredictionProvider):
             risk_score=round(threat_prob, 6),
             model_name=self._provider_id,
             backend=backend,
-            metadata={"raw_result": raw, "predicted_category": category},
+            execution_kind=kind,
+            is_hardware=kind == "hardware",
+            metadata={"raw_result": raw, "predicted_category": category, "execution_kind": kind},
         )
 
 

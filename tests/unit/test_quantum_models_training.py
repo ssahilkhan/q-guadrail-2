@@ -158,6 +158,46 @@ class TestQuantumTrainer:
         result = self.trainer.train(model, x_train, y_train, x_val, y_val)
         assert result.status == "completed"
 
+    def test_train_validation_length_mismatch_fails(self) -> None:
+        model = SimpleQuantumModel()
+        x_train = [[1.0, 2.0], [3.0, 4.0]]
+        y_train = [0, 1]
+        x_val = [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]
+        y_val = [0, 1]
+        result = self.trainer.train(model, x_train, y_train, x_val, y_val)
+        assert result.status == "failed"
+        assert "length mismatch" in result.error_message
+
+    def test_train_validation_length_mismatch_fails_without_predict(self) -> None:
+        # A model without ``predict`` must still have its validation lengths
+        # checked; the check must not depend on ``hasattr(model, "predict")``.
+        class NoPredictModel:
+            name = "no-predict"
+
+            def train(self, x: list[list[float]], y: list[int] | None = None) -> None:
+                pass
+
+        model = NoPredictModel()
+        result = self.trainer.train(
+            model,
+            [[1.0, 2.0], [3.0, 4.0]],
+            [0, 1],
+            x_val=[[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]],
+            y_val=[0, 1],
+        )
+        assert result.status == "failed"
+        assert "length mismatch" in result.error_message
+
+    def test_train_validation_length_match_succeeds(self) -> None:
+        model = SimpleQuantumModel()
+        x_train = [[1.0, 2.0], [3.0, 4.0]]
+        y_train = [0, 1]
+        x_val = [[1.0, 2.0]]
+        y_val = [0]
+        result = self.trainer.train(model, x_train, y_train, x_val, y_val)
+        assert result.status == "completed"
+        assert 0.0 <= result.accuracy <= 1.0
+
     def test_cross_validate(self) -> None:
         model = SimpleQuantumModel()
         x = [[float(i), float(i + 1)] for i in range(10)]

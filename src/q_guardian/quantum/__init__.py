@@ -62,6 +62,7 @@ from q_guardian.quantum.exceptions import (
     TranspilationError,
 )
 from q_guardian.quantum.execution.executor import CircuitExecutor
+from q_guardian.quantum.feature_maps.amplitude_encoding import AmplitudeEncodingMap
 from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
 from q_guardian.quantum.feature_maps.base import EncodedCircuit, QuantumFeatureMap
 from q_guardian.quantum.feature_maps.pauli_feature_map import PauliFeatureMap
@@ -88,10 +89,12 @@ from q_guardian.quantum.fusion import (
 )
 from q_guardian.quantum.inference.engine import QuantumInferenceEngine
 from q_guardian.quantum.kernels.base import QuantumKernel
+from q_guardian.quantum.kernels.composite_kernel import CompositeKernel
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.base import BaseQuantumModel
 from q_guardian.quantum.models.manager import QuantumModelManager
 from q_guardian.quantum.models.qsvm import QSVMModel
+from q_guardian.quantum.models.vqc import VQCModel
 from q_guardian.quantum.plugin import QuantumAnalysisPlugin
 from q_guardian.quantum.storage import QuantumModelStorage
 from q_guardian.quantum.training.kernel_trainer import (
@@ -101,10 +104,12 @@ from q_guardian.quantum.training.kernel_trainer import (
     QuantumKernelTrainer,
 )
 from q_guardian.quantum.training.trainer import QuantumTrainer
+from q_guardian.quantum.benchmarking import QuantumBenchmark, BenchmarkResult
 
 __all__ = [
     "AdaptiveFusionStrategy",
     # Feature maps
+    "AmplitudeEncodingMap",
     "AngleEncodingMap",
     # Exceptions
     "BackendError",
@@ -151,6 +156,7 @@ __all__ = [
     "PauliFeatureMap",
     "PredictionProvider",
     "QSVMModel",
+    "VQCModel",
     # Plugin
     "QuantumAnalysisPlugin",
     "QuantumBackend",
@@ -171,6 +177,7 @@ __all__ = [
     "QuantumInferenceError",
     "QuantumInferenceResult",
     # Kernels
+    "CompositeKernel",
     "QuantumKernel",
     "QuantumKernelEstimator",
     "QuantumKernelTrainer",
@@ -187,6 +194,9 @@ __all__ = [
     "ReasoningTrace",
     "RuleEngineProvider",
     "StackingFusionStrategy",
+    # Benchmarking
+    "BenchmarkResult",
+    "QuantumBenchmark",
     # Phase 3: Hybrid Intelligence Layer
     "ThreatPrediction",
     "TrainingError",
