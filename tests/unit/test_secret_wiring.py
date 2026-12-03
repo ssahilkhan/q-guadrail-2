@@ -83,6 +83,8 @@ def _clean_wiring(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[N
 def _production(monkeypatch: pytest.MonkeyPatch, **env: str) -> None:
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("DEBUG", "false")
+    monkeypatch.setenv("APP_DEBUG", "false")
+    monkeypatch.setenv("ALLOWED_HOSTS", '["app.example.com"]')
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     get_settings.cache_clear()

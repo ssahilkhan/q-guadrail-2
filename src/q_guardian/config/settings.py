@@ -25,6 +25,8 @@ class Environment(StrEnum):
 
 
 _PRODUCTION_ENV_VARS = ("APP_ENVIRONMENT", "ENVIRONMENT")
+_PRODUCTION_JWT_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+_PRODUCTION_MIN_SECRET_LENGTH = 32
 
 
 def is_production_environment() -> bool:
@@ -66,6 +68,16 @@ class AppSettings(BaseSettings):
     port: int = Field(default=8000, description="Server port")
     log_level: str = Field(default="INFO", description="Logging level")
     log_dir: str = Field(default="logs", description="Log file directory")
+
+    @model_validator(mode="after")
+    def require_debug_disabled_in_production(self) -> AppSettings:
+        """Refuse to start production with debug mode enabled."""
+        if (
+            self.environment == Environment.PRODUCTION or is_production_environment()
+        ) and self.debug:
+            msg = "DEBUG must be false in production"
+            raise ValueError(msg)
+        return self
 
     @property
     def is_development(self) -> bool:
@@ -184,6 +196,21 @@ class SecuritySettings(BaseSettings):
         if value == "change-me-to-a-random-secret-key" and is_production_environment():
             msg = "SECRET_KEY must be changed in production!"
             raise ValueError(msg)
+        if is_production_environment() and len(value) < _PRODUCTION_MIN_SECRET_LENGTH:
+            msg = (
+                "SECRET_KEY must be at least "
+                f"{_PRODUCTION_MIN_SECRET_LENGTH} characters in production"
+            )
+            raise ValueError(msg)
+        return value
+
+    @field_validator("jwt_algorithm")
+    @classmethod
+    def validate_jwt_algorithm(cls, value: str) -> str:
+        """Restrict production signing algorithms to the supported HMAC family."""
+        if is_production_environment() and value not in _PRODUCTION_JWT_ALGORITHMS:
+            msg = f"JWT_ALGORITHM must be one of {sorted(_PRODUCTION_JWT_ALGORITHMS)} in production"
+            raise ValueError(msg)
         return value
 
 
@@ -228,7 +255,51 @@ class CORSSettings(BaseSettings):
     )
     allow_credentials: bool = Field(default=True, description="Allow credentials")
     allow_methods: list[str] = Field(default=["*"], description="Allowed HTTP methods")
-    allow_headers: list[str] = Field(default=["*"], description="Allowed headers")
+    allow_headers: list[str] = Field(default=["*"], description="Allowed HTTP headers")
+
+    @model_validator(mode="after")
+    def validate_production_cors(self) -> CORSSettings:
+        """Reject empty or wildcard CORS configuration in production."""
+        if is_production_environment():
+            if not self.origins:
+                msg = "CORS_ORIGINS must be set in production"
+                raise ValueError(msg)
+            if "*" in self.origins and self.allow_credentials:
+                msg = (
+                    "CORS_ORIGINS must not contain '*' when "
+                    "CORS_ALLOW_CREDENTIALS is true in production"
+                )
+                raise ValueError(msg)
+        return self
+
+
+class AllowedHostsSettings(BaseSettings):
+    """Trusted Host header allowlist for ``TrustedHostMiddleware``."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="ALLOWED_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    hosts: list[str] = Field(
+        default=["*"],
+        description="Allowed Host header values. Production must list explicit hostnames.",
+    )
+
+    @model_validator(mode="after")
+    def require_explicit_hosts_in_production(self) -> AllowedHostsSettings:
+        """Refuse to run production with a missing or wildcard host allowlist."""
+        if is_production_environment():
+            if not self.hosts:
+                msg = "ALLOWED_HOSTS must be set in production"
+                raise ValueError(msg)
+            if "*" in self.hosts:
+                msg = "ALLOWED_HOSTS must not contain '*' in production"
+                raise ValueError(msg)
+        return self
 
 
 class RateLimitSettings(BaseSettings):
@@ -306,5 +377,6 @@ class _SettingsComposite:
         self.database = DatabaseSettings()
         self.security = SecuritySettings()
         self.cors = CORSSettings()
+        self.allowed_hosts = AllowedHostsSettings()
         self.rate_limit = RateLimitSettings()
         self.logging = LoggingSettings()
