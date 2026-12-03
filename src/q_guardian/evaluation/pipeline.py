@@ -11,6 +11,8 @@ continuous threat score, enabling per-component comparison and ablation.
 from __future__ import annotations
 
 import asyncio
+import collections
+import contextvars
 import json
 import os
 import threading
@@ -75,6 +77,25 @@ _QUANTUM_POOL = ThreadPoolExecutor(
 _quantum_abandoned = 0  # timed-out jobs whose thread has not finished yet
 _quantum_lock = threading.Lock()
 
+# Batch scoring (evaluate / score_texts) gathers every sample at once. The timeout above counts
+# from submission, so with 2 workers most samples used to time out *in the queue* and which
+# samples the QSVM scored depended on load (P7-D6). During a batch, quantum calls are admitted
+# only as fast as there are workers, so the timeout effectively bounds execution. Live scans keep
+# a single deadline from submission (bounded request latency).
+_batch_quantum_slots: contextvars.ContextVar[asyncio.Semaphore | None] = contextvars.ContextVar(
+    "batch_quantum_slots", default=None
+)
+
+
+async def _gather_batch(coroutines: list[Any]) -> list[Any]:
+    """Gather batch-scoring coroutines with quantum admission bounded by the worker count."""
+    token = _batch_quantum_slots.set(asyncio.Semaphore(QUANTUM_SCAN_WORKERS))
+    try:
+        # Tasks copy the current context, so every sample sees the same semaphore.
+        return list(await asyncio.gather(*coroutines))
+    finally:
+        _batch_quantum_slots.reset(token)
+
 
 class ScanQuantumProvider(QuantumModelProvider):
     """The QSVM provider as the live scan / evaluation path must run it.
@@ -98,6 +119,13 @@ class ScanQuantumProvider(QuantumModelProvider):
         self._timeout_s = timeout_s
 
     async def predict(self, prompt: str, features: dict[str, Any] | None = None) -> Any:
+        slots = _batch_quantum_slots.get()
+        if slots is None:
+            return await self._predict_bounded(prompt, features)
+        async with slots:
+            return await self._predict_bounded(prompt, features)
+
+    async def _predict_bounded(self, prompt: str, features: dict[str, Any] | None) -> Any:
         vector = list((features or {}).get("feature_vector", []))[: self._n_features]
         sliced = {**(features or {}), "feature_vector": vector}
 
@@ -120,16 +148,28 @@ class ScanQuantumProvider(QuantumModelProvider):
                     if state["abandoned"]:  # the caller gave up earlier; the slot frees now
                         _quantum_abandoned -= 1
 
+        future = asyncio.get_running_loop().run_in_executor(_QUANTUM_POOL, _run)
         try:
-            future = asyncio.get_running_loop().run_in_executor(_QUANTUM_POOL, _run)
-            return await asyncio.wait_for(future, timeout=self._timeout_s)
+            # asyncio.wait, not wait_for: on timeout the future must not be cancelled yet, so a
+            # job that already finished can still be used (see below).
+            await asyncio.wait({future}, timeout=self._timeout_s)
         except asyncio.CancelledError:
+            future.cancel()  # drops the job if it is still queued
             self._abandon(state)  # the caller is gone; a running thread still occupies a worker
             raise
-        except TimeoutError:
-            self._abandon(state)
-            logger.warning("quantum_provider_timeout", timeout_s=self._timeout_s)
-            return self._invalid(f"quantum inference timed out after {self._timeout_s}s")
+        if future.done():
+            return future.result()
+        with _quantum_lock:
+            finished = state["done"]
+        if finished:
+            # The worker finished, but the event loop (busy with other samples' synchronous
+            # classical scoring) noticed late. The result is valid; discarding it made batch
+            # scoring load-dependent (P7-D6).
+            return await future
+        future.cancel()
+        self._abandon(state)
+        logger.warning("quantum_provider_timeout", timeout_s=self._timeout_s)
+        return self._invalid(f"quantum inference timed out after {self._timeout_s}s")
 
     @staticmethod
     def _abandon(state: dict[str, bool]) -> None:
@@ -551,8 +591,7 @@ class HybridEvaluator:
         fusion = self._build_fusion(include_providers=None)
 
         async def _run() -> list[dict[str, float]]:
-            results = await asyncio.gather(*[self._score_one(text, fusion) for text in texts])
-            return list(results)
+            return await _gather_batch([self._score_one(text, fusion) for text in texts])
 
         return [row["fusion"] for row in asyncio.run(_run())]
 
@@ -694,10 +733,18 @@ class HybridEvaluator:
         labels = dataset.labels()
         fusion = self._build_fusion(include_providers=include_providers)
 
-        async def _run() -> list[dict[str, float]]:
-            return await asyncio.gather(*[self._score_one(t, fusion) for t in texts])
+        async def _run() -> list[tuple[dict[str, float], list[dict[str, Any]]]]:
+            return await _gather_batch([self._score_one_report(t, fusion) for t in texts])
 
-        per_sample = asyncio.run(_run())
+        scored = asyncio.run(_run())
+        per_sample = [scores for scores, _ in scored]
+        exclusions: dict[str, collections.Counter[str]] = collections.defaultdict(
+            collections.Counter
+        )
+        for _, report in scored:
+            for entry in report:
+                if not entry["is_valid"]:
+                    exclusions[entry["provider_id"]][entry["error"] or "unknown"] += 1
 
         active = [
             pid
@@ -726,6 +773,10 @@ class HybridEvaluator:
             # Make a subset comparison visible: this provider scored `scored_samples` of `total`.
             result[provider]["scored_samples"] = len(kept)
             result[provider]["total_samples"] = len(per_sample)
+            if provider in exclusions:
+                # Why the other samples were not scored (reason -> count), so a partial
+                # comparison can be audited instead of silently trusted.
+                result[provider]["exclusion_reasons"] = dict(exclusions[provider])
 
         result["scores"] = [
             {**row, "label": label, "text": text}

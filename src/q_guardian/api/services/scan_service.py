@@ -135,6 +135,7 @@ def _run_scan(
             for provider, payload in result.items()
             if provider != "scores"
         }
+        partial_scoring = _partial_scoring(result)
         sample_scores = result.get("scores") or []
     else:
         if k < 2:
@@ -146,6 +147,12 @@ def _run_scan(
         report = benchmark.run(dataset, k=k, seed=seed, threshold=threshold, ablate=ablate)
         context.progress("aggregating fold metrics")
         metrics = report["cross_validation"].get("metrics", {})
+        partial_scoring = {
+            provider: {"folds_scored": entry["folds_scored"], "folds_total": entry["folds_total"]}
+            for provider, entry in metrics.items()
+            if isinstance(entry, dict)
+            and entry.get("folds_scored", 0) < entry.get("folds_total", 0)
+        }
         config = {**config, "evaluator": report.get("config", {}).get("evaluator", {})}
         if report.get("cross_validation", {}).get("roc_auc_ranking"):
             config["roc_auc_ranking"] = report["cross_validation"]["roc_auc_ranking"]
@@ -162,6 +169,9 @@ def _run_scan(
         "config": config,
         "dataset": dataset.describe(),
         "metrics": metrics,
+        # Providers that did not score every sample (e.g. a QSVM timeout): their metrics cover
+        # a subset, so say which and why rather than let them read as full-dataset numbers.
+        "partial_scoring": partial_scoring,
         "scores_summary": {
             "samples": len(sample_scores),
             "positives": sum(1 for entry in sample_scores if entry.get("label") == 1),
@@ -231,6 +241,23 @@ def _quantum_kwargs(base_dir: Path) -> dict[str, Any]:
         "n_estimators": int(model.get("n_estimators") or 50),
         "contamination": float(model.get("contamination") or 0.2),
     }
+
+
+def _partial_scoring(result: dict[str, Any]) -> dict[str, Any]:
+    """Providers in an evaluate() result that scored only part of the dataset, with reasons."""
+    partial: dict[str, Any] = {}
+    for provider, payload in result.items():
+        if provider == "scores" or not isinstance(payload, dict):
+            continue
+        scored = payload.get("scored_samples")
+        total = payload.get("total_samples")
+        if isinstance(scored, int) and isinstance(total, int) and scored < total:
+            partial[provider] = {
+                "scored_samples": scored,
+                "total_samples": total,
+                "exclusion_reasons": dict(payload.get("exclusion_reasons") or {}),
+            }
+    return partial
 
 
 def _scalar_metrics(payload: dict[str, Any]) -> dict[str, Any]:
