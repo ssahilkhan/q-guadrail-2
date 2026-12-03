@@ -68,6 +68,11 @@ class StackingFusionStrategy(FusionStrategy):
         valid = self.validate_predictions(predictions)
         num_failed = len(all_predictions) - len(valid)
 
+        if not valid:
+            # With no valid evidence a trained meta-learner would output its bias alone
+            # (e.g. "threat" 0.53 from an all-invalid batch). No evidence is no verdict.
+            return self._empty_result(all_predictions)
+
         if self._is_trained and self._weights is not None:
             return self._predict_with_metalearner(valid, num_failed)
 
