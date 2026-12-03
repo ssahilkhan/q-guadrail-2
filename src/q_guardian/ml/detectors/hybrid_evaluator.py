@@ -95,6 +95,10 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         """Return the resolved artifact directory."""
         return self._model_dir
 
+    def quantum_active(self) -> bool:
+        """True when the loaded evaluator carries a quantum provider."""
+        return self._evaluator is not None and "qsvm" in self._evaluator.provider_ids()
+
     def is_available(self) -> bool:
         """Return True when the artifact directory looks loadable.
 

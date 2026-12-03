@@ -404,7 +404,11 @@ class AnalysisService:
                 "models": models,
             },
             "quantum": {
-                "active": False,
+                # Active only when a loaded scan model actually carries a quantum provider.
+                "active": any(
+                    getattr(d, "quantum_active", lambda: False)()
+                    for d in self._plugin.inference_engine._detectors
+                ),
                 "fusion_strategies": list(IMPLEMENTED_STRATEGIES),
                 "fusion_interface_only": list(INTERFACE_ONLY_STRATEGIES),
                 "backends": quantum,

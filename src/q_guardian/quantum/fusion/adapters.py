@@ -269,6 +269,30 @@ class ClassicalModelProvider(PredictionProvider):
         )
 
 
+def _malformed_numbers(raw: dict[str, Any]) -> str:
+    """Name the first score field that is not a finite number in [0, 1] (empty if all fine).
+
+    NaN would otherwise clamp to the maximum threat score (min/max with NaN), and an out-of-range
+    value would be trusted as given.
+    """
+    import math
+
+    def _bad(value: Any) -> bool:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return True
+        return not (math.isfinite(value) and 0.0 <= value <= 1.0)
+
+    for key in ("confidence", "risk_score"):
+        if raw.get(key) is not None and _bad(raw[key]):
+            return key
+    probs = raw.get("probabilities", raw.get("predictions"))
+    if isinstance(probs, dict):
+        for k, v in probs.items():
+            if v is not None and _bad(v):
+                return f"probabilities[{k!s}]"
+    return ""
+
+
 class QuantumModelProvider(PredictionProvider):
     """Adapts any BaseQuantumModel to the PredictionProvider interface."""
 
@@ -318,7 +342,13 @@ class QuantumModelProvider(PredictionProvider):
             elif isinstance(result, dict):
                 raw = result
             else:
-                raw = {"predicted_class": str(result)}
+                return ThreatPrediction(
+                    provider_id=self._provider_id,
+                    predicted_label="unknown",
+                    confidence=0.0,
+                    is_valid=False,
+                    error_message=f"Model returned malformed output ({type(result).__name__})",
+                )
 
         except Exception as exc:
             logger.warning(
@@ -332,6 +362,15 @@ class QuantumModelProvider(PredictionProvider):
                 error_message=str(exc),
             )
 
+        bad = _malformed_numbers(raw)
+        if bad:
+            return ThreatPrediction(
+                provider_id=self._provider_id,
+                predicted_label="unknown",
+                confidence=0.0,
+                is_valid=False,
+                error_message=f"Model returned malformed numeric output: {bad}",
+            )
         predicted_class = raw.get("predicted_class", raw.get("predicted_label", "unknown"))
         confidence = float(raw.get("confidence", 0.0))
         probs = raw.get("probabilities", raw.get("predictions", {}))

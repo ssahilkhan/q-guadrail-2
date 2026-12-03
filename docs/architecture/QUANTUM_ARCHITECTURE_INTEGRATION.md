@@ -323,8 +323,18 @@ has no quantum provider, so the default scan is unchanged and classical-only.
   strict should be treated as unreliable.
 - Quantum inference runs in a worker thread (it blocks on simulator jobs) and is bounded by
   `QUANTUM_SCAN_TIMEOUT_S` (20 s). Timeout, backend failure, single-class (degenerate) models and
-  malformed output all become an **invalid** prediction: excluded from fusion, never a threat or
+  malformed output (non-dict results, NaN/inf/out-of-range or non-numeric scores) all become an
+  **invalid** prediction: excluded from fusion, never a threat or
   benign signal. The classical providers and rule engine are unaffected.
+- Worker threads cannot be cancelled. Quantum scoring uses its own 2-thread pool; a timed-out
+  or cancelled job that is still running is counted as abandoned until its thread finishes, and
+  once both workers are occupied by abandoned jobs new quantum work is refused immediately
+  (invalid prediction) instead of queueing. Jobs that never started are not counted.
+- `HybridEvaluator.evaluate()` no longer zero-fills a provider that was excluded: it scores that
+  provider on the samples it did score and omits it when it scored none.
+- Error text kept in scan metadata is truncated to 300 characters.
+- `/models/status` reports `quantum.active` true only when a loaded scan model has a quantum
+  provider.
 - Every scan records what the quantum provider did in `result["metadata"]["quantum"]`
   (`used`, `execution_kind`, `backend`, `is_hardware`, `error`) and the per-provider detail in
   `result["metadata"]["ml_detectors"]`. Hardware is never reported unless a backend observed it.

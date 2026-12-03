@@ -56,6 +56,14 @@ if TYPE_CHECKING:
 logger = structlog.get_logger("evaluation.pipeline")
 
 QUANTUM_SCAN_TIMEOUT_S = 20.0
+_MAX_ERROR_CHARS = 300
+
+
+def _short(text: Any) -> str:
+    """Bound provider error text kept in scan metadata (exception strings can be huge)."""
+    value = str(text or "")
+    return value if len(value) <= _MAX_ERROR_CHARS else value[:_MAX_ERROR_CHARS] + "...[truncated]"
+
 # A running worker thread cannot be cancelled, so a timeout does not stop its work. To keep that
 # bounded, quantum scoring has its own small pool (batch scoring queues behind it normally), and
 # once every worker is occupied by an *abandoned* (timed-out, still running) job, new work is
@@ -98,10 +106,12 @@ class ScanQuantumProvider(QuantumModelProvider):
             if _quantum_abandoned >= QUANTUM_SCAN_WORKERS:
                 logger.warning("quantum_provider_busy", abandoned=_quantum_abandoned)
                 return self._invalid("quantum workers are busy; scan continues without quantum")
-        state = {"abandoned": False, "done": False}
+        state = {"abandoned": False, "done": False, "started": False}
 
         def _run() -> Any:
             global _quantum_abandoned
+            with _quantum_lock:
+                state["started"] = True
             try:
                 return asyncio.run(QuantumModelProvider.predict(self, prompt, sliced))
             finally:
@@ -113,13 +123,26 @@ class ScanQuantumProvider(QuantumModelProvider):
         try:
             future = asyncio.get_running_loop().run_in_executor(_QUANTUM_POOL, _run)
             return await asyncio.wait_for(future, timeout=self._timeout_s)
+        except asyncio.CancelledError:
+            self._abandon(state)  # the caller is gone; a running thread still occupies a worker
+            raise
         except TimeoutError:
-            with _quantum_lock:
-                if not state["done"]:
-                    state["abandoned"] = True
-                    _quantum_abandoned += 1
+            self._abandon(state)
             logger.warning("quantum_provider_timeout", timeout_s=self._timeout_s)
             return self._invalid(f"quantum inference timed out after {self._timeout_s}s")
+
+    @staticmethod
+    def _abandon(state: dict[str, bool]) -> None:
+        """Count a job as abandoned only if its thread actually started and is still running.
+
+        A job still queued when the caller gives up is cancelled by the executor and never runs,
+        so it holds no worker and must not be counted (it would never be decremented).
+        """
+        global _quantum_abandoned
+        with _quantum_lock:
+            if state["started"] and not state["done"] and not state["abandoned"]:
+                state["abandoned"] = True
+                _quantum_abandoned += 1
 
     def _invalid(self, message: str) -> Any:
         from q_guardian.quantum.fusion.prediction import ThreatPrediction
@@ -612,7 +635,7 @@ class HybridEvaluator:
                 "execution_kind": getattr(p, "execution_kind", "unknown"),
                 "backend": getattr(p, "backend", ""),
                 "is_hardware": bool(getattr(p, "is_hardware", False)),
-                "error": p.error_message if p.is_valid is False else "",
+                "error": _short(p.error_message) if p.is_valid is False else "",
             }
             for p in fused.source_predictions
         ]
@@ -627,7 +650,7 @@ class HybridEvaluator:
                     "execution_kind": "unknown",
                     "backend": "",
                     "is_hardware": False,
-                    "error": excluded["error"],
+                    "error": _short(excluded["error"]),
                 }
             )
         for entry in report:
@@ -683,8 +706,23 @@ class HybridEvaluator:
         ]
         result: dict[str, Any] = {}
         for provider in ["fusion", *active]:
-            scores = [row.get(provider, 0.0) for row in per_sample]
-            result[provider] = detection_metrics(labels, scores, threshold=threshold)
+            # A provider that was excluded for a sample (failed, timed out, degenerate) has no
+            # score there. Score it only on the samples it did score; never invent a 0.0.
+            kept = [i for i, row in enumerate(per_sample) if provider in row]
+            if len(kept) < len(per_sample):
+                logger.warning(
+                    "provider_scored_subset",
+                    provider=provider,
+                    scored=len(kept),
+                    total=len(per_sample),
+                )
+            if not kept:
+                continue
+            result[provider] = detection_metrics(
+                [labels[i] for i in kept],
+                [per_sample[i][provider] for i in kept],
+                threshold=threshold,
+            )
 
         result["scores"] = [
             {**row, "label": label, "text": text}

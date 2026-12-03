@@ -11,7 +11,7 @@ development environment, so the code below is reviewed but unexecuted.
 |---|---|---|
 | Qiskit Aer simulator backend | `quantum/backends/qiskit_backend.py` `QiskitAerBackend` | Reports `supports_hardware=False`. Unexecuted here (needs `qiskit`, `qiskit-aer`). |
 | IBM Runtime backend | same file, `QiskitRuntimeBackend` | Job API (`submit_circuit`, `job_status`, `cancel_job`, `job_result`), limits check (shots, qubit width), timeout cancels the provider job and never resubmits. `supports_hardware` is true only once a reachable backend was observed. Unexecuted. |
-| Provenance | `base.py` `provenance()`, `CircuitResult.execution_kind` | `hardware` is claimed only from `supports_hardware`; a simulator can never be labelled hardware. |
+| Provenance | `base.py` `provenance()`, `CircuitResult.execution_kind` | Base backends report `hardware` only when `supports_hardware` is true; `QiskitRuntimeBackend.provenance()` reports `hardware` unconditionally (even when the backend is unavailable). Either way a simulator is never labelled hardware, but the label alone is not proof a job ran on a device. |
 | Strict selection | `BackendManager` | A request that needs hardware gets a hardware backend or `BackendNotAvailableError`; no silent simulator fallback. Tested with fake hardware doubles only. |
 
 ## Requirements to run it
@@ -25,6 +25,9 @@ development environment, so the code below is reviewed but unexecuted.
   `backend` (default `ibm_brisbane`).
 - Access: an IBM Quantum account with access to the chosen backend; queue time is unbounded, so
   callers must use the job API and timeouts.
+- Known gap: `QiskitRuntimeBackend._check_limits` reads `circuit.num_qubits`, which is 0 for
+  dict circuits, so the device-width check is skipped for them (provider-side validation still
+  applies). Unverified without the library installed.
 - Hard limits do not apply to hardware (they protect statevector simulators); hardware limits
   come from the provider (`max_shots`, device qubit count) via `_check_limits`.
 
