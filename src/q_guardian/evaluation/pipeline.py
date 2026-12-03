@@ -723,6 +723,9 @@ class HybridEvaluator:
                 [per_sample[i][provider] for i in kept],
                 threshold=threshold,
             )
+            # Make a subset comparison visible: this provider scored `scored_samples` of `total`.
+            result[provider]["scored_samples"] = len(kept)
+            result[provider]["total_samples"] = len(per_sample)
 
         result["scores"] = [
             {**row, "label": label, "text": text}

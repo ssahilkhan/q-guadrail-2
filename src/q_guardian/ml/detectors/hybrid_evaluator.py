@@ -166,7 +166,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 confidence=0.0,
                 metadata={
                     "status": "unavailable",
-                    "reason": str(self._load_error) if self._load_error else "not_loaded",
+                    "reason": str(self._load_error)[:300] if self._load_error else "not_loaded",
                     "model": ARTIFACT_LABEL,
                 },
             )
@@ -273,7 +273,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 "status": "degraded",
                 "detector": self.name,
                 "loaded": False,
-                "reason": str(self._load_error),
+                "reason": str(self._load_error)[:300],
             }
         return {
             "status": "healthy" if self.is_available() else "unavailable",

@@ -106,10 +106,12 @@ class ModeDetectionBenchmark(DetectionBenchmark):
             evaluator = self._make_evaluator()
             evaluator.fit(train.texts(), train.labels())
             fold_result = evaluator.evaluate(test, threshold=threshold, include_providers=None)
+            # A provider excluded for the whole fold (failed, timed out, degenerate) has no entry.
             fold_results.append(
                 {
                     provider: fold_result[provider]
                     for provider in ["fusion", *evaluator.provider_ids()]
+                    if provider in fold_result
                 }
             )
             sample_scores.extend(fold_result["scores"])

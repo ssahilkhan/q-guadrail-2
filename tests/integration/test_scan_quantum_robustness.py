@@ -232,3 +232,42 @@ async def test_models_status_reports_quantum_active_when_a_loaded_model_has_it(
     assert service.models_status()["quantum"]["active"] is False  # registered but not loaded yet
     await detector.detect(INJECTION, __import__("q_guardian.security.models").security.models.PromptFeatures())
     assert service.models_status()["quantum"]["active"] is True
+
+
+# --- cross-validation tolerates a quantum provider that fails for a whole fold ----------------
+
+
+def test_cv_benchmark_survives_a_fully_failed_quantum_provider(monkeypatch) -> None:
+    from q_guardian.evaluation.benchmark import DetectionBenchmark
+
+    async def invalid(self, prompt, features=None):
+        return self._invalid("quantum down")
+
+    monkeypatch.setattr(ScanQuantumProvider, "predict", invalid)
+    report = DetectionBenchmark(
+        evaluator_kwargs={"quantum": True, "quantum_shots": 32, "n_estimators": 10}
+    ).run(_data(), k=2, seed=1, ablate=False)
+    metrics = report["cross_validation"]["metrics"]
+    assert "fusion" in metrics and "random-forest" in metrics
+    assert "qsvm" not in metrics  # omitted, not reported as zeros
+
+
+def test_cv_aggregate_handles_a_provider_missing_from_some_folds() -> None:
+    from q_guardian.evaluation.benchmark import _aggregate
+
+    fold = {"roc_auc": 0.9, "support": 10}
+    out = _aggregate([{"fusion": fold, "qsvm": fold}, {"fusion": fold}])
+    assert out["qsvm"]["folds_scored"] == 1 and out["qsvm"]["folds_total"] == 2
+    assert out["fusion"]["folds_scored"] == 2
+
+
+def test_evaluate_reports_how_many_samples_a_partial_provider_scored(model_dir) -> None:
+    ev = HybridEvaluator.load_state(model_dir)
+    result = ev.evaluate(_data())
+    assert result["qsvm"]["scored_samples"] == result["qsvm"]["total_samples"] == len(_data())
+
+
+async def test_huge_integer_score_is_a_clean_invalid_prediction() -> None:
+    out = {"predicted_class": "1", "confidence": 0.5, "risk_score": 10**400}
+    pred = await QuantumModelProvider(_Model(out)).predict("p", {"feature_vector": [1.0]})
+    assert pred.is_valid is False and "risk_score" in pred.error_message

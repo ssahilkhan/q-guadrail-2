@@ -331,7 +331,10 @@ has no quantum provider, so the default scan is unchanged and classical-only.
   once both workers are occupied by abandoned jobs new quantum work is refused immediately
   (invalid prediction) instead of queueing. Jobs that never started are not counted.
 - `HybridEvaluator.evaluate()` no longer zero-fills a provider that was excluded: it scores that
-  provider on the samples it did score and omits it when it scored none.
+  provider on the samples it did score (reporting `scored_samples` / `total_samples`) and omits it
+  when it scored none. The cross-validation benchmarks (`evaluation/benchmark.py`,
+  `embeddings/benchmark.py`) tolerate an omitted provider and report `folds_scored` /
+  `folds_total` for it.
 - Error text kept in scan metadata is truncated to 300 characters.
 - `/models/status` reports `quantum.active` true only when a loaded scan model has a quantum
   provider.

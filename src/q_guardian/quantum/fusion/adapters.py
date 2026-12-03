@@ -280,7 +280,10 @@ def _malformed_numbers(raw: dict[str, Any]) -> str:
     def _bad(value: Any) -> bool:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return True
-        return not (math.isfinite(value) and 0.0 <= value <= 1.0)
+        try:
+            return not (math.isfinite(value) and 0.0 <= value <= 1.0)
+        except OverflowError:  # an int too large to compare as a float
+            return True
 
     for key in ("confidence", "risk_score"):
         if raw.get(key) is not None and _bad(raw[key]):

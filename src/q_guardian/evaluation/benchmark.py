@@ -40,21 +40,24 @@ def _aggregate(fold_results: list[dict[str, Any]]) -> dict[str, Any]:
     """Aggregate per-fold metric dicts into mean/std summaries."""
     aggregated: dict[str, Any] = {}
     for provider in _FUSION_ONLY + ALL_PROVIDERS:
-        if provider not in fold_results[0]:
+        having = [r for r in fold_results if provider in r]
+        if not having:
             continue
-        metrics = fold_results[0][provider]
+        metrics = having[0][provider]
         entry: dict[str, Any] = {}
         for key in _METRIC_KEYS:
             if key not in metrics:
                 continue
-            values = [r[provider][key] for r in fold_results]
+            values = [r[provider][key] for r in having if key in r[provider]]
             entry[key] = {
                 "mean": round(statistics.fmean(values), 6),
                 "std": round(statistics.stdev(values), 6) if len(values) > 1 else 0.0,
                 "min": round(min(values), 6),
                 "max": round(max(values), 6),
             }
-        entry["support"] = sum(r[provider].get("support", 0) for r in fold_results)
+        entry["support"] = sum(r[provider].get("support", 0) for r in having)
+        entry["folds_scored"] = len(having)
+        entry["folds_total"] = len(fold_results)
         aggregated[provider] = entry
     return aggregated
 
@@ -122,10 +125,12 @@ class DetectionBenchmark:
             evaluator = HybridEvaluator(**self.evaluator_kwargs)
             evaluator.fit(train.texts(), train.labels())
             fold_result = evaluator.evaluate(test, threshold=threshold, include_providers=None)
+            # A provider excluded for the whole fold (failed, timed out, degenerate) has no entry.
             fold_results.append(
                 {
                     provider: fold_result[provider]
                     for provider in ["fusion", *evaluator.provider_ids()]
+                    if provider in fold_result
                 }
             )
             sample_scores.extend(fold_result["scores"])
