@@ -307,3 +307,29 @@ quantum SDK installed; a simulator result is labelled `simulator` through to the
   fusion (`is_valid=False`); it still predicts its single class when called directly.
 - **Provenance.** Everything here ran on simulators. Qiskit and IBM Runtime hardware paths were
   not executed (Qiskit is not installed in the development environment); no hardware claim is made.
+
+## Scan-to-quantum integration (implemented, opt-in via the trained checkpoint)
+
+Boundary: `ThreatAnalysisPlugin` -> `HybridEvaluatorPromptDetector` -> `HybridEvaluator` ->
+`HybridFusionEngine` -> `ScanQuantumProvider` (QSVM). Quantum is present in a scan only when the
+loaded checkpoint was trained with `quantum=True`; the shipped `training_xgboost_fix` checkpoint
+has no quantum provider, so the default scan is unchanged and classical-only.
+
+- Fixed a real defect found while wiring this: the QSVM is trained on the first
+  `quantum_feature_count` standardised features, but inference passed the full 43-feature vector.
+  The strict encoder refuses that, so the provider was silently invalid on every call and never
+  contributed (`evaluate()` filled its column with 0.0). `ScanQuantumProvider` now slices to the
+  trained width. Earlier QSVM provider metrics produced by `evaluate()` after the encoder became
+  strict should be treated as unreliable.
+- Quantum inference runs in a worker thread (it blocks on simulator jobs) and is bounded by
+  `QUANTUM_SCAN_TIMEOUT_S` (20 s). Timeout, backend failure, single-class (degenerate) models and
+  malformed output all become an **invalid** prediction: excluded from fusion, never a threat or
+  benign signal. The classical providers and rule engine are unaffected.
+- Every scan records what the quantum provider did in `result["metadata"]["quantum"]`
+  (`used`, `execution_kind`, `backend`, `is_hardware`, `error`) and the per-provider detail in
+  `result["metadata"]["ml_detectors"]`. Hardware is never reported unless a backend observed it.
+- No claim is made that quantum improves detection: on the repository's own experiments the
+  angle-encoding kernel has a classical closed form and did not beat a classical RBF-SVM. Any
+  accuracy claim needs a comparative experiment on the current (fixed-function) encoding.
+- Tests: `tests/integration/test_scan_quantum_integration.py` (real fit, real scan path, real
+  QSVM failures).

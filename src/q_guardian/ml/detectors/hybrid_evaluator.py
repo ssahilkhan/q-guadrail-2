@@ -167,7 +167,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 },
             )
 
-        details = await evaluator.score_text_details(prompt)
+        details, provider_report = await evaluator.score_text_report(prompt)
         fused = float(details["fusion"])
         risk_score = round(max(0.0, min(1.0, fused)), 4)
         weights = dict(evaluator.provider_weights)
@@ -182,6 +182,9 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             "provider_ids": list(active_ids),
             "provider_weights": {pid: round(float(weights.get(pid, 0.0)), 4) for pid in active_ids},
             "per_provider_scores": {pid: round(float(details[pid]), 4) for pid in active_ids},
+            # Which providers actually ran, how (simulated/hardware/unknown) and why any did not.
+            "providers": provider_report,
+            "excluded_providers": [e["provider_id"] for e in provider_report if not e["is_valid"]],
         }
 
         findings: list[PromptFinding] = []

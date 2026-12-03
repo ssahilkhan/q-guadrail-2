@@ -460,3 +460,28 @@ async def test_local_simulator_refuses_circuits_that_would_exhaust_memory_or_cpu
         )
     ok = await sim.execute_circuit({"num_qubits": MAX_SIMULATOR_QUBITS - 14, "gates": []}, shots=4)
     assert sum(ok.counts.values()) == 4
+
+
+async def test_resource_limits_cannot_be_bypassed_through_alternate_construction_paths() -> None:
+    from q_guardian.quantum.backends.pennylane_backend import PennyLaneBackend
+    from q_guardian.quantum.backends.simulator import LocalSimulatorBackend, _LocalCircuit
+    from q_guardian.quantum.config import QuantumBackendConfig
+    from q_guardian.quantum.exceptions import InvalidCircuitError
+
+    sim = LocalSimulatorBackend()
+    with pytest.raises(InvalidCircuitError):  # a prebuilt internal circuit object
+        await sim.execute_circuit(_LocalCircuit(40), shots=1)
+    with pytest.raises(InvalidCircuitError):  # the backend's own factory
+        await sim.execute_circuit(sim.create_circuit(40), shots=1)
+    job = await sim.submit_circuit({"num_qubits": 40, "gates": []}, shots=1)  # job API
+    with pytest.raises(InvalidCircuitError):
+        await sim.job_result(job)
+
+    pl_importable = __import__("importlib.util").util.find_spec("pennylane") is not None
+    if pl_importable:
+        pl = PennyLaneBackend(QuantumBackendConfig(num_qubits=100))
+        with pytest.raises(InvalidCircuitError):
+            await pl.execute_circuit({"num_qubits": 40, "gates": []}, shots=1)
+        job = await pl.submit_circuit({"num_qubits": 40, "gates": []}, shots=1)
+        with pytest.raises(InvalidCircuitError):
+            await pl.job_result(job)

@@ -467,19 +467,32 @@ class TestQuantumFeatureMaps:
         assert len(circuit.circuit["gates"]) > 0
 
 
-class TestQuantumIntegrationGap:
-    """Document the gap between quantum backend and live API."""
+class TestQuantumIntegrationBoundary:
+    """Quantum reaches the live scan through one boundary: the optional hybrid-evaluator detector.
 
-    def test_quantum_not_in_threat_analysis_plugin(self) -> None:
-        """ThreatAnalysisPlugin does not use quantum inference."""
+    ThreatAnalysisPlugin does not call quantum code directly; a quantum-trained HybridEvaluator
+    brings its QSVM provider, fused by HybridFusionEngine with the rule and classical providers.
+    The behaviour is exercised end to end in tests/integration/test_scan_quantum_integration.py
+    (these were source-text xfails before that wiring was verified).
+    """
+
+    def test_plugin_has_no_direct_quantum_dependency(self) -> None:
         import inspect
 
         from q_guardian.ml.plugin import ThreatAnalysisPlugin
 
         source = inspect.getsource(ThreatAnalysisPlugin.scan_prompt)
-        assert "quantum" not in source.lower()
         assert "QSVMModel" not in source
         assert "QuantumInferenceEngine" not in source
+
+    def test_quantum_provider_runs_inside_the_hybrid_fusion_path(self) -> None:
+        import inspect
+
+        from q_guardian.evaluation.pipeline import HybridEvaluator, ScanQuantumProvider
+
+        assert "HybridFusionEngine" in inspect.getsource(HybridEvaluator._build_fusion)
+        assert "ScanQuantumProvider" in inspect.getsource(HybridEvaluator._setup_providers)
+        assert ScanQuantumProvider.__mro__[1].__name__ == "QuantumModelProvider"
 
     def test_analysis_service_reports_quantum_inactive(self) -> None:
         """AnalysisService.models_status reports quantum as inactive."""
@@ -499,32 +512,6 @@ class TestQuantumIntegrationGap:
         # Class exists and can be instantiated
         engine = QuantumInferenceEngine()
         assert engine is not None
-
-    @pytest.mark.xfail(reason="Quantum inference not connected to scan pipeline", strict=True)
-    def test_scan_uses_quantum_inference(self) -> None:
-        """AnalysisService.scan should use quantum inference (future)."""
-        import inspect
-
-        from q_guardian.api.services.analysis import AnalysisService
-
-        source = inspect.getsource(AnalysisService.scan)
-        assert "QuantumInferenceEngine" in source
-
-    @pytest.mark.xfail(reason="Hybrid fusion not connected to scan pipeline", strict=True)
-    def test_hybrid_fusion_combines_rule_ml_quantum(self) -> None:
-        """HybridFusionEngine should combine rule + ML + quantum (future)."""
-        import inspect
-
-        from q_guardian.api.services.analysis import AnalysisService
-
-        source = inspect.getsource(AnalysisService.scan)
-        assert "HybridFusionEngine" in source
-        from q_guardian.quantum.fusion import HybridFusionEngine
-        from q_guardian.quantum.fusion.strategies import WeightedVotingStrategy
-
-        HybridFusionEngine()
-        strategy = WeightedVotingStrategy()
-        assert strategy is not None
 
 
 class TestClassicalFallback:

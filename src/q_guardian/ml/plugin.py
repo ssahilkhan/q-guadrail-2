@@ -27,6 +27,24 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger("ml.threat_analysis")
 
+def _quantum_summary(detectors_meta: dict[str, Any]) -> dict[str, Any] | None:
+    """What the quantum provider did for this scan (None when no evaluator carries one).
+
+    ``used`` is true only when it produced a valid prediction that entered fusion. A failed,
+    timed-out or degenerate provider is reported with its reason, never as a score.
+    """
+    for meta in detectors_meta.values():
+        for entry in meta.get("providers", []) if isinstance(meta, dict) else []:
+            if entry.get("provider_id") == "qsvm":
+                return {
+                    "used": bool(entry.get("is_valid")),
+                    "execution_kind": entry.get("execution_kind", "unknown"),
+                    "backend": entry.get("backend", ""),
+                    "is_hardware": bool(entry.get("is_hardware", False)),
+                    "error": entry.get("error", ""),
+                }
+    return None
+
 
 class ThreatAnalysisPlugin(Plugin):
     """Generic threat analysis plugin that orchestrates:
@@ -196,6 +214,11 @@ class ThreatAnalysisPlugin(Plugin):
                 analysis.metadata["ml_risk_score"] = ml_result.risk_score
                 analysis.metadata["ml_predictions"] = ml_result.predictions
                 analysis.metadata["ml_anomaly_score"] = ml_result.anomaly_score
+                detectors_meta = (ml_result.metadata or {}).get("detectors", {})
+                analysis.metadata["ml_detectors"] = detectors_meta
+                quantum = _quantum_summary(detectors_meta)
+                if quantum is not None:
+                    analysis.metadata["quantum"] = quantum
             except Exception:
                 logger.error("ml_inference_error", exc_info=True)
 

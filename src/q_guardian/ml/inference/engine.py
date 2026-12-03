@@ -99,11 +99,13 @@ class InferenceEngine:
         all_findings: list[PromptFinding] = []
         risk_scores: list[float] = []
         confidences: list[float] = []
+        detector_metadata: dict[str, Any] = {}
 
         # Run detectors
         for detector in self._detectors:
             try:
                 result = await detector.detect(prompt, features)
+                detector_metadata[detector.name] = dict(result.metadata or {})
                 all_findings.extend(result.findings)
                 if result.risk_score > 0:
                     risk_scores.append(result.risk_score)
@@ -154,5 +156,6 @@ class InferenceEngine:
             metadata={
                 "detector_count": len(self._detectors),
                 "classifier_count": len(self._classifiers),
+                "detectors": detector_metadata,
             },
         )

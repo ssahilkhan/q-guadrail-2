@@ -203,6 +203,13 @@ class HybridFusionEngine:
 
         elapsed_ms = (time.monotonic() - start) * 1000
         fused.metadata["fusion_latency_ms"] = round(elapsed_ms, 3)
+        # Strategies keep only valid predictions in source_predictions, so a provider that failed
+        # or was excluded would otherwise vanish without trace. Record who, and why.
+        fused.metadata["excluded_providers"] = [
+            {"provider_id": p.provider_id, "error": p.error_message or "invalid prediction"}
+            for p in predictions
+            if p.is_valid is False
+        ]
 
         self._total_fusions += 1
         self._record_fusion(fused, elapsed_ms)

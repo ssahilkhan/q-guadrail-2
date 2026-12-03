@@ -13,6 +13,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -52,6 +54,83 @@ if TYPE_CHECKING:
     from q_guardian.quantum.fusion.providers import PredictionProvider
 
 logger = structlog.get_logger("evaluation.pipeline")
+
+QUANTUM_SCAN_TIMEOUT_S = 20.0
+# A running worker thread cannot be cancelled, so a timeout does not stop its work. To keep that
+# bounded, quantum scoring has its own small pool (batch scoring queues behind it normally), and
+# once every worker is occupied by an *abandoned* (timed-out, still running) job, new work is
+# refused immediately as an invalid prediction instead of waiting behind runaway jobs.
+QUANTUM_SCAN_WORKERS = 2
+_QUANTUM_POOL = ThreadPoolExecutor(
+    max_workers=QUANTUM_SCAN_WORKERS, thread_name_prefix="quantum-scan"
+)
+_quantum_abandoned = 0  # timed-out jobs whose thread has not finished yet
+_quantum_lock = threading.Lock()
+
+
+class ScanQuantumProvider(QuantumModelProvider):
+    """The QSVM provider as the live scan / evaluation path must run it.
+
+    Differences from the plain adapter, each fixing a real integration defect:
+
+    * The QSVM is trained on the first ``n_features`` standardised features, so inference must
+      be given exactly those. The full vector used to be passed, which the (strict) encoder
+      refuses: the provider was silently invalid on every call and contributed nothing.
+    * Kernel evaluation blocks (it waits on simulator jobs), so it runs in a worker thread
+      instead of on the event loop that is serving requests.
+    * It is bounded by ``timeout_s``. A timeout or backend failure yields an *invalid*
+      prediction (excluded from fusion), never a threat or benign signal.
+    """
+
+    def __init__(
+        self, model: Any, n_features: int, timeout_s: float = QUANTUM_SCAN_TIMEOUT_S
+    ) -> None:
+        super().__init__(model)
+        self._n_features = n_features
+        self._timeout_s = timeout_s
+
+    async def predict(self, prompt: str, features: dict[str, Any] | None = None) -> Any:
+        vector = list((features or {}).get("feature_vector", []))[: self._n_features]
+        sliced = {**(features or {}), "feature_vector": vector}
+
+        global _quantum_abandoned
+        with _quantum_lock:
+            if _quantum_abandoned >= QUANTUM_SCAN_WORKERS:
+                logger.warning("quantum_provider_busy", abandoned=_quantum_abandoned)
+                return self._invalid("quantum workers are busy; scan continues without quantum")
+        state = {"abandoned": False, "done": False}
+
+        def _run() -> Any:
+            global _quantum_abandoned
+            try:
+                return asyncio.run(QuantumModelProvider.predict(self, prompt, sliced))
+            finally:
+                with _quantum_lock:
+                    state["done"] = True
+                    if state["abandoned"]:  # the caller gave up earlier; the slot frees now
+                        _quantum_abandoned -= 1
+
+        try:
+            future = asyncio.get_running_loop().run_in_executor(_QUANTUM_POOL, _run)
+            return await asyncio.wait_for(future, timeout=self._timeout_s)
+        except TimeoutError:
+            with _quantum_lock:
+                if not state["done"]:
+                    state["abandoned"] = True
+                    _quantum_abandoned += 1
+            logger.warning("quantum_provider_timeout", timeout_s=self._timeout_s)
+            return self._invalid(f"quantum inference timed out after {self._timeout_s}s")
+
+    def _invalid(self, message: str) -> Any:
+        from q_guardian.quantum.fusion.prediction import ThreatPrediction
+
+        return ThreatPrediction(
+            provider_id=self._provider_id,
+            predicted_label="unknown",
+            confidence=0.0,
+            is_valid=False,
+            error_message=message,
+        )
 
 # Provider identifiers as registered on the fusion engine.
 RULE_PROVIDER = "rule-engine"
@@ -305,7 +384,7 @@ class HybridEvaluator:
             )
         if self.qsvm is not None:
             self._providers[QUANTUM_PROVIDER] = (
-                QuantumModelProvider(self.qsvm),
+                ScanQuantumProvider(self.qsvm, n_features=self.quantum_feature_count),
                 self.provider_weights.get(
                     QUANTUM_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[QUANTUM_PROVIDER]
                 ),
@@ -472,6 +551,18 @@ class HybridEvaluator:
         fusion = self._build_fusion(include_providers=None)
         return await self._score_one(text, fusion)
 
+    async def score_text_report(
+        self, text: str
+    ) -> tuple[dict[str, float], list[dict[str, Any]]]:
+        """Like :meth:`score_text_details`, plus per-provider validity and provenance.
+
+        A provider that failed, timed out or was degenerate is *absent* from the scores and is
+        listed with ``is_valid=False`` and its reason, so callers can tell "scored low" from
+        "did not run".
+        """
+        fusion = self._build_fusion(include_providers=None)
+        return await self._score_one_report(text, fusion)
+
     # ── Scoring ────────────────────────────────────────────────────────
 
     def _build_fusion(
@@ -491,6 +582,15 @@ class HybridEvaluator:
         fusion: HybridFusionEngine,
     ) -> dict[str, float]:
         """Score a single prompt with the given fusion engine."""
+        scores, _ = await self._score_one_report(text, fusion)
+        return scores
+
+    async def _score_one_report(
+        self,
+        text: str,
+        fusion: HybridFusionEngine,
+    ) -> tuple[dict[str, float], list[dict[str, Any]]]:
+        """Score one prompt; also report every provider's validity and execution provenance."""
         if self.scaler is None:
             msg = "HybridEvaluator.fit() must be called before scoring"
             raise RuntimeError(msg)
@@ -505,7 +605,39 @@ class HybridEvaluator:
             if p.is_valid is not False
         }
         result["fusion"] = float(fused.risk_score)
-        return result
+        report = [
+            {
+                "provider_id": p.provider_id,
+                "is_valid": p.is_valid is not False,
+                "execution_kind": getattr(p, "execution_kind", "unknown"),
+                "backend": getattr(p, "backend", ""),
+                "is_hardware": bool(getattr(p, "is_hardware", False)),
+                "error": p.error_message if p.is_valid is False else "",
+            }
+            for p in fused.source_predictions
+        ]
+        seen = {entry["provider_id"] for entry in report if not entry["is_valid"]}
+        for excluded in fused.metadata.get("excluded_providers", []):
+            if excluded["provider_id"] in seen:
+                continue
+            report.append(
+                {
+                    "provider_id": excluded["provider_id"],
+                    "is_valid": False,
+                    "execution_kind": "unknown",
+                    "backend": "",
+                    "is_hardware": False,
+                    "error": excluded["error"],
+                }
+            )
+        for entry in report:
+            if not entry["is_valid"]:
+                logger.warning(
+                    "provider_excluded_from_fusion",
+                    provider=entry["provider_id"],
+                    reason=entry["error"],
+                )
+        return result, report
 
     def provider_ids(self) -> list[str]:
         return list(self._providers.keys())
