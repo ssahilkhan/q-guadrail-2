@@ -6,7 +6,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 
 from q_guardian.response.enums import (
     ApprovalStatus,
@@ -374,7 +374,7 @@ class IntegrationConfig(BaseModel):
     integration_type: IntegrationType = IntegrationType.CUSTOM
     name: str = ""
     endpoint: str = ""
-    api_key: str = ""
+    api_key: SecretStr = SecretStr("")
     enabled: bool = True
     settings: dict[str, Any] = Field(default_factory=dict)
     metadata: dict[str, Any] = Field(default_factory=dict)

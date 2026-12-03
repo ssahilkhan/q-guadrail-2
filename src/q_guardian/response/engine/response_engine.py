@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import time
 
 import structlog
@@ -15,6 +16,9 @@ from q_guardian.response.data import (
 from q_guardian.response.enums import ResponseAction, ResponseStatus
 
 logger = structlog.get_logger(__name__)
+
+# Bound the replay cache so a flood of unique request ids cannot exhaust memory.
+_MAX_IDEMPOTENCY_ENTRIES = 10_000
 
 # Map policy action strings to ResponseAction
 _ACTION_MAP: dict[str, ResponseAction] = {
@@ -49,18 +53,25 @@ class ResponseEngine:
     def __init__(self, config: ResponseEngineConfig | None = None) -> None:
         self._config = config or ResponseEngineConfig()
         self._executed: dict[str, ResponseResult] = {}
-        self._idempotency_cache: dict[str, ResponseResult] = {}
+        # request_id -> (fingerprint of the decision inputs, result)
+        self._idempotency_cache: dict[str, tuple[str, ResponseResult]] = {}
 
     def process(self, request: ResponseRequest) -> ResponseResult:
         """Process a response request and return a ResponseResult."""
         start = time.monotonic()
         cid = request.correlation_id
 
-        # Idempotency check
-        if self._config.enable_idempotency and request.request_id in self._idempotency_cache:
-            cached = self._idempotency_cache[request.request_id]
-            logger.info("response_idempotent_hit", request_id=request.request_id)
-            return cached
+        # Idempotency: a replay of the same request returns the original result. A reused
+        # request_id carrying *different* decision inputs must not inherit that result
+        # (it could turn a block into a stale allow), so it is processed afresh.
+        fingerprint = self._fingerprint(request)
+        if self._config.enable_idempotency:
+            hit = self._idempotency_cache.get(request.request_id)
+            if hit is not None:
+                if hit[0] == fingerprint:
+                    logger.info("response_idempotent_hit", request_id=request.request_id)
+                    return hit[1]
+                logger.warning("response_idempotency_conflict", request_id=request.request_id)
 
         reasoning: list[str] = []
         action = self._resolve_action(request, reasoning)
@@ -76,7 +87,10 @@ class ResponseEngine:
 
         self._executed[cid] = result
         if self._config.enable_idempotency:
-            self._idempotency_cache[request.request_id] = result
+            self._idempotency_cache.pop(request.request_id, None)
+            self._idempotency_cache[request.request_id] = (fingerprint, result)
+            while len(self._idempotency_cache) > _MAX_IDEMPOTENCY_ENTRIES:
+                del self._idempotency_cache[next(iter(self._idempotency_cache))]
 
         logger.info(
             "response_processed",
@@ -85,6 +99,17 @@ class ResponseEngine:
             elapsed_ms=round(result.execution_time_ms, 2),
         )
         return result
+
+    @staticmethod
+    def _fingerprint(request: ResponseRequest) -> str:
+        """Hash of exactly the inputs ``_resolve_action`` reads (not ids or timestamps)."""
+        pd, ra, plan = request.policy_decision, request.risk_assessment, request.action_plan
+        parts = (
+            (pd.action, pd.outcome, pd.risk_score) if pd else None,
+            (ra.risk_level, ra.threat_level) if ra else None,
+            tuple(plan.actions) if plan else None,
+        )
+        return hashlib.sha256(repr(parts).encode()).hexdigest()
 
     def _resolve_action(self, request: ResponseRequest, reasoning: list[str]) -> ResponseAction:
         """Determine the response action from inputs."""

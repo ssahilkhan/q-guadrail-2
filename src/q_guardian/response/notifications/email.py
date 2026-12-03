@@ -12,7 +12,7 @@ logger = structlog.get_logger(__name__)
 
 
 class EmailNotifier:
-    """Email notification handler (stub — send logic is integration-layer)."""
+    """Records email notifications. No SMTP transport is implemented."""
 
     def __init__(self, smtp_config: dict[str, Any] | None = None) -> None:
         self._config = smtp_config or {}
@@ -25,17 +25,18 @@ class EmailNotifier:
         body: str,
         priority: NotificationPriority = NotificationPriority.MEDIUM,
     ) -> dict[str, Any]:
-        """Send an email notification."""
+        """Record the notification; report it as not delivered."""
         result = {
             "channel": "email",
             "recipients": recipients,
             "subject": subject,
             "body_length": len(body),
             "priority": priority.value,
-            "status": "sent",
+            "status": "not_delivered",
+            "error": "no transport configured",
         }
         self._sent.append(result)
-        logger.info("email_sent", recipients=recipients, subject=subject)
+        logger.info("email_not_delivered", recipient_count=len(recipients), subject=subject)
         return result
 
     def get_sent(self) -> list[dict[str, Any]]:

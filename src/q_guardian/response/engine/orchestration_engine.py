@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime
 from typing import Any
 
@@ -16,6 +18,7 @@ from q_guardian.response.data import (
     StepResult,
 )
 from q_guardian.response.enums import ResponseStatus, StepStatus
+from q_guardian.response.exceptions import ResponseTimeoutError
 
 logger = structlog.get_logger(__name__)
 
@@ -45,6 +48,7 @@ class OrchestrationEngine:
     ) -> PlaybookExecution:
         """Execute a playbook against a context."""
         start = time.monotonic()
+        deadline = start + playbook.timeout_seconds if playbook.timeout_seconds > 0 else None
         execution = PlaybookExecution(
             playbook_id=playbook.playbook_id,
             playbook_name=playbook.name,
@@ -60,6 +64,19 @@ class OrchestrationEngine:
         for step in playbook.steps:
             if not step.enabled:
                 continue
+
+            if deadline is not None and time.monotonic() >= deadline:
+                execution.status = ResponseStatus.TIMED_OUT
+                execution.step_results.append(
+                    StepResult(
+                        step_id=step.step_id,
+                        step_name=step.name,
+                        status=StepStatus.TIMED_OUT,
+                        error=f"Playbook timeout of {playbook.timeout_seconds:g}s exceeded",
+                    )
+                )
+                failed_steps.append(step.step_id)
+                break
 
             # Check dependencies
             if step.depends_on:
@@ -78,29 +95,34 @@ class OrchestrationEngine:
             step_start = time.monotonic()
             merged_ctx = {**context, **step_outputs, "_correlation_id": correlation_id}
 
+            halt = False
             try:
-                output = self._execute_step(step, merged_ctx)
+                output = self._execute_step(step, merged_ctx, deadline)
                 step_status = StepStatus.COMPLETED
                 step_outputs[step.step_id] = output
                 executed_steps.append(step.step_id)
                 error = ""
             except Exception as e:
-                step_status = StepStatus.FAILED
+                step_status = (
+                    StepStatus.TIMED_OUT
+                    if isinstance(e, ResponseTimeoutError)
+                    else StepStatus.FAILED
+                )
                 failed_steps.append(step.step_id)
                 error = str(e)
 
                 if step.failure_strategy.value == "stop":
                     execution.status = ResponseStatus.FAILED
-                    break
+                    halt = True
                 elif step.failure_strategy.value == "rollback":
                     execution.status = ResponseStatus.ROLLED_BACK
-                    break
+                    halt = True
                 elif step.failure_strategy.value == "skip":
                     pass  # continue to next step
                 elif step.failure_strategy.value == "retry":
                     for attempt in range(step.retry_count):
                         try:
-                            output = self._execute_step(step, merged_ctx)
+                            output = self._execute_step(step, merged_ctx, deadline)
                             step_status = StepStatus.COMPLETED
                             step_outputs[step.step_id] = output
                             failed_steps.remove(step.step_id)
@@ -128,6 +150,8 @@ class OrchestrationEngine:
                 status=step_status.value,
                 elapsed_ms=round(step_elapsed, 2),
             )
+            if halt:
+                break
 
         if execution.status == ResponseStatus.IN_PROGRESS:
             execution.status = (
@@ -149,17 +173,40 @@ class OrchestrationEngine:
 
         return execution
 
-    def _execute_step(self, step: PlaybookStep, context: dict[str, Any]) -> Any:
-        """Execute a single step using registered handlers."""
+    def _execute_step(
+        self, step: PlaybookStep, context: dict[str, Any], deadline: float | None = None
+    ) -> Any:
+        """Execute a single step using registered handlers, bounded by its timeout."""
         handler = self._handlers.get(step.step_type.value)
         if handler is None:
             handler = self._handlers.get("action")
 
         if handler:
-            return handler(step, context)
+            budget = step.timeout_seconds
+            if deadline is not None:
+                budget = min(budget, max(deadline - time.monotonic(), 0.0))
+            return self._call_with_timeout(handler, step, context, budget)
 
         # Default: return step parameters as output
         return {"action": step.action, "parameters": step.parameters}
+
+    @staticmethod
+    def _call_with_timeout(
+        handler: StepHandler, step: PlaybookStep, context: dict[str, Any], timeout: float
+    ) -> Any:
+        """Run ``handler`` and raise ``ResponseTimeoutError`` if it exceeds ``timeout``.
+
+        ponytail: a Python thread cannot be killed, so a timed-out handler keeps running
+        in the background; handlers should be idempotent and honour their own I/O timeouts.
+        """
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="step")
+        try:
+            return pool.submit(handler, step, context).result(timeout=timeout)
+        except FutureTimeout:
+            msg = f"Step '{step.name}' timed out after {timeout:g}s"
+            raise ResponseTimeoutError(msg) from None
+        finally:
+            pool.shutdown(wait=False)
 
     def get_execution(self, execution_id: str) -> PlaybookExecution | None:
         return self._executions.get(execution_id)

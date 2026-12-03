@@ -12,7 +12,7 @@ logger = structlog.get_logger(__name__)
 
 
 class SlackNotifier:
-    """Slack notification handler."""
+    """Records Slack notifications. No transport is implemented."""
 
     def __init__(self, webhook_url: str = "", channel: str = "#security") -> None:
         self._webhook_url = webhook_url
@@ -33,10 +33,11 @@ class SlackNotifier:
             "subject": subject,
             "body_length": len(body),
             "priority": priority.value,
-            "status": "sent",
+            "status": "not_delivered",
+            "error": "no transport configured",
         }
         self._sent.append(result)
-        logger.info("slack_sent", channel=self._channel, subject=subject)
+        logger.info("slack_not_delivered", channel=self._channel, subject=subject)
         return result
 
     def get_sent(self) -> list[dict[str, Any]]:

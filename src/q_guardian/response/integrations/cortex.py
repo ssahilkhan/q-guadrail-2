@@ -1,27 +1,20 @@
-"""Integration Cortex — TheHive/Cortex integration."""
+"""Integration Cortex — TheHive/Cortex case and analyzer delivery (fake-transport tested only)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
-import structlog
-
-from q_guardian.response.data import IntegrationConfig, IntegrationResult
 from q_guardian.response.enums import IntegrationType
+from q_guardian.response.integrations._base import IntegrationBase
 
-logger = structlog.get_logger(__name__)
+if TYPE_CHECKING:
+    from q_guardian.response.data import IntegrationResult
 
 
-class CortexIntegration:
-    """TheHive/Cortex integration for case management."""
-
-    def __init__(self, config: IntegrationConfig | None = None) -> None:
-        self._config = config or IntegrationConfig(
-            integration_type=IntegrationType.CORTEX_XSOAR,
-            name="cortex",
-            enabled=True,
-        )
-        self._results: list[IntegrationResult] = []
+class CortexIntegration(IntegrationBase):
+    TYPE = IntegrationType.CORTEX_XSOAR
+    NAME = "cortex"
 
     def create_case(
         self,
@@ -31,16 +24,13 @@ class CortexIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.CORTEX_XSOAR,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"title": title, "severity": severity},
-            metadata={"description": description, **kwargs},
+        return self._deliver(
+            "/api/case",
+            {"title": title, "severity": severity, "description": description, **kwargs},
+            {"title": title, "severity": severity},
+            {"extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("cortex_case_created", title=title, severity=severity)
-        return result
 
     def run_analyzer(
         self,
@@ -49,16 +39,10 @@ class CortexIntegration:
         observable_value: str,
         correlation_id: str = "",
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.CORTEX_XSOAR,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"analyzer": analyzer_name, "observable_type": observable_type},
-            metadata={"observable_value": observable_value},
+        return self._deliver(
+            f"/api/analyzer/{quote(analyzer_name, safe='')}/run",
+            {"dataType": observable_type, "data": observable_value},
+            {"analyzer": analyzer_name, "observable_type": observable_type},
+            {},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("cortex_analyzer_run", analyzer=analyzer_name)
-        return result
-
-    def get_results(self) -> list[IntegrationResult]:
-        return list(self._results)

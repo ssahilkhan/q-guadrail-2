@@ -1,27 +1,22 @@
-"""Integration Splunk — Splunk SIEM integration."""
+"""Integration Splunk — Splunk HEC event/alert delivery (fake-transport tested only)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import structlog
-
-from q_guardian.response.data import IntegrationConfig, IntegrationResult
 from q_guardian.response.enums import IntegrationType
+from q_guardian.response.integrations._base import IntegrationBase
 
-logger = structlog.get_logger(__name__)
+if TYPE_CHECKING:
+    from q_guardian.response.data import IntegrationResult
 
 
-class SplunkIntegration:
-    """Splunk integration for log ingestion and alerting."""
+class SplunkIntegration(IntegrationBase):
+    TYPE = IntegrationType.SPLUNK
+    NAME = "splunk"
 
-    def __init__(self, config: IntegrationConfig | None = None) -> None:
-        self._config = config or IntegrationConfig(
-            integration_type=IntegrationType.SPLUNK,
-            name="splunk",
-            enabled=True,
-        )
-        self._results: list[IntegrationResult] = []
+    def _auth_headers(self, token: str) -> dict[str, str]:
+        return {"Authorization": f"Splunk {token}"} if token else {}
 
     def send_event(
         self,
@@ -30,16 +25,13 @@ class SplunkIntegration:
         event_data: dict[str, Any],
         correlation_id: str = "",
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.SPLUNK,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"source": source, "sourcetype": sourcetype},
-            metadata={"event_data_keys": list(event_data.keys())},
+        return self._deliver(
+            "/services/collector/event",
+            {"source": source, "sourcetype": sourcetype, "event": event_data},
+            {"source": source, "sourcetype": sourcetype},
+            {"event_data_keys": list(event_data.keys())},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("splunk_event_sent", source=source)
-        return result
 
     def send_alert(
         self,
@@ -48,16 +40,13 @@ class SplunkIntegration:
         search_query: str = "",
         correlation_id: str = "",
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.SPLUNK,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"alert_name": alert_name, "severity": severity},
-            metadata={"search_query": search_query},
+        return self._deliver(
+            "/services/collector/event",
+            {
+                "sourcetype": "q_guardian:alert",
+                "event": {"alert": alert_name, "severity": severity, "search": search_query},
+            },
+            {"alert_name": alert_name, "severity": severity},
+            {"search_query": search_query},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("splunk_alert_sent", alert_name=alert_name)
-        return result
-
-    def get_results(self) -> list[IntegrationResult]:
-        return list(self._results)

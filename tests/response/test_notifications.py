@@ -19,7 +19,8 @@ class TestNotifier:
             subject="Alert",
             body="test body",
         )
-        assert record.status == "sent"
+        assert record.status == "not_delivered"
+        assert record.delivered is False
 
     def test_send_without_handler(self) -> None:
         n = Notifier()
@@ -29,7 +30,7 @@ class TestNotifier:
             subject="Alert",
             body="body",
         )
-        assert record.status == ""
+        assert record.status == "not_delivered"
         assert "No handler" in record.error
 
     def test_get_sent(self) -> None:
@@ -50,7 +51,7 @@ class TestEmailNotifier:
     def test_send(self) -> None:
         e = EmailNotifier()
         result = e.send_notification(["a@b.com"], "subj", "body")
-        assert result["status"] == "sent"
+        assert result["status"] == "not_delivered"
         assert len(e.get_sent()) == 1
 
 
@@ -58,15 +59,15 @@ class TestWebhookNotifier:
     def test_send(self) -> None:
         w = WebhookNotifier(url="https://example.com/hook")
         result = w.send_notification(["url1"], "subj", "body")
-        assert result["status"] == "sent"
-        assert result["url"] == "https://example.com/hook"
+        assert result["status"] == "not_delivered"
+        assert "url" not in result and "example.com" not in str(result)
 
 
 class TestSlackNotifier:
     def test_send(self) -> None:
         s = SlackNotifier(channel="#security")
         result = s.send_notification(["#ops"], "subj", "body")
-        assert result["status"] == "sent"
+        assert result["status"] == "not_delivered"
         assert result["slack_channel"] == "#security"
 
 
@@ -74,7 +75,7 @@ class TestTeamsNotifier:
     def test_send(self) -> None:
         t = TeamsNotifier()
         result = t.send_notification(["team1"], "subj", "body")
-        assert result["status"] == "sent"
+        assert result["status"] == "not_delivered"
 
     def test_get_sent(self) -> None:
         t = TeamsNotifier()

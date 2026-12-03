@@ -1,27 +1,22 @@
-"""Integration QRadar — IBM QRadar SIEM integration."""
+"""Integration QRadar — offense/event delivery (fake-transport tested only)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import structlog
-
-from q_guardian.response.data import IntegrationConfig, IntegrationResult
 from q_guardian.response.enums import IntegrationType
+from q_guardian.response.integrations._base import IntegrationBase
 
-logger = structlog.get_logger(__name__)
+if TYPE_CHECKING:
+    from q_guardian.response.data import IntegrationResult
 
 
-class QRadarIntegration:
-    """IBM QRadar integration."""
+class QRadarIntegration(IntegrationBase):
+    TYPE = IntegrationType.QRADAR
+    NAME = "qradar"
 
-    def __init__(self, config: IntegrationConfig | None = None) -> None:
-        self._config = config or IntegrationConfig(
-            integration_type=IntegrationType.QRADAR,
-            name="qradar",
-            enabled=True,
-        )
-        self._results: list[IntegrationResult] = []
+    def _auth_headers(self, token: str) -> dict[str, str]:
+        return {"SEC": token} if token else {}
 
     def send_offense(
         self,
@@ -30,16 +25,13 @@ class QRadarIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.QRADAR,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"description": description, "severity": severity},
-            metadata=kwargs,
+        return self._deliver(
+            "/api/siem/offenses",
+            {"description": description, "severity": severity, **kwargs},
+            {"description": description, "severity": severity},
+            {"extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("qradar_offense_sent", severity=severity)
-        return result
 
     def send_event(
         self,
@@ -47,16 +39,10 @@ class QRadarIntegration:
         payload: dict[str, Any],
         correlation_id: str = "",
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.QRADAR,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"event_name": event_name},
-            metadata={"payload_keys": list(payload.keys())},
+        return self._deliver(
+            "/api/siem/events",
+            {"event_name": event_name, "payload": payload},
+            {"event_name": event_name},
+            {"payload_keys": list(payload.keys())},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("qradar_event_sent", event_name=event_name)
-        return result
-
-    def get_results(self) -> list[IntegrationResult]:
-        return list(self._results)

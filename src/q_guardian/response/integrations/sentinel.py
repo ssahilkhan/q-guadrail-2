@@ -1,27 +1,19 @@
-"""Integration Sentinel — Microsoft Sentinel SIEM integration."""
+"""Integration Sentinel — incident/alert delivery (fake-transport tested only)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import structlog
-
-from q_guardian.response.data import IntegrationConfig, IntegrationResult
 from q_guardian.response.enums import IntegrationType
+from q_guardian.response.integrations._base import IntegrationBase
 
-logger = structlog.get_logger(__name__)
+if TYPE_CHECKING:
+    from q_guardian.response.data import IntegrationResult
 
 
-class SentinelIntegration:
-    """Microsoft Sentinel integration."""
-
-    def __init__(self, config: IntegrationConfig | None = None) -> None:
-        self._config = config or IntegrationConfig(
-            integration_type=IntegrationType.SENTINEL,
-            name="sentinel",
-            enabled=True,
-        )
-        self._results: list[IntegrationResult] = []
+class SentinelIntegration(IntegrationBase):
+    TYPE = IntegrationType.SENTINEL
+    NAME = "sentinel"
 
     def send_incident(
         self,
@@ -31,18 +23,13 @@ class SentinelIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        """Send an incident to Sentinel."""
-        result = IntegrationResult(
-            integration_type=IntegrationType.SENTINEL,
-            status="sent",
-            correlation_id=correlation_id,
-            request_id=correlation_id,
-            response={"title": title, "severity": severity},
-            metadata={"description": description, **kwargs},
+        return self._deliver(
+            "/incidents",
+            {"title": title, "severity": severity, "description": description, **kwargs},
+            {"title": title, "severity": severity},
+            {"description": description, "extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("sentinel_incident_sent", title=title, severity=severity)
-        return result
 
     def send_alert(
         self,
@@ -51,20 +38,10 @@ class SentinelIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.SENTINEL,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"alert_name": alert_name, "severity": severity},
-            metadata=kwargs,
+        return self._deliver(
+            "/alerts",
+            {"alert_name": alert_name, "severity": severity, **kwargs},
+            {"alert_name": alert_name, "severity": severity},
+            {"extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("sentinel_alert_sent", alert_name=alert_name)
-        return result
-
-    def get_results(self) -> list[IntegrationResult]:
-        return list(self._results)
-
-    @property
-    def config(self) -> IntegrationConfig:
-        return self._config

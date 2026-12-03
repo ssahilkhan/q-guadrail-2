@@ -31,10 +31,11 @@ class TeamsNotifier:
             "subject": subject,
             "body_length": len(body),
             "priority": priority.value,
-            "status": "sent",
+            "status": "not_delivered",
+            "error": "no transport configured",
         }
         self._sent.append(result)
-        logger.info("teams_sent", subject=subject)
+        logger.info("teams_not_delivered", subject=subject)
         return result
 
     def get_sent(self) -> list[dict[str, Any]]:

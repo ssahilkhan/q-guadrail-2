@@ -1,27 +1,19 @@
-"""Integration ServiceNow — ITSM integration."""
+"""Integration ServiceNow — incident/change delivery (fake-transport tested only)."""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import structlog
-
-from q_guardian.response.data import IntegrationConfig, IntegrationResult
 from q_guardian.response.enums import IntegrationType
+from q_guardian.response.integrations._base import IntegrationBase
 
-logger = structlog.get_logger(__name__)
+if TYPE_CHECKING:
+    from q_guardian.response.data import IntegrationResult
 
 
-class ServiceNowIntegration:
-    """ServiceNow ITSM integration for incident/change management."""
-
-    def __init__(self, config: IntegrationConfig | None = None) -> None:
-        self._config = config or IntegrationConfig(
-            integration_type=IntegrationType.SERVICENOW,
-            name="servicenow",
-            enabled=True,
-        )
-        self._results: list[IntegrationResult] = []
+class ServiceNowIntegration(IntegrationBase):
+    TYPE = IntegrationType.SERVICENOW
+    NAME = "servicenow"
 
     def create_incident(
         self,
@@ -31,20 +23,19 @@ class ServiceNowIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.SERVICENOW,
-            status="sent",
-            correlation_id=correlation_id,
-            response={
+        return self._deliver(
+            "/api/now/table/incident",
+            {
                 "short_description": short_description,
                 "urgency": urgency,
                 "impact": impact,
+                "correlation_id": correlation_id,
+                **kwargs,
             },
-            metadata=kwargs,
+            {"short_description": short_description, "urgency": urgency, "impact": impact},
+            {"extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("servicenow_incident_created", description=short_description)
-        return result
 
     def create_change_request(
         self,
@@ -53,16 +44,10 @@ class ServiceNowIntegration:
         correlation_id: str = "",
         **kwargs: Any,
     ) -> IntegrationResult:
-        result = IntegrationResult(
-            integration_type=IntegrationType.SERVICENOW,
-            status="sent",
-            correlation_id=correlation_id,
-            response={"short_description": short_description, "risk": risk},
-            metadata=kwargs,
+        return self._deliver(
+            "/api/now/table/change_request",
+            {"short_description": short_description, "risk": risk, **kwargs},
+            {"short_description": short_description, "risk": risk},
+            {"extra_keys": sorted(kwargs)},
+            correlation_id,
         )
-        self._results.append(result)
-        logger.info("servicenow_change_created", description=short_description)
-        return result
-
-    def get_results(self) -> list[IntegrationResult]:
-        return list(self._results)

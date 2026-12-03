@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 import structlog
@@ -44,6 +45,7 @@ class Notifier:
                 body=body,
                 priority=priority,
                 metadata=metadata or {},
+                status="not_delivered",
                 error=f"No handler registered for channel {channel.value}",
             )
             self._sent.append(record)
@@ -59,12 +61,20 @@ class Notifier:
         )
 
         try:
-            handler.send_notification(recipients, subject, body, priority)
-            record.status = "sent"
+            outcome = handler.send_notification(recipients, subject, body, priority)
+            # Delivery is only recorded when the handler explicitly reports it.
+            outcome = outcome if isinstance(outcome, dict) else {}
+            if outcome.get("status") == "sent":
+                record.status = "sent"
+                record.delivered = True
+                record.sent_at = datetime.now(UTC)
+            else:
+                record.status = "not_delivered"
+                record.error = str(outcome.get("error") or "handler did not report delivery")
         except Exception as e:
             record.status = "failed"
             record.error = str(e)
-            logger.error("notification_failed", channel=channel.value, error=str(e))
+            logger.error("notification_failed", channel=channel.value, error_type=type(e).__name__)
 
         self._sent.append(record)
         return record
