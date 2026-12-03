@@ -115,10 +115,15 @@ def fake_aer(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     return seen
 
 
+def _circuit() -> types.SimpleNamespace:
+    """A 2-qubit, 2-gate stand-in: within the Phase 7 resource limits, so execution proceeds."""
+    return types.SimpleNamespace(num_qubits=2, size=lambda: 2)
+
+
 async def test_aer_result_runs_off_the_event_loop_thread_and_is_simulated(
     fake_aer: dict[str, Any],
 ) -> None:
-    r = await QiskitAerBackend().execute_circuit(object(), shots=4)
+    r = await QiskitAerBackend().execute_circuit(_circuit(), shots=4)
     assert fake_aer["thread"] is False
     assert (r.execution_kind, r.is_hardware) == ("simulated", False)
 
@@ -149,5 +154,5 @@ async def test_aer_errors_and_init_failure_never_log_message_or_traceback(
     qk.transpile = lambda c, b, optimization_level=1: c  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "qiskit", qk)
     with capture_logs() as logs, pytest.raises(CircuitExecutionError) as err:
-        await QiskitAerBackend().execute_circuit(object(), shots=4)
+        await QiskitAerBackend().execute_circuit(_circuit(), shots=4)
     assert "SENTINEL" not in repr(logs) and "SENTINEL" not in str(err.value)
