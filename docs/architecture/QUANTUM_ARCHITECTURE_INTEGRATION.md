@@ -299,8 +299,14 @@ quantum SDK installed; a simulator result is labelled `simulator` through to the
   `QuantumFeatureMapConfig` if the data is not standardised. Tested in
   `test_quantum_feature_maps.py::TestInputRangeClippingLimitation` and
   `test_quantum_kernels.py`.
-- **Resource limits.** Both simulators refuse circuits above 24 qubits (256 MiB statevector) and
-  above 10 000 (PennyLane) / 100 000 (local) gates. The SWAP-test kernel needs 2n+1 qubits, so at
+- **Resource limits.** Every execution path checks limits before running (Phase 7: Qiskit Aer
+  previously checked none, Qiskit Runtime did not bound circuit size, and the local simulator
+  accepted zero/negative shots). Local simulator: 24 qubits (256 MiB statevector), 100 000 gates,
+  shots >= 1 (above 65 536 capped and reported in `result.shots`). PennyLane: 24 qubits, 10 000
+  gates, shots 1..65 536. Qiskit Aer: 24 qubits (or fewer if the backend reports fewer), 100 000
+  gates, shots 1..65 536, every circuit of a batch. Qiskit Runtime: device width, 100 000 gates,
+  shots 1..device max, checked before submission. Qiskit paths are tested with stand-in circuits
+  only (Qiskit not installed). The SWAP-test kernel needs 2n+1 qubits, so at
   most 11 features; the kernel enforces this for any caller (clear error at construction) and the training API schema caps `quantum_feature_count` at 11; the CLI/YAML training config and `scan_service` have no separate cap. Worker threads
   cannot be cancelled after a timeout, which is why the gate cap exists.
 - **Degenerate models.** A QSVM trained on one class is flagged `degenerate` and excluded from

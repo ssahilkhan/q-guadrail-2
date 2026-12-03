@@ -317,7 +317,9 @@ async def test_configured_seed_is_passed_to_aer(monkeypatch):
     aer = QiskitAerBackend(QuantumBackendConfig(seed=5))
     aer._backend, aer._available = _Backend(), True
 
-    await aer.execute_circuit(object(), shots=4)
+    # A circuit-shaped stand-in: Phase 7 resource limits refuse objects without a width.
+    circuit = types.SimpleNamespace(num_qubits=2, size=lambda: 2)
+    await aer.execute_circuit(circuit, shots=4)
 
     assert seen["seed_simulator"] == 5
 

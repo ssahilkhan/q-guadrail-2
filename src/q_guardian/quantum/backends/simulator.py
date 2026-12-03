@@ -193,6 +193,11 @@ class LocalSimulatorBackend(QuantumBackend):
 
         local_circuit = circuit if isinstance(circuit, _LocalCircuit) else self._from_dict(circuit)
 
+        if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
+            # Shots above the limit are capped (and reported in result.shots); a non-positive
+            # or non-integer count is a caller error, not something to simulate.
+            msg = "shots must be a positive integer"
+            raise InvalidCircuitError(msg)
         actual_shots = min(shots, 65536)
         counts = self._simulate(local_circuit, actual_shots)
         total = sum(counts.values())

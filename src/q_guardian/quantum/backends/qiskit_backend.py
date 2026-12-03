@@ -29,6 +29,39 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger("quantum.qiskit_backend")
 
+# Resource limits checked before any Qiskit work, as the local and PennyLane simulators do
+# (Phase 7: the Aer path had none, and the Runtime path did not bound circuit size). The Aer
+# qubit cap matches the local statevector limit (2**24 amplitudes, 256 MiB).
+_MAX_SHOTS = 65536
+_MAX_AER_QUBITS = 24
+_MAX_GATES = 100_000
+
+
+def _check_circuit_limits(
+    circuit: Any, shots: Any, *, max_shots: int, max_qubits: int, max_gates: int
+) -> None:
+    """Refuse a circuit (or batch of circuits) or shot count outside the resource limits."""
+    if isinstance(shots, bool) or not isinstance(shots, int) or not 1 <= shots <= max_shots:
+        msg = f"shots must be an integer between 1 and {max_shots}"
+        raise InvalidCircuitError(msg)
+    for item in circuit if isinstance(circuit, (list, tuple)) else [circuit]:
+        _check_one_circuit(item, max_qubits=max_qubits, max_gates=max_gates)
+
+
+def _check_one_circuit(circuit: Any, *, max_qubits: int, max_gates: int) -> None:
+    width = getattr(circuit, "num_qubits", None)
+    if not isinstance(width, int) or width < 1:
+        msg = "circuit must declare a positive integer num_qubits"
+        raise InvalidCircuitError(msg)
+    if max_qubits and width > max_qubits:
+        msg = f"circuit needs {width} qubits; the limit is {max_qubits}"
+        raise InvalidCircuitError(msg)
+    size = getattr(circuit, "size", None)
+    gates = size() if callable(size) else len(getattr(circuit, "data", ()) or ())
+    if gates > max_gates:
+        msg = f"circuit has {gates} gates; the limit is {max_gates}"
+        raise InvalidCircuitError(msg)
+
 
 class QiskitAerBackend(QuantumBackend):
     """Qiskit Aer simulator backend.
@@ -73,7 +106,7 @@ class QiskitAerBackend(QuantumBackend):
             backend_type=QuantumBackendType.QISKIT_AER,
             status=BackendStatus.HEALTHY if self._available else BackendStatus.UNAVAILABLE,
             num_qubits=num_qubits or self._config.num_qubits,
-            max_shots=65536,
+            max_shots=_MAX_SHOTS,
             supports_simulation=True,
             supports_hardware=False,
             capabilities=["statevector", "density_matrix", "matrix_product_state"],
@@ -91,6 +124,14 @@ class QiskitAerBackend(QuantumBackend):
         if not self._available:
             msg = "Qiskit Aer backend is not available"
             raise BackendNotAvailableError(msg)
+        backend_qubits = getattr(self._backend, "num_qubits", None)
+        _check_circuit_limits(
+            circuit,
+            shots,
+            max_shots=_MAX_SHOTS,
+            max_qubits=min(_MAX_AER_QUBITS, backend_qubits or _MAX_AER_QUBITS),
+            max_gates=_MAX_GATES,
+        )
 
         start = time.monotonic()
 
@@ -244,13 +285,13 @@ class QiskitRuntimeBackend(QuantumBackend):
 
     def _check_limits(self, circuit: Any, shots: int) -> None:
         info = self.backend_info
-        if shots < 1 or shots > info.max_shots:
-            msg = f"shots must be between 1 and {info.max_shots}"
-            raise InvalidCircuitError(msg)
-        width = getattr(circuit, "num_qubits", 0)
-        if info.num_qubits and width > info.num_qubits:
-            msg = f"circuit needs {width} qubits; backend has {info.num_qubits}"
-            raise InvalidCircuitError(msg)
+        _check_circuit_limits(
+            circuit,
+            shots,
+            max_shots=info.max_shots,
+            max_qubits=info.num_qubits,
+            max_gates=_MAX_GATES,
+        )
 
     def _entry(self, job_id: str) -> tuple[Any, Any, int]:
         try:
