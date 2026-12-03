@@ -54,9 +54,27 @@ class AnalysisHistoryRepository(Protocol):
         ...
 
 
+def _as_utc(value: Any) -> Any:
+    """Re-attach UTC to the naive datetimes PyMongo returns, at any depth.
+
+    Records are written with aware UTC timestamps, but BSON dates carry no zone and the shared
+    client is not ``tz_aware``, so they came back naive and were serialised without a UTC
+    marker; the console then shifted them by the browser's offset (P7-D4).
+    """
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+    if isinstance(value, dict):
+        return {key: _as_utc(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_as_utc(item) for item in value]
+    return value
+
+
 def _strip_internal(document: dict[str, Any]) -> dict[str, Any]:
-    """Return a copy of the document without internal bookkeeping fields."""
-    return {key: value for key, value in document.items() if key not in _INTERNAL_FIELDS}
+    """Return a copy of the document without internal fields, with UTC-aware datetimes."""
+    return {
+        key: _as_utc(value) for key, value in document.items() if key not in _INTERNAL_FIELDS
+    }
 
 
 class MongoAnalysisHistoryRepository:
