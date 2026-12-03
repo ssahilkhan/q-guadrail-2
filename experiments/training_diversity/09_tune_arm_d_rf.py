@@ -33,6 +33,9 @@ structlog.configure(
 from q_guardian.evaluation.metrics import detection_metrics
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 CACHE = ROOT / "artifacts" / "experiments" / "training_diversity" / "cache"
 SPLITS = ROOT / "artifacts" / "training_xgboost_fix" / "splits"
 OUT = ROOT / "artifacts" / "experiments" / "training_diversity"
@@ -41,7 +44,7 @@ SEED = 42
 
 
 def load_cache(name: str) -> dict:
-    d = np.load(CACHE / f"{name}.npz", allow_pickle=True)
+    d = load_npz(CACHE / f"{name}.npz")
     return {
         "texts": [str(t) for t in d["texts"].tolist()],
         "x43": d["x43"].astype(np.float64),

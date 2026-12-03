@@ -212,7 +212,9 @@ class TrainingPipeline:
         # Check compatibility first: never unpickle a checkpoint we will reject.
         self._validate_checkpoint_config(config, params_path)
         load_state = getattr(self._evaluator_factory, "load_state", HybridEvaluator.load_state)
-        evaluator = load_state(checkpoint_dir)
+        # F-21: resume unpickles a checkpoint, so require its sha256 sidecar and keep the
+        # artifact inside this run directory.
+        evaluator = load_state(checkpoint_dir, trusted_root=run_dir, require_integrity=True)
 
         # Run validation on the loaded model
         start = time.monotonic()

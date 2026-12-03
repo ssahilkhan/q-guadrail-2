@@ -232,7 +232,11 @@ class EvaluationPipeline:
         if checkpoint_dir is None:
             msg = "no fitted evaluator provided and no checkpoint_dir given"
             raise RuntimeError(msg)
-        return HybridEvaluator.load_state(checkpoint_dir)
+        # F-21: the checkpoint is a pickle. Require the sha256 sidecar that save_state
+        # writes and confine the artifact (no symlink escape) to its own directory.
+        return HybridEvaluator.load_state(
+            checkpoint_dir, trusted_root=checkpoint_dir, require_integrity=True
+        )
 
     @staticmethod
     def _group_by_source(

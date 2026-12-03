@@ -50,6 +50,9 @@ from q_guardian.ml.feature_pipeline import MLFeatureProvider
 from q_guardian.security.pipeline import PromptFeatureExtractor, PromptNormalizer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 RUN = ROOT / "artifacts" / "training_xgboost_fix" / "splits"
 OUT = ROOT / "artifacts" / "training" / "generalization_experiment"
 CACHE = OUT / "cache"
@@ -154,7 +157,7 @@ def build_features() -> dict[str, dict]:
     """Control pools from semantic cache; diverse additions computed + cached."""
     out: dict[str, dict] = {}
 
-    data = np.load(SEMANTIC_CACHE, allow_pickle=True)
+    data = load_npz(SEMANTIC_CACHE)
     for pool in CONTROL_POOLS:
         out[pool] = {
             "texts": data[f"{pool}_texts"].tolist(),
@@ -167,7 +170,7 @@ def build_features() -> dict[str, dict]:
     add_file = CACHE / "additions.npz"
     if add_file.exists():
         print("[features] diverse additions loaded from cache")
-        d = np.load(add_file, allow_pickle=True)
+        d = load_npz(add_file)
         out["additions"] = {
             "texts": d["texts"].tolist(),
             "y": d["y"].tolist(),
@@ -209,7 +212,7 @@ def build_features() -> dict[str, dict]:
     CACHE.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         add_file,
-        texts=np.array(texts, dtype=object),
+        texts=np.array(texts, dtype=str),
         y=np.array(y),
         x43=x43,
         xemb=out["additions"]["xemb"],

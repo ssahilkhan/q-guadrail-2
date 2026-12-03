@@ -40,6 +40,7 @@ from q_guardian.quantum.fusion.strategies.weighted_voting import (
 )
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.qsvm import QSVMModel
+from q_guardian.security.artifact_integrity import write_sidecar
 from q_guardian.security.pipeline import (
     PromptFeatureExtractor,
     PromptNormalizer,
@@ -77,6 +78,24 @@ ALL_PROVIDERS = [
     XGBOOST_PROVIDER,
     QUANTUM_PROVIDER,
 ]
+
+
+CHECKPOINT_FILE = "hybrid_evaluator.joblib"
+MAX_CHECKPOINT_BYTES = 500 * 1024 * 1024
+
+
+def _validated_checkpoint(
+    artifact: Path, trusted_root: str | Path | None, require_integrity: bool = False
+) -> Path:
+    """Containment, type, size and sha256 checks for a checkpoint file."""
+    from q_guardian.security.artifact_integrity import validate_artifact
+
+    return validate_artifact(
+        artifact,
+        trusted_root,
+        max_bytes=MAX_CHECKPOINT_BYTES,
+        require_sidecar=require_integrity,
+    )
 
 
 class HybridEvaluator:
@@ -262,26 +281,34 @@ class HybridEvaluator:
                     rule_engine=self.rule_engine,
                     normalizer=self.normalizer,
                 ),
-                self.provider_weights.get(RULE_PROVIDER, 0.15),
+                self.provider_weights.get(RULE_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[RULE_PROVIDER]),
             ),
             ANOMALY_PROVIDER: (
                 ClassicalModelProvider(self.anomaly, provider_id=ANOMALY_PROVIDER),
-                self.provider_weights.get(ANOMALY_PROVIDER, 0.15),
+                self.provider_weights.get(
+                    ANOMALY_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[ANOMALY_PROVIDER]
+                ),
             ),
             CLASSIFIER_PROVIDER: (
                 ClassicalModelProvider(self.rf, provider_id=CLASSIFIER_PROVIDER),
-                self.provider_weights.get(CLASSIFIER_PROVIDER, 0.55),
+                self.provider_weights.get(
+                    CLASSIFIER_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[CLASSIFIER_PROVIDER]
+                ),
             ),
         }
         if self.xgb is not None:
             self._providers[XGBOOST_PROVIDER] = (
                 ClassicalModelProvider(self.xgb, provider_id=XGBOOST_PROVIDER),
-                self.provider_weights.get(XGBOOST_PROVIDER, 0.25),
+                self.provider_weights.get(
+                    XGBOOST_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[XGBOOST_PROVIDER]
+                ),
             )
         if self.qsvm is not None:
             self._providers[QUANTUM_PROVIDER] = (
                 QuantumModelProvider(self.qsvm),
-                self.provider_weights.get(QUANTUM_PROVIDER, 0.15),
+                self.provider_weights.get(
+                    QUANTUM_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[QUANTUM_PROVIDER]
+                ),
             )
 
     # ── Persistence ───────────────────────────────────────────────────
@@ -322,7 +349,11 @@ class HybridEvaluator:
             "xgb": self.xgb,
             "qsvm": self.qsvm,
         }
-        joblib.dump(state, path / "hybrid_evaluator.joblib")
+        artifact = path / CHECKPOINT_FILE
+        joblib.dump(state, artifact)
+        # Integrity sidecar: load_state verifies it before unpickling. This detects
+        # corruption and tampering with the artifact alone; it is not authenticity.
+        write_sidecar(artifact)
         with open(path / "params.json", "w", encoding="utf-8") as f:
             json.dump(state["params"], f, indent=2)
         return path
@@ -348,16 +379,53 @@ class HybridEvaluator:
         class _WindowsPath(pathlib.PureWindowsPath):
             pass
 
-        pathlib.WindowsPath = _WindowsPath
+        vars(pathlib)["WindowsPath"] = _WindowsPath
 
     @classmethod
-    def load_state(cls, directory: str | Path) -> HybridEvaluator:
-        """Load a pipeline checkpoint written by ``save_state``."""
+    def load_state(
+        cls,
+        directory: str | Path,
+        *,
+        trusted_root: str | Path | None = None,
+        require_integrity: bool = False,
+    ) -> HybridEvaluator:
+        """Load a pipeline checkpoint written by ``save_state``.
+
+        The checkpoint is a joblib (pickle) file and unpickling executes code, so only
+        load checkpoints this system wrote. Callers that derive ``directory`` from
+        request data must pass ``trusted_root`` so the file is confined to that tree.
+
+        Args:
+            directory: Checkpoint directory.
+            trusted_root: When given, the resolved artifact must live inside it.
+            require_integrity: Reject a checkpoint that has no sha256 sidecar.
+
+        Raises:
+            SecurityError: Escapes ``trusted_root``, is a symlink or not a regular file,
+                is oversized, fails its sha256 sidecar check, or has an unexpected shape.
+            FileNotFoundError: The checkpoint file does not exist.
+        """
+        import pathlib
+
         import joblib
 
-        path = Path(directory)
+        artifact = _validated_checkpoint(
+            Path(directory) / CHECKPOINT_FILE, trusted_root, require_integrity
+        )
+
+        # Scope the WindowsPath shim to this load so it does not leak process-wide.
+        original = vars(pathlib).get("WindowsPath")
         cls._install_pickle_compat()
-        state: Any = joblib.load(path / "hybrid_evaluator.joblib")
+        try:
+            state: Any = joblib.load(artifact)
+        finally:
+            if original is not None:
+                vars(pathlib)["WindowsPath"] = original
+        if not isinstance(state, dict) or not isinstance(state.get("params"), dict):
+            from q_guardian.exceptions.base import SecurityError
+
+            msg = f"Unexpected checkpoint format: {artifact}"
+            raise SecurityError(msg)
         # Checkpoints saved before semantic-embedding support default to the
         # handcrafted-only representation via __init__ defaults.
         evaluator = cls(**state["params"])

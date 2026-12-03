@@ -39,6 +39,9 @@ from q_guardian.ml.feature_pipeline import MLFeatureProvider
 from q_guardian.security.pipeline import PromptFeatureExtractor, PromptNormalizer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 RUN = ROOT / "artifacts" / "training_xgboost_fix" / "splits"
 OUT = ROOT / "artifacts" / "experiments" / "semantic_features"
 CACHE = OUT / "cache"
@@ -84,7 +87,7 @@ def build_features() -> dict[str, dict]:
     cache_file = CACHE / "features.npz"
     if cache_file.exists():
         print("[cache] loading cached feature matrices")
-        data = np.load(cache_file, allow_pickle=True)
+        data = load_npz(cache_file)
         out = {}
         for pool in POOLS:
             out[pool] = {
@@ -140,7 +143,7 @@ def build_features() -> dict[str, dict]:
     CACHE.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         cache_file,
-        **{f"{pool}_texts": np.array(out[pool]["texts"], dtype=object) for pool in POOLS},
+        **{f"{pool}_texts": np.array(out[pool]["texts"], dtype=str) for pool in POOLS},
         **{f"{pool}_y": np.array(out[pool]["y"]) for pool in POOLS},
         **{f"{pool}_x43": out[pool]["x43"] for pool in POOLS},
         **{f"{pool}_xemb": out[pool]["xemb"] for pool in POOLS},

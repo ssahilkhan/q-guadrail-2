@@ -36,6 +36,9 @@ structlog.configure(
 from q_guardian.evaluation.metrics import detection_metrics
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 SPLITS = ROOT / "artifacts" / "training_xgboost_fix" / "splits"
 DIV_CACHE = ROOT / "artifacts" / "experiments" / "training_diversity" / "cache"
 OUT = ROOT / "artifacts" / "experiments" / "calibration"
@@ -56,7 +59,7 @@ THRESHOLDS = [round(0.10 + i * 0.05, 2) for i in range(17)]  # 0.10 .. 0.90
 
 
 def load_cache(name: str) -> dict:
-    d = np.load(DIV_CACHE / f"{name}.npz", allow_pickle=True)
+    d = load_npz(DIV_CACHE / f"{name}.npz")
     return {
         "texts": [str(t) for t in d["texts"].tolist()],
         "x43": d["x43"].astype(np.float64),

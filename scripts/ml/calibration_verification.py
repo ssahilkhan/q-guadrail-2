@@ -10,9 +10,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import structlog
+from _safe_io import load_cache as load_cache_npz
+from _safe_io import load_checkpoint_state
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
@@ -31,7 +32,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_cache(name: str) -> dict:
-    d = np.load(DIV_CACHE / f"{name}.npz", allow_pickle=True)
+    d = load_cache_npz(DIV_CACHE, name)
     return {
         "texts": [str(t) for t in d["texts"].tolist()],
         "x43": d["x43"].astype(np.float64),
@@ -51,7 +52,7 @@ def load_labels(split_name: str) -> list[int]:
 
 def load_arm_d_components():
     """Load raw models + scaler from joblib checkpoint."""
-    state = joblib.load(ARM_D_DIR / "hybrid_evaluator.joblib")
+    state = load_checkpoint_state(ARM_D_DIR)
     return {
         "params": state["params"],
         "scaler": state["scaler"],

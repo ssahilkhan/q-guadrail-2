@@ -95,7 +95,7 @@ class InferenceEngine:
         Returns:
             InferenceResult with merged findings and scores.
         """
-        start = time.monotonic()
+        start = time.perf_counter()
         all_findings: list[PromptFinding] = []
         risk_scores: list[float] = []
         confidences: list[float] = []
@@ -127,7 +127,7 @@ class InferenceEngine:
                     exc_info=True,
                 )
 
-        elapsed_ms = (time.monotonic() - start) * 1000
+        elapsed_ms = (time.perf_counter() - start) * 1000
 
         # Aggregate
         avg_risk = sum(risk_scores) / max(len(risk_scores), 1) if risk_scores else 0.0

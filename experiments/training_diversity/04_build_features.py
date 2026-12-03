@@ -25,6 +25,9 @@ from q_guardian.ml.feature_pipeline import MLFeatureProvider
 from q_guardian.security.pipeline import PromptFeatureExtractor, PromptNormalizer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 TRAIN_SETS = Path(__file__).resolve().parent / "train_sets"
 CACHE = ROOT / "artifacts" / "experiments" / "training_diversity" / "cache"
 PREV_CACHE = ROOT / "artifacts" / "experiments" / "semantic_features" / "cache" / "features.npz"
@@ -47,7 +50,7 @@ def load_jsonl(path: Path) -> list[dict]:
 
 
 def main() -> None:
-    prev = np.load(PREV_CACHE, allow_pickle=True)
+    prev = load_npz(PREV_CACHE)
 
     known: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for pool, arr43, arrEmb in (
@@ -114,7 +117,7 @@ def main() -> None:
         xemb = np.vstack([known[t][1] for t in texts])
         np.savez_compressed(
             CACHE / f"{arm}.npz",
-            texts=np.array(texts, dtype=object),
+            texts=np.array(texts, dtype=str),
             x43=x43,
             xemb=xemb,
         )
@@ -126,7 +129,7 @@ def main() -> None:
         xemb = np.vstack([known[t][1] for t in texts])
         np.savez_compressed(
             CACHE / f"{pool}.npz",
-            texts=np.array(texts, dtype=object),
+            texts=np.array(texts, dtype=str),
             x43=x43,
             xemb=xemb,
         )

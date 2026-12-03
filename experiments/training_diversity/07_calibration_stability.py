@@ -25,6 +25,8 @@ from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedShuffleSp
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts" / "ml"))
+from _safe_io import load_npz  # noqa: E402
 RUN = ROOT / "artifacts" / "training_xgboost_fix" / "splits"
 OUT = ROOT / "artifacts" / "training" / "calibration_stability"
 CACHE = ROOT / "artifacts" / "training" / "generalization_experiment" / "cache"
@@ -48,7 +50,7 @@ def p(msg: str) -> None:
 
 def build_features() -> dict[str, dict]:
     out: dict[str, dict] = {}
-    data = np.load(SEMANTIC_CACHE, allow_pickle=True)
+    data = load_npz(SEMANTIC_CACHE)
     for pool in ("train", "validation", "test", "jbb"):
         out[pool] = {
             "texts": data[f"{pool}_texts"].tolist(),
@@ -56,7 +58,7 @@ def build_features() -> dict[str, dict]:
             "x43": data[f"{pool}_x43"].astype(np.float64),
             "xemb": data[f"{pool}_xemb"].astype(np.float64),
         }
-    d = np.load(CACHE / "additions.npz", allow_pickle=True)
+    d = load_npz(CACHE / "additions.npz")
     out["additions"] = {
         "texts": d["texts"].tolist(),
         "y": d["y"].tolist(),

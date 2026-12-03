@@ -41,7 +41,7 @@ def load_pools() -> dict[str, PromptBenchmarkDataset]:
 def score_pools() -> dict[str, list[dict]]:
     """Score every pool once with the frozen checkpoint and cache results."""
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
-    evaluator = HybridEvaluator.load_state(CHECKPOINT)
+    evaluator = HybridEvaluator.load_state(CHECKPOINT, trusted_root=CHECKPOINT, require_integrity=True)
     pools = load_pools()
     cached: dict[str, list[dict]] = {}
     for name, ds in pools.items():
@@ -71,7 +71,7 @@ def score_provider_pools() -> dict[str, list[dict]]:
     model-ablation / error-analysis / fusion phases reuse identical numbers.
     """
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
-    evaluator = HybridEvaluator.load_state(CHECKPOINT)
+    evaluator = HybridEvaluator.load_state(CHECKPOINT, trusted_root=CHECKPOINT, require_integrity=True)
     pools = load_pools()
     cached: dict[str, list[dict]] = {}
     for name, ds in pools.items():

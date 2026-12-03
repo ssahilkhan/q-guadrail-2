@@ -189,7 +189,7 @@ def main() -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Loading checkpoint: {args.checkpoint}")
-    evaluator = HybridEvaluator.load_state(args.checkpoint)
+    evaluator = HybridEvaluator.load_state(args.checkpoint, trusted_root=args.checkpoint, require_integrity=True)
     params_path = args.checkpoint / "params.json"
     checkpoint_params = json.loads(params_path.read_text()) if params_path.exists() else {}
 

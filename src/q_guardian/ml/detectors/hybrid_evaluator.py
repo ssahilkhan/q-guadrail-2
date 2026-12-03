@@ -21,9 +21,8 @@ Truthfulness contract
 from __future__ import annotations
 
 import asyncio
-import threading
 from pathlib import Path
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import structlog
 
@@ -73,9 +72,15 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 ``anomaly_threshold`` (0.5).
         """
         self._model_dir = Path(model_dir) if model_dir is not None else default_model_dir()
-        self._threshold = (
-            threshold if threshold is not None else MLConfig().anomaly_threshold
-        )
+        # F-21: the default location must stay inside the product artifact tree. An explicit
+        # model_dir is a deliberate caller choice (tests, tooling) and is checked for type/size/
+        # integrity only.
+        self._trusted_root: Path | None = None
+        if model_dir is None:
+            from q_guardian.api.services.artifacts import artifacts_root
+
+            self._trusted_root = artifacts_root()
+        self._threshold = threshold if threshold is not None else MLConfig().anomaly_threshold
         self._evaluator: HybridEvaluator | None = None
         self._load_error: Exception | None = None
         self._load_lock = asyncio.Lock()
@@ -119,7 +124,11 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 return None
             try:
                 self._evaluator = await asyncio.to_thread(
-                    HybridEvaluator.load_state, str(self._model_dir)
+                    HybridEvaluator.load_state,
+                    str(self._model_dir),
+                    trusted_root=self._trusted_root,
+                    # The default product artifact must carry its sha256 sidecar.
+                    require_integrity=self._trusted_root is not None,
                 )
                 logger.info(
                     "hybrid_evaluator_loaded",

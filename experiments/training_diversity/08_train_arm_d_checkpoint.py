@@ -267,7 +267,9 @@ def main() -> None:
 
     # ----------------------------------------------------- reload verification
     print("[verify] reloading checkpoint from disk ...")
-    reloaded = HybridEvaluator.load_state(OUT / "model")
+    reloaded = HybridEvaluator.load_state(
+        OUT / "model", trusted_root=OUT, require_integrity=True
+    )
     verification: dict[str, dict] = {
         "checkpoint_dir": str(OUT / "model"),
         "params": json.loads((OUT / "model" / "params.json").read_text(encoding="utf-8")),

@@ -60,7 +60,7 @@ def summarize(m: dict) -> dict:
 
 
 def main() -> None:
-    evaluator = HybridEvaluator.load_state(RUN / "model")
+    evaluator = HybridEvaluator.load_state(RUN / "model", trusted_root=RUN, require_integrity=True)
     params = json.loads((RUN / "model" / "params.json").read_text(encoding="utf-8"))
     training_cfg = json.loads((ROOT / "configs" / "training.json").read_text(encoding="utf-8"))
 

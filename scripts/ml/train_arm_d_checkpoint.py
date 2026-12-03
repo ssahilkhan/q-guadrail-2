@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import structlog
+from _safe_io import load_cache as load_cache_npz
 
 structlog.configure(
     wrapper_class=structlog.make_filtering_bound_logger(__import__("logging").CRITICAL)
@@ -65,7 +66,7 @@ HE_PARAMS = {
 
 
 def load_cache(name: str) -> dict:
-    d = np.load(DIV_CACHE / f"{name}.npz", allow_pickle=True)
+    d = load_cache_npz(DIV_CACHE, name)
     return {
         "texts": [str(t) for t in d["texts"].tolist()],
         "x43": d["x43"].astype(np.float64),
@@ -158,7 +159,9 @@ def main() -> int:
 
     # Quick self-test: load and score a few samples
     print("Self-test: loading checkpoint and scoring arm_d...")
-    evaluator2 = HybridEvaluator.load_state(str(OUT_DIR))
+    evaluator2 = HybridEvaluator.load_state(
+        str(OUT_DIR), trusted_root=OUT_DIR, require_integrity=True
+    )
     scores = []
     for i in range(min(10, len(X))):
         # _score_one takes (text, fusion), not the raw vector

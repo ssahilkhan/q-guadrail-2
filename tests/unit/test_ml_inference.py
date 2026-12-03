@@ -82,7 +82,7 @@ class TestInferenceEngine:
         features = _make_features()
         result = await self.engine.run("test prompt", features)
         assert result.model_name == "inference-engine"
-        assert result.processing_time_ms > 0
+        assert result.processing_time_ms > 0  # perf_counter: monotonic, sub-microsecond resolution
         assert result.metadata["detector_count"] == 1
         assert result.metadata["classifier_count"] == 1
 

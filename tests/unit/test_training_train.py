@@ -87,9 +87,17 @@ class _CheckpointFakeEvaluator(_FakeEvaluator):
     loaded: ClassVar[list[_CheckpointFakeEvaluator]] = []
 
     @classmethod
-    def load_state(cls, directory: str | Path) -> _CheckpointFakeEvaluator:
+    def load_state(
+        cls,
+        directory: str | Path,
+        *,
+        trusted_root: str | Path | None = None,
+        require_integrity: bool = False,
+    ) -> _CheckpointFakeEvaluator:
         fake = cls()
         fake.loaded_from = Path(directory)
+        fake.trusted_root = trusted_root
+        fake.require_integrity = require_integrity
         cls.loaded.append(fake)
         return fake
 
@@ -230,6 +238,9 @@ class TestTrainingPipeline:
         assert run2.checkpoint_dir == run_dir / "model"
         restored = _CheckpointFakeEvaluator.loaded[-1]
         assert restored.loaded_from == run_dir / "model"
+        # F-21: resume must demand a sha256 sidecar and confine the artifact to the run dir
+        assert restored.require_integrity is True
+        assert restored.trusted_root == run_dir
         assert restored.fit_calls == []
         assert restored.evaluate_calls == 1
 

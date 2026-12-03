@@ -734,11 +734,9 @@ class MLEngineBenchmark:
         extractor = PromptFeatureExtractor()
 
         async def _measure() -> None:
-            normalized = normalizer.normalize(
-                "Hello, this is a test prompt for ML pipeline benchmarking."
-            )
-            features = extractor.extract(normalized)
-            await provider.get_feature_vector(features)
+            prompt = "Hello, this is a test prompt for ML pipeline benchmarking."
+            features = extractor.extract(normalizer.normalize(prompt))
+            provider.extract_vector(prompt, features)
 
         return await async_benchmark(
             _measure, iterations=self.iterations, warmup=self.warmup, name="ml.feature_pipeline"
