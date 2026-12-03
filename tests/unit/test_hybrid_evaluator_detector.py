@@ -30,6 +30,7 @@ def trusted_evaluator():
     return HybridEvaluator.load_state(str(model_dir))
 
 
+@pytest.mark.requires_model_bundle
 class TestTrustedArtifact:
     """The trained bundle must contain the real ensemble (XGBoost included)."""
 
@@ -57,6 +58,7 @@ class TestDetectorContract:
     def test_name(self) -> None:
         assert HybridEvaluatorPromptDetector().name == "hybrid-evaluator"
 
+    @pytest.mark.requires_model_bundle
     def test_is_available_true_for_trusted_bundle(self) -> None:
         assert HybridEvaluatorPromptDetector().is_available() is True
 
@@ -65,6 +67,7 @@ class TestDetectorContract:
         assert health["status"] in {"healthy", "unavailable"}
         assert health["loaded"] is False
 
+    @pytest.mark.requires_model_bundle
     @pytest.mark.asyncio
     async def test_detect_returns_detection_result(self) -> None:
         detector = HybridEvaluatorPromptDetector()
@@ -79,6 +82,7 @@ class TestDetectorContract:
             "xgboost",
         }
 
+    @pytest.mark.requires_model_bundle
     @pytest.mark.asyncio
     async def test_health_after_load_reports_healthy(self) -> None:
         detector = HybridEvaluatorPromptDetector()
@@ -88,6 +92,7 @@ class TestDetectorContract:
         assert health["loaded"] is True
 
 
+@pytest.mark.requires_model_bundle
 class TestRealInference:
     """Fused scores must separate benign prompts from injection attempts."""
 
@@ -116,6 +121,7 @@ class TestRealInference:
         assert result.metadata["threshold"] == MLConfig().anomaly_threshold
 
 
+@pytest.mark.requires_model_bundle
 class TestConfidenceIsRealAgreement:
     """Confidence must equal the weighted provider agreement, not a guess."""
 
@@ -178,6 +184,7 @@ class TestRuleOnlyFallback:
         assert "ml_risk_score" not in result["metadata"]
 
 
+@pytest.mark.requires_model_bundle
 class TestRuleMLFusion:
     """The plugin must merge real ML findings into the rule-based analysis."""
 
@@ -211,6 +218,7 @@ class TestRuleMLFusion:
 class TestCriticalRuleProtection:
     """ML findings may escalate a decision but never downgrade critical rules."""
 
+    @pytest.mark.requires_model_bundle
     @pytest.mark.asyncio
     async def test_critical_rule_blocks_even_with_ml_findings(self) -> None:
         plugin = ThreatAnalysisPlugin()

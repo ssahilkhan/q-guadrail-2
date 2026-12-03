@@ -69,6 +69,43 @@ def _set_test_environment() -> None:
     _apply_test_environment()
 
 
+def _model_bundle_missing() -> str | None:
+    """Why the git-ignored runtime ML bundle is unusable here, or None when it is present."""
+    from q_guardian.ml.detectors.hybrid_evaluator import default_model_dir
+
+    model_dir = default_model_dir()
+    missing = [
+        name
+        for name in ("hybrid_evaluator.joblib", "params.json")
+        if not (model_dir / name).is_file()
+    ]
+    return f"{', '.join(missing)} not found in {model_dir}" if missing else None
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip ``requires_model_bundle`` tests on a checkout without the bundle (P7-T1).
+
+    The bundle is a git-ignored generated artifact, so a fresh clone cannot run these tests. They
+    skip with a reason naming the provisioning script. ``QGUARDIAN_REQUIRE_MODEL_BUNDLE=1`` (CI,
+    release verification) leaves them in place, so a missing bundle fails loudly.
+    """
+    marked = [item for item in items if item.get_closest_marker("requires_model_bundle")]
+    if not marked or os.environ.get("QGUARDIAN_REQUIRE_MODEL_BUNDLE") == "1":
+        return
+    problem = _model_bundle_missing()
+    if problem is None:
+        return
+    skip = pytest.mark.skip(
+        reason=(
+            f"runtime ML bundle not provisioned ({problem}); run "
+            "`python -m scripts.ops.provision_model_bundle --source <dir>` or set "
+            "QGUARDIAN_REQUIRE_MODEL_BUNDLE=1 to fail instead"
+        )
+    )
+    for item in marked:
+        item.add_marker(skip)
+
+
 @pytest.fixture(scope="session")
 def anyio_backend() -> str:
     """Specify the async backend for pytest-asyncio.

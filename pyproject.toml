@@ -176,6 +176,7 @@ markers = [
     "unit: Unit tests",
     "integration: Integration tests",
     "slow: Slow running tests",
+    "requires_model_bundle: needs the git-ignored runtime ML bundle (see scripts/ops/provision_model_bundle.py)",
 ]
 
 # CI-specific configuration

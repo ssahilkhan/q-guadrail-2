@@ -14,9 +14,35 @@ from __future__ import annotations
 
 import contextlib
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+from q_guardian.api.services import training_service
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+class _RecordedJob:
+    id = "job-rbac"
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"id": self.id, "state": "queued"}
+
+
+@pytest.fixture(autouse=True)
+def _no_real_training_jobs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Authorized POST /api/v1/training must not start a real job from an RBAC test.
+
+    Without this, the admin/report-mode requests below launched real training runs: each wrote a
+    run-<timestamp> directory into the working tree's artifacts/ and downloaded datasets from
+    Hugging Face (Phase 7 saw HTTP 429). Authorization runs before submit_run, so recording the
+    call leaves every status-code assertion here unchanged.
+    """
+    monkeypatch.setenv("QGUARDIAN_ARTIFACTS_DIR", str(tmp_path))
+    monkeypatch.setattr(training_service, "submit_run", lambda **_kwargs: _RecordedJob())
 
 
 class TestAuthenticatedUsersWithPermittedRoles:

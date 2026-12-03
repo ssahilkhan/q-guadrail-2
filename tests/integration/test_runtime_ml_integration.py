@@ -58,6 +58,7 @@ class _InMemoryHistory:
         return None
 
 
+@pytest.mark.requires_model_bundle
 @is_supported
 @pytest.mark.asyncio
 class TestServiceLevelRuntimeML:
@@ -92,6 +93,7 @@ class TestServiceLevelRuntimeML:
         assert status["ml"]["detector_count"] >= 1
 
 
+@pytest.mark.requires_model_bundle
 @is_supported
 @pytest.mark.asyncio
 class TestPersistenceOfMLMetadata:
@@ -114,6 +116,7 @@ class TestPersistenceOfMLMetadata:
 class TestApiContractWithRuntimeML:
     """Restart-proof API contract: ML must not break established decisions."""
 
+    @pytest.mark.requires_model_bundle
     async def test_scan_benign_prompt_allowed(self, authorized_client: AsyncClient) -> None:
         response = await authorized_client.post(
             "/api/v1/analysis/scan", json={"prompt": BENIGN_PROMPT}
@@ -123,6 +126,7 @@ class TestApiContractWithRuntimeML:
         assert data["decision"].upper() == "ALLOW"
         assert data["risk_score"] == 0.0
 
+    @pytest.mark.requires_model_bundle
     async def test_scan_injection_prompt_flagged(self, authorized_client: AsyncClient) -> None:
         response = await authorized_client.post(
             "/api/v1/analysis/scan", json={"prompt": INJECTION_PROMPT}
@@ -133,6 +137,7 @@ class TestApiContractWithRuntimeML:
         assert data["high_severity_count"] > 0
         assert data["payload"]["metadata"]["ml_risk_score"] >= MLConfig().anomaly_threshold
 
+    @pytest.mark.requires_model_bundle
     async def test_models_status_truthful_and_active(self, authorized_client: AsyncClient) -> None:
         response = await authorized_client.get("/api/v1/console/models")
         assert response.status_code == 200
@@ -141,6 +146,7 @@ class TestApiContractWithRuntimeML:
         assert status["ml"]["active"] is True
         assert status["ml"]["detector_count"] >= 1
 
+    @pytest.mark.requires_model_bundle
     async def test_components_report_ml_active(self, authorized_client: AsyncClient) -> None:
         response = await authorized_client.get("/api/v1/console/components")
         assert response.status_code == 200
@@ -157,6 +163,7 @@ class TestApiContractWithRuntimeML:
         assert ml["anomaly_threshold"] == MLConfig().anomaly_threshold
 
 
+@pytest.mark.requires_model_bundle
 @is_supported
 @pytest.mark.asyncio
 async def test_trusted_artifact_still_loads_default_dir() -> None:
@@ -211,6 +218,7 @@ def _ml_finding(payload: dict[str, Any]) -> dict[str, Any]:
     return matches[0]
 
 
+@pytest.mark.requires_model_bundle
 @is_supported
 @pytest.mark.asyncio
 class TestMlOutputSurvivesPipeline:
@@ -292,6 +300,7 @@ class TestMlOutputSurvivesPipeline:
             assert per_provider
 
 
+@pytest.mark.requires_model_bundle
 @is_supported
 @pytest.mark.asyncio
 class TestFinalRiskAggregation:
