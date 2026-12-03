@@ -99,6 +99,12 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         """True when the loaded evaluator carries a quantum provider."""
         return self._evaluator is not None and "qsvm" in self._evaluator.provider_ids()
 
+    def quantum_status(self) -> dict[str, str] | None:
+        """Loaded model's quantum state (active / absent / incompatible); None if unloaded."""
+        if self._evaluator is None:
+            return None
+        return dict(getattr(self._evaluator, "quantum_status", {}) or {})
+
     def is_available(self) -> bool:
         """Return True when the artifact directory looks loadable.
 
@@ -267,7 +273,18 @@ class HybridEvaluatorPromptDetector(PromptDetector):
     def health(self) -> dict[str, Any]:
         """Return detector health truthfully."""
         if self._evaluator is not None:
-            return {"status": "healthy", "detector": self.name, "loaded": True}
+            quantum = self.quantum_status() or {}
+            health: dict[str, Any] = {
+                "status": "healthy",
+                "detector": self.name,
+                "loaded": True,
+                "quantum": quantum,
+            }
+            if quantum.get("state") == "incompatible":
+                # Classical scoring still works; quantum does not, and that must be visible.
+                health["status"] = "degraded"
+                health["reason"] = quantum.get("reason", "")
+            return health
         if self._load_error is not None:
             return {
                 "status": "degraded",

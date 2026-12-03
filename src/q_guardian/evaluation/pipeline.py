@@ -223,6 +223,29 @@ ALL_PROVIDERS = [
 
 
 CHECKPOINT_FILE = "hybrid_evaluator.joblib"
+
+
+def _quantum_checkpoint_problem(qsvm: Any) -> str | None:
+    """Why a loaded QSVM cannot be scored with the current encoder, or None if it can.
+
+    A checkpoint pickled before a feature-map field existed (e.g. ``input_range``, added when the
+    angle encoding became a fixed per-feature map) was trained with a different encoding.
+    Filling in today's default would score it with a feature map its support vectors were
+    never fitted on, so it is refused instead of migrated (P7-D5).
+    """
+    from pydantic import BaseModel
+
+    feature_map = getattr(qsvm, "_feature_map", None)
+    config = getattr(feature_map, "_config", None)
+    if isinstance(config, BaseModel):
+        missing = sorted(set(type(config).model_fields) - set(vars(config)))
+        if missing:
+            return (
+                "incompatible quantum checkpoint: its feature map predates "
+                f"{', '.join(missing)} and was trained with a different encoding; "
+                "retrain the model to use quantum scoring"
+            )
+    return None
 MAX_CHECKPOINT_BYTES = 500 * 1024 * 1024
 
 
@@ -445,7 +468,15 @@ class HybridEvaluator:
                     XGBOOST_PROVIDER, DEFAULT_PROVIDER_WEIGHTS[XGBOOST_PROVIDER]
                 ),
             )
-        if self.qsvm is not None:
+        self.quantum_status: dict[str, str] = {"state": "absent", "reason": ""}
+        problem = None if self.qsvm is None else _quantum_checkpoint_problem(self.qsvm)
+        if problem is not None:
+            # Visible and auditable, never a silent downgrade to a classical-only model: every
+            # scan and evaluation reports the QSVM as excluded with this reason.
+            self.quantum_status = {"state": "incompatible", "reason": problem}
+            logger.warning("quantum_checkpoint_incompatible", reason=problem)
+        elif self.qsvm is not None:
+            self.quantum_status = {"state": "active", "reason": ""}
             self._providers[QUANTUM_PROVIDER] = (
                 ScanQuantumProvider(self.qsvm, n_features=self.quantum_feature_count),
                 self.provider_weights.get(
@@ -678,6 +709,17 @@ class HybridEvaluator:
             }
             for p in fused.source_predictions
         ]
+        if getattr(self, "quantum_status", {}).get("state") == "incompatible":
+            report.append(
+                {
+                    "provider_id": QUANTUM_PROVIDER,
+                    "is_valid": False,
+                    "execution_kind": "unknown",
+                    "backend": "",
+                    "is_hardware": False,
+                    "error": self.quantum_status["reason"],
+                }
+            )
         seen = {entry["provider_id"] for entry in report if not entry["is_valid"]}
         for excluded in fused.metadata.get("excluded_providers", []):
             if excluded["provider_id"] in seen:
@@ -777,6 +819,16 @@ class HybridEvaluator:
                 # Why the other samples were not scored (reason -> count), so a partial
                 # comparison can be audited instead of silently trusted.
                 result[provider]["exclusion_reasons"] = dict(exclusions[provider])
+
+        if self.quantum_status.get("state") == "incompatible" and (
+            include_providers is None or QUANTUM_PROVIDER in include_providers
+        ):
+            # No metrics: it scored nothing. Say so, with the reason, instead of omitting it.
+            result[QUANTUM_PROVIDER] = {
+                "scored_samples": 0,
+                "total_samples": len(per_sample),
+                "exclusion_reasons": dict(exclusions.get(QUANTUM_PROVIDER, {})),
+            }
 
         result["scores"] = [
             {**row, "label": label, "text": text}

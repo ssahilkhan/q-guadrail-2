@@ -136,6 +136,7 @@ def _run_scan(
             if provider != "scores"
         }
         partial_scoring = _partial_scoring(result)
+        quantum_status = dict(evaluator.quantum_status)
         sample_scores = result.get("scores") or []
     else:
         if k < 2:
@@ -147,6 +148,11 @@ def _run_scan(
         report = benchmark.run(dataset, k=k, seed=seed, threshold=threshold, ablate=ablate)
         context.progress("aggregating fold metrics")
         metrics = report["cross_validation"].get("metrics", {})
+        # Fresh per-fold models: quantum is active exactly when it was requested.
+        quantum_status = {
+            "state": "active" if quantum_kwargs.get("quantum") else "absent",
+            "reason": "",
+        }
         partial_scoring = {
             provider: {"folds_scored": entry["folds_scored"], "folds_total": entry["folds_total"]}
             for provider, entry in metrics.items()
@@ -172,6 +178,7 @@ def _run_scan(
         # Providers that did not score every sample (e.g. a QSVM timeout): their metrics cover
         # a subset, so say which and why rather than let them read as full-dataset numbers.
         "partial_scoring": partial_scoring,
+        "quantum_status": quantum_status,
         "scores_summary": {
             "samples": len(sample_scores),
             "positives": sum(1 for entry in sample_scores if entry.get("label") == 1),

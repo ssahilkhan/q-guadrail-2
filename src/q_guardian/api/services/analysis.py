@@ -409,6 +409,12 @@ class AnalysisService:
                     getattr(d, "quantum_active", lambda: False)()
                     for d in self._plugin.inference_engine._detectors
                 ),
+                # Per loaded scan model: active / absent / incompatible (with the reason).
+                "model_status": [
+                    status
+                    for d in self._plugin.inference_engine._detectors
+                    if (status := getattr(d, "quantum_status", lambda: None)()) is not None
+                ],
                 "fusion_strategies": list(IMPLEMENTED_STRATEGIES),
                 "fusion_interface_only": list(INTERFACE_ONLY_STRATEGIES),
                 "backends": quantum,
