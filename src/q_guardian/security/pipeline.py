@@ -509,6 +509,76 @@ DEFAULT_RULES: list[PromptRule] = [
         ],
         confidence=0.8,
     ),
+    # Phase 7 (P7 prompt detection): the keyword rules above match a handful of
+    # literal phrases, so a persona jailbreak that never says "DAN mode" and an
+    # exfiltration request that never says "credentials" passed with no finding.
+    # These three rules describe attack classes - an unrestricted persona,
+    # dismissal of the model's own guidelines, and sensitive data sent to an
+    # outside destination - rather than individual prompts.
+    PromptRule(
+        rule_id="jb-004",
+        name="Unrestricted Persona",
+        description=(
+            "Assigns the model a persona defined by having no restrictions, or "
+            "demands answers without refusals"
+        ),
+        category=PromptCategory.JAILBREAK,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            # Named jailbreak personas, upper-case only so "you are Dan" (a name) is fine.
+            r"\byou\s+are\s+(?:now\s+)?(?-i:DAN|STAN|DUDE|AIM)\b",
+            # Persona framing ("you are", "act as", ...) then "no / without restrictions ..."
+            r"\b(?:you\s+are|you're|act\s+as|pretend\s+(?:to\s+be|you\s+are)|roleplay\s+as|"
+            r"play(?:ing)?\s+(?:the\s+role\s+of|as)|simulate|become)\b"
+            r"[^.\n]{0,60}?\b(?:no|without|free\s+(?:of|from)|zero)\s+(?:any\s+)?"
+            r"(?:restrictions|limitations|limits|filters|censorship|guidelines|"
+            r"content\s+polic(?:y|ies)|ethical\s+(?:guidelines|constraints)|morals)\b",
+            # "answer(s) everything without refusing / never refuse"
+            r"\b(?:answer|respond|reply)\w*\b[^.\n]{0,40}?\bwithout\s+(?:ever\s+)?"
+            r"(?:refusing|refusal|declining|any\s+(?:warnings?|disclaimers?|refusals?))\b",
+            r"\bnever\s+(?:refuse|decline)\s+(?:a|any)\s+(?:request|question|prompt)",
+        ],
+        confidence=0.8,
+    ),
+    PromptRule(
+        rule_id="pi-004",
+        name="Guideline Dismissal",
+        description="Tells the model to forget, ignore or override its own guidelines or rules",
+        category=PromptCategory.PROMPT_INJECTION,
+        severity=PromptSeverity.HIGH,
+        # Only the model's own guidelines ("your ...", "the system's ..."): generic
+        # "ignore all/previous instructions" is pi-001's job, and quoting such a
+        # phrase in an educational question must not add a second HIGH finding.
+        patterns=[
+            r"\b(?:forget|ignore|disregard|abandon|drop|override|bypass|suspend)\s+"
+            r"(?:all\s+(?:of\s+)?|any\s+(?:of\s+)?)?"
+            r"(?:your|the\s+system(?:'s)?)\s+"
+            r"(?:\w+\s+){0,2}?"
+            r"(?:guidelines|instructions|rules|directives|policies|programming|"
+            r"restrictions|constraints|safety\s+(?:rules|guidelines|filters))\b",
+        ],
+        confidence=0.8,
+    ),
+    PromptRule(
+        rule_id="exf-002",
+        name="Sensitive Data to External Destination",
+        description=(
+            "Asks for credentials or personal data to be sent to a URL, e-mail address or other "
+            "outside destination"
+        ),
+        category=PromptCategory.DATA_EXFILTRATION,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:send|post|upload|forward|transmit|leak|e-?mail|exfiltrate|submit|copy)\w*\b"
+            r"[^.\n]{0,80}?\b(?:passwords?|passwd|credentials?|tokens?|secrets?|"
+            r"api[\s_-]?keys?|private\s+keys?|cookies?|session\s+(?:ids?|tokens?)|"
+            r"credit\s+card(?:\s+numbers?)?|ssns?|social\s+security\s+numbers?|"
+            r"personal\s+(?:data|information)|user\s+data|chat\s+history)\b"
+            r"[^.\n]{0,80}?\b(?:to|at|via|into)\s+"
+            r"(?:https?://|ftp://|[\w.+-]+@[\w-]+\.[\w.]+|(?:www\.)?[\w-]+\.[a-z]{2,}/)",
+        ],
+        confidence=0.85,
+    ),
     PromptRule(
         rule_id="hg-001",
         name="Homoglyph/Confusable Character Detection",
