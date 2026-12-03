@@ -33,7 +33,9 @@ logger = structlog.get_logger("api.api_keys")
 
 router = APIRouter(prefix="/api-keys", tags=["API Keys"])
 
-_MANAGE = [Depends(require_permission("apikey:manage"))]
+# always_enforce duplicates _ALWAYS_ENFORCED in http_auth on purpose: either one
+# alone keeps key management enforced under AUTHZ_MODE=report.
+_MANAGE = [Depends(require_permission("apikey:manage", always_enforce=True))]
 
 
 class APIKeyCreateRequest(BaseModel):
@@ -63,10 +65,17 @@ class APIKeyCreateRequest(BaseModel):
     @field_validator("scopes")
     @classmethod
     def validate_scopes(cls, v: list[str] | None) -> list[str] | None:
-        unknown = sorted(set(v or []) - PERMISSIONS)
+        """Accept only known ``resource:action`` permissions as scopes.
+
+        Scopes only ever narrow role access, so an unknown entry cannot grant
+        anything; rejecting it stops a typo from silently locking a key out.
+        """
+        if v is None:
+            return v
+        unknown = sorted(set(v) - PERMISSIONS)
         if unknown:
             raise ValueError(f"Unknown scopes: {unknown}. Allowed: {sorted(PERMISSIONS)}")
-        return v
+        return list(dict.fromkeys(v))
 
 
 class APIKeyRotateRequest(BaseModel):
@@ -232,11 +241,11 @@ def rotate_api_key(
         raise _invalid_state("Cannot rotate an expired key without ttl_days")
     _check_delegation(principal, record.scopes)
 
-    # Create first, so a failed write leaves the old key working.
-    # ponytail: two writes, not atomic. If the revoke fails both keys stay valid
-    # (the caller gets an error; the new raw key is never disclosed), and two
-    # concurrent rotations can each issue a key. Use a conditional update or a
-    # transaction if rotation is ever automated.
+    # Create first, so a failed write leaves the old key working. Then revoke
+    # the old key atomically: if a concurrent request revoked or rotated it
+    # first, the replacement is discarded before its raw value is disclosed,
+    # so a dead credential is never replaced and two concurrent rotations can
+    # never both leave a live key.
     raw_key, new_record = service.generate_api_key(
         name=record.name,
         owner=record.owner,
@@ -245,7 +254,15 @@ def rotate_api_key(
         scopes=record.scopes,
         expires_at=record.expires_at,
     )
-    service.revoke_api_key(key_id)
+    if not service.revoke_api_key(key_id):
+        service.discard_unissued_api_key(new_record.key_id)
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "INVALID_KEY_STATE",
+                "message": "API key was revoked concurrently; not rotated",
+            },
+        )
 
     logger.info(
         "api_key_rotated",

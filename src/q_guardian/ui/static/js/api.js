@@ -209,6 +209,7 @@
       observability: "/api/v1/console/observability",
       analysis: "/api/v1/analysis",
       scan: "/api/v1/analysis/scan",
+      securityDashboard: "/api/v1/security/dashboard",
 
       /* Product workflow APIs (datasets, training, scans, analytics, reports). */
       datasets: "/api/v1/datasets",

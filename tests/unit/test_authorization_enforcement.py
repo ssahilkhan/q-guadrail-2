@@ -54,6 +54,7 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/console/configuration"): "console:read",
     ("GET", "/api/v1/console/summary"): "console:read",
     ("GET", "/api/v1/console/observability"): "console:read",
+    ("GET", "/api/v1/security/dashboard"): "console:read",
     ("GET", "/api/v1/console/research"): "console:read",
     ("GET", "/api/v1/system/version"): "system:read",
     ("GET", "/api/v1/system/status"): "system:read",
@@ -292,7 +293,7 @@ class TestRoles:
         assert self._granted("service") == SERVICE_PERMISSIONS
 
     def test_declarable_permissions_cover_the_matrix(self) -> None:
-        assert http_auth.PERMISSIONS == ALL_PERMISSIONS | {"apikey:manage"}
+        assert ALL_PERMISSIONS | {"apikey:manage"} == http_auth.PERMISSIONS
 
     def test_operator_is_a_persistable_role(self) -> None:
         assert "operator" in ALLOWED_ROLES

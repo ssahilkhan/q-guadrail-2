@@ -95,6 +95,17 @@ from q_guardian.runtime.models import (
     ThreatContext,
     ToolInvocation,
 )
+from q_guardian.sdk.client import (
+    APIAuthenticationError,
+    APIAuthorizationError,
+    APINetworkError,
+    APINotFoundError,
+    APIRateLimitError,
+    APIServerError,
+    APIValidationError,
+    QGuardianAPIClient,
+    QGuardianAPIError,
+)
 from q_guardian.sdk.guardian import Guardian
 from q_guardian.security.config import PromptSecurityConfig
 from q_guardian.security.decision import SecurityDecisionEngine
@@ -120,6 +131,13 @@ from q_guardian.security.pipeline import (
 from q_guardian.security.plugin import PromptScannerPlugin
 
 __all__ = [
+    "APIAuthenticationError",
+    "APIAuthorizationError",
+    "APINetworkError",
+    "APINotFoundError",
+    "APIRateLimitError",
+    "APIServerError",
+    "APIValidationError",
     # Framework core
     "Adapter",
     # Runtime models
@@ -188,6 +206,8 @@ __all__ = [
     "PromptSecurityConfig",
     "PromptSeverity",
     "PromptValidator",
+    "QGuardianAPIClient",
+    "QGuardianAPIError",
     "QuantumAnalysisPlugin",
     "QuantumBackend",
     "QuantumBackendType",

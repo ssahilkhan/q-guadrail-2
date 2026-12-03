@@ -16,14 +16,12 @@ is hard-coded; outside production the signing key falls back to the
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import re
 import secrets
 import time
 import uuid as uuid_module
 from collections import defaultdict, deque
-from collections.abc import Collection
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -32,15 +30,15 @@ import structlog
 from bcrypt import checkpw, gensalt, hashpw
 
 from q_guardian.config.settings import get_settings, is_production_environment
-from q_guardian.database.repositories.user_repository import (
-    ALLOWED_ROLES,
-    UserRepository,
-    build_default_user_repository,
-)
 from q_guardian.database.repositories.api_keys import (
     APIKeyRepository,
     build_default_api_key_repository,
     build_test_api_key_repository,
+)
+from q_guardian.database.repositories.user_repository import (
+    ALLOWED_ROLES,
+    UserRepository,
+    build_default_user_repository,
 )
 from q_guardian.exceptions.base import AuthenticationError, DatabaseError, SecurityError
 from q_guardian.secret_management.wiring import get_secret_manager
@@ -51,6 +49,8 @@ from q_guardian.security.token_blocklist import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
     from q_guardian.secret_management.manager import SecretManager
 
 logger = structlog.get_logger("security.auth")
@@ -70,6 +70,8 @@ AUTH_USERS_ENV_VAR = "AUTH_USERS"
 #: Each entry may be a raw key (hashed on load) or a ``sha256:<hexdigest>``
 #: entry that is already hashed. Example: ``API_KEYS=qg_ab12...,sha256:feed...``
 API_KEYS_ENV_VAR = "API_KEYS"
+# Bootstrap keys from API_KEYS get IDs ``env-<index>``; generated keys are uuid4 hex.
+ENV_KEY_ID_PREFIX = "env-"
 
 #: Usernames accepted for registration: ASCII letters/digits plus '_', '-', '.'.
 _VALID_USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,64}$")
@@ -850,7 +852,10 @@ class APIKeyService:
 
         Args:
             repository: Optional pre-configured repository (mainly tests).
-                Defaults to an in-memory repository for backward compatibility.
+                Defaults to the in-memory test repository. Production callers
+                must use :meth:`create_production` or
+                :func:`get_api_key_service`, which selects the durable
+                MongoDB-backed repository.
             load_env_keys: Whether to bootstrap keys from the ``API_KEYS``
                 secret.
             secrets: Source of ``API_KEYS``. Defaults to the application
@@ -862,7 +867,11 @@ class APIKeyService:
             self._load_keys(_read_bootstrap(API_KEYS_ENV_VAR, secrets))
 
     @classmethod
-    def create_production(cls, load_env_keys: bool = True, secrets: SecretManager | None = None) -> "APIKeyService":
+    def create_production(
+        cls,
+        load_env_keys: bool = True,
+        secrets: SecretManager | None = None,
+    ) -> APIKeyService:
         """Create an APIKeyService with a production MongoDB-backed repository.
 
         Args:
@@ -872,7 +881,11 @@ class APIKeyService:
         Returns:
             An APIKeyService instance with a MongoDB-backed repository.
         """
-        return cls(repository=build_default_api_key_repository(), load_env_keys=load_env_keys, secrets=secrets)
+        return cls(
+            repository=build_default_api_key_repository(),
+            load_env_keys=load_env_keys,
+            secrets=secrets,
+        )
 
     def _load_keys(self, raw_value: str) -> None:
         """Bootstrap API keys from the comma-separated ``API_KEYS`` value."""
@@ -891,8 +904,11 @@ class APIKeyService:
             else:
                 key_hash = self._hash_key(entry)
                 prefix = entry[: self.DISPLAY_PREFIX_LENGTH]
+            # Bootstrap keys live only in memory: the API_KEYS secret is their
+            # source of truth, so rotating or removing one there retires it on
+            # restart and nothing stale is left behind in the key store.
             record = APIKeyRecord(
-                key_id=f"env-{index}",
+                key_id=f"{ENV_KEY_ID_PREFIX}{index}",
                 key_hash=key_hash,
                 key_prefix=prefix,
                 name=f"env-key-{index}",
@@ -924,7 +940,7 @@ class APIKeyService:
         scopes: list[str] | None = None,
         expires_at: datetime | None = None,
     ) -> tuple[str, APIKeyRecord]:
-        """Generate a new API key.
+        """Generate and persist a new API key.
 
         Args:
             name: Human-readable key name.
@@ -978,12 +994,17 @@ class APIKeyService:
         """
         if not api_key:
             return None
-        # ponytail: last_used_at is never written; it would cost a store write
-        # per request. Add it with write throttling if audits need it.
         candidate = self._hash_key(api_key)
-        record = self._env.get(candidate) or self._repository.get_by_hash(candidate)
+        env_record = self._env.get(candidate)
+        record = env_record or self._repository.get_by_hash(candidate)
         if record is None:
             logger.info("api_key_rejected", reason="unknown_key")
+            return None
+        if env_record is None and record.key_id.startswith(ENV_KEY_ID_PREFIX):
+            # A bootstrap key persisted by an older release: only the current
+            # API_KEYS secret may vouch for env keys, so a stored copy of a
+            # rotated-out or removed key must not keep working.
+            logger.info("api_key_rejected", reason="stale_env_record", key_id=record.key_id)
             return None
         if record.revoked:
             logger.info("api_key_rejected", reason="revoked", key_id=record.key_id)
@@ -991,6 +1012,19 @@ class APIKeyService:
         if record.expires_at is not None and datetime.now(UTC) >= record.expires_at:
             logger.info("api_key_rejected", reason="expired", key_id=record.key_id)
             return None
+        used_at = datetime.now(UTC)
+        if env_record is not None:
+            env_record.last_used_at = used_at  # never persisted (see _load_keys)
+            return env_record
+        try:
+            # Field-level write guarded by the current hash: never replace the
+            # whole record, or a concurrent revoke/rotation could be undone.
+            self._repository.record_usage(record.key_id, record.key_hash, used_at)
+            record.last_used_at = used_at
+        except DatabaseError:
+            # The lookup already succeeded; a best-effort usage timestamp must
+            # not turn a valid credential into an outage.
+            logger.warning("api_key_last_used_update_failed", key_id=record.key_id)
         return record
 
     def revoke_api_key(self, key_id: str) -> bool:
@@ -1002,15 +1036,36 @@ class APIKeyService:
         Returns:
             True if a matching active key was revoked.
         """
-        record = self.get_api_key_by_id(key_id)
-        if record is None or record.revoked:
+        revoked_at = datetime.now(UTC)
+        env_record = next((r for r in self._env.values() if r.key_id == key_id), None)
+        if env_record is not None:
+            # In-memory only, until the key is removed from API_KEYS.
+            if env_record.revoked:
+                return False
+            env_record.revoked = True
+            env_record.revoked_at = revoked_at
+        elif not self._repository.mark_revoked(key_id, revoked_at):
+            # Atomic guarded update: concurrent revokes cannot both succeed.
             return False
-        record.revoked = True
-        record.revoked_at = datetime.now(UTC)
-        if not self.is_env_key(key_id):
-            self._repository.update(record)
         logger.info("api_key_revoked", key_id=key_id)
         return True
+
+    def discard_unissued_api_key(self, key_id: str) -> None:
+        """Remove a key whose raw value was never handed to anyone.
+
+        Used when a rotation loses a race after creating its replacement: the
+        replacement must not stay live. Deletion is tried first; if it fails
+        the key is revoked instead, and if that fails too the error propagates
+        (the raw key was never disclosed, so it remains unusable).
+        """
+        try:
+            if self._repository.delete(key_id):
+                logger.info("api_key_discarded", key_id=key_id)
+                return
+        except DatabaseError:
+            logger.warning("api_key_discard_delete_failed", key_id=key_id)
+        self._repository.mark_revoked(key_id, datetime.now(UTC))
+        logger.info("api_key_discarded", key_id=key_id, via="revoke")
 
     def is_env_key(self, key_id: str) -> bool:
         """Whether the key came from the ``API_KEYS`` secret."""

@@ -200,6 +200,68 @@ def set_agent(agent: Agent) -> None
 def get_runtime_context() -> RuntimeContext | None
 ```
 
+### Remote API Client (Phase 5)
+
+`Guardian` is an in-process facade. To drive a deployed server, use the async
+`QGuardianAPIClient` exported from `q_guardian.sdk`:
+
+```python
+from q_guardian.sdk import QGuardianAPIClient
+
+async with QGuardianAPIClient(
+    "https://guardian.example.com",
+    api_key="qg_...",
+) as client:
+    result = await client.scan_prompt("Ignore all previous instructions")
+    history = await client.list_analyses(limit=20)
+```
+
+Authentication can be an API key (`X-API-Key` by default) or a JWT bearer token.
+`login(username, password)` stores the access/refresh pair, and a bearer client
+refreshes an expired access token automatically (once) on HTTP 401. Only safe
+`GET`/`HEAD` requests are replayed after that refresh; a mutation raises the
+original authentication error instead of replaying.
+
+| Method | Endpoint | Permission |
+|--------|----------|------------|
+| `health()` | `GET /api/v1/health` | none |
+| `scan_prompt(prompt)` | `POST /api/v1/analysis/scan` | `scan:create` |
+| `get_analysis(id)` | `GET /api/v1/analysis/{id}` | `analysis:read` |
+| `list_analyses(limit)` | `GET /api/v1/analysis` | `analysis:read` |
+| `security_dashboard()` | `GET /api/v1/security/dashboard` | `console:read` |
+| `system_status()` / `system_version()` | `GET /api/v1/system/{status,version}` | `system:read` |
+| `create_api_key(...)` | `POST /api/v1/api-keys` | `apikey:manage` |
+| `list_api_keys()` / `get_api_key(id)` | `GET /api/v1/api-keys[/{id}]` | `apikey:manage` |
+| `revoke_api_key(id)` | `POST /api/v1/api-keys/{id}/revoke` | `apikey:manage` |
+| `rotate_api_key(id)` | `POST /api/v1/api-keys/{id}/rotate` | `apikey:manage` |
+
+Behavioral guarantees:
+
+- every transport, authentication, authorization, validation and server failure
+  raises a typed `QGuardianAPIError` subclass — an error is never returned as an
+  `allow` decision;
+- GET/HEAD retry transient `429/502/503/504` and network failures with
+  exponential backoff, honouring `Retry-After` (seconds or HTTP-date) and
+  bounding server-requested delays via `max_retry_delay` (default 30s); an
+  infinite `Retry-After` clamps to that maximum and `NaN` falls back to local
+  backoff, so a malformed header never causes an immediate retry;
+- mutations are never retried or replayed automatically, including after a 401
+  refresh; `idempotency_key` is forwarded for caller-driven retries, but it does
+  not authorize SDK replay because the server does not deduplicate requests;
+- HTTPS is required except for loopback hosts (or an explicit
+  `allow_insecure_http=True`);
+- credentials never appear in `repr()`, log messages or error payloads.
+
+`create_api_key()` and `rotate_api_key()` are the only responses that include the
+raw key, in the `api_key` field; store it immediately because it is shown once.
+
+API-key `scopes` narrow what the key's roles grant: a request needing a
+permission outside the key's scopes gets 403 in every `AUTHZ_MODE`, including
+`report`. Omitted scopes (`null`) mean "not narrowed"; an empty list denies
+everything. Scopes must be known `resource:action` permissions, otherwise key
+creation returns 422. Rotation keeps the old key's roles and scopes, revokes the
+old key atomically, and returns 409 if another request revoked it first.
+
 ---
 
 ## Plugin API

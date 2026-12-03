@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-from httpx import ASGITransport, AsyncClient
 
 
 @pytest.mark.usefixtures("in_memory_token_blocklist", "in_memory_api_key_service")
@@ -31,6 +30,9 @@ class TestAPIKeyEndpoints:
         fetched = await authorized_client.get(f"/api/v1/api-keys/{data['data']['key_id']}")
         assert "api_key" not in fetched.json()["data"]
         assert raw_key not in fetched.text
+        # The raw key is returned exactly once so the caller can use it.
+        assert data["data"]["api_key"].startswith("qg_")
+        assert data["data"]["key_prefix"] == data["data"]["api_key"][:8]
 
     async def test_create_api_key_rejects_non_admin(self, app, client, auth_headers) -> None:
         """Analyst users cannot create API keys (need apikey:manage)."""
@@ -58,13 +60,50 @@ class TestAPIKeyEndpoints:
         assert data["success"] is True
         assert isinstance(data["data"], list)
 
+    @pytest.mark.parametrize(
+        ("method", "path"),
+        [
+            ("GET", "/api/v1/api-keys"),
+            ("POST", "/api/v1/api-keys"),
+            ("GET", "/api/v1/api-keys/some-id"),
+            ("POST", "/api/v1/api-keys/some-id/revoke"),
+            ("POST", "/api/v1/api-keys/some-id/rotate"),
+        ],
+    )
+    async def test_api_key_management_is_always_enforced_in_report_mode(
+        self, app, client, monkeypatch, method: str, path: str
+    ) -> None:
+        """Report mode must not expose API-key management to non-admins."""
+        from q_guardian.config.settings import get_settings
+        from q_guardian.security.auth import get_jwt_service
+
+        monkeypatch.setenv("AUTHZ_MODE", "report")
+        get_settings.cache_clear()
+        token = await get_jwt_service().create_access_token(
+            {"sub": "analyst-user", "roles": ["analyst"]}
+        )
+        headers = {"Authorization": f"Bearer {token}"}
+        response = await client.request(method, path, headers=headers, json={})
+        assert response.status_code == 403, response.text
+        assert response.json()["error"]["code"] == "AUTHORIZATION_ERROR"
+
+    async def test_admin_still_manages_keys_in_report_mode(
+        self, app, authorized_client, monkeypatch
+    ) -> None:
+        from q_guardian.config.settings import get_settings
+
+        monkeypatch.setenv("AUTHZ_MODE", "report")
+        get_settings.cache_clear()
+        response = await authorized_client.get("/api/v1/api-keys")
+        assert response.status_code == 200
+
     async def test_list_api_keys_filters_revoked(self, app, authorized_client) -> None:
         """List endpoint can filter revoked keys."""
         # First create a key
         from q_guardian.security.auth import get_api_key_service
 
         api_key_service = get_api_key_service()
-        raw_key, record = api_key_service.generate_api_key(
+        _raw_key, record = api_key_service.generate_api_key(
             name="to-revoke", owner="tests", roles=["service"]
         )
         key_id = record.key_id
@@ -140,7 +179,10 @@ class TestAPIKeyEndpoints:
 
         api_key_service = get_api_key_service()
         _, record = api_key_service.generate_api_key(
-            name="to-rotate", owner="tests", roles=["service"]
+            name="to-rotate",
+            owner="tests",
+            roles=["service"],
+            scopes=["analysis:read"],
         )
         key_id = record.key_id
 
@@ -155,6 +197,8 @@ class TestAPIKeyEndpoints:
         assert data["data"]["name"] == "to-rotate"
         assert data["data"]["owner"] == "tests"
         assert data["data"]["roles"] == ["service"]
+        assert data["data"]["scopes"] == ["analysis:read"]
+        assert data["data"]["api_key"].startswith("qg_")
 
         # Old key should be revoked
         old_record = api_key_service.get_api_key_by_id(key_id)
@@ -205,6 +249,14 @@ class TestAPIKeyEndpoints:
         assert data["success"] is True
         assert data["data"]["scopes"] == ["scan:create", "analysis:read"]
         assert data["data"]["expires_at"] is not None
+        key_id = data["data"]["key_id"]
+
+        listed = await authorized_client.get("/api/v1/api-keys")
+        entry = next(item for item in listed.json()["data"] if item["key_id"] == key_id)
+        assert entry["scopes"] == ["scan:create", "analysis:read"]
+
+        fetched = await authorized_client.get(f"/api/v1/api-keys/{key_id}")
+        assert fetched.json()["data"]["scopes"] == ["scan:create", "analysis:read"]
 
     async def test_create_api_key_invalid_role(self, app, authorized_client) -> None:
         """Creating key with invalid role fails."""

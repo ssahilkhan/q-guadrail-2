@@ -1556,3 +1556,41 @@ table.data-table {
     padding: 14px 12px;
   }
 }
+
+
+/* ------------------------------ Dist fills ------------------------------ */
+
+.dist-fill.allowed,
+.dist-fill.success {
+  background: var(--success);
+}
+
+.dist-fill.warn,
+.dist-fill.warning {
+  background: var(--warning);
+}
+
+.dist-fill.medium {
+  background: var(--warning);
+}
+
+.dist-fill.high,
+.dist-fill.critical,
+.dist-fill.block {
+  background: var(--danger);
+}
+
+.dist-fill.review {
+  background: var(--review);
+}
+
+.dist-fill.info {
+  background: var(--info);
+}
+
+.dist-fill.low,
+.dist-fill.unknown,
+.dist-fill.neutral,
+.dist-fill.idle {
+  background: var(--text-faint);
+}

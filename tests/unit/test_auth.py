@@ -13,7 +13,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from q_guardian.exceptions.base import AuthenticationError, SecurityError
+from q_guardian.database.repositories.api_keys import InMemoryAPIKeyRepository
+from q_guardian.exceptions.base import (
+    AuthenticationError,
+    DatabaseError,
+    SecurityError,
+)
 from q_guardian.security.auth import (
     APIKeyRecord,
     APIKeyService,
@@ -291,6 +296,71 @@ class TestAPIKeyService:
         assert service.validate_api_key(bootstrap) is True
         assert service.key_count == 1
 
+    async def test_env_bootstrap_is_idempotent(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Bootstrapping twice works and never writes env keys to the key store."""
+        bootstrap = f"{APIKeyService.KEY_PREFIX}{'cd' * 32}"
+        monkeypatch.setenv("API_KEYS", bootstrap)
+        repository = InMemoryAPIKeyRepository()
+        first = APIKeyService(repository=repository)
+        second = APIKeyService(repository=repository)
+
+        assert first.validate_api_key(bootstrap) is True
+        assert second.validate_api_key(bootstrap) is True
+        assert repository.list_all() == []
+        assert second.key_count == 1
+
+    async def test_env_bootstrap_rotates_the_same_slot(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        first_key = f"{APIKeyService.KEY_PREFIX}{'ef' * 32}"
+        second_key = f"{APIKeyService.KEY_PREFIX}{'12' * 32}"
+        repository = InMemoryAPIKeyRepository()
+        monkeypatch.setenv("API_KEYS", first_key)
+        APIKeyService(repository=repository)
+        monkeypatch.setenv("API_KEYS", second_key)
+        service = APIKeyService(repository=repository)
+
+        assert service.validate_api_key(first_key) is False
+        assert service.validate_api_key(second_key) is True
+        assert repository.list_all() == []
+        assert service.key_count == 1
+
+    async def test_removing_an_env_key_retires_it(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """API_KEYS is the source of truth: a removed bootstrap key stops working."""
+        key = f"{APIKeyService.KEY_PREFIX}{'34' * 32}"
+        repository = InMemoryAPIKeyRepository()
+        monkeypatch.setenv("API_KEYS", key)
+        assert APIKeyService(repository=repository).validate_api_key(key) is True
+        monkeypatch.setenv("API_KEYS", "")
+        assert APIKeyService(repository=repository).validate_api_key(key) is False
+
+    async def test_persisted_legacy_env_record_is_rejected(self) -> None:
+        """A bootstrap key stored by an older release must not outlive API_KEYS."""
+        raw = f"{APIKeyService.KEY_PREFIX}{'56' * 32}"
+        repository = InMemoryAPIKeyRepository()
+        repository.add(
+            APIKeyRecord(
+                key_id="env-0",
+                key_hash=APIKeyService._hash_key(raw),
+                key_prefix=raw[:8],
+                name="env-key-0",
+                owner="env-principal-0",
+                roles=["service"],
+            )
+        )
+        service = APIKeyService(repository=repository, load_env_keys=False)
+        assert service.authenticate_api_key(raw) is None
+
+    async def test_env_key_revocation_is_in_memory(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        key = f"{APIKeyService.KEY_PREFIX}{'78' * 32}"
+        monkeypatch.setenv("API_KEYS", key)
+        repository = InMemoryAPIKeyRepository()
+        service = APIKeyService(repository=repository)
+        assert service.revoke_api_key("env-0") is True
+        assert service.revoke_api_key("env-0") is False
+        assert service.validate_api_key(key) is False
+        assert repository.list_all() == []
+
     async def test_env_bootstrap_sha256_entries(self, monkeypatch: pytest.MonkeyPatch) -> None:
         import hashlib
 
@@ -313,6 +383,7 @@ class TestAPIKeyService:
         data = record.public_dict()
 
         assert data["key_id"] == "id-1"
+        assert data["scopes"] is None
         assert data["expires_at"] is None
         assert data["revoked"] is False
         assert "key_hash" not in data
@@ -431,3 +502,96 @@ class TestAuthSingletons:
         second = get_jwt_service()
 
         assert first is not second
+
+    def test_production_selects_the_durable_repository(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from q_guardian.database.repositories.api_keys import (
+            SyncMongoAPIKeyRepository,
+        )
+        from q_guardian.security import auth
+
+        monkeypatch.setenv("ENVIRONMENT", "production")
+        monkeypatch.setenv("APP_ENVIRONMENT", "production")
+        monkeypatch.setenv("DEBUG", "false")  # Phase 6: production refuses DEBUG
+        monkeypatch.setenv("APP_DEBUG", "false")
+        monkeypatch.setenv("ALLOWED_HOSTS", '["api.example.com"]')  # Phase 6
+        monkeypatch.setenv("CORS_ORIGINS", '["https://app.example.com"]')
+        monkeypatch.setenv("SECRETS_PROVIDER", "env")  # Phase 6
+        # Phase 7 P0: production refuses short or example secrets.
+        monkeypatch.setenv("SECRET_KEY", "a-strong-production-secret-0123456789")
+        monkeypatch.setenv("API_KEYS", "")
+        from q_guardian.config.settings import get_settings
+
+        get_settings.cache_clear()
+        auth.reset_auth_singletons()
+        service = auth.get_api_key_service()
+
+        assert isinstance(service._repository, SyncMongoAPIKeyRepository)
+        auth.reset_auth_singletons()
+        get_settings.cache_clear()
+
+    def test_non_production_also_uses_the_durable_repository(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The in-memory store is a test double: no deployment selects it.
+
+        Phase 5 picked it outside production; the integrated branch keeps the
+        Phase 3 rule (durable everywhere, fail closed when MongoDB is down), so
+        a staging server never loses keys or revocations on restart.
+        """
+        from q_guardian.database.repositories.api_keys import (
+            SyncMongoAPIKeyRepository,
+        )
+        from q_guardian.security import auth
+
+        monkeypatch.setenv("ENVIRONMENT", "testing")
+        auth.reset_auth_singletons()
+        service = auth.get_api_key_service()
+
+        assert isinstance(service._repository, SyncMongoAPIKeyRepository)
+        auth.reset_auth_singletons()
+
+    def test_scopes_and_timestamps_are_preserved(self) -> None:
+        service = APIKeyService(load_env_keys=False)
+        raw_key, record = service.generate_api_key(
+            name="scoped", scopes=["analysis:read"], roles=["service"]
+        )
+
+        assert record.scopes == ["analysis:read"]
+        assert service.validate_api_key(raw_key) is True
+        assert record.last_used_at is not None
+        assert service.revoke_api_key(record.key_id) is True
+        assert record.revoked_at is not None
+        listed = service.list_api_keys()
+        assert listed[0]["scopes"] == ["analysis:read"]
+        assert listed[0]["revoked_at"] is not None
+        assert listed[0]["last_used_at"] is not None
+
+    def test_unavailable_key_store_fails_closed(self) -> None:
+        class UnavailableRepository:
+            def ensure_indexes(self) -> None:
+                return None
+
+            def add(self, record: APIKeyRecord) -> None:
+                raise DatabaseError(message="store unavailable")
+
+            def get_by_hash(self, key_hash: str) -> APIKeyRecord | None:
+                raise DatabaseError(message="store unavailable")
+
+            def get_by_id(self, key_id: str) -> APIKeyRecord | None:
+                raise DatabaseError(message="store unavailable")
+
+            def update(self, record: APIKeyRecord) -> None:
+                raise DatabaseError(message="store unavailable")
+
+            def list_all(self) -> list[APIKeyRecord]:
+                raise DatabaseError(message="store unavailable")
+
+            def delete(self, key_id: str) -> bool:
+                raise DatabaseError(message="store unavailable")
+
+        service = APIKeyService(repository=UnavailableRepository(), load_env_keys=False)
+
+        with pytest.raises(DatabaseError):
+            service.authenticate_api_key(f"{APIKeyService.KEY_PREFIX}{'0' * 64}")

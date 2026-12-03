@@ -251,7 +251,7 @@ product must be described as single-tenant.
 |---|---|---|
 | `q_guardian.Guardian` (in-process) | none: the host application is the trust boundary | exists, unchanged |
 | REST API | JWT or API key | exists |
-| Remote client for the REST API | API key | PLANNED |
+| Remote client for the REST API | API key | exists (`q_guardian.sdk.QGuardianAPIClient`) |
 
 The framework stays usable with no account, tenant or server. Platform authorization is not
 added to the in-process facade.
@@ -263,8 +263,11 @@ strict mode, or a result field that reports failed components, is needed.
 Remote client requirements (no code until the server side enforces permissions): calls
 `POST /api/v1/analysis/scan`; HTTPS required except for loopback; explicit connect and read
 timeouts; any transport, authentication or server error raises, and is never turned into an
-"allow" result; no automatic retry of POST without an idempotency key; the key is excluded
-from `repr` and logs.
+"allow" result; no automatic replay of mutating requests after an authentication refresh,
+even with an `Idempotency-Key`, because the server has no duplicate-request suppression
+contract. A bearer client may refresh once and replay only safe `GET`/`HEAD` requests; a
+mutation refreshes and then raises the original 401. General POST retry remains disabled;
+the key is excluded from `repr` and logs.
 
 ## 12. Audit events (partly implemented)
 
@@ -289,14 +292,17 @@ that sense: only digests are stored, in MongoDB.
 | Step | Change | Files | Status |
 |---|---|---|---|
 | 1 | `is_allowed` evaluation with scope narrowing; correct the "salted" docstring | `security/auth.py`, `tests/unit/test_authorization_evaluation.py` | see [IMPLEMENTATION_STATUS.md](../../IMPLEMENTATION_STATUS.md) |
-| 2 | full permission vocabulary, `operator` role, `require_permission`, route inventory test, `AUTHZ_MODE` (after D1, D2) | `security/`, `api/v1/endpoints/*`, `user_repository` | IMPLEMENTED, TESTED (`tests/unit/test_authorization_enforcement.py`), not independently verified; enforcement off by default |
+| 2 | full permission vocabulary, `operator` role, `require_permission`, route inventory test, `AUTHZ_MODE` (after D1, D2) | `security/`, `api/v1/endpoints/*`, `user_repository` | IMPLEMENTED, TESTED (`tests/unit/test_authorization_enforcement.py`), not independently verified; enforcement off by default except API-key management |
 | 3 | refresh reloads roles | `security/auth.py` | PLANNED |
-| 4 | API key repository, rotation, management routes | `security/api_keys*.py`, endpoint | PLANNED |
+| 4 | API key repository, rotation, management routes | `security/api_keys*.py`, endpoint | IMPLEMENTED, TESTED, independently verified in Phase 5 closure (scopes persisted **and enforced** on every route, unknown scopes rejected with 422; atomic revoke and usage writes; UTC-normalized Mongo dates; Mongo round trip; report-mode enforcement) |
 | 5 | `tenant_id`, repository filters, backfill | repositories, job records | PLANNED |
-| 6 | remote SDK client | `sdk/client.py` | PLANNED |
+| 6 | remote SDK client | `sdk/client.py` | IMPLEMENTED, TESTED (mutation-refresh safety, Retry-After) |
 
 **After step 2, authorization is still not enforced by default** (`report`); only
-`AUTHZ_MODE=enforce` returns 403.
+`AUTHZ_MODE=enforce` returns 403. Exceptions, enforced even under `report`:
+API-key management routes (`apikey:manage`), and any permission outside an API
+key's own `scopes` (scopes are an explicit restriction chosen by the key's
+issuer, not part of the role rollout; logged with `reason=outside_key_scope`).
 
 Order: 2 before 4 (management routes need `apikey:manage`); 4 and the shared job store
 before 5 is complete; 6 after 2.

@@ -48,6 +48,18 @@ class APIKeyRepository(Protocol):
         """Update an existing record (e.g., for revocation or last_used_at)."""
         ...
 
+    def record_usage(self, key_id: str, key_hash: str, used_at: datetime) -> None:
+        """Set ``last_used_at`` only, and only while ``key_hash`` is current.
+
+        A field-level write, so a concurrent revocation or rotation can never
+        be overwritten by a stale copy of the record.
+        """
+        ...
+
+    def mark_revoked(self, key_id: str, revoked_at: datetime) -> bool:
+        """Atomically revoke an active key; return False if absent or revoked."""
+        ...
+
     def list_all(self) -> list[APIKeyRecord]:
         """Return all records (for admin listing)."""
         ...
@@ -55,6 +67,18 @@ class APIKeyRepository(Protocol):
     def delete(self, key_id: str) -> bool:
         """Delete a key by its ID; return True if deleted."""
         ...
+
+
+def _as_utc(value: datetime | None) -> datetime | None:
+    """Attach UTC to naive datetimes read back from MongoDB.
+
+    BSON dates carry no zone, and the shared client is not ``tz_aware``, so
+    PyMongo returns naive UTC values. Comparing them with the aware
+    ``datetime.now(UTC)`` would raise ``TypeError`` for every expiring key.
+    """
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value
 
 
 def _record_to_document(record: APIKeyRecord) -> dict[str, Any]:
@@ -73,13 +97,6 @@ def _record_to_document(record: APIKeyRecord) -> dict[str, Any]:
         "revoked_at": record.revoked_at,
         "last_used_at": record.last_used_at,
     }
-
-
-def _as_utc(value: datetime | None) -> datetime | None:
-    """PyMongo returns naive UTC datetimes; expiry checks compare aware ones."""
-    if value is not None and value.tzinfo is None:
-        return value.replace(tzinfo=UTC)
-    return value
 
 
 def _document_to_record(document: dict[str, Any]) -> APIKeyRecord:
@@ -132,7 +149,23 @@ class InMemoryAPIKeyRepository:
         return None
 
     def update(self, record: APIKeyRecord) -> None:
+        for existing_hash, existing in list(self._store.items()):
+            if existing is record or existing.key_id == record.key_id:
+                del self._store[existing_hash]
         self._store[record.key_hash] = record
+
+    def record_usage(self, key_id: str, key_hash: str, used_at: datetime) -> None:
+        record = self._store.get(key_hash)
+        if record is not None and record.key_id == key_id and not record.revoked:
+            record.last_used_at = used_at
+
+    def mark_revoked(self, key_id: str, revoked_at: datetime) -> bool:
+        record = self.get_by_id(key_id)
+        if record is None or record.revoked:
+            return False
+        record.revoked = True
+        record.revoked_at = revoked_at
+        return True
 
     def list_all(self) -> list[APIKeyRecord]:
         return list(self._store.values())
@@ -185,6 +218,8 @@ class SyncMongoAPIKeyRepository:
         try:
             return get_db_client().database_sync[self._collection_name]
         except RuntimeError as exc:
+            # Never fall back to the in-memory store: a configured but
+            # unreachable key store must fail closed as a service outage.
             raise DatabaseError(
                 message="API key store is unavailable",
                 details={"operation": "connect"},
@@ -277,6 +312,35 @@ class SyncMongoAPIKeyRepository:
                 details={"operation": "update"},
             ) from exc
 
+    def record_usage(self, key_id: str, key_hash: str, used_at: datetime) -> None:
+        """Set ``last_used_at`` only while the key is active and unrotated."""
+        try:
+            self.collection.update_one(
+                {"key_id": key_id, "key_hash": key_hash, "revoked": False},
+                {"$set": {"last_used_at": used_at}},
+            )
+        except PyMongoError as exc:
+            logger.error("api_key_usage_update_failed", error=str(exc))
+            raise DatabaseError(
+                message="Failed to record API key usage",
+                details={"operation": "record_usage"},
+            ) from exc
+
+    def mark_revoked(self, key_id: str, revoked_at: datetime) -> bool:
+        """Atomically revoke an active key; return False if absent or revoked."""
+        try:
+            result = self.collection.update_one(
+                {"key_id": key_id, "revoked": False},
+                {"$set": {"revoked": True, "revoked_at": revoked_at}},
+            )
+        except PyMongoError as exc:
+            logger.error("api_key_revoke_failed", error=str(exc))
+            raise DatabaseError(
+                message="Failed to revoke API key",
+                details={"operation": "revoke"},
+            ) from exc
+        return bool(result.modified_count == 1)
+
     def list_all(self) -> list[APIKeyRecord]:
         """Return all records (for admin listing)."""
         try:
@@ -300,7 +364,7 @@ class SyncMongoAPIKeyRepository:
                 message="Failed to delete API key",
                 details={"operation": "delete"},
             ) from exc
-        return result.deleted_count == 1
+        return bool(result.deleted_count == 1)
 
 
 def build_default_api_key_repository() -> APIKeyRepository:
