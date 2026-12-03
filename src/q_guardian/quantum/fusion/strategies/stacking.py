@@ -124,15 +124,35 @@ class StackingFusionStrategy(FusionStrategy):
             "epochs": self._epochs,
         }
 
+    #: L2 penalty on the provider weights (not the bias) for the binary fit.
+    _RIDGE = 1e-2
+    _NEWTON_MAX_ITER = 50
+
     def _fit_binary(self, x: np.ndarray, y: np.ndarray) -> None:
-        """Simple logistic regression for binary classification."""
-        for _ in range(self._epochs):
-            logits = x @ self._weights + self._bias
-            probs = 1.0 / (1.0 + np.exp(-np.clip(logits, -10, 10)))
-            gradient_w = x.T @ (probs - y) / len(y)
-            gradient_b = float(np.mean(probs - y))
-            self._weights -= self._learning_rate * gradient_w
-            self._bias -= self._learning_rate * gradient_b
+        """L2-regularised logistic regression, fitted to convergence (Newton/IRLS).
+
+        The previous fixed 100 gradient steps at ``learning_rate`` left the
+        weights near zero, so every trained output sat near 0.5. Newton steps
+        on this small, convex problem converge in a few iterations and are
+        deterministic. The ridge keeps the fit finite on separable data.
+        """
+        n, d = x.shape
+        design = np.hstack([x, np.ones((n, 1))])
+        theta = np.zeros(d + 1)
+        penalty = np.full(d + 1, self._RIDGE * n)
+        # A much lighter penalty on the bias keeps a one-class fit finite.
+        penalty[-1] = self._RIDGE * n * 1e-3
+        for _ in range(self._NEWTON_MAX_ITER):
+            probs = 1.0 / (1.0 + np.exp(-np.clip(design @ theta, -30, 30)))
+            gradient = design.T @ (probs - y) + penalty * theta
+            hessian = (design * (probs * (1 - probs))[:, None]).T @ design + np.diag(penalty)
+            hessian += np.eye(d + 1) * 1e-9
+            step = np.linalg.solve(hessian, gradient)
+            theta -= step
+            if float(np.max(np.abs(step))) < 1e-8:
+                break
+        self._weights = theta[:d]
+        self._bias = float(theta[d])
 
     def _fit_multiclass(self, x: np.ndarray, y: np.ndarray, n_classes: int) -> None:
         """Simple softmax regression for multi-class."""
@@ -165,7 +185,7 @@ class StackingFusionStrategy(FusionStrategy):
 
         if self._weights is not None and self._weights.ndim == 1:
             logit = float(x @ self._weights + self._bias)
-            prob = 1.0 / (1.0 + np.exp(-np.clip(logit, -10, 10)))
+            prob = 1.0 / (1.0 + np.exp(-np.clip(logit, -30, 30)))
             class_probs = {
                 self._idx_to_label.get(0, "benign"): round(1 - prob, 6),
                 self._idx_to_label.get(1, "threat"): round(prob, 6),
@@ -188,7 +208,11 @@ class StackingFusionStrategy(FusionStrategy):
             return self._confidence_weighted_fallback(predictions, None)
 
         contributions = self._compute_contributions(predictions)
-        avg_risk = float(np.mean([p.risk_score for p in predictions]))
+        if "benign" in class_probs and len(class_probs) == 2:
+            # The meta-learner's own threat probability, not the providers' mean.
+            avg_risk = 1.0 - float(class_probs["benign"])
+        else:
+            avg_risk = float(np.mean([p.risk_score for p in predictions]))
 
         return FusedPrediction(
             predicted_label=best_label,
@@ -263,12 +287,30 @@ class StackingFusionStrategy(FusionStrategy):
         return np.array([self._vectorize_single(batch) for batch in batches])
 
     def _vectorize_single(self, predictions: list[ThreatPrediction]) -> np.ndarray:
-        """Convert one prediction batch to a feature vector.
+        """Convert one prediction batch to a signed, direction-aware feature vector.
 
-        Feature = [confidence * (1 if provider matches) for each provider].
+        Feature per provider = ``2 * P(threat) - 1`` in ``[-1, 1]``: +1 is a
+        confident threat, -1 a confident benign, 0 no evidence (also used for a
+        provider that is missing or failed). The previous feature was
+        ``confidence = max(p, 1 - p)``, which is identical for "90% threat" and
+        "90% benign", so the trained meta-learner could not tell them apart.
         """
-        pred_map = {p.provider_id: p.confidence for p in predictions}
+        pred_map = {p.provider_id: 2.0 * self._threat_probability(p) - 1.0 for p in predictions}
         return np.array([pred_map.get(pid, 0.0) for pid in self._provider_order])
+
+    @staticmethod
+    def _threat_probability(prediction: ThreatPrediction) -> float:
+        """Probability that the input is a threat, from one provider's output."""
+        probabilities = prediction.probabilities or {}
+        if "benign" in probabilities:
+            value = 1.0 - float(probabilities["benign"])
+        elif "threat" in probabilities:
+            value = float(probabilities["threat"])
+        elif prediction.predicted_label == "benign":
+            value = 1.0 - prediction.confidence
+        else:
+            value = prediction.confidence
+        return min(1.0, max(0.0, value))
 
     def _compute_contributions(self, predictions: list[ThreatPrediction]) -> dict[str, float]:
         """Compute per-provider contribution weights."""
