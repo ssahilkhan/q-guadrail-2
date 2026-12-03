@@ -83,3 +83,16 @@ class TestMetricsAccessControl:
         monkeypatch.delenv("QGUARDIAN_METRICS_TOKEN", raising=False)
         monkeypatch.setenv("APP_ENVIRONMENT", "production")
         assert (await client.get("/metrics")).status_code == 403
+
+    async def test_metrics_include_database_readiness(
+        self, client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("QGUARDIAN_METRICS_TOKEN", "s3cret-token")
+
+        async def healthy() -> dict[str, str]:
+            return {"status": "healthy"}
+
+        monkeypatch.setattr("q_guardian.api.app.check_database_health", healthy)
+        response = await client.get("/metrics", headers={"Authorization": "Bearer s3cret-token"})
+        assert response.status_code == 200
+        assert "qg_database_ready 1" in response.text

@@ -1,0 +1,51 @@
+groups:
+  - name: q-guardian
+    rules:
+      - alert: QGuardianDatabaseNotReady
+        expr: qg_database_ready == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Q-Guardian readiness is failing because MongoDB is unavailable.
+          runbook: docs/operations-guide.md#incident-response
+
+      - alert: QGuardianHigh5xxRate
+        expr: |
+          sum(rate(qg_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(qg_http_requests_total[5m])), 1)
+          > 0.05
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: More than 5% of Q-Guardian requests are returning 5xx.
+          runbook: docs/operations-guide.md#incident-response
+
+      - alert: QGuardianHighLatency
+        expr: qg_http_request_duration_milliseconds_max > 5000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A Q-Guardian route is taking longer than 5 seconds.
+          runbook: docs/operations-guide.md#performance-tuning
+
+      - alert: QGuardianRecentRestart
+        expr: qg_process_uptime_seconds < 300
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Q-Guardian restarted recently; confirm the deploy or crash reason.
+          runbook: docs/operations-guide.md#incident-response
+
+      - alert: QGuardianMetricsMissing
+        expr: absent(qg_process_uptime_seconds)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus cannot scrape Q-Guardian metrics.
+          runbook: docs/operations-guide.md#monitoring-setup

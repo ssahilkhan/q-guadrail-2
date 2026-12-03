@@ -52,14 +52,25 @@ def record_scan_decision(decision: str) -> None:
         _scan_decisions[key] = _scan_decisions.get(key, 0) + 1
 
 
-def render_metrics() -> str:
-    """Render all metrics in Prometheus text exposition format."""
+def render_metrics(database_ready: bool | None = None) -> str:
+    """Render all metrics in Prometheus text exposition format.
+
+    Args:
+        database_ready: Optional readiness signal. When supplied, expose a
+            ``qg_database_ready`` gauge so alerting can key on database
+            availability without scraping the JSON health endpoint.
+    """
     lines: list[str] = []
 
     uptime = max(0.0, time.time() - _started_at)
     lines.append("# HELP qg_process_uptime_seconds Process uptime in seconds.")
     lines.append("# TYPE qg_process_uptime_seconds gauge")
     lines.append(f"qg_process_uptime_seconds {uptime:.3f}")
+
+    if database_ready is not None:
+        lines.append("# HELP qg_database_ready Whether MongoDB passed the readiness probe.")
+        lines.append("# TYPE qg_database_ready gauge")
+        lines.append(f"qg_database_ready {1 if database_ready else 0}")
 
     with _lock:
         total_requests = sum(int(s["count"]) for s in _http_stats.values())

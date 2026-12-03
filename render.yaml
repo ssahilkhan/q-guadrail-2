@@ -5,7 +5,8 @@ services:
     plan: free
     dockerfilePath: ./docker/Dockerfile
     dockerContext: .
-    healthCheckPath: /api/v1/health
+    # Readiness fails with 503 when MongoDB is unavailable; use it for routing.
+    healthCheckPath: /api/v1/ready
     envVars:
       - key: APP_ENVIRONMENT
         value: production
@@ -42,9 +43,9 @@ services:
       # Required in production: startup fails if the provider is not named.
       - key: SECRETS_PROVIDER
         value: env
-      # "report" only logs would-be denials; it enforces no permissions.
+      # Production must enforce authorization; report mode is diagnostic-only.
       - key: AUTHZ_MODE
-        value: report
+        value: enforce
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
@@ -53,10 +54,14 @@ services:
         value: "30"
       - key: JWT_REFRESH_EXPIRATION_DAYS
         value: "7"
+      - key: ALLOWED_HOSTS
+        sync: false
       - key: CORS_ORIGINS
         sync: false
       - key: CORS_ALLOW_CREDENTIALS
         value: "true"
+      - key: QGUARDIAN_METRICS_TOKEN
+        sync: false
       - key: RATE_LIMIT_ENABLED
         value: "true"
       - key: RATE_LIMIT_REQUESTS

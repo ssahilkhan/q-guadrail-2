@@ -26,6 +26,7 @@ from q_guardian.api.v1.router import api_v1_router, public_router
 from q_guardian.config.settings import get_settings, is_production_environment
 from q_guardian.core.constants import API_V1_PREFIX, APP_DESCRIPTION, APP_TITLE, APP_VERSION
 from q_guardian.database.client import get_db_client
+from q_guardian.database.health import check_database_health
 from q_guardian.exceptions.handlers import register_exception_handlers
 from q_guardian.logging.config import setup_logging
 from q_guardian.middleware.correlation import CorrelationIDMiddleware
@@ -173,8 +174,10 @@ def _register_middleware(app: FastAPI) -> None:
     """
     settings = get_settings()
 
-    if not settings.app.is_production:
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=settings.allowed_hosts.hosts,
+    )
 
     get_cors_middleware(app)
 
@@ -232,8 +235,9 @@ def _register_routes(app: FastAPI) -> None:
             return PlainTextResponse(
                 "unauthorized", status_code=401, headers={"WWW-Authenticate": "Bearer"}
             )
+        db_health = await check_database_health()
         return PlainTextResponse(
-            render_metrics(),
+            render_metrics(database_ready=db_health["status"] == "healthy"),
             media_type="text/plain; version=0.0.4; charset=utf-8",
         )
 

@@ -88,7 +88,7 @@ The canonical flow exercised by `examples/prompt_test_harness.py`:
 - **Metadata:** title `Q-Guardian`, description, version `2.0.0`, `/docs`, `/redoc`, `/openapi.json`.
 - **Lifespan:** `setup_logging` → log `application_starting` → `get_db_client().connect()` (MongoDB; failure only warns) → on shutdown `db_client.disconnect()`.
 - **Middleware** (registered in this order; FastAPI executes in reverse registration order, so the last registered wraps the outermost):
-  1. `TrustedHostMiddleware` — only when **not** production (`allowed_hosts=["*"]` in dev).
+  1. `TrustedHostMiddleware` — every environment; production requires explicit `ALLOWED_HOSTS`.
   2. CORS via `security/cors.py`.
   3. `SecurityHeadersMiddleware`.
   4. `ExceptionLoggingMiddleware`.

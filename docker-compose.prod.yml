@@ -1,0 +1,135 @@
+# Production reference stack. Copy .env.production.example to .env.production,
+# fill every required value, then run:
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# This stack keeps MongoDB off the host network and terminates TLS at Caddy.
+# The API remains a single process: rate limits, metrics and job state are
+# process-local until they are externalized.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: q-guardian:${QGUARDIAN_IMAGE_TAG:-latest}
+    container_name: q-guardian-api
+    env_file:
+      - .env.production
+    environment:
+      APP_ENVIRONMENT: production
+      ENVIRONMENT: production
+      APP_DEBUG: "false"
+      DEBUG: "false"
+      AUTHZ_MODE: enforce
+      SECRETS_PROVIDER: env
+      JWT_ALGORITHM: HS256
+      APP_LOG_DIR: /app/data/logs
+      QGUARDIAN_ARTIFACTS_DIR: /app
+      MONGODB_URL: 'mongodb://${MONGO_APP_USER:?set MONGO_APP_USER}:${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD}@mongo:27017/${MONGO_DATABASE:-q_guardian}?authSource=${MONGO_DATABASE:-q_guardian}'
+      MONGODB_DATABASE: '${MONGO_DATABASE:-q_guardian}'
+      MONGODB_MIN_POOL_SIZE: "1"
+      MONGODB_MAX_POOL_SIZE: "10"
+      MONGODB_TIMEOUT_MS: "5000"
+      ALLOWED_HOSTS: '${ALLOWED_HOSTS:?set ALLOWED_HOSTS to a JSON host list}'
+      CORS_ORIGINS: '${CORS_ORIGINS:?set CORS_ORIGINS to a JSON origin list}'
+      CORS_ALLOW_CREDENTIALS: "true"
+      QGUARDIAN_METRICS_TOKEN: '${QGUARDIAN_METRICS_TOKEN:?set QGUARDIAN_METRICS_TOKEN}'
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_REQUESTS: "100"
+      RATE_LIMIT_WINDOW_SECONDS: "60"
+      RATE_LIMIT_TRUSTED_PROXIES: '${RATE_LIMIT_TRUSTED_PROXIES:-["172.16.0.0/12"]}'
+    volumes:
+      - qg-data:/app/data
+      - qg-artifacts:/app/artifacts
+      - qg-reports:/app/reports
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import httpx; httpx.get('http://localhost:8000/api/v1/ready', timeout=5.0).raise_for_status()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  mongo:
+    image: mongo:7
+    container_name: q-guardian-mongo
+    command: ["--auth"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: '${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME}'
+      MONGO_INITDB_ROOT_PASSWORD: '${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD}'
+      MONGO_INITDB_DATABASE: '${MONGO_DATABASE:-q_guardian}'
+      MONGO_APP_USER: '${MONGO_APP_USER:?set MONGO_APP_USER}'
+      MONGO_APP_PASSWORD: '${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD}'
+    volumes:
+      - mongo-data:/data/db
+      - ./deploy/mongo-init.js:/docker-entrypoint-initdb.d/10-app-user.js:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --eval \"db.adminCommand('ping').ok\" -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: q-guardian-caddy
+    environment:
+      QGUARDIAN_DOMAIN: '${QGUARDIAN_DOMAIN:?set QGUARDIAN_DOMAIN}'
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+
+volumes:
+  qg-data:
+  qg-artifacts:
+  qg-reports:
+  mongo-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  backend:
+    driver: bridge

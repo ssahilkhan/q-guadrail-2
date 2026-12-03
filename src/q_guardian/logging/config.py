@@ -14,6 +14,18 @@ from typing import cast
 
 import structlog
 
+from q_guardian.logging.redaction import RedactingFilter, redact_event_dict
+
+_HANDLER_MARKER = "_q_guardian_handler"
+
+
+def _remove_managed_handlers() -> None:
+    """Remove handlers installed by a previous setup_logging() call."""
+    for handler in list(logging.root.handlers):
+        if getattr(handler, _HANDLER_MARKER, False):
+            logging.root.removeHandler(handler)
+            handler.close()
+
 
 def setup_logging(
     log_level: str = "INFO",
@@ -32,6 +44,7 @@ def setup_logging(
     """
     log_path = Path(log_dir)
     log_path.mkdir(parents=True, exist_ok=True)
+    _remove_managed_handlers()
 
     log_level_int = getattr(logging, log_level.upper(), logging.INFO)
 
@@ -52,6 +65,7 @@ def setup_logging(
         processors=[
             *shared_processors,
             structlog.processors.format_exc_info,
+            redact_event_dict,
             renderer,
         ],
         wrapper_class=structlog.make_filtering_bound_logger(log_level_int),
@@ -85,6 +99,8 @@ def _setup_file_handler(log_path: Path, log_level: int) -> None:
             datefmt="%Y-%m-%d %H:%M:%S",
         )
     )
+    file_handler.addFilter(RedactingFilter())
+    setattr(file_handler, _HANDLER_MARKER, True)
     logging.root.addHandler(file_handler)
 
 
@@ -102,6 +118,8 @@ def _setup_stdlib_logging(log_level: int) -> None:
             datefmt="%Y-%m-%d %H:%M:%S",
         )
     )
+    console_handler.addFilter(RedactingFilter())
+    setattr(console_handler, _HANDLER_MARKER, True)
     logging.root.addHandler(console_handler)
     logging.root.setLevel(log_level)
 
