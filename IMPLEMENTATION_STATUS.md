@@ -526,3 +526,35 @@ Task 14 (Research Paper)
 2. **HIGH**: Task 4 (Multi-tenancy) + Task 5 (Prod hardening) + Task 6 (Scaling) + Task 7 (Policy Engine) + Task 12 (Fusion calibration)
 3. **MEDIUM**: Task 8 (Console authoring) + Task 9 (Model retraining) + Task 10 (Tracing) + Task 11 (Quantum hardware) + Task 13 (Live tests)
 4. **MEDIUM**: Task 14 (Research paper)
+---
+
+## 7. Completion update — 2026-11-30
+
+Nothing below is VERIFIED; independent OpenCode review has not happened.
+
+| Area | Status | Evidence |
+|------|--------|----------|
+| Full automated suite | TESTED: 3955 passed, 0 failed (one run, ~4 min, disposable MongoDB on 27018) | pytest run of 2026-11-30 |
+| Security audit fixes (path traversal, login timing, env-username registration, CSP/HSTS, correlation-ID, compose/CI config) | IMPLEMENTED, TESTED | `docs/SECURITY_AUDIT_2026-11-30.md` |
+| Component benchmarks | TESTED (in-process microbenchmarks only; no HTTP, load or end-to-end numbers) | `reports/benchmarks/` |
+| Research paper draft | IMPLEMENTED (editable Markdown) | `docs/paper/Q-Guardian_Paper.md` |
+| Module 9 Response & Recovery | **PARTIALLY COMPLETE**: library only, not wired into the API/request path | see Core Framework note above |
+| Embedding pipeline | **PARTIALLY COMPLETE**: library plus offline study use; not in the default request path; `cloud.py` provider is a placeholder | |
+| QSVM | IMPLEMENTED, TESTED on a simulator only; no quantum advantage over 10 seeds (test AUC 0.730, 95% CI 0.709-0.750; JBB AUC 0.507, CI 0.470-0.544; equal to its exact classical kernel, below RBF-SVM) | single split: `artifacts/experiments/qsvm_evaluation/qsvm_evaluation_2026-11-30_fixed.json`; 10 seeds: `artifacts/experiments/qsvm_multiseed/` |
+| Dependency vulnerability scan | DONE 2026-11-30: 46 advisories / 10 packages in the dev venv; production pins unchanged; `pyjwt`/`pymongo` bumps await approval | `docs/DEPENDENCY_AUDIT_2026-11-30.md` |
+| `/metrics` access control, training parameter bounds | IMPLEMENTED, TESTED (awaiting OpenCode) | `docs/SECURITY_AUDIT_2026-11-30.md` #9, #10 |
+| Test registry, OpenCode checklist | written | `docs/TEST_REGISTRY.md`, `docs/OPENCODE_VERIFICATION_CHECKLIST.md` |
+| Authorization enforcement | `AUTHZ_MODE=report` stays default; enforcement not the default | |
+
+### Invalid artifacts — do not cite
+- The earlier QSVM artifact (AUC 0.499–0.500, JBB F1 0.000) came from a defective simulator (CZ ignored its phase and
+  used an integer array index as a mask), an `id()`-keyed kernel cache, a placeholder SVM and an inverted risk score.
+  All four were fixed this mandate; the corrected experiment is the `_fixed.json` artifact.
+- In `reports/ml_external_study/final_report.md`, the QSVM numbers and the fusion-ablation rows derived from that
+  artifact are INVALID. The classical arm_d sections agree with `external_generalization.json`.
+- `docs/25_Research_Paper_Outline.md` mixes the old baseline with arm_d numbers and uses the invalid QSVM figures;
+  the paper draft supersedes it.
+
+### Known limits
+Single external corpus (JBB, 200 prompts); WildJailbreak not evaluated (needs HF_TOKEN); external FPR 0.42 at t=0.5;
+quantum results are 10 seeds over fixed test and JBB pools, 5 qubits, 200 training samples, 128 shots, simulator only; `artifacts/experiments/` is git-ignored.

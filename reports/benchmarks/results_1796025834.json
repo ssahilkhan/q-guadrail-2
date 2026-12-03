@@ -1,0 +1,25 @@
+{
+  "suite": "q-guardian-benchmarks",
+  "results": [
+    {
+      "name": "ml.feature_pipeline",
+      "iterations": 50,
+      "min_ns": 128400,
+      "max_ns": 894800,
+      "avg_ns": 311878.0,
+      "p50_ns": 257000.0,
+      "p95_ns": 583505.0,
+      "p99_ns": 750641.9999999994,
+      "total_ns": 15593900,
+      "std_dev_ns": 147662.03315928808,
+      "ops_per_sec": 3206.3819826983627,
+      "metadata": {},
+      "min_us": 128.4,
+      "avg_us": 311.878,
+      "p50_us": 257.0,
+      "p95_us": 583.505,
+      "p99_us": 750.6419999999994,
+      "max_us": 894.8
+    }
+  ]
+}
