@@ -60,18 +60,26 @@ Documented template for `src/q_guardian/config/settings.py`:
 
 ## 4. `docker/Dockerfile` — Container Image
 
-- Base: `python:3.12-slim`.
-- Installs `gcc` (system dependency), copies `requirements.txt`, `pip install --no-cache-dir -r requirements.txt`, copies `src/` and `pyproject.toml`.
-- Creates non-root user `appuser`; runs as `appuser`.
-- `HEALTHCHECK` pings `http://localhost:8000/api/v1/health` via httpx.
-- `EXPOSE 8000`; `CMD ["sh", "-c", "uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers"]`.
+- Multi-stage: `python:3.12-slim` builder compiles dependencies; runtime stage copies the venv only.
+- Installs runtime pins from `requirements-runtime.txt`; test/quality tooling is excluded.
+- Creates non-root user `appuser`; runs as `appuser` with data under `/app/data`.
+- `HEALTHCHECK` pings `http://localhost:8000/api/v1/ready` via httpx; readiness returns 503 while MongoDB is down.
+- `EXPOSE 8000`; single-worker `uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
 
-## 5. `docker-compose.yml` — Local Orchestration
+## 5. Compose Files
 
-- `version: "3.9"`.
-- **api service:** builds `docker/Dockerfile` from parent context, container `q-guardian-api`, port `8000:8000`, env (`ENVIRONMENT`, `DEBUG`, `MONGODB_URL=mongodb://mongo:27017`, `MONGODB_DATABASE`, `LOG_LEVEL`), bind-mounts `../src` and `../logs`, `depends_on` mongo healthy, restart `unless-stopped`.
-- **mongo service:** `mongo:7`, port `27017:27017`, named volume `mongo-data`, healthcheck via `mongosh ping`, restart `unless-stopped`.
+### `docker-compose.yml` — Local Orchestration
+
+- **api service:** builds `docker/Dockerfile`, container `q-guardian-api`, port `8000:8000`, env (`APP_ENVIRONMENT`, `APP_DEBUG`, `AUTHZ_MODE`, `MONGODB_URL=mongodb://mongo:27017`, `MONGODB_DATABASE`, `APP_LOG_LEVEL`), bind-mounts `./artifacts` and `./reports`, `depends_on` mongo healthy, readiness healthcheck `/api/v1/ready`, restart `unless-stopped`.
+- **mongo service:** `mongo:7`, port `127.0.0.1:27017:27017`, named volume `mongo-data`, healthcheck via `mongosh ping`, restart `unless-stopped`.
 - Network: `q-guardian-network` (bridge).
+
+### `docker-compose.prod.yml` — Production Reference
+
+- Services: `api`, `mongo` (auth enabled, no host port), `caddy` (TLS reverse proxy).
+- `env_file: .env.production`; required values are interpolated with `:?` so compose fails fast when missing.
+- API enforces production settings, readiness healthcheck, resource limits, and single worker; Mongo and Caddy stay on the private backend network.
+- Caddy exposes `80`/`443`; certificates and Caddy state use named volumes.
 
 ## 6. `.dockerignore` / `.gitignore`
 

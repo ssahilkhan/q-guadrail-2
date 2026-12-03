@@ -21,7 +21,7 @@ LEVEL 0 — TRANSPORT (Starlette/FastAPI)
      3. ExceptionLoggingMiddleware   -> logs tracebacks, re-raises
      4. SecurityHeadersMiddleware    -> 7 hardened headers
      5. CORSMiddleware               -> config.cors
-     6. TrustedHostMiddleware        -> dev only
+     6. TrustedHostMiddleware        -> explicit ALLOWED_HOSTS
 
 LEVEL 1 — PROMPT SECURITY ENGINE (src/q_guardian/security/)
    PromptScannerPlugin (name="prompt-scanner", v1.0.0)

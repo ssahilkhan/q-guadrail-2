@@ -26,7 +26,7 @@ Returns basic application info. Status `200`.
 }
 ```
 
-### 1.3 `GET /api/v1/health` — Health check (liveness + readiness)
+### 1.3 `GET /api/v1/health` — Liveness and diagnostics
 
 Also available at `/api/v1/health/`. Response model: `HealthResponseSchema`.
 
@@ -41,7 +41,17 @@ Also available at `/api/v1/health/`. Response model: `HealthResponseSchema`.
 
 DB health is computed by `database/health.py::check_database_health()` which pings Mongo via `MongoDBClient.ping()`.
 
-### 1.4 `GET /api/v1/system/version` — Version & system info
+`/health` returns HTTP `200` for `healthy`, `degraded` and `unhealthy` so a live
+process remains inspectable during a database incident. Use `/ready` for
+routing decisions.
+
+### 1.4 `GET /api/v1/ready` — Readiness
+
+Returns HTTP `200` with `{"status": "ready", "database": "healthy"}` when MongoDB
+is reachable, and HTTP `503` with `{"status": "not_ready", "database": "unhealthy"}`
+otherwise. Container and orchestrator healthchecks use this endpoint.
+
+### 1.5 `GET /api/v1/system/version` — Version & system info
 
 Response model: `ResponseSchema[VersionResponseSchema]`.
 
@@ -65,7 +75,7 @@ Response model: `ResponseSchema[VersionResponseSchema]`.
 
 Response model: `ResponseSchema[dict[str, str]]`; returns `{"status": "operational"}`.
 
-### 1.6 Response envelope schemas (`schemas/base.py`)
+### 1.7 Response envelope schemas (`schemas/base.py`)
 
 - `ResponseSchema[T]`: `success`, `message`, `data`, `timestamp`, `correlation_id`.
 - `PaginatedResponseSchema[T]`: `success`, `message`, `data[]`, `total`, `page`, `page_size`, `total_pages`, `timestamp`.
@@ -73,7 +83,7 @@ Response model: `ResponseSchema[dict[str, str]]`; returns `{"status": "operation
 - `ErrorResponseSchema`: `success=false`, `error{...}`, `timestamp`, `correlation_id`.
 - `VersionResponseSchema`: `application`, `version`, `environment`, `python_version`, `timestamp`.
 
-### 1.6a Console API — analysis & console routers
+### 1.8 Console API — analysis & console routers
 
 The web console (`/ui`, see `docs/21_Web_Console_UI.md`) adds two v1 routers.
 All run through the shared `AnalysisService` facade over the existing
@@ -103,11 +113,11 @@ All run through the shared `AnalysisService` facade over the existing
 | `GET /console/summary` | Landing-page aggregates (components, rules, ml, quantum, history). |
 | `GET /console/research` | Read-only research artifact snapshot via `q_guardian/api/services/research.py`: `datasets`, `model_artifacts` (metadata only), `evaluation`, `benchmarks`, `loadtests`. Bounded reads of known on-disk files; binary models never deserialized. |
 
-### 1.7 Middleware behavior
+### 1.9 Middleware behavior
 
 Request chain (outer→inner): **CorrelationID → ResponseTiming → ExceptionLogging → SecurityHeaders → CORS → TrustedHost (dev only)**. See `06_Architecture_Documentation.md` §5.
 
-### 1.8 Not yet implemented (scaffolded)
+### 1.10 Not yet implemented (scaffolded)
 
 `api/v1/router.py` contains commented-out scaffolding for future routers: prompt-injection, jailbreak, threats. These endpoints are **not** registered.
 

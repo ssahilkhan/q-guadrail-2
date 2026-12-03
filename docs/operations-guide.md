@@ -36,9 +36,40 @@ guardian.register_plugin(plugin)
 await guardian.start()
 ```
 
-### Prometheus Integration
+### API Metrics Endpoint
 
-Q-Guardian exports metrics via a Prometheus-compatible endpoint:
+The production API exposes Prometheus text metrics at `GET /metrics`. It requires
+`QGUARDIAN_METRICS_TOKEN` and returns `403` when the token is unset. Scrape it
+over TLS from the monitoring network:
+
+```yaml
+scrape_configs:
+  - job_name: q-guardian
+    metrics_path: /metrics
+    scheme: https
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/qguardian-metrics-token
+    static_configs:
+      - targets: ["qguardian.example.com"]
+```
+
+Important series:
+
+- `qg_process_uptime_seconds` — restart detection
+- `qg_database_ready` — `1` when readiness can reach MongoDB
+- `qg_http_requests_total` — request count by method, route, status
+- `qg_http_request_duration_milliseconds_sum` / `_max` — latency
+- `qg_scans_total` — scan outcomes
+
+Reference scrape and alert files live in `deploy/monitoring/`
+(`prometheus.yml`, `prometheus-alerts.yml`). Metrics are process-local; a
+multi-worker or multi-replica deployment needs aggregation before the totals are
+meaningful.
+
+### Observability Plugin
+
+Q-Guardian also exports plugin metrics via a Prometheus-compatible exporter:
 
 ```python
 from q_guardian.observability.integrations.prometheus import PrometheusExporter
@@ -147,6 +178,16 @@ alert_config["destinations"] = {
 }
 ```
 
+### Production Alert Rules
+
+Load `deploy/monitoring/prometheus-alerts.yml` into Prometheus. It covers:
+
+- `QGuardianDatabaseNotReady` — `qg_database_ready == 0` for 2 minutes
+- `QGuardianHigh5xxRate` — 5xx share above 5% for 5 minutes
+- `QGuardianHighLatency` — route max above 5 seconds for 5 minutes
+- `QGuardianRecentRestart` — uptime below 5 minutes
+- `QGuardianMetricsMissing` — Prometheus cannot scrape the API
+
 ### Alert Lifecycle
 
 ```
@@ -208,6 +249,15 @@ setup_logging(
 | WARNING | Unexpected but handled conditions |
 | ERROR | Failed operations requiring attention |
 | CRITICAL | System-level failures |
+
+### Sensitive Data
+
+`src/q_guardian/logging/redaction.py` redacts sensitive keys (passwords, tokens,
+API keys, authorization, cookies), `SecretStr`/`SecretBytes` values, JWTs,
+bearer tokens, `qg_` API keys, URL userinfo and `password=...` text. Redaction
+runs in the structlog pipeline and on stdlib handler records; if redaction itself
+fails, the event is replaced with `{"event": "log_redaction_failed"}` rather
+than risking a secret leak. Do not log raw request bodies or credentials.
 
 ### Log Rotation
 
@@ -349,11 +399,12 @@ Consider scaling when:
 
 **System Unresponsive:**
 
-1. Check health endpoint: `curl http://localhost:8000/api/v1/health`
-2. Check container status: `docker ps`
-3. Review recent logs: `docker logs --tail 100 q-guardian`
-4. Restart container: `docker restart q-guardian`
-5. If persists, check MongoDB connectivity
+1. Check readiness: `curl -i http://localhost:8000/api/v1/ready`
+2. Check diagnostics: `curl http://localhost:8000/api/v1/health`
+3. Check container status: `docker compose -f docker-compose.prod.yml ps`
+4. Review recent logs: `docker compose -f docker-compose.prod.yml logs --tail 100 api`
+5. Restart the API: `docker compose -f docker-compose.prod.yml restart api`
+6. If readiness still fails, check MongoDB connectivity and the `qg_database_ready` alert
 
 **High Threat Detection Rate:**
 
@@ -388,17 +439,26 @@ Next Update: [Time]
 
 ### MongoDB Backup
 
-```bash
-# Manual backup
-mongodump --uri="mongodb://localhost:27017" --db=q_guardian --out=/backup/$(date +%Y%m%d)
+Use the in-tree backup script; it needs only the application's Python and
+PyMongo dependencies, writes portable Extended JSON, and verifies every
+collection with SHA-256:
 
-# Automated backup script
-#!/bin/bash
-DATE=$(date +%Y%m%d_%H%M%S)
-mongodump --uri="$MONGODB_URL" --db=q_guardian --out=/backups/$DATE
-tar -czf /backups/q_guardian_$DATE.tar.gz /backups/$DATE
-find /backups -mtime +30 -delete
+```bash
+python -m scripts.ops.mongodb_backup \
+  --uri "$MONGODB_URL" \
+  --database q_guardian \
+  --out "backups/q_guardian_$(date +%Y%m%d_%H%M%S)" \
+  --retain-days 30
 ```
+
+Each backup directory contains `manifest.json` plus one
+`collections/*.jsonl` file per collection. The manifest records the source
+database, document count and checksum; do not edit files in place.
+
+Schedule the command daily with the platform scheduler (cron, systemd timer, or
+the managed database backup service). Copy completed directories off-host and
+encrypt them at rest. The container path is:
+`docker compose -f docker-compose.prod.yml exec api python -m scripts.ops.mongodb_backup ...`.
 
 ### Backup Schedule
 
@@ -410,20 +470,33 @@ find /backups -mtime +30 -delete
 
 ### Recovery Procedure
 
+Always restore into an isolated database first and verify counts before an
+in-place recovery.
+
 ```bash
-# Stop the application
-docker compose stop q-guardian
+# 1. Verify the backup manifest and checksums
+python -m scripts.ops.mongodb_backup --help   # verify_backup() is also importable
+python -c "from pathlib import Path; from scripts.ops.mongodb_backup import verify_backup; print(verify_backup(Path('backups/20261203'))['total_documents'])"
 
-# Restore MongoDB
-mongorestore --uri="mongodb://localhost:27017" --db=q_guardian /backups/20260719
+# 2. Restore into an isolated database and compare counts
+python -m scripts.ops.mongodb_restore \
+  --backup backups/20261203 \
+  --database q_guardian_restore_check \
+  --drop
 
-# Verify data integrity
-mongosh --eval "db.adminCommand('dbStats')"
+# 3. Stop the API before the live restore
+docker compose -f docker-compose.prod.yml stop api
 
-# Restart application
-docker compose start q-guardian
+# 4. Restore the live database deliberately
+python -m scripts.ops.mongodb_restore \
+  --backup backups/20261203 \
+  --database q_guardian \
+  --drop \
+  --allow-same-database
 
-# Verify health
+# 5. Restart and verify readiness
+docker compose -f docker-compose.prod.yml start api
+curl -i http://localhost:8000/api/v1/ready
 curl http://localhost:8000/api/v1/health
 ```
 
