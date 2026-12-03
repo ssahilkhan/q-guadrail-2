@@ -26,7 +26,7 @@
             model.model_type || "—",
             model.backend || "—",
             model.version || "—",
-            U.statusBadge(model.status),
+            { html: U.statusBadge(model.status) },
             model.description || "—",
           ];
         });

@@ -73,7 +73,7 @@
         var components = (summary.components || []).map(function (component) {
           return [
             { value: component.name, cls: "cell-strong" },
-            U.statusBadge(component.status),
+            { html: U.statusBadge(component.status) },
             component.detail,
           ];
         });

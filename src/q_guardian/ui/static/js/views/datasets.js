@@ -75,7 +75,7 @@
           { value: entry.dataset_id, cls: "cell-mono cell-strong" },
           entry.name || "—",
           entry.source_type || "—",
-          accessBadge(access),
+          { html: accessBadge(access) },
           entry.requires_token ? "yes" : "no",
           { value: entry.max_samples != null ? U.fmtNum(entry.max_samples) : "—", cls: "cell-mono" },
           U.text((entry.groups || []).join(", ")),

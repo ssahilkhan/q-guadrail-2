@@ -126,7 +126,7 @@
               return [
                 { value: finding.rule_name || finding.rule_id || "—", cls: "cell-strong" },
                 U.text(U.categoryLabel(finding.category)),
-                U.severityBadge(finding.severity),
+                { html: U.severityBadge(finding.severity) },
                 { value: Math.round(Number(finding.confidence || 0) * 100) + "%", cls: "cell-mono" },
                 finding.description,
               ];

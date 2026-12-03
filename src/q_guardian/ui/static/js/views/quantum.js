@@ -28,7 +28,7 @@
           return [
             { value: backend.name, cls: "cell-strong" },
             backend.requires || "none",
-            U.statusBadge(backend.installed ? "installed" : "not_installed"),
+            { html: U.statusBadge(backend.installed ? "installed" : "not_installed") },
             backend.description || "—",
           ];
         });

@@ -28,9 +28,9 @@
           return [
             { value: rule.name, cls: "cell-strong" },
             U.text(U.categoryLabel(rule.category)),
-            U.severityBadge(rule.severity),
+            { html: U.severityBadge(rule.severity) },
             { value: Math.round(Number(rule.confidence || 0) * 100) + "%", cls: "cell-mono" },
-            U.statusBadge(rule.enabled ? "enabled" : "disabled"),
+            { html: U.statusBadge(rule.enabled ? "enabled" : "disabled") },
             patternCount(rule),
             rule.description,
           ];

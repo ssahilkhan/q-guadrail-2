@@ -22,7 +22,7 @@
         var rows = stages.map(function (stage) {
           return [
             { value: stage.name, cls: "cell-strong" },
-            U.statusBadge(stage.status),
+            { html: U.statusBadge(stage.status) },
             stage.detail,
           ];
         });
