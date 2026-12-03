@@ -68,9 +68,9 @@ def production_secret_problem(value: str | None, *, name: str) -> str | None:
         return f"{name} must not have leading or trailing whitespace in production"
     lowered = value.lower()
     if value in KNOWN_EXAMPLE_SECRETS or lowered in KNOWN_EXAMPLE_SECRETS:
-        return f"{name} is a published example/default value and cannot be used in production"
+        return f"{name} must be changed in production: it is a published example/default value"
     if any(marker in lowered for marker in _PLACEHOLDER_MARKERS):
-        return f"{name} looks like an unfilled placeholder and cannot be used in production"
+        return f"{name} must be changed in production: it looks like an unfilled placeholder"
     if len(value) < MIN_PRODUCTION_SECRET_LENGTH:
         return f"{name} must be at least {MIN_PRODUCTION_SECRET_LENGTH} characters in production"
     if len(set(value)) < MIN_DISTINCT_CHARACTERS:
