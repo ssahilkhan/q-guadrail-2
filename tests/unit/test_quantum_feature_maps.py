@@ -293,3 +293,27 @@ class TestAngleEncodingRejectsBadInput:
         config = QuantumFeatureMapConfig(feature_range=(3.0, 0.0))
         with pytest.raises(EncodingDimensionError):
             AngleEncodingMap(num_qubits=1, config=config).encode([0.0])
+
+
+class TestInputRangeClippingLimitation:
+    """N2 (documented limitation): inputs outside input_range saturate and lose their order."""
+
+    def test_fraction_clipped_for_standard_normal_matches_theory(self) -> None:
+        import numpy as np
+
+        v = np.random.default_rng(0).standard_normal(200_000)
+        frac = float(np.mean(np.abs(v) > 3.0))
+        assert 0.002 < frac < 0.0035  # theory: 2*(1-Phi(3)) = 0.27%
+
+    def test_clipped_values_are_indistinguishable_but_inner_values_are_not(self) -> None:
+        fm = AngleEncodingMap(num_qubits=1)
+        enc = lambda v: fm.encode([v]).circuit["gates"][0]["params"][0]  # noqa: E731
+        assert enc(3.5) == pytest.approx(enc(9.0))  # saturated: order lost
+        assert enc(2.0) != pytest.approx(enc(2.5))  # in range: order kept
+
+    def test_widening_input_range_restores_resolution(self) -> None:
+        fm = AngleEncodingMap(
+            num_qubits=1, config=QuantumFeatureMapConfig(input_range=(-10.0, 10.0))
+        )
+        a, b = (fm.encode([v]).circuit["gates"][0]["params"][0] for v in (3.5, 9.0))
+        assert a != pytest.approx(b)

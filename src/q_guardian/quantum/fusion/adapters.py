@@ -352,9 +352,9 @@ class QuantumModelProvider(PredictionProvider):
         qm_meta = getattr(getattr(self._model, "quantum_metadata", None), "metadata", {}) or {}
         raw_meta = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
         if (
-            raw.get("degenerate")
-            or raw_meta.get("degenerate")
-            or qm_meta.get("degenerate_single_class")
+            raw.get("degenerate") is True
+            or raw_meta.get("degenerate") is True
+            or (isinstance(qm_meta, dict) and qm_meta.get("degenerate_single_class") is True)
         ):
             return ThreatPrediction(
                 provider_id=self._provider_id,

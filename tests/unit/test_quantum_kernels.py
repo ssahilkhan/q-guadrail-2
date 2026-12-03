@@ -319,3 +319,12 @@ class TestKernelPSDVerification:
         assert min_many >= -0.06  # many shots: tight tolerance
         assert min_few >= -0.4  # few shots: wide tolerance for noise
 
+
+
+def test_clipping_limitation_saturated_inputs_have_kernel_one_inner_inputs_do_not() -> None:
+    """N2: beyond input_range two different values encode identically, so their kernel is 1."""
+    fm = AngleEncodingMap(num_qubits=1)
+    k = QuantumKernelEstimator(fm, LocalSimulatorBackend(seed=4), shots=65536)
+    assert k.evaluate([3.5], [9.0]) > 0.99  # both saturate at the top of the range
+    # in range: angles pi/6 and 5pi/6 -> cos^2((5pi/6 - pi/6)/2) = cos^2(pi/3) = 0.25
+    assert abs(k.evaluate([-2.0], [2.0]) - 0.25) < 0.02

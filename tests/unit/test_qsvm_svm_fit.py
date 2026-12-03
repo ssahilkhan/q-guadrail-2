@@ -153,3 +153,58 @@ def test_kernel_wider_than_backend_fails_early_with_a_clear_message() -> None:
     with pytest.raises(EncodingDimensionError, match="at most 11 features"):
         Est(AngleEncodingMap(num_qubits=12), LocalSimulatorBackend(num_qubits=12))
     Est(AngleEncodingMap(num_qubits=11), LocalSimulatorBackend(num_qubits=11))  # 23 qubits: ok
+
+
+class TestDegenerateFlagHandling:
+    """The adapter must act on a real True flag only, never on a truthy stand-in."""
+
+    @staticmethod
+    def _provider(model):
+        from q_guardian.quantum.fusion.adapters import QuantumModelProvider
+
+        return QuantumModelProvider(model)
+
+    @staticmethod
+    def _fake(raw: dict, meta):
+        from types import SimpleNamespace
+
+        class _M:
+            quantum_metadata = SimpleNamespace(metadata=meta, backend_type="local")
+
+            async def predict(self, _fv):
+                return raw
+
+        return _M()
+
+    async def test_real_true_in_raw_result_is_excluded(self) -> None:
+        m = self._fake({"predicted_class": "1", "confidence": 0.9, "degenerate": True}, {})
+        assert (await self._provider(m).predict("p", {"feature_vector": [1.0]})).is_valid is False
+
+    async def test_real_true_in_model_metadata_is_excluded(self) -> None:
+        m = self._fake({"predicted_class": "1", "confidence": 0.9}, {"degenerate_single_class": True})
+        assert (await self._provider(m).predict("p", {"feature_vector": [1.0]})).is_valid is False
+
+    async def test_real_false_is_used_normally(self) -> None:
+        m = self._fake(
+            {"predicted_class": "1", "confidence": 0.9, "degenerate": False},
+            {"degenerate_single_class": False},
+        )
+        pred = await self._provider(m).predict("p", {"feature_vector": [1.0]})
+        assert pred.is_valid is True and pred.predicted_label == "threat"
+
+    async def test_missing_flag_and_mock_attributes_are_not_degenerate(self) -> None:
+        from unittest.mock import MagicMock
+
+        model = MagicMock()
+        model.predict_quantum = None  # force the predict() path
+        model.predict = MagicMock(
+            side_effect=None,
+            return_value=None,
+        )
+
+        async def _predict(_fv):
+            return {"predicted_class": "1", "confidence": 0.9}
+
+        model.predict = _predict
+        pred = await self._provider(model).predict("p", {"feature_vector": [1.0]})
+        assert pred.is_valid is True  # MagicMock().metadata.get(...) is truthy but not True

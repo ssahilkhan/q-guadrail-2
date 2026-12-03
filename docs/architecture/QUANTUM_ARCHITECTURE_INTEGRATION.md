@@ -286,3 +286,24 @@ quantum SDK installed; a simulator result is labelled `simulator` through to the
 | Extend the current abstraction | no duplicate layer, compatible | its circuit type is `Any`, so portability across SDKs is weak | a second vendor SDK is added: decide on a neutral circuit format such as OpenQASM |
 | Fail instead of fall back for hardware | honest results | more visible errors | never silently; an explicit caller option may allow simulation |
 | No automatic hardware resubmission | no duplicate charges | manual recovery | a provider offers idempotent submission |
+
+## Phase 4 closure notes (angle encoding, limits, sealing of claims)
+
+- **Fixed-function encoding.** `AngleEncodingMap` maps each feature independently from a fixed
+  `input_range` (default -3..3, suited to standardised data, clipped) onto `feature_range`. The
+  earlier per-sample min/max rescaling made `phi(x)` depend on the other features of the sample
+  (every 2-feature vector with the same ordering gave the same circuit). QSVM results produced
+  before this change are **not comparable** with results after it.
+- **Limitation N2 (clipping).** Values outside `input_range` saturate and lose their order
+  (0.27% of N(0,1) values per feature; more for heavy-tailed data). Widen `input_range` in
+  `QuantumFeatureMapConfig` if the data is not standardised. Tested in
+  `test_quantum_feature_maps.py::TestInputRangeClippingLimitation` and
+  `test_quantum_kernels.py`.
+- **Resource limits.** Both simulators refuse circuits above 24 qubits (256 MiB statevector) and
+  above 10 000 (PennyLane) / 100 000 (local) gates. The SWAP-test kernel needs 2n+1 qubits, so at
+  most 11 features; the kernel and `quantum_feature_count` both enforce this. Worker threads
+  cannot be cancelled after a timeout, which is why the gate cap exists.
+- **Degenerate models.** A QSVM trained on one class is flagged `degenerate` and excluded from
+  fusion (`is_valid=False`); it still predicts its single class when called directly.
+- **Provenance.** Everything here ran on simulators. Qiskit and IBM Runtime hardware paths were
+  not executed (Qiskit is not installed in the development environment); no hardware claim is made.
