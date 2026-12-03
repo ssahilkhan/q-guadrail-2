@@ -30,7 +30,7 @@ Makefile
 LICENSE
 
 # Local Python environments / large repo artifact trees (not needed in image;
-# the image builds from requirements.txt + src/ only). Keep the demo build
+# the image builds from requirements-runtime.txt + src/ only). Keep the build
 # small and fast.
 venv
 .venv

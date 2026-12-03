@@ -1,0 +1,40 @@
+# ============================================================
+# Q-Guardian Runtime Dependencies
+# ============================================================
+# Used by the production container. Keep test/quality tooling out of this file.
+# The full development environment is installed from requirements.txt.
+# ============================================================
+
+# --- Core API ---
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pydantic==2.13.4
+pydantic-settings==2.15.0
+python-dotenv==1.2.3
+
+# --- Classical ML stack (required by the public analysis API) ---
+numpy==2.5.1
+scikit-learn==1.9.0
+joblib==1.5.3
+xgboost>=2.0.0
+
+# --- Database ---
+motor==3.7.1
+pymongo==4.18.3
+
+# --- Auth (JWT + password hashing) ---
+pyjwt==2.15.0
+bcrypt==5.0.0
+
+# --- Logging ---
+structlog==26.1.0
+
+# --- HTTP Client ---
+httpx==0.28.1
+
+# --- Utilities ---
+orjson==3.12.0
+python-dateutil==2.9.0.post0
+
+# --- Production server ---
+gunicorn==23.0.0
