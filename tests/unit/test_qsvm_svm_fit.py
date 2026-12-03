@@ -197,14 +197,24 @@ class TestDegenerateFlagHandling:
 
         model = MagicMock()
         model.predict_quantum = None  # force the predict() path
-        model.predict = MagicMock(
-            side_effect=None,
-            return_value=None,
-        )
-
         async def _predict(_fv):
             return {"predicted_class": "1", "confidence": 0.9}
 
         model.predict = _predict
         pred = await self._provider(model).predict("p", {"feature_vector": [1.0]})
         assert pred.is_valid is True  # MagicMock().metadata.get(...) is truthy but not True
+
+
+async def test_non_dict_model_metadata_does_not_crash_the_provider() -> None:
+    from types import SimpleNamespace
+
+    from q_guardian.quantum.fusion.adapters import QuantumModelProvider
+
+    class _M:
+        quantum_metadata = SimpleNamespace(metadata=[1], backend_type="local")
+
+        async def predict(self, _fv):
+            return {"predicted_class": "1", "confidence": 0.9}
+
+    pred = await QuantumModelProvider(_M()).predict("p", {"feature_vector": [1.0]})
+    assert pred.is_valid is True and pred.execution_kind == "unknown"

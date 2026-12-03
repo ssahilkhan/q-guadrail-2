@@ -301,9 +301,12 @@ class TestInputRangeClippingLimitation:
     def test_fraction_clipped_for_standard_normal_matches_theory(self) -> None:
         import numpy as np
 
-        v = np.random.default_rng(0).standard_normal(200_000)
-        frac = float(np.mean(np.abs(v) > 3.0))
-        assert 0.002 < frac < 0.0035  # theory: 2*(1-Phi(3)) = 0.27%
+        fm = AngleEncodingMap(num_qubits=1)
+        lo, hi = fm._config.feature_range
+        v = np.random.default_rng(0).standard_normal(20_000)
+        angles = np.array([fm.encode([float(x)]).circuit["gates"][0]["params"][0] for x in v])
+        saturated = float(np.mean(np.isclose(angles, lo) | np.isclose(angles, hi)))
+        assert 0.002 < saturated < 0.0035  # theory: 2*(1-Phi(3)) = 0.27%
 
     def test_clipped_values_are_indistinguishable_but_inner_values_are_not(self) -> None:
         fm = AngleEncodingMap(num_qubits=1)

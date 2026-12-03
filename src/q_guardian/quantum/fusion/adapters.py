@@ -392,6 +392,8 @@ class QuantumModelProvider(PredictionProvider):
                 )
 
         qmeta_extra = getattr(getattr(self._model, "quantum_metadata", None), "metadata", {}) or {}
+        if not isinstance(qmeta_extra, dict):
+            qmeta_extra = {}
         kind = str(qmeta_extra.get("execution_kind", "unknown"))
         # Label from the threat probability only (see ClassicalModelProvider).
         threat_prob = max(0.0, min(1.0, risk_score))

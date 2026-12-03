@@ -301,7 +301,7 @@ quantum SDK installed; a simulator result is labelled `simulator` through to the
   `test_quantum_kernels.py`.
 - **Resource limits.** Both simulators refuse circuits above 24 qubits (256 MiB statevector) and
   above 10 000 (PennyLane) / 100 000 (local) gates. The SWAP-test kernel needs 2n+1 qubits, so at
-  most 11 features; the kernel and `quantum_feature_count` both enforce this. Worker threads
+  most 11 features; the kernel enforces this for any caller (clear error at construction) and the training API schema caps `quantum_feature_count` at 11; the CLI/YAML training config and `scan_service` have no separate cap. Worker threads
   cannot be cancelled after a timeout, which is why the gate cap exists.
 - **Degenerate models.** A QSVM trained on one class is flagged `degenerate` and excluded from
   fusion (`is_valid=False`); it still predicts its single class when called directly.
