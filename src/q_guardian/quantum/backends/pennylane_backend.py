@@ -33,6 +33,10 @@ from q_guardian.quantum.exceptions import (
 logger = structlog.get_logger("quantum.pennylane_backend")
 
 _MAX_SHOTS = 65536
+# Hard resource limits, independent of configuration: a statevector holds 2**n complex numbers
+# (n=24 is 256 MiB) and a worker thread cannot be cancelled once started.
+_MAX_QUBITS = 24
+_MAX_GATES = 10_000
 
 # gate type -> (number of qubits, number of required parameters)
 _GATES: dict[str, tuple[int, int]] = {
@@ -41,6 +45,16 @@ _GATES: dict[str, tuple[int, int]] = {
     **{g: (2, 0) for g in ("cx", "cz", "swap")},
     "cswap": (3, 0),
 }
+
+
+def _is_finite_number(value: Any) -> bool:
+    """A real, finite number. Booleans, strings and values too large for a float are not."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except OverflowError:
+        return False
 
 
 def _is_int(value: Any) -> bool:
@@ -216,6 +230,12 @@ class PennyLaneBackend(QuantumBackend):
         if not _is_int(n) or n < 1:
             msg = f"num_qubits must be a positive integer, got {n!r}"
             raise InvalidCircuitError(msg)
+        if n > _MAX_QUBITS:
+            msg = f"num_qubits {n} exceeds the hard limit of {_MAX_QUBITS}"
+            raise InvalidCircuitError(msg)
+        if len(circuit["gates"]) > _MAX_GATES:
+            msg = f"Circuit has {len(circuit['gates'])} gates; the limit is {_MAX_GATES}"
+            raise InvalidCircuitError(msg)
 
         def in_range(qubit: Any) -> bool:
             return _is_int(qubit) and 0 <= qubit < n
@@ -227,7 +247,7 @@ class PennyLaneBackend(QuantumBackend):
             gate_type = gate["type"]
             qubits = gate["qubits"]
             params = gate.get("params", [])
-            if gate_type not in _GATES:
+            if not isinstance(gate_type, str) or gate_type not in _GATES:
                 msg = f"Unsupported gate: {gate_type!r}"
                 raise InvalidCircuitError(msg)
             arity, num_params = _GATES[gate_type]
@@ -247,10 +267,7 @@ class PennyLaneBackend(QuantumBackend):
                     msg = "Gate 'cz' takes at most one phase parameter"
                     raise InvalidCircuitError(msg)
             angles = params[:num_params] if isinstance(params, (list, tuple)) else []
-            if len(angles) != num_params or not all(
-                isinstance(a, (int, float, np.floating)) and math.isfinite(a)
-                for a in angles
-            ):
+            if len(angles) != num_params or not all(_is_finite_number(a) for a in angles):
                 msg = f"Gate '{gate_type}' needs {num_params} finite numeric parameter(s)"
                 raise InvalidCircuitError(msg)
 

@@ -281,3 +281,15 @@ class TestAngleEncodingIsAFixedFunction:
         config = QuantumFeatureMapConfig(input_range=(1.0, 1.0))
         with pytest.raises(EncodingDimensionError):
             AngleEncodingMap(num_qubits=1, config=config).encode([0.0])
+
+
+class TestAngleEncodingRejectsBadInput:
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+    def test_non_finite_features_rejected_not_clipped(self, bad: float) -> None:
+        with pytest.raises(EncodingDimensionError):
+            AngleEncodingMap(num_qubits=2).encode([0.5, bad])
+
+    def test_reversed_feature_range_rejected(self) -> None:
+        config = QuantumFeatureMapConfig(feature_range=(3.0, 0.0))
+        with pytest.raises(EncodingDimensionError):
+            AngleEncodingMap(num_qubits=1, config=config).encode([0.0])

@@ -23,6 +23,10 @@ from q_guardian.quantum.exceptions import InvalidCircuitError
 logger = structlog.get_logger("quantum.local_simulator")
 
 
+MAX_SIMULATOR_QUBITS = 24  # 2**24 complex128 amplitudes = 256 MiB
+MAX_SIMULATOR_GATES = 100_000
+
+
 class NoiseModel(StrEnum):
     """Supported noise models for noisy simulation."""
     NONE = "none"
@@ -516,6 +520,13 @@ class LocalSimulatorBackend(QuantumBackend):
         n = circuit.num_qubits
         if not _is_int(n) or n < 1:
             msg = f"num_qubits must be a positive integer, got {n!r}"
+            raise InvalidCircuitError(msg)
+        # A statevector is 2**n complex numbers; refuse before allocating it.
+        if n > MAX_SIMULATOR_QUBITS:
+            msg = f"num_qubits {n} exceeds the simulator limit of {MAX_SIMULATOR_QUBITS}"
+            raise InvalidCircuitError(msg)
+        if len(circuit.gates) > MAX_SIMULATOR_GATES:
+            msg = f"Circuit has {len(circuit.gates)} gates; the limit is {MAX_SIMULATOR_GATES}"
             raise InvalidCircuitError(msg)
 
         def in_range(qubit: Any) -> bool:

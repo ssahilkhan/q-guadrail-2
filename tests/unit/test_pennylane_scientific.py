@@ -174,3 +174,31 @@ async def test_qsvm_on_pennylane_backend_learns_and_labels_simulated() -> None:
         False,
         "pennylane",
     )
+
+
+@pytest.mark.parametrize(
+    "circuit",
+    [
+        {"num_qubits": 1, "gates": [{"type": ["h"], "qubits": [0]}]},  # unhashable type
+        {"num_qubits": 1, "gates": [{"type": {"h": 1}, "qubits": [0]}]},
+        _c(1, ("rx", [0], [10**400])),  # overflows float
+        _c(1, ("rx", [0], [True])),  # bool is not an angle
+        _c(1, ("rx", [0], ["1.0"])),
+        _c(25, ("h", [0], [])),  # beyond the hard qubit limit, whatever the config says
+        _c(1, *[("h", [0], [])] * 10_001),  # beyond the hard gate limit
+    ],
+)
+async def test_resource_and_type_abuse_raises_invalid_circuit_error(circuit) -> None:
+    b = PennyLaneBackend(QuantumBackendConfig(num_qubits=100))
+    with pytest.raises(InvalidCircuitError):
+        await b.execute_circuit(circuit, shots=8)
+
+
+async def test_numpy_numeric_params_accepted_consistently() -> None:
+    import numpy as np
+
+    for v in (np.float32(0.5), np.float64(0.5), np.int64(1), 1, 0.5):
+        r = await PennyLaneBackend(QuantumBackendConfig(seed=1)).execute_circuit(
+            _c(1, ("rx", [0], [v])), shots=8
+        )
+        assert sum(r.counts.values()) == 8

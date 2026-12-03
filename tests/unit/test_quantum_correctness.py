@@ -440,3 +440,23 @@ def test_runtime_init_failure_does_not_log_the_token(monkeypatch):
     assert "SENTINEL" not in repr(logs)
     # exc_info would render the vendor exception, token included.
     assert not failures[0].get("exc_info")
+
+
+async def test_local_simulator_refuses_circuits_that_would_exhaust_memory_or_cpu() -> None:
+    from q_guardian.quantum.backends.simulator import (
+        MAX_SIMULATOR_GATES,
+        MAX_SIMULATOR_QUBITS,
+        LocalSimulatorBackend,
+    )
+    from q_guardian.quantum.exceptions import InvalidCircuitError
+
+    sim = LocalSimulatorBackend()
+    with pytest.raises(InvalidCircuitError):  # 2**40 amplitudes would be ~16 TiB
+        await sim.execute_circuit({"num_qubits": 40, "gates": []}, shots=1)
+    with pytest.raises(InvalidCircuitError):
+        await sim.execute_circuit(
+            {"num_qubits": 1, "gates": [{"type": "h", "qubits": [0], "params": []}] * (MAX_SIMULATOR_GATES + 1)},
+            shots=1,
+        )
+    ok = await sim.execute_circuit({"num_qubits": MAX_SIMULATOR_QUBITS - 14, "gates": []}, shots=4)
+    assert sum(ok.counts.values()) == 4

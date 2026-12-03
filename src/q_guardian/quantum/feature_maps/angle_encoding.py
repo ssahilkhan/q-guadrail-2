@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import structlog
@@ -92,6 +93,12 @@ class AngleEncodingMap(QuantumFeatureMap):
         # all. Each feature is instead mapped from a fixed input range, independently.
         lo, hi = self._config.feature_range
         in_lo, in_hi = self._config.input_range
+        if not all(math.isfinite(v) for v in features):
+            msg = "Features must be finite numbers (got NaN or infinity)"
+            raise EncodingDimensionError(msg)
+        if not hi > lo:
+            msg = f"feature_range must be increasing, got {self._config.feature_range!r}"
+            raise EncodingDimensionError(msg)
         if not in_hi > in_lo:
             msg = f"input_range must be increasing, got {self._config.input_range!r}"
             raise EncodingDimensionError(msg)

@@ -220,6 +220,7 @@ class QSVMModel(BaseQuantumModel):
                 "C": self._C,
                 "psd_validation": self._psd_validation,
                 "conditioning": self._conditioning_diagnostics,
+                "degenerate_single_class": len(self._classes) == 1,
                 **self._provenance(),
             },
         )
@@ -415,6 +416,9 @@ class QSVMModel(BaseQuantumModel):
             "confidence": round(confidence, 4),
             "probabilities": {k: round(v, 4) for k, v in probabilities.items()},
             "scores": {str(k): round(v, 4) for k, v in scores.items()},
+            # One training class means nothing was learned to discriminate: the "confidence"
+            # is a constant, not evidence. Flagged so consumers do not treat it as one.
+            "degenerate": len(self._classes) < 2,
         }
 
     async def predict_quantum(self, features: list[float]) -> QuantumInferenceResult:

@@ -117,3 +117,14 @@ async def test_metadata_labels_provenance_and_never_claims_hardware() -> None:
     # a kernel with no backend reports unknown, still not hardware
     assert _model().quantum_metadata.metadata["execution_kind"] == "unknown"
     assert _model().quantum_metadata.metadata["is_hardware"] is False
+
+
+async def test_single_class_model_is_flagged_degenerate() -> None:
+    model = _model()
+    model.train([[0.0], [0.5], [1.0]], [0, 0, 0])
+    assert (await model.predict([0.2]))["degenerate"] is True
+    assert model.quantum_metadata.metadata["degenerate_single_class"] is True
+    two = _model()
+    two.train(IMBALANCED_X, IMBALANCED_Y)
+    assert (await two.predict([0.0]))["degenerate"] is False
+    assert two.quantum_metadata.metadata["degenerate_single_class"] is False
