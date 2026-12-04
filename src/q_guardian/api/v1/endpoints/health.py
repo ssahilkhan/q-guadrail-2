@@ -6,6 +6,7 @@ Provides liveness and readiness probes for monitoring.
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 import structlog
 from fastapi import APIRouter, Request, Response
@@ -60,7 +61,10 @@ async def readiness_check(request: Request, response: Response) -> ReadyResponse
     db_health = await check_database_health()
 
     db_ready = db_health["status"] == "healthy"
-    overall_ready = db_ready
+    ml = await _ml_readiness()
+    # Missing ML is "degraded" (scans still answer under the degraded policy), and only makes the
+    # service not ready when that policy would reject scans with HTTP 503.
+    overall_ready = db_ready and bool(ml.get("accepting_scans", True))
     if not overall_ready:
         # Orchestrators key on the status code, not the body.
         response.status_code = 503
@@ -72,4 +76,23 @@ async def readiness_check(request: Request, response: Response) -> ReadyResponse
         environment=settings.app.environment.value,
         timestamp=datetime.now(UTC),
         database=db_ready,
+        degraded=bool(ml.get("degraded", False)),
+        ml=ml,
     )
+
+
+async def _ml_readiness() -> dict[str, Any]:
+    """ML availability for the readiness probe; a probe failure is reported, never hidden."""
+    try:
+        from q_guardian.api.services.analysis import get_analysis_service
+
+        return await get_analysis_service().ml_readiness()
+    except Exception:
+        logger.error("ml_readiness_unavailable", exc_info=True)
+        return {
+            "ml_status": "unknown",
+            "degraded": True,
+            "accepting_scans": True,
+            "reason_codes": ["ml_readiness_probe_failed"],
+            "detectors": [],
+        }

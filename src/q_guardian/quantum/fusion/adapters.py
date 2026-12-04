@@ -124,6 +124,16 @@ class RuleEngineProvider(PredictionProvider):
                         findings, risk_score = _normalize_rule_findings(result)
             except Exception as exc:
                 logger.warning("rule_engine_adapter_error", error=str(exc))
+                # A rule engine that crashed did not look at the prompt. Reporting a valid
+                # benign 0.0 here would let a failure vote "safe", so it is excluded instead.
+                return ThreatPrediction(
+                    provider_id=self._provider_id,
+                    predicted_label="unknown",
+                    confidence=0.0,
+                    model_name="rule-engine",
+                    is_valid=False,
+                    error_message=f"rule engine failed ({type(exc).__name__})",
+                )
 
         rules_triggered = [f.get("rule_id") for f in findings if f.get("rule_id")]
         threat_prob = _threat_probability_from_findings(findings)

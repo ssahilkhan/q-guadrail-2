@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import importlib.util
 from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import structlog
 
+from q_guardian.api.services.model_inventory import artifact_inventory, inference_summary
 from q_guardian.api.services.research import research_snapshot
 from q_guardian.audit import (
     EventType,
@@ -29,6 +31,7 @@ from q_guardian.database.repositories.analysis_history import (
     AnalysisHistoryRepository,
     build_default_history_repository,
 )
+from q_guardian.exceptions.base import DetectionUnavailableError
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.plugin import ThreatAnalysisPlugin
 from q_guardian.policy.config import PolicyEngineConfig
@@ -39,7 +42,15 @@ from q_guardian.quantum.fusion.strategies import (
     INTERFACE_ONLY_STRATEGIES,
 )
 from q_guardian.security.config import PromptSecurityConfig
+from q_guardian.security.detection_status import (
+    ML_DETECTOR_ERROR,
+    ML_MODEL_LOAD_FAILED,
+    ML_MODEL_NOT_FOUND,
+    ML_PROVIDER_FAILED,
+    MLStatus,
+)
 from q_guardian.security.enums import PromptDecision
+from q_guardian.security.inference_contract import InferenceMode, requested_inference_mode
 
 if TYPE_CHECKING:
     from q_guardian.security.pipeline import RuleEngine
@@ -133,6 +144,21 @@ _REDACTED_KEYS = frozenset(
 )
 
 
+_DECISION_ORDER: dict[PromptDecision, int] = {
+    PromptDecision.ALLOW: 0,
+    PromptDecision.WARN: 1,
+    PromptDecision.REVIEW: 2,
+    PromptDecision.BLOCK: 3,
+}
+_POLICY_ACTION_DECISION: dict[str, PromptDecision] = {
+    "deny": PromptDecision.BLOCK,
+    "block": PromptDecision.BLOCK,
+    "reject": PromptDecision.BLOCK,
+    "review": PromptDecision.REVIEW,
+    "warn": PromptDecision.WARN,
+}
+
+
 def _redact_url(url: str) -> str:
     """Return a URL with any embedded credentials redacted."""
     if not url:
@@ -191,11 +217,15 @@ class AnalysisService:
             detector = HybridEvaluatorPromptDetector()
             if detector.is_available():
                 self._plugin.inference_engine.register_detector(detector)
+            else:
+                # ML is enabled, so a missing bundle is a degraded deployment, not a rule-only one.
+                self._plugin.declare_ml_unavailable(ML_MODEL_NOT_FOUND)
 
         try:
             _attempt_registration()
         except Exception:
             logger.warning("ml_detector_registration_skipped", exc_info=True)
+            self._plugin.declare_ml_unavailable(ML_MODEL_LOAD_FAILED)
 
     @property
     def plugin(self) -> ThreatAnalysisPlugin:
@@ -217,7 +247,12 @@ class AnalysisService:
         """Return the persistent scan-history repository."""
         return self._history
 
-    async def scan(self, prompt: str, correlation_id: str | None = None) -> dict[str, Any]:
+    async def scan(
+        self,
+        prompt: str,
+        correlation_id: str | None = None,
+        mode: str | None = None,
+    ) -> dict[str, Any]:
         """Run the existing scan pipeline on a prompt and persist the result.
 
         Pipeline:
@@ -246,7 +281,28 @@ class AnalysisService:
 
         try:
             # Run the existing threat analysis plugin scan
-            result = await self._plugin.scan_prompt(prompt)
+            token = requested_inference_mode.set(InferenceMode(mode) if mode else None)
+            try:
+                result = await self._plugin.scan_prompt(prompt)
+            finally:
+                requested_inference_mode.reset(token)
+
+            # Degraded-detection policy "reject": answer 503 rather than return any verdict.
+            # (The default policy returns a REVIEW/WARN decision instead.)
+            detection = result.get("detection") or {}
+            if detection.get("response_mode") == "service_unavailable":
+                raise DetectionUnavailableError(
+                    message=(
+                        "Detection is unavailable and the configured policy does not return "
+                        "a verdict in this state."
+                    ),
+                    details={
+                        "ml_status": detection.get("ml_status"),
+                        "detection_mode": detection.get("detection_mode"),
+                        "reason_codes": detection.get("reason_codes", []),
+                        "policy_applied": detection.get("policy_applied"),
+                    },
+                )
 
             # Extract context for policy evaluation
             policy_context = self._build_policy_context(result, prompt)
@@ -271,17 +327,17 @@ class AnalysisService:
                     "execution_time_ms": policy_result.execution_time_ms,
                 }
 
-                # Override decision if policy says deny/block/review/warn
+                # The policy layer only escalates: a matched "warn" policy must never lower a
+                # BLOCK or REVIEW the detection layer already reached.
                 policy_action = str(policy_result.action).strip().lower()
-                if policy_action in ("deny", "block", "reject"):
-                    result["decision"] = PromptDecision.BLOCK.value
-                    result["policy_override"] = True
-                elif policy_action == "review":
-                    result["decision"] = PromptDecision.REVIEW.value
-                    result["policy_override"] = True
-                elif policy_action == "warn":
-                    result["decision"] = PromptDecision.WARN.value
-                    result["policy_override"] = True
+                policy_decision = _POLICY_ACTION_DECISION.get(policy_action)
+                if policy_decision is not None:
+                    current = PromptDecision(str(result["decision"]).lower())
+                    if _DECISION_ORDER[policy_decision] > _DECISION_ORDER[current]:
+                        result["decision"] = policy_decision.value
+                        result["policy_override"] = True
+
+            self._finalize_inference(result)
 
             # Persist result
             await self._history.add(result)
@@ -324,6 +380,18 @@ class AnalysisService:
             )
             raise
 
+    @staticmethod
+    def _finalize_inference(result: dict[str, Any]) -> None:
+        """Record the policy outcome and the final decision on the canonical inference report."""
+        inference = result.get("inference")
+        if not isinstance(inference, dict):
+            return
+        policy = inference.setdefault("policy", {})
+        policy["decision_before_policy"] = inference.get("decision")
+        policy["policy_evaluation"] = result.get("policy_evaluation")
+        policy["policy_override"] = bool(result.get("policy_override", False))
+        inference["decision"] = result.get("decision", inference.get("decision"))
+
     def _build_policy_context(self, analysis_result: dict[str, Any], prompt: str) -> dict[str, Any]:
         """Build context dictionary for policy evaluation from analysis result."""
         findings = analysis_result.get("findings", [])
@@ -344,8 +412,12 @@ class AnalysisService:
             "high_findings": severity_counts.get("high", 0),
             "medium_findings": severity_counts.get("medium", 0),
             "low_findings": severity_counts.get("low", 0),
+            # Numeric defaults keep comparator rules evaluable; they are NOT evidence of a benign
+            # prediction. Rules that care must read ml_status / detection_degraded.
             "ml_risk_score": ml_risk_score,
             "ml_anomaly_score": ml_anomaly_score,
+            "ml_status": (analysis_result.get("detection") or {}).get("ml_status", "unknown"),
+            "detection_degraded": bool((analysis_result.get("detection") or {}).get("degraded")),
             "decision": analysis_result.get("decision", "allow"),
             "risk_score": analysis_result.get("risk_score", 0.0),
         }
@@ -394,6 +466,14 @@ class AnalysisService:
             }
             for backend in _QUANTUM_BACKENDS
         ]
+        detectors = list(self._plugin.inference_engine._detectors)
+        runtime = [d.runtime_status() for d in detectors if hasattr(d, "runtime_status")]
+        registered_dirs = {
+            Path(model_dir).resolve()
+            for d in detectors
+            if (model_dir := getattr(d, "model_dir", None))
+        }
+        inventory = artifact_inventory(registered_dirs)
         return {
             "ml": {
                 "active": self._ml_active,
@@ -402,6 +482,23 @@ class AnalysisService:
                 "total_models": manager.health()["total_models"],
                 "loaded_models": manager.health()["loaded_models"],
                 "models": models,
+                # Four distinct facts, never merged: on disk / registered / loaded / providers.
+                "artifacts": inventory,
+                "registered": [
+                    {"name": str(getattr(d, "name", "unknown")), "kind": "detector"}
+                    for d in detectors
+                ]
+                + [
+                    {"name": str(getattr(c, "name", "unknown")), "kind": "classifier"}
+                    for c in self._plugin.inference_engine._classifiers
+                ],
+                "runtime": runtime,
+                "active_providers": [
+                    p["provider_id"]
+                    for r in runtime
+                    if r["state"] == "loaded"
+                    for p in r["providers"]
+                ],
             },
             "quantum": {
                 # Active only when a loaded scan model actually carries a quantum provider.
@@ -415,6 +512,18 @@ class AnalysisService:
                     for d in self._plugin.inference_engine._detectors
                     if (status := getattr(d, "quantum_status", lambda: None)()) is not None
                 ],
+                # Separate facts: capability is not participation. Participation in live scans
+                # is reported per scan (``inference.providers``) and aggregated by /summary.
+                "capability": {
+                    "local_simulator": True,
+                    "sdk_backends_installed": [b["name"] for b in quantum if b["installed"]],
+                },
+                "artifact_trained_with_quantum": [
+                    a["label"] for a in inventory if a["trained_with_quantum"]
+                ],
+                "provider_initialized": any(
+                    (r.get("quantum") or {}).get("state") == "active" for r in runtime
+                ),
                 "fusion_strategies": list(IMPLEMENTED_STRATEGIES),
                 "fusion_interface_only": list(INTERFACE_ONLY_STRATEGIES),
                 "backends": quantum,
@@ -475,6 +584,7 @@ class AnalysisService:
             },
             "ml": ml,
             "quantum": self.models_status()["quantum"],
+            "inference": inference_summary(history),
             "history": {
                 "total": len(history),
                 "blocked": decisions.count(PromptDecision.BLOCK.value),
@@ -487,6 +597,78 @@ class AnalysisService:
     def research(self) -> dict[str, Any]:
         """Return a read-only snapshot of research artifacts on disk."""
         return research_snapshot()
+
+    async def ml_readiness(self) -> dict[str, Any]:
+        """Explicit ML availability for the readiness probe.
+
+        Attempts the (cached, integrity-checked) model load so a missing or corrupt bundle is
+        reported before the first scan. Never raises, and never exposes paths or exception text.
+        """
+        config = self._plugin.ml_config
+        policy = config.degraded_policy
+        engine = self._plugin.inference_engine
+        detectors: list[dict[str, Any]] = []
+        failed = 0
+        partial = False
+        reasons: list[str] = []
+
+        if not config.enabled:
+            status = MLStatus.DISABLED
+        elif engine.detector_count + engine.classifier_count == 0:
+            declared = self._plugin.ml_declared_unavailable
+            status = MLStatus.UNAVAILABLE if declared else MLStatus.NOT_CONFIGURED
+            if declared:
+                reasons.append(declared)
+        else:
+            for detector in engine._detectors:
+                try:
+                    ensure = getattr(detector, "ensure_ready", None)
+                    health = await ensure() if ensure is not None else detector.health()
+                except Exception:
+                    logger.error("ml_readiness_probe_failed", exc_info=True)
+                    health = {
+                        "status": "unavailable",
+                        "loaded": False,
+                        "reason_code": ML_DETECTOR_ERROR,
+                    }
+                state = str(health.get("status", "unavailable"))
+                loaded = bool(health.get("loaded", False))
+                code = str(health.get("reason_code") or "")
+                if state == "healthy":
+                    outcome = "ok"
+                elif loaded:  # running, but a provider (e.g. quantum) is out
+                    outcome = "degraded"
+                    partial = True
+                    reasons.append(code or ML_PROVIDER_FAILED)
+                else:
+                    outcome = "unavailable"
+                    failed += 1
+                    reasons.append(code or ML_MODEL_NOT_FOUND)
+                detectors.append(
+                    {
+                        "name": str(getattr(detector, "name", "unknown")),
+                        "status": outcome,
+                        "reason_code": code,
+                    }
+                )
+            if failed and failed >= len(detectors) and not engine.classifier_count:
+                status = MLStatus.UNAVAILABLE
+            elif failed or partial:
+                status = MLStatus.DEGRADED
+            else:
+                status = MLStatus.AVAILABLE
+
+        degraded = status in (MLStatus.DEGRADED, MLStatus.UNAVAILABLE)
+        rejects = status == MLStatus.UNAVAILABLE and policy.unavailable_action == "reject"
+        return {
+            "ml_status": status.value,
+            "degraded": degraded,
+            # Not ready only when the configured policy would answer scans with HTTP 503.
+            "accepting_scans": not rejects,
+            "reason_codes": list(dict.fromkeys(reasons)),
+            "detectors": detectors,
+            "degraded_policy": policy.model_dump(),
+        }
 
     @property
     def _ml_active(self) -> bool:

@@ -6,7 +6,7 @@ services:
     dockerfilePath: ./docker/Dockerfile
     dockerContext: .
     # Readiness fails with 503 when MongoDB is unavailable; use it for routing.
-    healthCheckPath: /api/v1/ready
+    healthCheckPath: /api/v1/health/ready
     envVars:
       - key: APP_ENVIRONMENT
         value: production

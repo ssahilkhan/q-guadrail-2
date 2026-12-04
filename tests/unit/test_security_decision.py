@@ -30,6 +30,17 @@ class TestSecurityDecisionEngine:
         assert result.decision == PromptDecision.ALLOW
         assert result.risk_score == 0.0
 
+    def test_invalid_input_reviews_without_classifying(self) -> None:
+        analysis = PromptAnalysis(
+            original_prompt="",
+            is_valid=False,
+            findings=[_make_finding(severity=PromptSeverity.MEDIUM)],
+        )
+        result = self.engine.decide(analysis)
+        assert result.decision == PromptDecision.REVIEW
+        assert result.risk_score == 0.0
+        assert "validation" in result.recommendation.lower()
+
     def test_critical_blocks(self) -> None:
         analysis = PromptAnalysis(
             original_prompt="test",

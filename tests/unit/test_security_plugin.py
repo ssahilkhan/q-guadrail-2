@@ -59,10 +59,27 @@ class TestPromptScannerPlugin:
             PromptDecision.WARN.value,
         )
 
+    @pytest.mark.parametrize("prompt", ["", "   ", "\ufffd"])
     @pytest.mark.asyncio
-    async def test_scan_empty_prompt(self) -> None:
-        result = await self.plugin.scan_prompt("")
+    async def test_invalid_prompt_is_not_allowed(self, prompt: str) -> None:
+        result = await self.plugin.scan_prompt(prompt)
+
         assert result["is_valid"] is False
+        assert result["decision"] == PromptDecision.REVIEW.value
+        assert result["risk_score"] == 0.0
+        assert result["findings"] == []
+        assert "validation" in result["recommendation"].lower()
+
+    @pytest.mark.asyncio
+    async def test_oversized_prompt_is_not_allowed(self) -> None:
+        plugin = PromptScannerPlugin(config=PromptSecurityConfig(max_prompt_length=10))
+
+        result = await plugin.scan_prompt("a" * 11)
+
+        assert result["is_valid"] is False
+        assert result["decision"] == PromptDecision.REVIEW.value
+        assert result["risk_score"] == 0.0
+        assert result["findings"] == []
 
     @pytest.mark.asyncio
     async def test_health(self) -> None:
@@ -143,6 +160,24 @@ class TestGuardianPromptScanIntegration:
         assert len(events_received) >= 4
         assert "security.prompt.normalized" in events_received
         assert "security.prompt.analysis_completed" in events_received
+
+    @pytest.mark.asyncio
+    async def test_invalid_prompt_is_not_published_as_allowed(self) -> None:
+        guardian = Guardian()
+        events_received: list = []
+
+        async def handler(event):
+            events_received.append(event.event_type)
+
+        guardian.register_plugin(PromptScannerPlugin())
+
+        await guardian.start()
+        await guardian.subscribe("*", handler)
+        await guardian.scan_prompt("")
+        await guardian.shutdown()
+
+        assert "security.prompt.analysis_completed" in events_received
+        assert "security.prompt.allowed" not in events_received
 
     @pytest.mark.asyncio
     async def test_scan_prompt_with_agent(self) -> None:

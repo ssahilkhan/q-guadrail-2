@@ -7,6 +7,7 @@ exception handlers for FastAPI integration.
 from q_guardian.exceptions.base import (
     ApplicationError,
     DatabaseError,
+    DetectionUnavailableError,
     ExternalServiceError,
     SecurityError,
     ValidationError,
@@ -20,6 +21,7 @@ from q_guardian.exceptions.handlers import (
 __all__ = [
     "ApplicationError",
     "DatabaseError",
+    "DetectionUnavailableError",
     "ExternalServiceError",
     "SecurityError",
     "ValidationError",

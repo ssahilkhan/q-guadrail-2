@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from q_guardian.security.detection_status import DegradedDetectionPolicy
+
 
 class MLConfig(BaseModel):
     """Configuration for the ML Security module.
@@ -17,6 +19,13 @@ class MLConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     enabled: bool = Field(default=True, description="Enable ML-based analysis")
+    degraded_policy: DegradedDetectionPolicy = Field(
+        default_factory=DegradedDetectionPolicy,
+        description=(
+            "Decision floor when ML is degraded or unavailable (never a plain ALLOW). "
+            "Turn ML off with enabled=False to run rule-only on purpose."
+        ),
+    )
 
     # Storage
     model_storage_path: Path = Field(

@@ -34,7 +34,12 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
         for finding in findings
         if str(finding.get("severity", "")).lower() in {"high", "critical"}
     )
+    detection = payload.get("detection") or {}
     return AnalysisItemSchema(
+        ml_status=str(detection.get("ml_status", "unknown")),
+        detection_degraded=bool(detection.get("degraded", False)),
+        detection=detection,
+        inference=payload.get("inference"),
         analysis_id=str(payload.get("analysis_id", "")),
         decision=str(payload.get("decision", "UNKNOWN")),
         risk_score=float(payload.get("risk_score", 0.0)),
@@ -75,7 +80,11 @@ async def scan_prompt(
             "jti": principal.jti,
         }
     )
-    result = await service.scan(body.prompt)
+    # ``mode`` is only passed when the caller chose one, so a service without mode support (or a
+    # test double with the old signature) keeps working for ordinary requests.
+    result = await (
+        service.scan(body.prompt, mode=body.mode) if body.mode else service.scan(body.prompt)
+    )
     item = _to_item(result)
     record_scan_decision(item.decision)
     return ResponseSchema(

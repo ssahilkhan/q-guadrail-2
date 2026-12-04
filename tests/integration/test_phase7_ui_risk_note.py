@@ -53,5 +53,8 @@ def test_ml_risk_note_states_score_threshold_and_proximity() -> None:
 def test_scanner_and_report_show_the_note_next_to_the_rule_score() -> None:
     scanner = (UI / "views" / "scanner.js").read_text(encoding="utf-8")
     report = (UI / "views" / "detection.js").read_text(encoding="utf-8")
-    assert "(rule findings)" in scanner and "U.mlRiskNote(" in scanner
+    # Headline risk is derived from all findings (rule and ML), so it is labelled as such; the
+    # old "(rule findings)" label was wrong once an ML finding could raise it.
+    assert "(from findings)" in scanner and "U.mlRiskNote(" in scanner
+    assert "(rule findings)" not in scanner
     assert "U.text(U.mlRiskNote(metadata))" in report

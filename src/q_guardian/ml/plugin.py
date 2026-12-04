@@ -12,7 +12,20 @@ from q_guardian.ml.inference.engine import InferenceEngine
 from q_guardian.ml.models.model_manager import ModelManager
 from q_guardian.plugins.base import Plugin
 from q_guardian.security.decision import SecurityDecisionEngine
+from q_guardian.security.detection_status import (
+    ML_ALL_PROVIDERS_FAILED,
+    ML_CLASSIFIER_ERROR,
+    ML_DETECTOR_ERROR,
+    ML_INFERENCE_ERROR,
+    ML_OPTIONAL_PROVIDER_FAILED,
+    ML_PROVIDER_FAILED,
+    OPTIONAL_PROVIDER_IDS,
+    DetectionStatus,
+    MLStatus,
+    ProviderStatus,
+)
 from q_guardian.security.enums import PromptDecision
+from q_guardian.security.inference_contract import build_inference_report, requested_inference_mode
 from q_guardian.security.models import PromptAnalysis
 from q_guardian.security.pipeline import (
     PromptFeatureExtractor,
@@ -26,6 +39,105 @@ if TYPE_CHECKING:
     from q_guardian.security.extensibility import PromptClassifier, PromptDetector
 
 logger = structlog.get_logger("ml.threat_analysis")
+
+
+def _detector_failed(meta: Any) -> bool:
+    """True when a detector's metadata says it did not produce a valid inference.
+
+    Detectors that report nothing (no ``status`` and no ``inference_valid``) are assumed to have
+    run: the contract predates availability reporting and an empty dict is not a failure signal.
+    """
+    if not isinstance(meta, dict):
+        return False
+    if meta.get("inference_valid") is False:
+        return True
+    return str(meta.get("status", "")).lower() in {"unavailable", "error"}
+
+
+def assess_detection(
+    *,
+    ml_enabled: bool,
+    registered: int,
+    declared_unavailable: str | None,
+    ml_result: Any = None,
+    inference_failed: bool = False,
+) -> DetectionStatus:
+    """Decide the explicit ML availability state for one scan.
+
+    The state comes only from what ran and what failed, never from a risk score: a 0.0 score is
+    what a benign prediction and a dead model both used to look like.
+
+    Args:
+        ml_enabled: ``MLConfig.enabled``.
+        registered: Detectors plus classifiers registered on the inference engine.
+        declared_unavailable: Reason code when ML was expected at startup but could not be
+            registered (for example a missing model bundle); None when nothing was expected.
+        ml_result: The engine's ``InferenceResult`` for this scan, if inference ran.
+        inference_failed: True when the engine itself raised.
+    """
+    if not ml_enabled:
+        return DetectionStatus.build(MLStatus.DISABLED)
+    if registered == 0:
+        if declared_unavailable:
+            return DetectionStatus.build(MLStatus.UNAVAILABLE, [declared_unavailable])
+        return DetectionStatus.build(MLStatus.NOT_CONFIGURED)
+    if inference_failed or ml_result is None:
+        return DetectionStatus.build(MLStatus.UNAVAILABLE, [ML_INFERENCE_ERROR])
+
+    metadata = ml_result.metadata or {}
+    detectors: dict[str, Any] = metadata.get("detectors", {}) or {}
+    classifier_failures: list[str] = list(metadata.get("classifier_failures", []) or [])
+
+    reasons: list[str] = []
+    providers: list[ProviderStatus] = []
+    failed_units = 0
+    required_provider_failed = False
+    optional_provider_failed = False
+    for meta in detectors.values():
+        detector_failed = _detector_failed(meta)
+        if detector_failed:
+            failed_units += 1
+            reasons.append(str(meta.get("reason_code") or ML_DETECTOR_ERROR))
+        if not isinstance(meta, dict):
+            continue
+        for entry in meta.get("providers", []) or []:
+            provider_id = str(entry.get("provider_id", ""))
+            ok = bool(entry.get("is_valid"))
+            optional = provider_id in OPTIONAL_PROVIDER_IDS
+            # A provider may name its own stable reason (e.g. the model has no quantum provider).
+            default_code = ML_OPTIONAL_PROVIDER_FAILED if optional else ML_PROVIDER_FAILED
+            code = "" if ok else str(entry.get("reason_code") or default_code)
+            providers.append(
+                ProviderStatus(
+                    provider_id=provider_id, status="ok" if ok else "failed", reason_code=code
+                )
+            )
+            if not ok and not detector_failed:
+                reasons.append(code)
+                if optional:
+                    optional_provider_failed = True
+                else:
+                    required_provider_failed = True
+    if classifier_failures:
+        failed_units += len(classifier_failures)
+        reasons.append(ML_CLASSIFIER_ERROR)
+
+    if failed_units >= registered:
+        return DetectionStatus.build(
+            MLStatus.UNAVAILABLE, reasons or [ML_ALL_PROVIDERS_FAILED], providers
+        )
+    if failed_units > 0 or required_provider_failed or optional_provider_failed:
+        # A failed detector or classifier, or a failed required provider, is a coverage gap the
+        # degraded policy acts on. A failed optional provider (quantum) is reported but the
+        # classical ensemble still covers the prompt, so it does not raise the decision.
+        return DetectionStatus.build(
+            MLStatus.DEGRADED,
+            reasons,
+            providers,
+            required_failed=failed_units > 0 or required_provider_failed,
+        )
+    return DetectionStatus.build(MLStatus.AVAILABLE, [], providers)
+
 
 def _quantum_summary(detectors_meta: dict[str, Any]) -> dict[str, Any] | None:
     """What the quantum provider did for this scan (None when no evaluator carries one).
@@ -71,7 +183,12 @@ class ThreatAnalysisPlugin(Plugin):
         self._validator = PromptValidator()
         self._feature_extractor = PromptFeatureExtractor()
         self._rule_engine = RuleEngine()
-        self._decision_engine = SecurityDecisionEngine()
+        self._decision_engine = SecurityDecisionEngine(
+            degraded_policy=self._ml_config.degraded_policy
+        )
+        # Set when ML is expected (enabled) but could not be registered, e.g. a missing model
+        # bundle. Without it, "no detector" is indistinguishable from "rule-only by design".
+        self._ml_declared_unavailable: str | None = None
 
         # ML components
         self._model_manager = ModelManager()
@@ -116,6 +233,28 @@ class ThreatAnalysisPlugin(Plugin):
     @property
     def rule_engine(self) -> RuleEngine:
         return self._rule_engine
+
+    @property
+    def ml_config(self) -> MLConfig:
+        """The ML configuration (including the degraded-detection policy)."""
+        return self._ml_config
+
+    @property
+    def ml_declared_unavailable(self) -> str | None:
+        """Reason code when ML was expected but could not be registered, else None."""
+        return self._ml_declared_unavailable
+
+    def declare_ml_unavailable(self, reason_code: str) -> None:
+        """Record that ML is expected but could not be registered.
+
+        From then on, scans report ``ml_status: unavailable`` (and the degraded policy applies)
+        instead of looking like a deliberate rule-only deployment.
+
+        Args:
+            reason_code: A stable code from :mod:`q_guardian.security.detection_status`.
+        """
+        self._ml_declared_unavailable = reason_code
+        logger.error("ml_declared_unavailable", reason_code=reason_code)
 
     def register_ml_detector(self, detector: PromptDetector) -> None:
         """Register an ML detector for enhanced analysis.
@@ -200,27 +339,39 @@ class ThreatAnalysisPlugin(Plugin):
         # Step 5: ML inference (if enabled)
         ml_result = None
         ml_findings_count = 0
-        if (
-            self._ml_config.enabled
-            and self._inference_engine.detector_count + self._inference_engine.classifier_count > 0
-        ):
+        inference_failed = False
+        detectors_meta: dict[str, Any] = {}
+        registered = self._inference_engine.detector_count + self._inference_engine.classifier_count
+        if self._ml_config.enabled and registered > 0:
             try:
                 ml_result = await self._inference_engine.run(normalized, features)
                 analysis.findings.extend(ml_result.findings)
                 ml_findings_count = len(ml_result.findings)
                 self._ml_findings_count += ml_findings_count
-
-                # Merge ML risk score with rule-based risk
-                analysis.metadata["ml_risk_score"] = ml_result.risk_score
-                analysis.metadata["ml_predictions"] = ml_result.predictions
-                analysis.metadata["ml_anomaly_score"] = ml_result.anomaly_score
                 detectors_meta = (ml_result.metadata or {}).get("detectors", {})
                 analysis.metadata["ml_detectors"] = detectors_meta
                 quantum = _quantum_summary(detectors_meta)
                 if quantum is not None:
                     analysis.metadata["quantum"] = quantum
             except Exception:
+                inference_failed = True
+                ml_result = None
                 logger.error("ml_inference_error", exc_info=True)
+
+        # Availability is decided from what ran, never from a score.
+        analysis.detection = assess_detection(
+            ml_enabled=self._ml_config.enabled,
+            registered=registered,
+            declared_unavailable=self._ml_declared_unavailable,
+            ml_result=ml_result,
+            inference_failed=inference_failed,
+        )
+        if ml_result is not None and analysis.detection.ml_status != MLStatus.UNAVAILABLE:
+            # A score is only reported when an inference actually produced one. When ML is
+            # unavailable the engine's 0.0 is a placeholder, not a benign prediction.
+            analysis.metadata["ml_risk_score"] = ml_result.risk_score
+            analysis.metadata["ml_predictions"] = ml_result.predictions
+            analysis.metadata["ml_anomaly_score"] = ml_result.anomaly_score
 
         # Step 6: Decision
         self._decision_engine.decide(analysis)
@@ -231,11 +382,29 @@ class ThreatAnalysisPlugin(Plugin):
         analysis.metadata["ml_findings_count"] = ml_findings_count
         analysis.metadata["rule_findings_count"] = len(rule_findings)
 
+        # Canonical ML/QML/HYD result: built from what ran, identical in shape for every mode.
+        analysis.inference = build_inference_report(
+            requested=requested_inference_mode.get(),
+            detection=analysis.detection,
+            detectors_meta=detectors_meta,
+            decision=analysis.decision.value,
+            decision_risk=analysis.risk_score,
+            findings_count=len(analysis.findings),
+            processing_time_ms=analysis.processing_time_ms,
+            ml_risk_reported=(
+                ml_result is not None and analysis.detection.ml_status != MLStatus.UNAVAILABLE
+            ),
+        ).model_dump(mode="json")
+
         if analysis.decision == PromptDecision.BLOCK:
             self._block_count += 1
 
-        # Publish events
-        await self._publish_events(analysis, ml_result, features, normalized)
+        # Publish events. No ML inference events when ML produced no valid inference: a
+        # zero-risk InferenceCompleted would read as a benign prediction.
+        event_ml_result = (
+            None if analysis.detection.ml_status == MLStatus.UNAVAILABLE else ml_result
+        )
+        await self._publish_events(analysis, event_ml_result, features, normalized)
 
         return analysis.model_dump()
 
@@ -280,7 +449,7 @@ class ThreatAnalysisPlugin(Plugin):
                     data=analysis.to_security_dict(),
                 )
             )
-        else:
+        elif analysis.is_valid:
             await bus.publish(
                 PromptAllowed(
                     source=source,
@@ -359,9 +528,19 @@ class ThreatAnalysisPlugin(Plugin):
             )
 
     def health(self) -> dict[str, Any]:
-        """Return plugin health status."""
+        """Return plugin health status.
+
+        ``degraded`` when ML is enabled and expected but could not be registered, so a missing
+        model is no longer reported as plain "healthy".
+        """
+        ml_missing = (
+            self._ml_config.enabled
+            and self._inference_engine.detector_count + self._inference_engine.classifier_count == 0
+            and self._ml_declared_unavailable is not None
+        )
         return {
-            "status": "healthy",
+            "status": "degraded" if ml_missing else "healthy",
+            "ml_unavailable_reason": self._ml_declared_unavailable if ml_missing else None,
             "plugin": self.name,
             "scan_count": self._scan_count,
             "block_count": self._block_count,

@@ -68,6 +68,8 @@
             U.fmtDateTime(item.timestamp),
             { html: U.decisionBadge(item.decision) },
             { value: Math.round(Number(item.risk_score || 0) * 100) + "%", cls: "cell-mono" },
+            { html: QG.inference.availabilityBadge(item.ml_status) },
+            modeCell(item),
             item.finding_count,
             item.high_severity_count,
             item.processing_time_ms == null ? "—" : item.processing_time_ms + " ms",
@@ -92,7 +94,7 @@
           '<button type="button" class="btn ghost" id="refreshDetection">Refresh</button>' +
           "</div>" +
           U.table(
-            ["Analysis", "Timestamp", "Decision", "Risk", "Findings", "High / Critical", "Time"],
+            ["Analysis", "Timestamp", "Decision", "Decision risk", "ML", "Mode run", "Findings", "High / Critical", "Time"],
             rows
           ) +
           '<div class="pagination"><span>Shared history persisted in MongoDB and bounded to the last 200 scans.</span></div>';
@@ -140,6 +142,17 @@
     if (Array.isArray(value)) return value.length ? value.join(", ") : "None";
     if (value === null || value === undefined) return "—";
     return value;
+  }
+
+  // Executed mode from the stored inference report; a record without one says so instead of
+  // being guessed. A request that could not be honoured is shown next to what actually ran.
+  function modeCell(item) {
+    var inference = item.inference;
+    if (!inference || !inference.mode) return { value: "not recorded", cls: "text-dim" };
+    var mode = inference.mode;
+    var ran = mode.executed ? String(mode.executed).toUpperCase() : "none";
+    if (mode.fulfilled || mode.requested === "auto") return ran;
+    return ran + " (asked " + String(mode.requested).toUpperCase() + ")";
   }
 
   function findingsTable(findings) {
@@ -207,7 +220,7 @@
           '<div class="card"><div class="card-head"><div class="card-title">Risk Assessment</div></div>' +
           U.riskBar(item.risk_score) +
           (U.mlRiskNote(metadata)
-            ? '<div class="text-dim">Rule-based score. ' + U.text(U.mlRiskNote(metadata)) + "</div>"
+            ? '<div class="text-dim">Decision risk, derived from findings. ' + U.text(U.mlRiskNote(metadata)) + "</div>"
             : "") +
           '<div class="section-title">Metadata</div>' +
           (metaItems.length
@@ -215,6 +228,8 @@
             : U.emptyState("No pipeline metadata recorded.")) +
           "</div>" +
           "</div>" +
+
+          QG.inference.render(item) +
 
           '<div class="card"><div class="card-head"><div class="card-title">Findings</div>' +
           '<div class="card-sub">' + findings.length + " detected</div></div>" +

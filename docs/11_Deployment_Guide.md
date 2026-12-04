@@ -129,7 +129,7 @@ The Makefile exposes equivalent targets: `install`, `dev`, `run`, `test`,
 - Runs as non-root user `appuser`; logs live under `/app/data/logs`, while
   artifacts and reports use `/app/artifacts` and `/app/reports`.
 - Healthcheck every 30s (timeout 20s, start 15s, 3 retries):
-  `httpx.get('http://localhost:8000/api/v1/ready').raise_for_status()`. A
+  `httpx.get('http://localhost:8000/api/v1/health/ready').raise_for_status()`. A
   degraded database therefore fails readiness instead of routing traffic to a
   process that cannot serve requests.
 - `EXPOSE 8000`; single-worker
@@ -282,9 +282,9 @@ Run via `python -m scripts.<tool>.<entry>` (see the `Makefile` targets `benchmar
 - `GET /api/v1/health` is liveness plus diagnostics: it returns `200` with
   `status=healthy`, `degraded` or `unhealthy` so a broken database does not take
   a live process out of service.
-- `GET /api/v1/ready` is readiness: it returns `503` while MongoDB is
-  unavailable. Container and orchestrator healthchecks poll `/ready`; use
-  `/health` for incident diagnosis.
+- `GET /api/v1/health/ready` is readiness: it returns `503` while MongoDB is
+  unavailable. Container and orchestrator healthchecks poll this endpoint; use
+  `/api/v1/health` for incident diagnosis.
 - Both are implemented by `src\q_guardian\database\health.py` and
   `src\q_guardian\api\v1\endpoints\health.py`.
 
@@ -356,7 +356,7 @@ into an isolated database, never directly over the live database.
 - [ ] `MONGODB_URL` points at HA Mongo; pools sized via `MONGODB_MIN/MAX_POOL_SIZE`
 - [ ] Persistent volumes for `/app/data`, artifacts, reports and Mongo data
 - [ ] TLS termination + `X-Correlation-ID` passthrough at the proxy
-- [ ] `/api/v1/ready` reachable by orchestrator; container HEALTHCHECK passes
+- [ ] `/api/v1/health/ready` reachable by orchestrator; container HEALTHCHECK passes
 - [ ] Backup created with `scripts.ops.mongodb_backup` and a restore into an
       isolated database verified with `scripts.ops.mongodb_restore`
 - [ ] Monitoring scrapes `/metrics` with the bearer token and loads

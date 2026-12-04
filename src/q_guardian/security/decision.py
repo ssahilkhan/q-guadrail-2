@@ -8,10 +8,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from q_guardian.security.detection_status import DegradedDetectionPolicy, MLStatus
 from q_guardian.security.enums import PromptDecision, PromptSeverity
 
 if TYPE_CHECKING:
     from q_guardian.security.models import PromptAnalysis, PromptFinding
+
+_DECISION_RANK: dict[PromptDecision, int] = {
+    PromptDecision.ALLOW: 0,
+    PromptDecision.WARN: 1,
+    PromptDecision.REVIEW: 2,
+    PromptDecision.BLOCK: 3,
+}
 
 
 class SecurityDecisionEngine:
@@ -24,6 +32,12 @@ class SecurityDecisionEngine:
     - MEDIUM findings → WARN
     - Low findings only → ALLOW
     - No findings → ALLOW
+
+    Degraded detection (see :mod:`q_guardian.security.detection_status`):
+    when ML was expected but is degraded or unavailable the result is raised to at
+    least the policy floor (REVIEW when unavailable, WARN when partially degraded by
+    default). A degraded scan is never a plain ALLOW. ML risk scores still do not
+    influence the decision; only the availability state does.
 
     Future ML integration:
       ML classifiers will provide an additional risk score that
@@ -41,6 +55,7 @@ class SecurityDecisionEngine:
         block_on_high_count: int = 2,
         review_on_high_count: int = 1,
         warn_on_medium_count: int = 1,
+        degraded_policy: DegradedDetectionPolicy | None = None,
     ) -> None:
         """Initialize the decision engine.
 
@@ -49,7 +64,10 @@ class SecurityDecisionEngine:
             block_on_high_count: Block if this many HIGH findings exist.
             review_on_high_count: REVIEW if this many HIGH findings exist.
             warn_on_medium_count: WARN if this many MEDIUM findings exist.
+            degraded_policy: Floor applied when ML detection is degraded or unavailable.
+                Defaults to REVIEW when unavailable and WARN when partially degraded.
         """
+        self._degraded_policy = degraded_policy or DegradedDetectionPolicy()
         self._block_on_critical = block_on_critical
         self._block_on_high_count = block_on_high_count
         self._review_on_high_count = review_on_high_count
@@ -67,6 +85,62 @@ class SecurityDecisionEngine:
         Returns:
             The same PromptAnalysis with decision fields updated.
         """
+        # Invalid input is not a security classification. Fail closed without
+        # presenting the prompt as allowed or as a detected threat.
+        if not analysis.is_valid:
+            analysis.decision = PromptDecision.REVIEW
+            analysis.risk_score = 0.0
+            analysis.recommendation = (
+                "REVIEW: input failed validation; no security classification was applied."
+            )
+            return analysis
+
+        self._decide_from_findings(analysis)
+        self._apply_degraded_policy(analysis)
+        return analysis
+
+    def _apply_degraded_policy(self, analysis: PromptAnalysis) -> None:
+        """Never let a degraded or unavailable detection layer end in a plain ALLOW.
+
+        The policy is a floor: it raises a decision, it never lowers one. ML risk scores are
+        not read here; only the explicit availability state recorded on ``analysis.detection``.
+        """
+        detection = analysis.detection
+        if not detection.degraded:
+            return
+        if not detection.required_failed:
+            # Only an optional provider (quantum) is out; the classical ensemble still ran.
+            detection.policy_applied = "none_optional_provider_only"
+            return
+
+        if detection.ml_status == MLStatus.UNAVAILABLE:
+            action = self._degraded_policy.unavailable_action
+        else:
+            action = self._degraded_policy.partial_action
+
+        # ``reject`` maps to REVIEW for library callers (never ALLOW); the API layer turns the
+        # ``service_unavailable`` response mode into HTTP 503.
+        floor = PromptDecision.WARN if action == "warn" else PromptDecision.REVIEW
+        detection.policy_applied = action
+        detection.decision_floor = floor.value
+        if action == "reject":
+            detection.response_mode = "service_unavailable"
+
+        if _DECISION_RANK[analysis.decision] < _DECISION_RANK[floor]:
+            analysis.decision = floor
+            analysis.recommendation = (
+                f"{floor.value.upper()}: ML detection is {detection.ml_status.value} "
+                f"({', '.join(detection.reason_codes) or 'reason not reported'}); "
+                "the result rests on rule-based detection only, so it cannot be allowed "
+                "automatically."
+            )
+        else:
+            analysis.recommendation += (
+                f" Note: ML detection is {detection.ml_status.value}; coverage is reduced."
+            )
+
+    def _decide_from_findings(self, analysis: PromptAnalysis) -> PromptAnalysis:
+        """Rule cascade over the findings list (unchanged ALLOW/WARN/REVIEW/BLOCK logic)."""
         findings = analysis.findings
 
         # No findings → ALLOW

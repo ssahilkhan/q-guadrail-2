@@ -66,6 +66,7 @@ def _short(text: Any) -> str:
     value = str(text or "")
     return value if len(value) <= _MAX_ERROR_CHARS else value[:_MAX_ERROR_CHARS] + "...[truncated]"
 
+
 # A running worker thread cannot be cancelled, so a timeout does not stop its work. To keep that
 # bounded, quantum scoring has its own small pool (batch scoring queues behind it normally), and
 # once every worker is occupied by an *abandoned* (timed-out, still running) job, new work is
@@ -195,6 +196,7 @@ class ScanQuantumProvider(QuantumModelProvider):
             error_message=message,
         )
 
+
 # Provider identifiers as registered on the fusion engine.
 RULE_PROVIDER = "rule-engine"
 ANOMALY_PROVIDER = "isolation-forest"
@@ -246,6 +248,8 @@ def _quantum_checkpoint_problem(qsvm: Any) -> str | None:
                 "retrain the model to use quantum scoring"
             )
     return None
+
+
 MAX_CHECKPOINT_BYTES = 500 * 1024 * 1024
 
 
@@ -644,9 +648,7 @@ class HybridEvaluator:
         fusion = self._build_fusion(include_providers=None)
         return await self._score_one(text, fusion)
 
-    async def score_text_report(
-        self, text: str
-    ) -> tuple[dict[str, float], list[dict[str, Any]]]:
+    async def score_text_report(self, text: str) -> tuple[dict[str, float], list[dict[str, Any]]]:
         """Like :meth:`score_text_details`, plus per-provider validity and provenance.
 
         A provider that failed, timed out or was degenerate is *absent* from the scores and is
@@ -655,6 +657,22 @@ class HybridEvaluator:
         """
         fusion = self._build_fusion(include_providers=None)
         return await self._score_one_report(text, fusion)
+
+    async def score_text_inference(
+        self, text: str, include_providers: set[str] | None = None
+    ) -> tuple[dict[str, float], list[dict[str, Any]], bool]:
+        """Like :meth:`score_text_report`, plus whether the result is a valid inference.
+
+        Use this on the runtime scan path. When the third value is False (every provider failed,
+        or fusion failed) the ``"fusion"`` entry is a placeholder, not a benign score.
+
+        Args:
+            text: Prompt text to score.
+            include_providers: Restrict fusion to this subset (the requested inference mode).
+                ``None`` runs every provider the model carries.
+        """
+        fusion = self._build_fusion(include_providers=include_providers)
+        return await self._score_one_full(text, fusion, include_providers)
 
     # ── Scoring ────────────────────────────────────────────────────────
 
@@ -684,6 +702,21 @@ class HybridEvaluator:
         fusion: HybridFusionEngine,
     ) -> tuple[dict[str, float], list[dict[str, Any]]]:
         """Score one prompt; also report every provider's validity and execution provenance."""
+        scores, report, _ = await self._score_one_full(text, fusion)
+        return scores, report
+
+    async def _score_one_full(
+        self,
+        text: str,
+        fusion: HybridFusionEngine,
+        include_providers: set[str] | None = None,
+    ) -> tuple[dict[str, float], list[dict[str, Any]], bool]:
+        """Like :meth:`_score_one_report`, plus whether the fused result is a valid inference.
+
+        The third value is False when no provider contributed (or fusion itself failed). In that
+        case ``scores["fusion"]`` is only a numeric placeholder kept for batch evaluation; it is
+        not a benign score and must not be reported as one.
+        """
         if self.scaler is None:
             msg = "HybridEvaluator.fit() must be called before scoring"
             raise RuntimeError(msg)
@@ -709,7 +742,8 @@ class HybridEvaluator:
             }
             for p in fused.source_predictions
         ]
-        if getattr(self, "quantum_status", {}).get("state") == "incompatible":
+        quantum_in_scope = include_providers is None or QUANTUM_PROVIDER in include_providers
+        if quantum_in_scope and getattr(self, "quantum_status", {}).get("state") == "incompatible":
             report.append(
                 {
                     "provider_id": QUANTUM_PROVIDER,
@@ -741,7 +775,10 @@ class HybridEvaluator:
                     provider=entry["provider_id"],
                     reason=entry["error"],
                 )
-        return result, report
+        inference_valid = bool(fused.metadata.get("inference_valid", False))
+        if not inference_valid:
+            logger.error("fusion_produced_no_valid_inference", providers=len(report))
+        return result, report, inference_valid
 
     def provider_ids(self) -> list[str]:
         return list(self._providers.keys())

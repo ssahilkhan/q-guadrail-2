@@ -28,8 +28,25 @@ import structlog
 
 from q_guardian.evaluation.pipeline import HybridEvaluator
 from q_guardian.ml.config import MLConfig
+from q_guardian.security.detection_status import (
+    ML_ALL_PROVIDERS_FAILED,
+    ML_MODEL_INTEGRITY_FAILED,
+    ML_MODEL_LOAD_FAILED,
+    ML_MODEL_NOT_FOUND,
+    ML_QUANTUM_NOT_AVAILABLE,
+    QML_NOT_AVAILABLE,
+    classify_load_error,
+    redact_paths,
+)
 from q_guardian.security.enums import PromptCategory, PromptSeverity
 from q_guardian.security.extensibility import DetectionResult, PromptDetector
+from q_guardian.security.inference_contract import (
+    QUANTUM_PROVIDER_IDS,
+    InferenceMode,
+    provider_type,
+    providers_for_mode,
+    requested_inference_mode,
+)
 from q_guardian.security.models import PromptFinding
 
 if TYPE_CHECKING:
@@ -40,6 +57,19 @@ logger = structlog.get_logger("ml.detectors.hybrid_evaluator")
 # Default location of the trusted trained bundle, honoured by the product
 # workflow (QGUARDIAN_ARTIFACTS_DIR override shared by all artifact consumers).
 ARTIFACT_LABEL = "training_xgboost_fix/model"
+
+# Client-visible wording for each failure code. The full exception (which can name filesystem
+# paths) is logged server-side only.
+_PUBLIC_REASONS: dict[str, str] = {
+    ML_MODEL_NOT_FOUND: "model artifact not found",
+    ML_MODEL_INTEGRITY_FAILED: "model artifact failed its integrity check",
+    ML_MODEL_LOAD_FAILED: "model artifact could not be loaded",
+    ML_ALL_PROVIDERS_FAILED: "no inference provider produced a valid result",
+    ML_QUANTUM_NOT_AVAILABLE: "the loaded model has no usable quantum provider",
+    QML_NOT_AVAILABLE: (
+        "quantum inference was requested but the loaded model has no usable quantum provider"
+    ),
+}
 
 
 def default_model_dir() -> Path:
@@ -52,6 +82,21 @@ def default_model_dir() -> Path:
     from q_guardian.api.services.artifacts import artifacts_root
 
     return artifacts_root() / "artifacts" / ARTIFACT_LABEL
+
+
+def _missing_quantum_entry(state: str, reason: str) -> dict[str, Any]:
+    """Provider-report entry for a quantum provider the requested mode needs but the model lacks."""
+    return {
+        "provider_id": "qsvm",
+        "is_valid": False,
+        "execution_kind": "unknown",
+        "backend": "",
+        "is_hardware": False,
+        "not_in_model": True,
+        "reason_code": ML_QUANTUM_NOT_AVAILABLE,
+        "error": redact_paths(reason)
+        or ("the loaded model was trained without a quantum provider" if state == "absent" else ""),
+    }
 
 
 class HybridEvaluatorPromptDetector(PromptDetector):
@@ -151,6 +196,15 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 return None
         return self._evaluator
 
+    async def ensure_ready(self) -> dict[str, Any]:
+        """Attempt the (cached) model load now and return :meth:`health`.
+
+        Readiness probes call this so a corrupt or missing artifact is reported before the first
+        scan instead of on it. The load is the same lazy, integrity-checked one scans use.
+        """
+        await self._ensure_loaded()
+        return self.health()
+
     async def detect(self, prompt: str, features: PromptFeatures) -> DetectionResult:
         """Score a prompt through the trained model and merge results.
 
@@ -163,29 +217,118 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             DetectionResult with a real fused risk score, ensemble-agreement
             confidence, and an optional suspicious finding.
         """
+        mode = requested_inference_mode.get()
         evaluator = await self._ensure_loaded()
         if evaluator is None:
+            code = classify_load_error(self._load_error)
+            return DetectionResult(
+                detector_name=self.name,
+                findings=[],
+                # Placeholder only: the detector did not run, so there is no score to report.
+                risk_score=0.0,
+                confidence=0.0,
+                metadata={
+                    "status": "unavailable",
+                    "reason": _PUBLIC_REASONS[code],
+                    "reason_code": code,
+                    "inference_valid": False,
+                    "model": ARTIFACT_LABEL,
+                    "requested_mode": mode.value if mode else None,
+                    "registered_providers": [],
+                },
+            )
+
+        registered = evaluator.provider_ids()
+        quantum_state = str((self.quantum_status() or {}).get("state", "absent"))
+        base_meta: dict[str, Any] = {
+            "model": ARTIFACT_LABEL,
+            "requested_mode": mode.value if mode else None,
+            "registered_providers": list(registered),
+            "quantum_state": quantum_state,
+            "configured_weights": {
+                pid: round(float(evaluator.provider_weights.get(pid, 0.0)), 4) for pid in registered
+            },
+        }
+        selected = providers_for_mode(mode, registered)
+
+        if mode == InferenceMode.QML and not any(p in QUANTUM_PROVIDER_IDS for p in selected):
+            # QML was asked for and there is nothing quantum to run. Classical providers are NOT
+            # substituted: that would report a classical result as a quantum one.
+            reason = (self.quantum_status() or {}).get("reason", "")
             return DetectionResult(
                 detector_name=self.name,
                 findings=[],
                 risk_score=0.0,
                 confidence=0.0,
                 metadata={
+                    **base_meta,
                     "status": "unavailable",
-                    "reason": str(self._load_error)[:300] if self._load_error else "not_loaded",
-                    "model": ARTIFACT_LABEL,
+                    "reason": redact_paths(reason) or _PUBLIC_REASONS[QML_NOT_AVAILABLE],
+                    "reason_code": QML_NOT_AVAILABLE,
+                    "inference_valid": False,
+                    "providers": [_missing_quantum_entry(quantum_state, reason)],
+                    "excluded_providers": sorted(QUANTUM_PROVIDER_IDS),
                 },
             )
 
-        details, provider_report = await evaluator.score_text_report(prompt)
+        include = None if mode in (None, InferenceMode.AUTO, InferenceMode.HYD) else set(selected)
+        # The subset argument is only passed when a mode restricts the run, so evaluators that
+        # predate modes (and test doubles) keep working unchanged.
+        scoring = (
+            evaluator.score_text_inference(prompt)
+            if include is None
+            else evaluator.score_text_inference(prompt, include)
+        )
+        details, provider_report, inference_valid = await scoring
+        # Provider errors can quote exception text; keep them bounded and free of file paths.
+        provider_report = [
+            {**entry, "error": redact_paths(str(entry.get("error", "")))}
+            for entry in provider_report
+        ]
+        if (
+            mode == InferenceMode.HYD
+            and not any(e["provider_id"] in QUANTUM_PROVIDER_IDS for e in provider_report)
+            and not any(p in QUANTUM_PROVIDER_IDS for p in registered)
+        ):
+            # Hybrid was requested but the model carries no quantum provider: the classical
+            # providers still run, and the gap is reported instead of silently shrinking to ML.
+            provider_report.append(
+                _missing_quantum_entry(
+                    quantum_state, (self.quantum_status() or {}).get("reason", "")
+                )
+            )
+        if not inference_valid:
+            # Every provider failed (or fusion itself failed). The fused 0.0 is a placeholder, not
+            # a benign prediction, so it is withheld and the detector reports no inference at all.
+            logger.error("hybrid_evaluator_no_valid_inference", providers=len(provider_report))
+            return DetectionResult(
+                detector_name=self.name,
+                findings=[],
+                risk_score=0.0,
+                confidence=0.0,
+                metadata={
+                    **base_meta,
+                    "status": "unavailable",
+                    "reason": _PUBLIC_REASONS[ML_ALL_PROVIDERS_FAILED],
+                    "reason_code": ML_ALL_PROVIDERS_FAILED,
+                    "inference_valid": False,
+                    "providers": provider_report,
+                    "excluded_providers": [e["provider_id"] for e in provider_report],
+                },
+            )
+
         fused = float(details["fusion"])
         risk_score = round(max(0.0, min(1.0, fused)), 4)
         weights = dict(evaluator.provider_weights)
-        active_ids = [pid for pid in evaluator.provider_ids() if pid in details]
+        active_ids = [pid for pid in registered if pid in details]
 
         confidence = self._agreement(details, weights, active_ids, fused)
         metadata: dict[str, Any] = {
+            **base_meta,
             "status": "loaded",
+            "confidence": round(confidence, 4),
+            "confidence_kind": "ensemble_agreement_uncalibrated",
+            "inference_valid": True,
             "model": ARTIFACT_LABEL,
             "fused_score": risk_score,
             "threshold": self._threshold,
@@ -270,6 +413,43 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             return PromptSeverity.MEDIUM
         return PromptSeverity.LOW
 
+    def runtime_status(self) -> dict[str, Any]:
+        """What this detector is running right now (never reads the disk, never loads a model).
+
+        ``state`` is ``loaded`` only when an evaluator is in memory. A detector that is registered
+        but has not been asked to load yet is ``not_loaded``, and one whose load failed is
+        ``unavailable`` with a stable reason code: a file on disk is not a running model.
+        """
+        evaluator = self._evaluator
+        if evaluator is not None:
+            weights = dict(evaluator.provider_weights)
+            return {
+                "name": self.name,
+                "artifact": ARTIFACT_LABEL,
+                "state": "loaded",
+                "reason_code": "",
+                "threshold": self._threshold,
+                "providers": [
+                    {
+                        "provider_id": pid,
+                        "provider_type": provider_type(pid),
+                        "weight": round(float(weights.get(pid, 0.0)), 4),
+                    }
+                    for pid in evaluator.provider_ids()
+                ],
+                "quantum": dict(self.quantum_status() or {}),
+            }
+        failed = self._load_error is not None
+        return {
+            "name": self.name,
+            "artifact": ARTIFACT_LABEL,
+            "state": "unavailable" if failed else "not_loaded",
+            "reason_code": classify_load_error(self._load_error) if failed else "",
+            "threshold": self._threshold,
+            "providers": [],
+            "quantum": None,
+        }
+
     def health(self) -> dict[str, Any]:
         """Return detector health truthfully."""
         if self._evaluator is not None:
@@ -290,7 +470,8 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 "status": "degraded",
                 "detector": self.name,
                 "loaded": False,
-                "reason": str(self._load_error)[:300],
+                "reason": _PUBLIC_REASONS[classify_load_error(self._load_error)],
+                "reason_code": classify_load_error(self._load_error),
             }
         return {
             "status": "healthy" if self.is_available() else "unavailable",

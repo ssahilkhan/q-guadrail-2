@@ -203,6 +203,13 @@ class HybridFusionEngine:
 
         elapsed_ms = (time.monotonic() - start) * 1000
         fused.metadata["fusion_latency_ms"] = round(elapsed_ms, 3)
+        # A fused risk of 0.0 with the label "unknown" means "nothing contributed", not "benign".
+        # Callers must read this flag, never infer validity from the score.
+        fused.metadata["inference_valid"] = bool(
+            fused.num_providers > 0
+            and fused.predicted_label != "unknown"
+            and "error" not in fused.metadata
+        )
         # Strategies keep only valid predictions in source_predictions, so a provider that failed
         # or was excluded would otherwise vanish without trace. Record who, and why.
         fused.metadata["excluded_providers"] = [

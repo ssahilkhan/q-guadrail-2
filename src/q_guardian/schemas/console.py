@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -22,6 +22,14 @@ class ScanRequestSchema(BaseSchema):
         max_length=MAX_PROMPT_LENGTH,
         description="Prompt text to analyze",
     )
+    mode: Literal["auto", "ml", "qml", "hyd"] | None = Field(
+        default=None,
+        description=(
+            "Inference mode: ml (classical providers), qml (quantum provider only), hyd "
+            "(classical + quantum fused) or auto/omitted (every provider the loaded model has). "
+            "The response reports the mode that actually executed."
+        ),
+    )
 
 
 class AnalysisItemSchema(BaseSchema):
@@ -34,5 +42,27 @@ class AnalysisItemSchema(BaseSchema):
     finding_count: int = Field(ge=0, description="Number of findings")
     high_severity_count: int = Field(ge=0, description="HIGH/CRITICAL finding count")
     processing_time_ms: float = Field(ge=0.0, description="Pipeline latency in ms")
+    ml_status: str = Field(
+        default="unknown",
+        description=(
+            "available / degraded / unavailable / not_configured / disabled. 'unknown' only for "
+            "records stored before availability reporting existed; never inferred from a score."
+        ),
+    )
+    detection_degraded: bool = Field(
+        default=False, description="True when ML was expected but degraded or unavailable"
+    )
+    detection: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Detection availability: mode, reason codes, providers, policy applied",
+    )
+    inference: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "Canonical ML/QML/HYD inference report: requested vs executed mode, per-provider "
+            "participation, fusion, risk/confidence semantics. None for records stored before "
+            "the contract existed (never reconstructed)."
+        ),
+    )
     timestamp: datetime = Field(default_factory=get_utc_now, description="When the analysis ran")
     payload: dict[str, Any] = Field(description="Full analysis payload")

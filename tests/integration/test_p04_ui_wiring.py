@@ -150,13 +150,17 @@ class TestObservabilityContract:
 
 @pytest.mark.asyncio
 class TestScannerMlMetadata:
-    """The scanner must surface the recorded runtime ML metadata."""
+    """The scanner must surface the recorded inference report, not a hard-coded ML badge."""
 
-    async def test_scanner_renders_ml_metadata(self, client: AsyncClient) -> None:
-        source = await _read_asset(client, "/ui/js/views/scanner.js")
-        assert "Runtime ML" in source
-        assert "ml_risk_score" in source
-        assert "ml_findings_count" in source
+    async def test_scanner_renders_the_inference_report(self, client: AsyncClient) -> None:
+        scanner = await _read_asset(client, "/ui/js/views/scanner.js")
+        panels = await _read_asset(client, "/ui/js/views/inference_panels.js")
+        assert "QG.inference.render(item)" in scanner
+        assert "body.mode" in scanner  # the selected inference mode is sent to the API
+        # The old panel painted a static "Active" badge whenever any ML score existed.
+        assert 'U.badge("Active"' not in scanner
+        for field in ("item.inference", "inference.providers", "mode.executed", "mode.requested"):
+            assert field in panels
 
     async def test_scan_payload_exposes_ml_metadata_keys(
         self, authorized_client: AsyncClient

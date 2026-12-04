@@ -29,7 +29,7 @@
     var rows = routes.map(function (r) {
       var errorRate = r.count ? (r.count - (r.status_code < 400 ? r.count : 0)) / r.count : 0;
       return [
-        { value: U.badge(r.method, r.method === "GET" ? "info" : "accent") },
+        { html: U.badge(r.method, r.method === "GET" ? "info" : "accent") },
         { value: r.route, cls: "cell-mono cell-strong" },
         { value: r.status_code, cls: "cell-mono", title: "HTTP status" },
         { value: U.fmtNum(r.count), cls: "cell-mono" },

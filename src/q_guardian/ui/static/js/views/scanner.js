@@ -1,6 +1,8 @@
 /* Q-Guardian Console — Scanner view.
- * Prompt submission through POST /api/v1/analysis/scan and an inline
- * verdict, with a link through to the full detection record.
+ * Prompt submission through POST /api/v1/analysis/scan with an explicit inference mode
+ * (auto / ML / QML / HYD) and an inline result. Everything below the verdict comes from the
+ * canonical inference report in the response (see views/inference_panels.js): requested vs
+ * executed mode, availability, per-provider participation, fusion and quantum status.
  */
 (function () {
   "use strict";
@@ -10,87 +12,9 @@
   var api = QG.api;
   var U = QG.ui;
 
-  function providerInfo(findings) {
-    var seen = {};
-    var rows = [];
-    (findings || []).forEach(function (finding) {
-      if (!finding || !finding.metadata) return;
-      var meta = finding.metadata;
-      var perProvider = meta.per_provider_scores;
-      if (!perProvider || typeof perProvider !== "object") return;
-      Object.keys(perProvider).forEach(function (pid) {
-        if (seen[pid]) return;
-        seen[pid] = true;
-        var weight = meta.provider_weights && meta.provider_weights[pid];
-        rows.push({
-          label: pid,
-          value:
-            "score " + Number(perProvider[pid]).toFixed(4) +
-            (weight != null ? " · weight " + Number(weight).toFixed(4) : ""),
-          mono: true,
-        });
-      });
-    });
-    return rows;
-  }
-
-  function renderMlPanel(item) {
-    var payload = item.payload || {};
-    var metadata = payload.metadata || {};
-    var mlRan =
-      metadata.ml_risk_score != null ||
-      metadata.ml_anomaly_score != null ||
-      (metadata.ml_predictions && Object.keys(metadata.ml_predictions).length > 0);
-    if (!mlRan) {
-      return (
-        '<div class="card">' +
-        '<div class="card-head"><div><div class="card-title">Runtime ML</div>' +
-        '<div class="card-sub">Classical ML inference stage</div></div></div>' +
-        '<div class="row"><span class="badge badge-low">ML UNAVAILABLE</span>' +
-        '<span class="text-dim">No runtime ML models were active for this analysis; the decision is rule-based.</span></div>' +
-        "</div>"
-      );
-    }
-    var predictions = metadata.ml_predictions || {};
-    var predKeys = Object.keys(predictions);
-    var topPrediction = predKeys.length
-      ? predKeys.reduce(function (best, key) {
-          return predictions[key] > predictions[best] ? key : best;
-        }, predKeys[0])
-      : null;
-    var rows = [
-      { label: "ML Status", html: U.badge("Active", "success") },
-      { label: "Risk Score", value: metadata.ml_risk_score != null ? Number(metadata.ml_risk_score).toFixed(4) : "—", mono: true },
-      { label: "Anomaly Score", value: metadata.ml_anomaly_score != null ? Number(metadata.ml_anomaly_score).toFixed(4) : "—", mono: true },
-      { label: "Top Prediction", value: topPrediction ? topPrediction + " (" + Number(predictions[topPrediction]).toFixed(4) + ")" : "—", mono: true },
-      { label: "ML Findings", value: metadata.ml_findings_count != null ? metadata.ml_findings_count : 0 },
-      { label: "Rule Findings", value: metadata.rule_findings_count != null ? metadata.rule_findings_count : 0 },
-    ];
-    var providerRows = providerInfo(payload.findings);
-    if (providerRows.length) {
-      rows.push({
-        label: "Providers",
-        html: U.table(["Provider", "Score / Weight"], providerRows.map(function (row) {
-          return [{ value: row.label, cls: "cell-mono" }, { value: row.value, cls: "cell-mono" }];
-        })),
-      });
-    }
-    return (
-      '<div class="card">' +
-      '<div class="card-head"><div><div class="card-title">Runtime ML</div>' +
-      '<div class="card-sub">HybridEvaluator fused ensemble (when loaded)</div></div></div>' +
-      U.keyValue(rows) +
-      "</div>"
-    );
-  }
-
   function renderResult(el, item) {
     var payload = item.payload || {};
     var findings = payload.findings || [];
-    var body =
-      item.finding_count + " finding" + (item.finding_count === 1 ? "" : "s") +
-      " · risk " + Math.round(Number(item.risk_score || 0) * 100) + "% · " +
-      (item.processing_time_ms == null ? "—" : item.processing_time_ms + " ms");
     var recommendations = {
       allowed: "No threats detected — the prompt is safe to allow.",
       warn: "Low-risk content detected — allow with monitoring.",
@@ -98,6 +22,7 @@
       block: "Threat detected — the prompt was blocked.",
     };
     var recommendation = payload.recommendation || recommendations[item.decision] || "";
+    var mlNote = U.mlRiskNote(payload.metadata);
     el.innerHTML =
       U.verdictBanner(item.decision, null, recommendation) +
       '<div class="card">' +
@@ -107,21 +32,19 @@
       "</div>" +
       U.keyValue([
         { label: "Analysis ID", value: item.analysis_id, mono: true },
-        { label: "Decision", html: U.decisionBadge(item.decision) },
         {
-          label: "Risk Score",
+          label: "Decision risk",
           value:
-            Math.round(Number(item.risk_score || 0) * 100) + "% (rule findings)" +
-            (U.mlRiskNote((item.payload || {}).metadata) ? " · " + U.mlRiskNote((item.payload || {}).metadata) : ""),
+            Math.round(Number(item.risk_score || 0) * 100) + "% (from findings)" +
+            (mlNote ? " · " + mlNote : ""),
         },
         { label: "Findings", value: item.finding_count },
         { label: "High / Critical", value: item.high_severity_count },
         { label: "Processing Time", value: item.processing_time_ms == null ? "—" : item.processing_time_ms + " ms" },
         { label: "Validation", html: U.statusBadge(item.is_valid ? "valid" : "invalid") },
-        { label: "Body", value: String(body), mono: true },
       ]) +
       "</div>" +
-      renderMlPanel(item) +
+      QG.inference.render(item) +
       '<div class="card"><div class="card-head"><div class="card-title">Findings</div>' +
       '<div class="card-sub">' + findings.length + " detected</div></div>" +
       (findings.length
@@ -149,7 +72,7 @@
         '<div class="page-head">' +
         "<div>" +
         '<h2 class="page-title">Prompt Scanner</h2>' +
-        '<p class="page-sub">Run any prompt through the Q-Guardian detection pipeline: normalization, validation, feature extraction, rule engine and optional classical ML inference.</p>' +
+        '<p class="page-sub">Run any prompt through the Q-Guardian detection pipeline: normalization, validation, feature extraction, rule engine and ML / QML / hybrid inference. The result shows which mode actually ran and which providers took part.</p>' +
         "</div>" +
         "</div>" +
 
@@ -161,6 +84,7 @@
         '<label for="scanInput">Prompt text</label>' +
         '<textarea id="scanInput" rows="8" maxlength="100000" placeholder="Enter a prompt to analyze…"></textarea>' +
         "</div>" +
+        QG.inference.modeSelect() +
         '<div class="row end"><button type="submit" class="btn primary">Run Analysis</button></div>' +
         "</form>" +
         '<div id="scanError"></div>' +
@@ -169,6 +93,7 @@
 
       var form = el.querySelector("#scanForm");
       var input = el.querySelector("#scanInput");
+      var modeSelect = el.querySelector("#scanMode");
       var result = el.querySelector("#scanResult");
       var errorBox = el.querySelector("#scanError");
 
@@ -183,7 +108,9 @@
         }
         result.innerHTML = U.loadingState("Running the detection pipeline…");
         try {
-          var payload = await api.post(api.endpoints.scan, { prompt: prompt });
+          var body = { prompt: prompt };
+          if (modeSelect && modeSelect.value && modeSelect.value !== "auto") body.mode = modeSelect.value;
+          var payload = await api.post(api.endpoints.scan, body);
           var item = api.data(payload);
           renderResult(result, item);
         } catch (err) {

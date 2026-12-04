@@ -26,7 +26,7 @@ confirmed repository facts from proposed changes.
   - connects to MongoDB and ensures repository indexes;
   - logs startup success.
 - MongoDB connection/index failures are caught and logged as a warning. The
-  process continues in degraded mode; `/api/v1/ready` is the traffic gate.
+  process continues in degraded mode; `/api/v1/health/ready` is the traffic gate.
 - The production signing secret is checked for the known placeholder only.
   There is no minimum-length or entropy validation.
 - `JWT_ALGORITHM` is configurable but not validated against an allowlist.
@@ -53,7 +53,7 @@ confirmed repository facts from proposed changes.
 | ID | Severity | Finding | Evidence |
 |---|---|---|---|
 | P6-01 | Critical | `render.yaml` sets `AUTHZ_MODE=report`. Production settings reject report mode, so the service would fail startup. | `render.yaml:46-47`, `src/q_guardian/config/settings.py:162-172` |
-| P6-02 | High | Render and Docker health checks probe `/api/v1/health`, which returns HTTP 200 while degraded, instead of `/api/v1/ready`, which returns 503 when MongoDB is unavailable. | `render.yaml:8`, `docker/Dockerfile:29-30`, `src/q_guardian/api/v1/endpoints/health.py:48-75` |
+| P6-02 | High | Render and Docker health checks probe `/api/v1/health`, which returns HTTP 200 while degraded, instead of `/api/v1/health/ready`, which returns 503 when MongoDB is unavailable. | `render.yaml:8`, `docker/Dockerfile:29-30`, `src/q_guardian/api/v1/endpoints/health.py:48-75` |
 | P6-03 | High | The Docker image installs `gcc`, keeps it in the runtime layer, and installs test/quality dependencies from `requirements.txt`. | `docker/Dockerfile:6-13`, `requirements.txt:52-60` |
 | P6-04 | High | The production image runs one `uvicorn` process. In-process rate limiting, metrics, and job state are not shared across workers. Horizontal scaling is unsafe without externalizing that state. | `docker/Dockerfile:34`, `src/q_guardian/api/metrics.py`, `src/q_guardian/middleware/rate_limit.py`, `src/q_guardian/api/services/job_runner.py` |
 | P6-05 | High | No production trusted-host validation. `TrustedHostMiddleware` is only registered outside production, with `allowed_hosts=["*"]`. | `src/q_guardian/api/app.py:176-177` |
@@ -78,7 +78,7 @@ confirmed repository facts from proposed changes.
 - Production refuses `AUTHZ_MODE=report`.
 - Production requires an explicit `SECRETS_PROVIDER`.
 - Secret consumers are deny-by-default through explicit grants.
-- `/api/v1/ready` already returns 503 when MongoDB is unhealthy.
+- `/api/v1/health/ready` already returns 503 when MongoDB is unhealthy.
 - Database health results are cached briefly to keep probes fast.
 - Security headers, correlation IDs, rate limiting, request timing, and
   exception logging middleware already exist.
@@ -113,7 +113,7 @@ Q-Guardian API container (single instance initially)
 
 - Keep the API at one instance until rate limiting, metrics, and job state are
   externalized. Do not claim horizontal scalability from the current code.
-- Use `/api/v1/ready` for readiness and load-balancer routing.
+- Use `/api/v1/health/ready` for readiness and load-balancer routing.
 - Use `/api/v1/health` only for liveness/process diagnostics.
 - Inject `SECRET_KEY`, `MONGODB_URL`, `QGUARDIAN_METRICS_TOKEN`, and bootstrap
   credentials through the platform secret store, not the image or repository.
@@ -192,7 +192,7 @@ MongoDB 7 with authentication, TLS, and a replica set
 ### 6.1 Deployment configuration correctness
 
 - Change `render.yaml` to `AUTHZ_MODE=enforce`.
-- Change Render and Docker health checks to `/api/v1/ready`.
+- Change Render and Docker health checks to `/api/v1/health/ready`.
 - Add explicit production trusted-host/CORS/secret settings.
 - Update `.env.example` to make `enforce` the production path and mark
   `report` as diagnostic-only.
@@ -285,7 +285,7 @@ MongoDB 7 with authentication, TLS, and a replica set
 ### 5.1 Deployment correctness
 
 - `render.yaml` contains `AUTHZ_MODE=enforce`.
-- Render and Docker health checks use `/api/v1/ready`.
+- Render and Docker health checks use `/api/v1/health/ready`.
 - Production Compose reference has an API healthcheck, resource limits, no
   public MongoDB port, and no demo credentials.
 - `.env.example` no longer presents `report` as the production default.

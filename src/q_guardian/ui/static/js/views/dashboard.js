@@ -83,6 +83,37 @@
     return U.table(["Scan", "Created", "Type", "Target", "Status", "Verdict"], rows);
   }
 
+  function countList(counts) {
+    var keys = Object.keys(counts || {});
+    if (!keys.length) return "none yet";
+    return keys.map(function (key) { return key.replace(/_/g, " ") + " " + counts[key]; }).join(" · ");
+  }
+
+  // Live prompt scans (POST /analysis/scan), kept apart from batch evaluation jobs. Every number
+  // is aggregated from stored scan records; nothing is a static indicator.
+  function renderLive(live) {
+    if (!live) {
+      return '<div class="card"><div class="card-head"><div class="card-title">Live Prompt Scans</div></div>' +
+        U.emptyState("Live scan statistics are unavailable.") + "</div>";
+    }
+    return (
+      '<div class="card"><div class="card-head"><div><div class="card-title">Live Prompt Scans</div>' +
+      '<div class="card-sub">From the persisted scan history (bounded). Separate from the batch evaluation scans below.</div></div></div>' +
+      '<div class="grid grid-4">' +
+      U.statCard("Live scans", live.scans, "in history", "") +
+      U.statCard("Quantum contributed", live.quantum_contributed, "scans with a quantum result in the score", live.quantum_contributed ? "success" : "") +
+      U.statCard("Mode not honoured", live.mode_not_fulfilled, "requested mode could not run", live.mode_not_fulfilled ? "warning" : "") +
+      U.statCard("No inference report", live.unrecorded, "older records", "") +
+      "</div>" +
+      U.keyValue([
+        { label: "Executed mode", value: countList(live.executed_mode) },
+        { label: "Requested mode", value: countList(live.requested_mode) },
+        { label: "ML availability", value: countList(live.ml_status) },
+      ]) +
+      "</div>"
+    );
+  }
+
   function detectionRate(summary) {
     var rate = summary.scans && summary.scans.avg_detection_rate;
     return rate == null ? "—" : U.fmtPct(rate);
@@ -103,6 +134,12 @@
         var training = summary.training || {};
         var data = summary.data || {};
         var scansStats = summary.scans || {};
+        var live = null;
+        try {
+          live = (api.data(await api.get(api.endpoints.summary)) || {}).inference || null;
+        } catch (ignored) {
+          live = null;
+        }
 
         el.innerHTML =
           '<div class="page-head">' +
@@ -116,9 +153,11 @@
           '<div class="grid grid-4">' +
           U.statCard("Prepared Data", datasets.prepared != null ? datasets.prepared : "—", "of " + (datasets.catalog != null ? datasets.catalog : "—") + " catalogued", "success") +
           U.statCard("Trained Models", training.trained_models != null ? training.trained_models : "—", training.runs != null ? training.runs + " training run(s)" : "", "info") +
-          U.statCard("Security Scans", scansStats.total != null ? scansStats.total : "—", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "—") + " with metrics", "") +
-          U.statCard("Avg Detection Rate", detectionRate(summary), "fusion recall, scored scans", "") +
+          U.statCard("Batch Evaluation Scans", scansStats.total != null ? scansStats.total : "—", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "—") + " with metrics · not live prompts", "") +
+          U.statCard("Avg Detection Rate", detectionRate(summary), "fusion recall, batch evaluation only", "") +
           "</div>" +
+
+          renderLive(live) +
 
           '<div class="grid grid-2">' +
           '<div class="card"><div class="card-head"><div class="card-title">Scan Verdicts</div>' +
@@ -135,13 +174,13 @@
           "</div>" +
           "</div>" +
 
-          '<div class="section-title">Recent Security Scans</div>' +
+          '<div class="section-title">Recent Batch Evaluation Scans</div>' +
           '<div class="card" style="padding:0;box-shadow:none;border:none;background:transparent;">' +
           renderRecent(scans) +
           "</div>" +
 
-          '<div class="section-title">Scan Activity (14 days)</div>' +
-          '<div class="card"><div class="card-head"><div class="card-title">Scans per Day</div>' +
+          '<div class="section-title">Batch Evaluation Activity (14 days)</div>' +
+          '<div class="card"><div class="card-head"><div class="card-title">Batch Scans per Day</div>' +
           '<div class="card-sub">Generated ' + U.fmtDateTime(summary.generated_at) + "</div></div>" +
           renderTimeline(summary.timeline) +
           "</div>";

@@ -63,14 +63,14 @@ Documented template for `src/q_guardian/config/settings.py`:
 - Multi-stage: `python:3.12-slim` builder compiles dependencies; runtime stage copies the venv only.
 - Installs runtime pins from `requirements-runtime.txt`; test/quality tooling is excluded.
 - Creates non-root user `appuser`; runs as `appuser` with data under `/app/data`.
-- `HEALTHCHECK` pings `http://localhost:8000/api/v1/ready` via httpx; readiness returns 503 while MongoDB is down.
+- `HEALTHCHECK` pings `http://localhost:8000/api/v1/health/ready` via httpx; readiness returns 503 while MongoDB is down.
 - `EXPOSE 8000`; single-worker `uvicorn q_guardian.main:app --host 0.0.0.0 --port ${PORT:-8000}`.
 
 ## 5. Compose Files
 
 ### `docker-compose.yml` — Local Orchestration
 
-- **api service:** builds `docker/Dockerfile`, container `q-guardian-api`, port `8000:8000`, env (`APP_ENVIRONMENT`, `APP_DEBUG`, `AUTHZ_MODE`, `MONGODB_URL=mongodb://mongo:27017`, `MONGODB_DATABASE`, `APP_LOG_LEVEL`), bind-mounts `./artifacts` and `./reports`, `depends_on` mongo healthy, readiness healthcheck `/api/v1/ready`, restart `unless-stopped`.
+- **api service:** builds `docker/Dockerfile`, container `q-guardian-api`, port `8000:8000`, env (`APP_ENVIRONMENT`, `APP_DEBUG`, `AUTHZ_MODE`, `MONGODB_URL=mongodb://mongo:27017`, `MONGODB_DATABASE`, `APP_LOG_LEVEL`), bind-mounts `./artifacts` and `./reports`, `depends_on` mongo healthy, readiness healthcheck `/api/v1/health/ready`, restart `unless-stopped`.
 - **mongo service:** `mongo:7`, port `127.0.0.1:27017:27017`, named volume `mongo-data`, healthcheck via `mongosh ping`, restart `unless-stopped`.
 - Network: `q-guardian-network` (bridge).
 

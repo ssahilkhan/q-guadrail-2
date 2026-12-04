@@ -70,6 +70,13 @@ class ReadyResponseSchema(BaseSchema):
     environment: str = Field(description="Current environment")
     timestamp: datetime = Field(description="Check timestamp")
     database: bool = Field(description="Database connectivity status")
+    degraded: bool = Field(
+        default=False, description="True when ML detection is degraded or unavailable"
+    )
+    ml: dict[str, Any] | None = Field(
+        default=None,
+        description="Explicit ML availability: ml_status, reason_codes, detectors, policy",
+    )
 
 
 class ErrorResponseSchema(BaseSchema):

@@ -42,10 +42,10 @@ Also available at `/api/v1/health/`. Response model: `HealthResponseSchema`.
 DB health is computed by `database/health.py::check_database_health()` which pings Mongo via `MongoDBClient.ping()`.
 
 `/health` returns HTTP `200` for `healthy`, `degraded` and `unhealthy` so a live
-process remains inspectable during a database incident. Use `/ready` for
+process remains inspectable during a database incident. Use `/api/v1/health/ready` for
 routing decisions.
 
-### 1.4 `GET /api/v1/ready` — Readiness
+### 1.4 `GET /api/v1/health/ready` — Readiness
 
 Returns HTTP `200` with `{"status": "ready", "database": "healthy"}` when MongoDB
 is reachable, and HTTP `503` with `{"status": "not_ready", "database": "unhealthy"}`

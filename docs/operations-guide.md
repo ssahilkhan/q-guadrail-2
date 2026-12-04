@@ -399,7 +399,7 @@ Consider scaling when:
 
 **System Unresponsive:**
 
-1. Check readiness: `curl -i http://localhost:8000/api/v1/ready`
+1. Check readiness: `curl -i http://localhost:8000/api/v1/health/ready`
 2. Check diagnostics: `curl http://localhost:8000/api/v1/health`
 3. Check container status: `docker compose -f docker-compose.prod.yml ps`
 4. Review recent logs: `docker compose -f docker-compose.prod.yml logs --tail 100 api`
@@ -496,7 +496,7 @@ python -m scripts.ops.mongodb_restore \
 
 # 5. Restart and verify readiness
 docker compose -f docker-compose.prod.yml start api
-curl -i http://localhost:8000/api/v1/ready
+curl -i http://localhost:8000/api/v1/health/ready
 curl http://localhost:8000/api/v1/health
 ```
 

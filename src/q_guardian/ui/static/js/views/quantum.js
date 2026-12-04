@@ -1,7 +1,9 @@
 /* Q-Guardian Console — Quantum view.
- * Quantum research layer status from /console/models: fusion strategies
- * and backend availability. Quantum is NOT part of the default scan path;
- * this page states that explicitly.
+ * Quantum status from /console/models and live participation from /console/summary.
+ * Five facts that are reported separately because each can be true without the next:
+ *   backend capability  ->  quantum-trained artifact  ->  provider initialised in a loaded model
+ *   ->  provider executed in a scan  ->  its result contributed to a decision.
+ * Nothing here claims quantum execution: execution is counted from stored scan records only.
  */
 (function () {
   "use strict";
@@ -10,6 +12,10 @@
   QG.views = QG.views || {};
   var api = QG.api;
   var U = QG.ui;
+
+  function yes(value) {
+    return value ? "yes" : "no";
+  }
 
   QG.views.quantum = {
     title: "Quantum",
@@ -23,6 +29,16 @@
         var backends = quantum.backends || [];
         var strategies = quantum.fusion_strategies || [];
         var installed = backends.filter(function (b) { return b.installed; }).length;
+        var capability = quantum.capability || {};
+        var trainedWith = quantum.artifact_trained_with_quantum || [];
+        var modelStatus = quantum.model_status || [];
+
+        var participation = null;
+        try {
+          participation = (api.data(await api.get(api.endpoints.summary)) || {}).inference || null;
+        } catch (ignored) {
+          participation = null;
+        }
 
         var rows = backends.map(function (backend) {
           return [
@@ -39,15 +55,39 @@
             }).join(" ")
           : U.emptyState("No fusion strategies configured.");
 
+        var liveCount = participation ? participation.quantum_contributed : null;
+        var liveRows = participation
+          ? [
+              { label: "Scope", value: "live prompt scans only (training and cross-validation jobs are separate)" },
+              { label: "Scans counted", value: participation.scans },
+              { label: "Scans where a quantum provider contributed", value: liveCount },
+              { label: "Scans without a recorded inference report", value: participation.unrecorded },
+              { label: "Requests whose mode could not be honoured", value: participation.mode_not_fulfilled },
+            ]
+          : [{ label: "Live participation", value: "unavailable" }];
+
         el.innerHTML =
           '<div class="page-head">' +
           "<div>" +
-          '<h2 class="page-title">Quantum Research Layer</h2>' +
-          '<p class="page-sub">Quantum backends and hybrid fusion strategies shipped with the framework. This layer is experimental and is not part of the default scan path — rule and classical ML analysis run first.</p>' +
+          '<h2 class="page-title">Quantum</h2>' +
+          '<p class="page-sub">Backend capability, model artifact, provider and real participation are shown separately. A capable backend or a quantum-trained file does not mean quantum ran.</p>' +
           "</div>" +
           "</div>" +
 
-          U.note("Quantum is a research capability in this release. The default scan pipeline runs normalize → validate → features → rules → optional classical ML → decision.") +
+          '<div class="card"><div class="card-head"><div><div class="card-title">Quantum chain</div>' +
+          '<div class="card-sub">Each step can be true while the next is false</div></div></div>' +
+          U.keyValue([
+            { label: "1. Backend capability", value: (capability.local_simulator ? "local simulator available" : "no simulator") + (capability.sdk_backends_installed && capability.sdk_backends_installed.length ? " (" + capability.sdk_backends_installed.join(", ") + ")" : "") },
+            { label: "2. Artifact trained with quantum", value: trainedWith.length ? trainedWith.join(", ") : "none found on disk" },
+            { label: "3. Provider initialised in a loaded model", value: yes(quantum.provider_initialized) },
+            { label: "4. Loaded model reports", value: modelStatus.length ? modelStatus.map(function (m) { return m.state; }).join(", ") : "no model loaded yet" },
+          ]) +
+          "</div>" +
+
+          '<div class="card"><div class="card-head"><div><div class="card-title">Live participation</div>' +
+          '<div class="card-sub">Counted from stored scan records: executed and contributed</div></div></div>' +
+          U.keyValue(liveRows) +
+          "</div>" +
 
           '<div class="grid grid-2">' +
           '<div class="card"><div class="card-head"><div class="card-title">Fusion Strategies</div>' +
@@ -55,7 +95,7 @@
           '<div class="chips" style="gap:8px;">' + strategyChips + "</div>" +
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Backend Availability</div>' +
-          '<div class="card-sub">' + installed + " of " + backends.length + " installed</div></div>" +
+          '<div class="card-sub">' + installed + " of " + backends.length + " installed (capability only)</div></div>" +
           (rows.length
             ? U.table(["Backend", "Requires SDK", "Installed", "Description"], rows)
             : U.emptyState("No quantum backends reported.")) +

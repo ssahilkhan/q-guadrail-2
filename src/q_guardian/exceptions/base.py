@@ -75,6 +75,26 @@ class DatabaseError(ApplicationError):
         )
 
 
+class DetectionUnavailableError(ApplicationError):
+    """Raised when the degraded-detection policy rejects a scan (HTTP 503).
+
+    Distinct from a REVIEW decision: no verdict about the prompt is returned at all, because the
+    configured policy forbids answering while ML detection is unavailable.
+    """
+
+    def __init__(
+        self,
+        message: str = "Detection is unavailable",
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="DETECTION_UNAVAILABLE",
+            status_code=503,
+            details=details,
+        )
+
+
 class SecurityError(ApplicationError):
     """Raised when a security constraint is violated."""
 
