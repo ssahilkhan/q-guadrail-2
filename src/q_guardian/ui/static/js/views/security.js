@@ -11,8 +11,18 @@
   var api = QG.api;
   var U = QG.ui;
 
+  // The backend nests the ML flags under posture.ml ({enabled, xgboost_available, ...}).
+  // Only a real boolean is reported as a state; a missing, null or non-boolean value is
+  // "unknown", never presented as success (or as a confirmed "off").
+  function flagText(value, onText, offText) {
+    if (value === true) return onText;
+    if (value === false) return offText;
+    return "unknown";
+  }
+
   function postureItems(posture) {
     var ml = posture || {};
+    var mlFlags = ml.ml && typeof ml.ml === "object" ? ml.ml : {};
     return [
       { label: "Environment", value: String(ml.environment == null ? "unknown" : ml.environment) },
       { label: "Version", value: String(ml.version == null ? "unknown" : ml.version), mono: true },
@@ -30,8 +40,8 @@
       { label: "Database Configured", value: ml.database_configured ? "configured" : "not configured" },
       { label: "Database", value: String(ml.database || "unknown"), mono: true },
       { label: "Database URL", value: String(ml.database_url_redacted || "unknown"), mono: true },
-      { label: "ML Enabled", value: ml.ml && ml.enabled ? "enabled" : "disabled" },
-      { label: "XGBoost Available", value: ml.ml && ml.xgboost_available ? "available" : "unavailable" },
+      { label: "ML Enabled", value: flagText(mlFlags.enabled, "enabled", "disabled") },
+      { label: "XGBoost Available", value: flagText(mlFlags.xgboost_available, "available", "unavailable") },
     ];
   }
 
@@ -158,6 +168,7 @@
     title: "Security",
     group: "overview",
     crumb: null,
+    postureItems: postureItems,
     render: async function (el) {
       el.innerHTML = U.loadingState("Loading security dashboard...");
       try {
