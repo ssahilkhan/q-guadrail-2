@@ -151,18 +151,19 @@ class PromptScannerPlugin(Plugin):
 
         # Step 2: Validate
         validation_status, validation_errors = self._validator.validate(normalized)
+        is_valid = validation_status.value == "valid"
 
         # Step 3: Extract features
         features = self._feature_extractor.extract(normalized)
 
-        # Step 4: Rule analysis
-        findings = self._rule_engine.analyze(normalized, features)
+        # Step 4: Rule analysis. Invalid input is not classified as malicious.
+        findings = self._rule_engine.analyze(normalized, features) if is_valid else []
 
         # Build analysis
         analysis = PromptAnalysis(
             original_prompt=prompt,
             normalized_prompt=normalized,
-            is_valid=(validation_status.value == "valid"),
+            is_valid=is_valid,
             validation_status=validation_status,
             validation_errors=validation_errors,
             features=features,
@@ -271,7 +272,7 @@ class PromptScannerPlugin(Plugin):
                     data=analysis.to_security_dict(),
                 )
             )
-        else:
+        elif analysis.is_valid:
             await bus.publish(
                 PromptAllowed(
                     source=source,

@@ -133,8 +133,17 @@ async def test_failed_quantum_never_raises_risk_on_a_benign_prompt(
 
     monkeypatch.setattr(ev.qsvm, "predict_quantum", boom)
     result = await plugin.scan_prompt(BENIGN_PROMPT)
+    # Approved P0 policy: an optional (quantum) provider failure is reported as degraded but does
+    # not raise a benign prompt's decision; the classical ensemble still ran.
     assert result["decision"] == "allow"
     assert result["metadata"]["quantum"]["used"] is False
+    detection = result["detection"]
+    assert detection["ml_status"] == "degraded"
+    assert detection["degraded"] is True
+    assert detection["required_failed"] is False
+    assert detection["reason_codes"] == ["ml_optional_provider_failed"]
+    assert detection["policy_applied"] == "none_optional_provider_only"
+    assert [p["provider_id"] for p in detection["providers"] if p["status"] == "failed"] == ["qsvm"]
 
 
 async def test_slow_quantum_times_out_into_exclusion(quantum_model_dir) -> None:

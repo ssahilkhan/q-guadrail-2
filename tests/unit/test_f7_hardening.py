@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import sys
 import threading
+import traceback
 import types
 from typing import Any
 
@@ -19,6 +20,7 @@ from q_guardian.quantum.exceptions import (
     CircuitExecutionError,
     CircuitTimeoutError,
     InvalidCircuitError,
+    TranspilationError,
 )
 from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
@@ -143,10 +145,13 @@ async def test_aer_errors_and_init_failure_never_log_message_or_traceback(
     assert not b.is_available()
     assert "SENTINEL" not in repr(logs) and not any("exc_info" in e for e in logs)
 
+    seen = {"calls": 0}
+
     class Sim:
         num_qubits = 2
 
         def run(self, *a: Any, **k: Any) -> Any:
+            seen["calls"] += 1
             raise RuntimeError("SENTINEL-secret")
 
     qa.AerSimulator = Sim  # type: ignore[attr-defined]
@@ -155,4 +160,31 @@ async def test_aer_errors_and_init_failure_never_log_message_or_traceback(
     monkeypatch.setitem(sys.modules, "qiskit", qk)
     with capture_logs() as logs, pytest.raises(CircuitExecutionError) as err:
         await QiskitAerBackend().execute_circuit(_circuit(), shots=4)
+    assert seen["calls"] == 1  # the redaction check exercised provider run()
     assert "SENTINEL" not in repr(logs) and "SENTINEL" not in str(err.value)
+    assert err.value.__cause__ is None
+    formatted = "".join(traceback.format_exception(err.value))
+    assert "SENTINEL" not in formatted
+
+
+async def test_aer_transpile_error_is_sanitized(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Sim:
+        num_qubits = 2
+
+    qa = types.ModuleType("qiskit_aer")
+    qa.AerSimulator = Sim  # type: ignore[attr-defined]
+    qk = types.ModuleType("qiskit")
+
+    def _transpile(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("SENTINEL-transpile")
+
+    qk.transpile = _transpile  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "qiskit_aer", qa)
+    monkeypatch.setitem(sys.modules, "qiskit", qk)
+
+    with capture_logs() as logs, pytest.raises(TranspilationError) as err:
+        QiskitAerBackend().transpile(_circuit())
+
+    assert "SENTINEL" not in repr(logs) and "SENTINEL" not in str(err.value)
+    assert err.value.__cause__ is None
+    assert "SENTINEL" not in "".join(traceback.format_exception(err.value))

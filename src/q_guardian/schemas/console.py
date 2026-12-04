@@ -34,5 +34,19 @@ class AnalysisItemSchema(BaseSchema):
     finding_count: int = Field(ge=0, description="Number of findings")
     high_severity_count: int = Field(ge=0, description="HIGH/CRITICAL finding count")
     processing_time_ms: float = Field(ge=0.0, description="Pipeline latency in ms")
+    ml_status: str = Field(
+        default="unknown",
+        description=(
+            "available / degraded / unavailable / not_configured / disabled. 'unknown' only for "
+            "records stored before availability reporting existed; never inferred from a score."
+        ),
+    )
+    detection_degraded: bool = Field(
+        default=False, description="True when ML was expected but degraded or unavailable"
+    )
+    detection: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Detection availability: mode, reason codes, providers, policy applied",
+    )
     timestamp: datetime = Field(default_factory=get_utc_now, description="When the analysis ran")
     payload: dict[str, Any] = Field(description="Full analysis payload")

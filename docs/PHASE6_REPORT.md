@@ -33,7 +33,7 @@ The report commit contains this file. No commits were pushed.
 ### 2.1 Deployment configuration
 
 - `render.yaml`
-  - readiness probe changed from `/api/v1/health` to `/api/v1/ready`;
+  - readiness probe changed from `/api/v1/health` to `/api/v1/health/ready`;
   - `AUTHZ_MODE=enforce`;
   - added `ALLOWED_HOSTS` and `QGUARDIAN_METRICS_TOKEN`;
   - kept `SECRETS_PROVIDER=env`.
@@ -64,7 +64,7 @@ The report commit contains this file. No commits were pushed.
 - Build toolchain (`gcc`, `g++`) stays in the builder stage.
 - Runtime installs only `requirements-runtime.txt`.
 - Runtime stage runs as non-root `appuser`.
-- Healthcheck uses `/api/v1/ready`; a MongoDB outage fails readiness.
+- Healthcheck uses `/api/v1/health/ready`; a MongoDB outage fails readiness.
 - `requirements.txt` now composes runtime pins and adds dev/quality tooling;
   runtime pins live in `requirements-runtime.txt`.
 

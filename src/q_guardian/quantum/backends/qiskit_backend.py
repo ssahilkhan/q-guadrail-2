@@ -174,7 +174,7 @@ class QiskitAerBackend(QuantumBackend):
                 error_type=type(e).__name__,
                 execution_time_ms=elapsed_ms,
             )
-            raise CircuitExecutionError(msg) from e
+            raise CircuitExecutionError(msg) from None
 
     def transpile(self, circuit: Any, optimization_level: int = 1, **kwargs: Any) -> Any:
         if not self._available:
@@ -190,8 +190,9 @@ class QiskitAerBackend(QuantumBackend):
                 optimization_level=optimization_level,
             )
         except Exception as e:
-            msg = f"Transpilation failed: {e}"
-            raise TranspilationError(msg) from e
+            logger.error("circuit_transpile_error", error_type=type(e).__name__)
+            msg = f"Transpilation failed: {type(e).__name__}"
+            raise TranspilationError(msg) from None
 
     def health(self) -> dict[str, Any]:
         base = super().health()
@@ -319,7 +320,7 @@ class QiskitRuntimeBackend(QuantumBackend):
         except Exception as e:
             logger.error("runtime_execution_error", error_type=type(e).__name__)
             msg = f"Runtime execution failed: {type(e).__name__}"
-            raise CircuitExecutionError(msg) from e
+            raise CircuitExecutionError(msg) from None
         job_id = generate_uuid()
         self._store[job_id] = (job, transpiled, shots)
         logger.info(
@@ -363,7 +364,7 @@ class QiskitRuntimeBackend(QuantumBackend):
         except Exception as e:
             logger.error("runtime_execution_error", error_type=type(e).__name__)
             msg = f"Runtime execution failed: {type(e).__name__}"
-            raise CircuitExecutionError(msg) from e
+            raise CircuitExecutionError(msg) from None
         self._execution_count += 1
         total = sum(counts.values()) if counts else 0
         logger.info("quantum_job_audit", action="result", job_id=job_id, backend=self.name)
@@ -406,8 +407,9 @@ class QiskitRuntimeBackend(QuantumBackend):
                 optimization_level=optimization_level,
             )
         except Exception as e:
-            msg = f"Transpilation failed: {e}"
-            raise TranspilationError(msg) from e
+            logger.error("circuit_transpile_error", error_type=type(e).__name__)
+            msg = f"Transpilation failed: {type(e).__name__}"
+            raise TranspilationError(msg) from None
 
     def health(self) -> dict[str, Any]:
         base = super().health()

@@ -45,7 +45,7 @@
 
       var rows = ENDPOINTS.map(function (endpoint) {
         return [
-          U.badge(endpoint[0], endpoint[0] === "GET" ? "info" : "accent"),
+          { html: U.badge(endpoint[0], endpoint[0] === "GET" ? "info" : "accent") },
           { value: endpoint[1], cls: "cell-mono" },
           endpoint[2],
         ];

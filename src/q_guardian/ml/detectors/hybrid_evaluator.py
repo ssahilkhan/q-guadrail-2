@@ -28,6 +28,14 @@ import structlog
 
 from q_guardian.evaluation.pipeline import HybridEvaluator
 from q_guardian.ml.config import MLConfig
+from q_guardian.security.detection_status import (
+    ML_ALL_PROVIDERS_FAILED,
+    ML_MODEL_INTEGRITY_FAILED,
+    ML_MODEL_LOAD_FAILED,
+    ML_MODEL_NOT_FOUND,
+    classify_load_error,
+    redact_paths,
+)
 from q_guardian.security.enums import PromptCategory, PromptSeverity
 from q_guardian.security.extensibility import DetectionResult, PromptDetector
 from q_guardian.security.models import PromptFinding
@@ -40,6 +48,15 @@ logger = structlog.get_logger("ml.detectors.hybrid_evaluator")
 # Default location of the trusted trained bundle, honoured by the product
 # workflow (QGUARDIAN_ARTIFACTS_DIR override shared by all artifact consumers).
 ARTIFACT_LABEL = "training_xgboost_fix/model"
+
+# Client-visible wording for each failure code. The full exception (which can name filesystem
+# paths) is logged server-side only.
+_PUBLIC_REASONS: dict[str, str] = {
+    ML_MODEL_NOT_FOUND: "model artifact not found",
+    ML_MODEL_INTEGRITY_FAILED: "model artifact failed its integrity check",
+    ML_MODEL_LOAD_FAILED: "model artifact could not be loaded",
+    ML_ALL_PROVIDERS_FAILED: "no inference provider produced a valid result",
+}
 
 
 def default_model_dir() -> Path:
@@ -151,6 +168,15 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 return None
         return self._evaluator
 
+    async def ensure_ready(self) -> dict[str, Any]:
+        """Attempt the (cached) model load now and return :meth:`health`.
+
+        Readiness probes call this so a corrupt or missing artifact is reported before the first
+        scan instead of on it. The load is the same lazy, integrity-checked one scans use.
+        """
+        await self._ensure_loaded()
+        return self.health()
+
     async def detect(self, prompt: str, features: PromptFeatures) -> DetectionResult:
         """Score a prompt through the trained model and merge results.
 
@@ -165,6 +191,32 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         """
         evaluator = await self._ensure_loaded()
         if evaluator is None:
+            code = classify_load_error(self._load_error)
+            return DetectionResult(
+                detector_name=self.name,
+                findings=[],
+                # Placeholder only: the detector did not run, so there is no score to report.
+                risk_score=0.0,
+                confidence=0.0,
+                metadata={
+                    "status": "unavailable",
+                    "reason": _PUBLIC_REASONS[code],
+                    "reason_code": code,
+                    "inference_valid": False,
+                    "model": ARTIFACT_LABEL,
+                },
+            )
+
+        details, provider_report, inference_valid = await evaluator.score_text_inference(prompt)
+        # Provider errors can quote exception text; keep them bounded and free of file paths.
+        provider_report = [
+            {**entry, "error": redact_paths(str(entry.get("error", "")))}
+            for entry in provider_report
+        ]
+        if not inference_valid:
+            # Every provider failed (or fusion itself failed). The fused 0.0 is a placeholder, not
+            # a benign prediction, so it is withheld and the detector reports no inference at all.
+            logger.error("hybrid_evaluator_no_valid_inference", providers=len(provider_report))
             return DetectionResult(
                 detector_name=self.name,
                 findings=[],
@@ -172,12 +224,15 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 confidence=0.0,
                 metadata={
                     "status": "unavailable",
-                    "reason": str(self._load_error)[:300] if self._load_error else "not_loaded",
+                    "reason": _PUBLIC_REASONS[ML_ALL_PROVIDERS_FAILED],
+                    "reason_code": ML_ALL_PROVIDERS_FAILED,
+                    "inference_valid": False,
                     "model": ARTIFACT_LABEL,
+                    "providers": provider_report,
+                    "excluded_providers": [e["provider_id"] for e in provider_report],
                 },
             )
 
-        details, provider_report = await evaluator.score_text_report(prompt)
         fused = float(details["fusion"])
         risk_score = round(max(0.0, min(1.0, fused)), 4)
         weights = dict(evaluator.provider_weights)
@@ -186,6 +241,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         confidence = self._agreement(details, weights, active_ids, fused)
         metadata: dict[str, Any] = {
             "status": "loaded",
+            "inference_valid": True,
             "model": ARTIFACT_LABEL,
             "fused_score": risk_score,
             "threshold": self._threshold,
@@ -290,7 +346,8 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                 "status": "degraded",
                 "detector": self.name,
                 "loaded": False,
-                "reason": str(self._load_error)[:300],
+                "reason": _PUBLIC_REASONS[classify_load_error(self._load_error)],
+                "reason_code": classify_load_error(self._load_error),
             }
         return {
             "status": "healthy" if self.is_available() else "unavailable",

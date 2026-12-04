@@ -46,7 +46,7 @@ USER appuser
 # Readiness fails with 503 while MongoDB is unavailable, so the orchestrator
 # does not route traffic to a process that cannot serve requests.
 HEALTHCHECK --interval=30s --timeout=20s --start-period=15s --retries=3 \
-    CMD python -c "import os, httpx; httpx.get('http://localhost:' + os.getenv('PORT', '8000') + '/api/v1/ready', timeout=15.0).raise_for_status()"
+    CMD python -c "import os, httpx; httpx.get('http://localhost:' + os.getenv('PORT', '8000') + '/api/v1/health/ready', timeout=15.0).raise_for_status()"
 
 EXPOSE 8000
 

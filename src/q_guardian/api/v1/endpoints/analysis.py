@@ -34,7 +34,11 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
         for finding in findings
         if str(finding.get("severity", "")).lower() in {"high", "critical"}
     )
+    detection = payload.get("detection") or {}
     return AnalysisItemSchema(
+        ml_status=str(detection.get("ml_status", "unknown")),
+        detection_degraded=bool(detection.get("degraded", False)),
+        detection=detection,
         analysis_id=str(payload.get("analysis_id", "")),
         decision=str(payload.get("decision", "UNKNOWN")),
         risk_score=float(payload.get("risk_score", 0.0)),

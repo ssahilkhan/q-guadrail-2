@@ -49,7 +49,7 @@
         U.text((run.train_sources || []).join(", ") || "—"),
         model.exists ? (model.quantum ? "quantum" : "classical") : "no model",
         { value: metric.train_samples != null ? U.fmtNum(metric.train_samples) : "—", cls: "cell-mono" },
-        run.evaluation_exists ? '<span class="badge badge-success">evaluated</span>' : "—",
+        run.evaluation_exists ? { html: '<span class="badge badge-success">evaluated</span>' } : "—",
       ];
     });
     return U.table(["Run", "Created", "Train Sources", "Model", "Train Samples", "Evaluation"], rows);

@@ -4,7 +4,9 @@ Reproduction (PHASE7_FINAL_VERIFICATION_REPORT.md): the Scanner's Findings table
 ``<span class="badge badge-high">High</span>`` as text. ``U.table`` escapes bare string cells
 - on purpose, because cells such as ``finding.description`` carry attacker-controlled text - and
 badge HTML was passed as a bare string. The same mistake was in 8 cells of 7 other views
-(detection, rules, models, pipeline, quantum, audit, datasets).
+(detection, rules, models, pipeline, quantum, audit, datasets). The original regression test only
+matched capitalised ``*Badge`` helpers, which missed lowercase ``U.badge`` calls and literal badge
+markup in the Documentation, Observability and Training views.
 """
 
 from __future__ import annotations
@@ -18,17 +20,19 @@ from pathlib import Path
 import pytest
 
 VIEWS = Path(__file__).resolve().parents[2] / "src" / "q_guardian" / "ui" / "static" / "js"
-BADGE_HELPERS = r"(?:U\.[A-Za-z]+Badge|accessBadge)\("
+BADGE_HELPERS = r"(?:U\.[A-Za-z]*[Bb]adge|accessBadge)\("
 
 
 def test_no_view_passes_badge_html_as_a_bare_table_cell() -> None:
-    """A row element that is just a badge call is escaped by U.table; it must be {html: ...}."""
-    bare = re.compile(rf"^\s*{BADGE_HELPERS}.*\),\s*$")
+    """A row element that is just badge markup is escaped by U.table; it must be {html: ...}."""
+    bare_helper = re.compile(rf"^\s*{BADGE_HELPERS}.*\),\s*$")
+    badge_in_value = re.compile(rf"\{{\s*value:\s*{BADGE_HELPERS}")
+    raw_badge_cell = re.compile(r"""^\s*(?:[A-Za-z_$][\w$.]*\s*\?\s*)?['"]<span class="badge """)
     offenders = [
         f"{path.name}:{number}"
         for path in sorted((VIEWS / "views").glob("*.js"))
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
-        if bare.match(line)
+        if bare_helper.match(line) or badge_in_value.search(line) or raw_badge_cell.match(line)
     ]
     assert offenders == []
 

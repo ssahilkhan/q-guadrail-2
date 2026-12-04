@@ -12,6 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from q_guardian.security.detection_status import DetectionStatus
 from q_guardian.security.enums import (
     PromptCategory,
     PromptDecision,
@@ -125,6 +126,10 @@ class PromptAnalysis(BaseModel):
     recommendation: str = Field(default="", description="Human-readable recommendation")
     processing_time_ms: float = Field(default=0.0, description="Total processing time in ms")
     metadata: dict[str, Any] = Field(default_factory=dict, description="Additional analysis data")
+    detection: DetectionStatus = Field(
+        default_factory=DetectionStatus,
+        description="Explicit availability of the detection layers for this scan",
+    )
     timestamp: datetime = Field(
         default_factory=lambda: datetime.now(UTC), description="Analysis timestamp"
     )
@@ -153,6 +158,8 @@ class PromptAnalysis(BaseModel):
             "finding_count": self.finding_count,
             "high_severity_count": self.high_severity_count,
             "blocked": self.decision == PromptDecision.BLOCK,
+            "ml_status": self.detection.ml_status.value,
+            "detection_degraded": self.detection.degraded,
             "recommendation": self.recommendation,
             "categories": list({f.category.value for f in self.findings}),
         }

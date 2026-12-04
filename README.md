@@ -337,11 +337,14 @@ pip install -e ".[dev]"   # testing, linting, type checking
 ```python
 import asyncio
 from q_guardian import Guardian, Agent
+from q_guardian.security import PromptScannerPlugin
 
 
 async def main():
-    # Initialize the framework
+    # Initialize the framework and register the prompt scanner.
+    # Guardian does not enable plugins by default.
     guardian = Guardian()
+    guardian.register_plugin(PromptScannerPlugin())
     await guardian.start()
 
     # Set an agent

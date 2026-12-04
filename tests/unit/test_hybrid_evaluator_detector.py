@@ -240,11 +240,16 @@ class TestCriticalRuleProtection:
         assert "critical" in severities, "critical rule finding must be present"
 
     @pytest.mark.asyncio
-    async def test_benign_prompt_with_unavailable_detector_stays_allowed(self, tmp_path) -> None:
+    async def test_benign_prompt_with_unavailable_detector_is_not_silently_allowed(
+        self, tmp_path
+    ) -> None:
+        """P0: a registered detector that cannot run is a degraded scan, never a plain ALLOW."""
         plugin = ThreatAnalysisPlugin()
         plugin.inference_engine.register_detector(
             HybridEvaluatorPromptDetector(model_dir=tmp_path / "absent")
         )
         result = await plugin.scan_prompt(BENIGN_PROMPT)
-        assert result["decision"] == PromptDecision.ALLOW.value
+        assert result["decision"] == PromptDecision.REVIEW.value
         assert result["metadata"]["ml_findings_count"] == 0
+        assert result["detection"]["ml_status"] == "unavailable"
+        assert result["detection"]["degraded"] is True

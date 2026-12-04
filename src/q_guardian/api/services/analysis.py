@@ -29,6 +29,7 @@ from q_guardian.database.repositories.analysis_history import (
     AnalysisHistoryRepository,
     build_default_history_repository,
 )
+from q_guardian.exceptions.base import DetectionUnavailableError
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.plugin import ThreatAnalysisPlugin
 from q_guardian.policy.config import PolicyEngineConfig
@@ -39,6 +40,13 @@ from q_guardian.quantum.fusion.strategies import (
     INTERFACE_ONLY_STRATEGIES,
 )
 from q_guardian.security.config import PromptSecurityConfig
+from q_guardian.security.detection_status import (
+    ML_DETECTOR_ERROR,
+    ML_MODEL_LOAD_FAILED,
+    ML_MODEL_NOT_FOUND,
+    ML_PROVIDER_FAILED,
+    MLStatus,
+)
 from q_guardian.security.enums import PromptDecision
 
 if TYPE_CHECKING:
@@ -191,11 +199,15 @@ class AnalysisService:
             detector = HybridEvaluatorPromptDetector()
             if detector.is_available():
                 self._plugin.inference_engine.register_detector(detector)
+            else:
+                # ML is enabled, so a missing bundle is a degraded deployment, not a rule-only one.
+                self._plugin.declare_ml_unavailable(ML_MODEL_NOT_FOUND)
 
         try:
             _attempt_registration()
         except Exception:
             logger.warning("ml_detector_registration_skipped", exc_info=True)
+            self._plugin.declare_ml_unavailable(ML_MODEL_LOAD_FAILED)
 
     @property
     def plugin(self) -> ThreatAnalysisPlugin:
@@ -247,6 +259,23 @@ class AnalysisService:
         try:
             # Run the existing threat analysis plugin scan
             result = await self._plugin.scan_prompt(prompt)
+
+            # Degraded-detection policy "reject": answer 503 rather than return any verdict.
+            # (The default policy returns a REVIEW/WARN decision instead.)
+            detection = result.get("detection") or {}
+            if detection.get("response_mode") == "service_unavailable":
+                raise DetectionUnavailableError(
+                    message=(
+                        "Detection is unavailable and the configured policy does not return "
+                        "a verdict in this state."
+                    ),
+                    details={
+                        "ml_status": detection.get("ml_status"),
+                        "detection_mode": detection.get("detection_mode"),
+                        "reason_codes": detection.get("reason_codes", []),
+                        "policy_applied": detection.get("policy_applied"),
+                    },
+                )
 
             # Extract context for policy evaluation
             policy_context = self._build_policy_context(result, prompt)
@@ -344,8 +373,12 @@ class AnalysisService:
             "high_findings": severity_counts.get("high", 0),
             "medium_findings": severity_counts.get("medium", 0),
             "low_findings": severity_counts.get("low", 0),
+            # Numeric defaults keep comparator rules evaluable; they are NOT evidence of a benign
+            # prediction. Rules that care must read ml_status / detection_degraded.
             "ml_risk_score": ml_risk_score,
             "ml_anomaly_score": ml_anomaly_score,
+            "ml_status": (analysis_result.get("detection") or {}).get("ml_status", "unknown"),
+            "detection_degraded": bool((analysis_result.get("detection") or {}).get("degraded")),
             "decision": analysis_result.get("decision", "allow"),
             "risk_score": analysis_result.get("risk_score", 0.0),
         }
@@ -487,6 +520,78 @@ class AnalysisService:
     def research(self) -> dict[str, Any]:
         """Return a read-only snapshot of research artifacts on disk."""
         return research_snapshot()
+
+    async def ml_readiness(self) -> dict[str, Any]:
+        """Explicit ML availability for the readiness probe.
+
+        Attempts the (cached, integrity-checked) model load so a missing or corrupt bundle is
+        reported before the first scan. Never raises, and never exposes paths or exception text.
+        """
+        config = self._plugin.ml_config
+        policy = config.degraded_policy
+        engine = self._plugin.inference_engine
+        detectors: list[dict[str, Any]] = []
+        failed = 0
+        partial = False
+        reasons: list[str] = []
+
+        if not config.enabled:
+            status = MLStatus.DISABLED
+        elif engine.detector_count + engine.classifier_count == 0:
+            declared = self._plugin.ml_declared_unavailable
+            status = MLStatus.UNAVAILABLE if declared else MLStatus.NOT_CONFIGURED
+            if declared:
+                reasons.append(declared)
+        else:
+            for detector in engine._detectors:
+                try:
+                    ensure = getattr(detector, "ensure_ready", None)
+                    health = await ensure() if ensure is not None else detector.health()
+                except Exception:
+                    logger.error("ml_readiness_probe_failed", exc_info=True)
+                    health = {
+                        "status": "unavailable",
+                        "loaded": False,
+                        "reason_code": ML_DETECTOR_ERROR,
+                    }
+                state = str(health.get("status", "unavailable"))
+                loaded = bool(health.get("loaded", False))
+                code = str(health.get("reason_code") or "")
+                if state == "healthy":
+                    outcome = "ok"
+                elif loaded:  # running, but a provider (e.g. quantum) is out
+                    outcome = "degraded"
+                    partial = True
+                    reasons.append(code or ML_PROVIDER_FAILED)
+                else:
+                    outcome = "unavailable"
+                    failed += 1
+                    reasons.append(code or ML_MODEL_NOT_FOUND)
+                detectors.append(
+                    {
+                        "name": str(getattr(detector, "name", "unknown")),
+                        "status": outcome,
+                        "reason_code": code,
+                    }
+                )
+            if failed and failed >= len(detectors) and not engine.classifier_count:
+                status = MLStatus.UNAVAILABLE
+            elif failed or partial:
+                status = MLStatus.DEGRADED
+            else:
+                status = MLStatus.AVAILABLE
+
+        degraded = status in (MLStatus.DEGRADED, MLStatus.UNAVAILABLE)
+        rejects = status == MLStatus.UNAVAILABLE and policy.unavailable_action == "reject"
+        return {
+            "ml_status": status.value,
+            "degraded": degraded,
+            # Not ready only when the configured policy would answer scans with HTTP 503.
+            "accepting_scans": not rejects,
+            "reason_codes": list(dict.fromkeys(reasons)),
+            "detectors": detectors,
+            "degraded_policy": policy.model_dump(),
+        }
 
     @property
     def _ml_active(self) -> bool:

@@ -10,6 +10,7 @@ import structlog
 from q_guardian.ml.base import ModelRegistry
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.data import InferenceResult
+from q_guardian.security.detection_status import ML_DETECTOR_ERROR
 
 if TYPE_CHECKING:
     from q_guardian.security.extensibility import PromptDetector
@@ -113,9 +114,17 @@ class InferenceEngine:
                     confidences.append(result.confidence)
             except Exception:
                 logger.error("inference_detector_error", detector=detector.name, exc_info=True)
+                # A crashed detector is "did not run", recorded so the caller can tell it apart
+                # from a detector that ran and found nothing.
+                detector_metadata[detector.name] = {
+                    "status": "error",
+                    "reason_code": ML_DETECTOR_ERROR,
+                    "inference_valid": False,
+                }
 
         # Run classifiers
         category_scores: dict[str, float] = {}
+        classifier_failures: list[str] = []
         for classifier in self._classifiers:
             try:
                 scores = await classifier.classify(prompt, features)
@@ -123,6 +132,7 @@ class InferenceEngine:
                     if cat not in category_scores or score > category_scores[cat]:
                         category_scores[cat] = score
             except Exception:
+                classifier_failures.append(str(getattr(classifier, "name", "unknown")))
                 logger.error(
                     "inference_classifier_error",
                     classifier=getattr(classifier, "name", "unknown"),
@@ -157,5 +167,6 @@ class InferenceEngine:
                 "detector_count": len(self._detectors),
                 "classifier_count": len(self._classifiers),
                 "detectors": detector_metadata,
+                "classifier_failures": classifier_failures,
             },
         )
