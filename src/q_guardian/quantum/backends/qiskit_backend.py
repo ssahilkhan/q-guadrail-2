@@ -7,6 +7,8 @@ No other package in the framework imports Qiskit directly.
 from __future__ import annotations
 
 import asyncio
+import math
+import numbers
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -28,6 +30,193 @@ if TYPE_CHECKING:
     from q_guardian.secret_management.manager import SecretManager
 
 logger = structlog.get_logger("quantum.qiskit_backend")
+
+# Q-Guardian circuit-dictionary gate schema. Arity is the number of qubits;
+# num_params is the exact number of parameters, except for ``cz`` which accepts
+# either none (standard CZ) or one phase angle (controlled phase).
+_GATE_SPECS: dict[str, tuple[int, int]] = {
+    "h": (1, 0),
+    "x": (1, 0),
+    "y": (1, 0),
+    "z": (1, 0),
+    "rx": (1, 1),
+    "ry": (1, 1),
+    "rz": (1, 1),
+    "cx": (2, 0),
+    "cz": (2, 0),
+    "swap": (2, 0),
+    "cswap": (3, 0),
+}
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, numbers.Integral) and not isinstance(value, bool)
+
+
+def _is_finite_number(value: Any) -> bool:
+    return (
+        isinstance(value, numbers.Real)
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+    )
+
+
+def _dict_to_quantum_circuit(circuit: dict[str, Any]) -> Any:
+    """Convert a Q-Guardian circuit dictionary into a Qiskit ``QuantumCircuit``.
+
+    The dictionary schema is::
+
+        {
+            "num_qubits": int,
+            "gates": [
+                {"type": str, "qubits": list[int], "params": list[float]?},
+                ...
+            ],
+            "measurements": list[int],
+        }
+
+    Gate order, qubit indices, parameters, and measurement order are preserved.
+    Malformed or unsupported instructions raise ``InvalidCircuitError`` before
+    any Qiskit circuit is executed.
+    """
+    if not isinstance(circuit, dict):
+        return circuit
+
+    from qiskit import QuantumCircuit
+    from qiskit.circuit.library import CPhaseGate
+
+    if "num_qubits" not in circuit or not isinstance(circuit.get("gates"), list):
+        msg = "Circuit dict needs 'num_qubits' and a 'gates' list"
+        raise InvalidCircuitError(msg)
+
+    n = circuit["num_qubits"]
+    if not _is_int(n) or n < 1:
+        msg = f"num_qubits must be a positive integer, got {n!r}"
+        raise InvalidCircuitError(msg)
+
+    measurements = circuit.get("measurements", [])
+    if not isinstance(measurements, list):
+        msg = "'measurements' must be a list of qubit indices"
+        raise InvalidCircuitError(msg)
+
+    def in_range(qubit: Any) -> bool:
+        return _is_int(qubit) and 0 <= qubit < n
+
+    if not all(in_range(q) for q in measurements):
+        msg = f"Measurement indices must be qubits below {n}"
+        raise InvalidCircuitError(msg)
+
+    normalized: list[tuple[str, list[int], list[float]]] = []
+    for gate in circuit["gates"]:
+        if not isinstance(gate, dict) or "type" not in gate or "qubits" not in gate:
+            msg = "Each gate needs 'type' and 'qubits'"
+            raise InvalidCircuitError(msg)
+
+        gate_type = gate["type"]
+        qubits = gate["qubits"]
+        params = gate.get("params", [])
+
+        if gate_type == "amplitude_init":
+            if (
+                not isinstance(qubits, (list, tuple))
+                or len(qubits) != n
+                or list(qubits) != list(range(n))
+            ):
+                msg = f"Gate 'amplitude_init' needs qubits 0..{n - 1} in order, got {qubits!r}"
+                raise InvalidCircuitError(msg)
+            if not isinstance(params, (list, tuple)) or len(params) != (1 << n):
+                msg = (
+                    f"Gate 'amplitude_init' needs {1 << n} amplitudes for "
+                    f"{n} qubits, got {params!r}"
+                )
+                raise InvalidCircuitError(msg)
+            if not all(_is_finite_number(a) for a in params):
+                msg = f"Gate 'amplitude_init' needs {1 << n} finite numeric amplitude(s)"
+                raise InvalidCircuitError(msg)
+            norm_sq = sum(float(a) ** 2 for a in params)
+            if not math.isclose(norm_sq, 1.0, rel_tol=1e-9, abs_tol=1e-9):
+                msg = f"Gate 'amplitude_init' amplitudes must be unit norm, got norm^2={norm_sq}"
+                raise InvalidCircuitError(msg)
+            normalized.append((gate_type, [int(q) for q in qubits], [float(a) for a in params]))
+            continue
+
+        if not isinstance(gate_type, str) or gate_type not in _GATE_SPECS:
+            msg = f"Unsupported gate: {gate_type!r}"
+            raise InvalidCircuitError(msg)
+
+        arity, num_params = _GATE_SPECS[gate_type]
+        if (
+            not isinstance(qubits, (list, tuple))
+            or len(qubits) != arity
+            or not all(in_range(q) for q in qubits)
+            or len(set(qubits)) != arity
+        ):
+            msg = f"Gate '{gate_type}' needs {arity} distinct qubits below {n}, got {qubits!r}"
+            raise InvalidCircuitError(msg)
+
+        if params is None:
+            params = []
+        if not isinstance(params, (list, tuple)):
+            msg = f"Gate '{gate_type}' parameters must be a list, got {type(params).__name__}"
+            raise InvalidCircuitError(msg)
+
+        if gate_type == "cz":
+            if len(params) not in (0, 1):
+                msg = "Gate 'cz' takes no parameters or one phase parameter"
+                raise InvalidCircuitError(msg)
+            if params and not _is_finite_number(params[0]):
+                msg = "Gate 'cz' needs one finite numeric phase parameter"
+                raise InvalidCircuitError(msg)
+            normalized.append((gate_type, [int(q) for q in qubits], [float(a) for a in params]))
+            continue
+
+        if len(params) != num_params or not all(_is_finite_number(a) for a in params):
+            msg = f"Gate '{gate_type}' needs {num_params} finite numeric parameter(s)"
+            raise InvalidCircuitError(msg)
+        normalized.append((gate_type, [int(q) for q in qubits], [float(a) for a in params]))
+
+    qc = QuantumCircuit(n, len(measurements))
+
+    for gate_type, qubits, params in normalized:
+        if gate_type == "h":
+            qc.h(qubits[0])
+        elif gate_type == "x":
+            qc.x(qubits[0])
+        elif gate_type == "y":
+            qc.y(qubits[0])
+        elif gate_type == "z":
+            qc.z(qubits[0])
+        elif gate_type == "rx":
+            qc.rx(params[0], qubits[0])
+        elif gate_type == "ry":
+            qc.ry(params[0], qubits[0])
+        elif gate_type == "rz":
+            qc.rz(params[0], qubits[0])
+        elif gate_type == "cx":
+            qc.cx(qubits[0], qubits[1])
+        elif gate_type == "cz":
+            if params:
+                qc.append(CPhaseGate(params[0]), qubits)
+            else:
+                qc.cz(qubits[0], qubits[1])
+        elif gate_type == "swap":
+            qc.swap(qubits[0], qubits[1])
+        elif gate_type == "cswap":
+            qc.cswap(qubits[0], qubits[1], qubits[2])
+        elif gate_type == "amplitude_init":
+            # Validation above already checked length, finiteness, and unit norm.
+            qc.initialize(params, qubits, normalize=False)
+        else:  # pragma: no cover - normalized above
+            msg = f"Unsupported gate: {gate_type!r}"
+            raise InvalidCircuitError(msg)
+
+    # Qiskit's count key is c[n-1]...c[0]. Reverse the classical-bit assignment
+    # so the key order matches the measurement list (qubit 0 leftmost), which is
+    # also the local simulator's bit order.
+    for clbit_index, qubit in enumerate(measurements):
+        qc.measure(qubit, len(measurements) - 1 - clbit_index)
+
+    return qc
 
 
 class QiskitAerBackend(QuantumBackend):
@@ -97,8 +286,13 @@ class QiskitAerBackend(QuantumBackend):
         try:
             from qiskit import transpile as qiskit_transpile
 
+            qiskit_circuit = _dict_to_quantum_circuit(circuit)
+            if isinstance(circuit, dict) and qiskit_circuit.num_clbits == 0:
+                msg = "Circuit dict has no measurements; Aer execution requires at least one"
+                raise InvalidCircuitError(msg)
+
             transpiled = qiskit_transpile(
-                circuit,
+                qiskit_circuit,
                 self._backend,
                 optimization_level=self._config.optimization_level,
             )
@@ -125,6 +319,8 @@ class QiskitAerBackend(QuantumBackend):
                 raw_result=result,
                 metadata={"job_id": getattr(job, "job_id", lambda: "unknown")()},
             )
+        except InvalidCircuitError:
+            raise
         except Exception as e:
             elapsed_ms = (time.monotonic() - start) * 1000
             msg = f"Circuit execution failed: {type(e).__name__}"
@@ -144,10 +340,12 @@ class QiskitAerBackend(QuantumBackend):
             from qiskit import transpile as qiskit_transpile
 
             return qiskit_transpile(
-                circuit,
+                _dict_to_quantum_circuit(circuit),
                 self._backend,
                 optimization_level=optimization_level,
             )
+        except InvalidCircuitError:
+            raise
         except Exception as e:
             msg = f"Transpilation failed: {e}"
             raise TranspilationError(msg) from e
