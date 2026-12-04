@@ -578,6 +578,180 @@ class TestReportEndpoints:
 
 
 # ---------------------------------------------------------------------------
+# N5: prepared-inventory ids must be valid scan targets
+# ---------------------------------------------------------------------------
+
+_RUN_EVAL_SAMPLES = 16  # 6+6 test and 2+2 external_eval; the dataset helper above yields 32
+
+
+def _synth_prepared_run(artifacts_root: Path, name: str, dataset_ids: list[str] | None) -> Path:
+    """A training-run directory that is also a prepared (scannable) dataset.
+
+    ``dataset_ids`` becomes the manifest groups, which the inventory renders into the run's
+    display label. ``None`` or ``[]`` gives a manifest without dataset ids.
+    """
+    benign = [sample for sample in DEFAULT_SAMPLES if sample.label == 0]
+    malicious = [sample for sample in DEFAULT_SAMPLES if sample.label == 1]
+    test = [_record(s.text, s.label, s.category) for s in (benign[:6] + malicious[:6])]
+    external = [_record(s.text, s.label, s.category) for s in (benign[6:8] + malicious[6:8])]
+    directory = _write_run(artifacts_root, name, model=False, evaluation=False)
+    write_splits(directory, {"test": test, "external_eval": external})
+    groups = {"test": list(dataset_ids), "external_eval": list(dataset_ids)} if dataset_ids else {}
+    write_json(
+        directory / "dataset_manifest.json",
+        {
+            "pools": {
+                "test": {"samples": len(test), "benign": 6, "malicious": 6},
+                "external_eval": {"samples": len(external), "benign": 2, "malicious": 2},
+            },
+            "groups": groups,
+        },
+    )
+    return directory
+
+
+@pytest.mark.asyncio
+class TestPreparedScanTargets:
+    """N5: the Security Scans form submits ``/datasets/prepared`` ``id`` as the scan target.
+
+    A run entry used to get ``id = "run:prepared run: <dataset ids>"`` - display text the
+    resolver can never find - so the form's default scan answered 400.
+    """
+
+    async def _prepared(self, client: AsyncClient) -> dict[str, dict[str, Any]]:
+        response = await client.get("/api/v1/datasets/prepared")
+        assert response.status_code == 200
+        return {entry["id"]: entry for entry in response.json()["data"]}
+
+    async def test_run_entry_id_is_the_directory_name_and_label_is_display_text(
+        self, artifacts_root: Path, authorized_client: AsyncClient
+    ) -> None:
+        _synth_prepared_run(artifacts_root, "run-ids", ["ds-b", "ds-a"])
+
+        entries = await self._prepared(authorized_client)
+
+        assert set(entries) == {"run-ids"}
+        entry = entries["run-ids"]
+        assert entry["kind"] == "run"
+        assert entry["label"] == "prepared run: ds-a, ds-b"  # sorted, human readable
+        assert entry["dataset_ids"] == ["ds-a", "ds-b"]
+        assert entry["directory"].endswith("run-ids")
+        assert not entry["id"].startswith("run:")
+
+    async def test_run_without_dataset_ids(
+        self, artifacts_root: Path, authorized_client: AsyncClient
+    ) -> None:
+        _synth_prepared_run(artifacts_root, "run-bare", None)
+
+        entry = (await self._prepared(authorized_client))["run-bare"]
+
+        assert entry["id"] == "run-bare"
+        assert entry["label"] == "run-bare"
+        assert entry["dataset_ids"] == []
+
+    async def test_dataset_entry_is_unchanged(
+        self, artifacts_root: Path, authorized_client: AsyncClient
+    ) -> None:
+        _synth_dataset_root(artifacts_root)
+
+        entry = (await self._prepared(authorized_client))["syn-ds"]
+
+        assert entry["kind"] == "dataset"
+        assert entry["label"] == "syn-ds"
+        assert entry["dataset_ids"] == ["syn-ds"]
+        assert set(entry) == {
+            "id",
+            "label",
+            "kind",
+            "directory",
+            "dataset_ids",
+            "pools",
+            "generated_at",
+        }
+
+    async def test_ids_are_plain_path_components(
+        self, artifacts_root: Path, authorized_client: AsyncClient
+    ) -> None:
+        _synth_dataset_root(artifacts_root)
+        _synth_prepared_run(artifacts_root, "run-ids", ["ds-a"])
+        _synth_prepared_run(artifacts_root, "run-bare", None)
+
+        entries = await self._prepared(authorized_client)
+
+        assert set(entries) == {"syn-ds", "run-ids", "run-bare"}
+        for entry_id in entries:
+            assert not any(ch in entry_id for ch in ":/\\ ,"), entry_id
+
+    async def test_every_prepared_entry_round_trips_to_a_cv_scan(
+        self, artifacts_root: Path, authorized_client: AsyncClient
+    ) -> None:
+        """What the form does: take each listed id, submit it as the target, check the job."""
+        dataset_dir = _synth_dataset_root(artifacts_root)
+        run_dir = _synth_prepared_run(artifacts_root, "run-ids", ["ds-a", "ds-b"])
+        bare_dir = _synth_prepared_run(artifacts_root, "run-bare", None)
+        expected = {  # id -> (directory, evaluation samples in that directory)
+            "syn-ds": (dataset_dir, 32),
+            "run-ids": (run_dir, _RUN_EVAL_SAMPLES),
+            "run-bare": (bare_dir, _RUN_EVAL_SAMPLES),
+        }
+
+        entries = await self._prepared(authorized_client)
+        assert set(entries) == set(expected)
+
+        for entry_id in entries:
+            directory, samples = expected[entry_id]
+            response = await authorized_client.post(
+                "/api/v1/scans", json={"type": "cv", "target": entry_id, "k": 2}
+            )
+            assert response.status_code == 200, (entry_id, response.text)
+            job_id = response.json()["data"]["job_id"]
+
+            record = await _wait_for_job(authorized_client, job_id)
+
+            # HTTP 200 is only the queueing; the job must finish and have used the right data.
+            assert record["status"] == "succeeded", (entry_id, record.get("error"))
+            assert record["target"] == entry_id
+            assert record["scan_type"] == "cv"
+            assert record["dataset"]["total"] == samples, entry_id
+            assert record["scores_summary"]["samples"] == samples
+            scans = scans_root(artifacts_root)
+            persisted = json.loads((scans / f"{job_id}.job.json").read_text(encoding="utf-8"))
+            assert persisted["label"] == f"cv scan of {entry_id}"
+            assert persisted["status"] == "succeeded"
+            assert f"loading evaluation pools from {directory.name}" in persisted["progress"]
+            summary = json.loads((scans / f"{job_id}.summary.json").read_text(encoding="utf-8"))
+            assert summary["target"] == entry_id
+            assert summary["config"]["target"] == entry_id
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            "run:prepared run: ds-a, ds-b",  # the pre-fix id
+            "prepared run: ds-a, ds-b",  # a display label is not a target
+            "run:run-ids",  # the pre-fix id for a run without dataset ids
+            "does-not-exist",
+            "run-ids/..",
+            "..",
+            "run-ids\\x",
+            "C:run-ids",
+        ],
+    )
+    async def test_labels_and_malformed_targets_are_rejected_without_queueing(
+        self, artifacts_root: Path, authorized_client: AsyncClient, target: str
+    ) -> None:
+        _synth_prepared_run(artifacts_root, "run-ids", ["ds-a", "ds-b"])
+
+        response = await authorized_client.post(
+            "/api/v1/scans", json={"type": "cv", "target": target}
+        )
+
+        assert response.status_code == 400, response.text
+        assert "unknown scan target" in response.json()["detail"]
+        scans = scans_root(artifacts_root)
+        assert not scans.is_dir() or not list(scans.glob("*.job.json"))
+
+
+# ---------------------------------------------------------------------------
 # Full offline workflow (real jobs where no network is involved)
 # ---------------------------------------------------------------------------
 

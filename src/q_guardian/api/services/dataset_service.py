@@ -159,14 +159,14 @@ def _read_prepared_entry(directory: Path, kind: str) -> dict[str, Any] | None:
     except OSError:
         modified = ""
     dataset_ids = _manifest_dataset_ids(manifest)
+    # ``id`` is the on-disk directory name: it is what the scan endpoint resolves as a target,
+    # so it must stay a single plain path component. ``label`` is display text only.
     label = directory.name
-    entry_id = label
-    if kind == "run":
-        if dataset_ids:
-            label = f"prepared run: {', '.join(sorted(dataset_ids))}"
-        entry_id = f"run:{label}"
+    if kind == "run" and dataset_ids:
+        label = f"prepared run: {', '.join(sorted(dataset_ids))}"
     return {
-        "id": entry_id,
+        "id": directory.name,
+        "label": label,
         "kind": kind,
         "directory": str(directory),
         "dataset_ids": dataset_ids,

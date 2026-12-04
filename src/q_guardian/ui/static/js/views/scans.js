@@ -40,7 +40,7 @@
         '<optgroup label="Prepared datasets">' +
           prepared
             .map(function (entry) {
-              return '<option value="' + U.esc(entry.id) + '">' + U.text(entry.id) + "</option>";
+              return '<option value="' + U.esc(entry.id) + '">' + U.text(entry.label || entry.id) + "</option>";
             })
             .join("") +
           "</optgroup>"
