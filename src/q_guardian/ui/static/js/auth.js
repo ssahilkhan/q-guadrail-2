@@ -46,6 +46,28 @@
       return get(KEY_USER) || "";
     },
 
+    /* Sign in with username/password against the backend login endpoint
+     * and persist the issued token pair. Throws on invalid credentials
+     * (the login route is a public bootstrap request and surfaces 401s
+     * directly). */
+    login: async function (username, password) {
+      var payload = await QG.api.post(
+        QG.api.endpoints.login,
+        { username: username, password: password },
+        { public: true }
+      );
+      var data = QG.api.data(payload);
+      if (!data || !data.tokens || !data.tokens.access) {
+        throw new Error("Unexpected login response from server.");
+      }
+      this.setSession({
+        tokens: data.tokens,
+        username: data.username || "",
+        roles: data.roles || [],
+      });
+      return data;
+    },
+
     /* Persist a login result: {tokens:{access,refresh}, username} or a
      * single pasted credential with an explicit kind. */
     setSession: function (session) {

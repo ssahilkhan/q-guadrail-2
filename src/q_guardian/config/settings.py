@@ -15,6 +15,12 @@ from typing import Any, Literal
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# NOTE: no global ``load_dotenv()`` here. ``AUTH_USERS`` / ``API_KEYS`` are read through
+# ``q_guardian.secret_management`` (see ``secret_management/wiring.py``), which resolves the
+# environment first and ``.env`` second *without* copying every ``.env`` entry into
+# ``os.environ``. A process-wide ``load_dotenv()`` would make the whole file visible to every
+# library and subprocess.
+
 
 class Environment(StrEnum):
     """Supported application environments."""

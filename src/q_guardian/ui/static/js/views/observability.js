@@ -73,7 +73,7 @@
     var age = state.fetched_at ? now - state.fetched_at : null;
     var fresh = age != null && age < STALE_AFTER_MS;
     var badge = fresh
-      ? statusBadge("LIVE", "success")
+      ? statusBadge("LIVE", "healthy")
       : state.error
         ? statusBadge("UNAVAILABLE", "block")
         : statusBadge("STALE", "warn");
@@ -132,7 +132,8 @@
           "</div>" +
 
           '<div class="grid grid-4">' +
-          U.statCard("State", "", renderState(state), "") +
+          '<div class="stat-card"><span class="stat-label">' + U.text("State") + "</span>" +
+          '<span class="stat-value" style="font-size:13px;font-weight:400;line-height:1.6;">' + renderState(state) + "</span></div>" +
           U.statCard("Uptime", uptime, "", "") +
           U.statCard("Total Requests", totalReq, "", "") +
           U.statCard("Error Rate", errRate, errCount + " errors", "") +
@@ -161,14 +162,11 @@
         doFetch().then(paint).catch(paint);
       }, REFRESH_MS);
 
-      // Cleanup on unload/re-render
-      if (!el._obsCleanup) {
-        el._obsCleanup = function () { clearInterval(interval); };
-      }
-      var oldCleanup = el._obsCleanup;
-      el._obsCleanup = function () {
+      /* The router invokes any registered cleanup when the next view replaces
+       * this one, so the polling interval is always stopped and can never
+       * leak duplicate timers across navigations. */
+      el._viewCleanup = function () {
         clearInterval(interval);
-        oldCleanup && oldCleanup();
       };
 
       var refreshBtn = el.querySelector("#refreshObs");

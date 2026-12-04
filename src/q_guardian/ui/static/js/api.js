@@ -2,6 +2,12 @@
  * Thin fetch wrapper around the v1 REST API. All responses use the
  * standard ResponseSchema envelope ({success, message, data, ...}) or the
  * paginated envelope ({data: [...], total, page, page_size, total_pages}).
+ *
+ * Authentication is centralized here: every request to a protected v1
+ * endpoint automatically receives the current session's credentials from
+ * QG.auth.headers() (Authorization: Bearer <JWT>, or X-API-Key). The
+ * login/refresh bootstrap routes are the only requests that never attach
+ * stored credentials and never trigger the 401 refresh flow.
  */
 (function () {
   "use strict";
@@ -10,6 +16,16 @@
 
   function isPlainObject(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
+  /* Routes that bootstrap credentials themselves. They must never inherit
+   * stored credentials (a stale session token could shadow a freshly pasted
+   * credential) and their 401s (e.g. wrong password) must surface to the
+   * caller instead of starting an automatic refresh cycle. */
+  var PUBLIC_PATHS = { "/api/v1/auth/login": true, "/api/v1/auth/refresh": true };
+
+  function isPublicPath(path) {
+    return Boolean(PUBLIC_PATHS[path]);
   }
 
   function authHeaders() {
@@ -56,20 +72,25 @@
   }
 
   async function request(path, options) {
-    var opts = Object.assign({ headers: {} }, options || {});
-    var auth = authHeaders();
-    for (var key in auth) {
-      if (Object.prototype.hasOwnProperty.call(auth, key)) {
-        opts.headers[key] = auth[key];
-      }
-    }
-    if (opts.body) {
-      opts.headers["Content-Type"] = "application/json";
+    var opts = Object.assign({ headers: {}, method: "GET" }, options || {});
+    var isPublic = opts.public === true || isPublicPath(path);
+
+    /* Merge header layers: defaults <- authentication <- caller-supplied.
+     * Caller headers win over session credentials; Content-Type is only
+     * added when a JSON body is present. Public (bootstrap) requests never
+     * inherit stored credentials. */
+    var headers = Object.assign({}, opts.headers || {});
+    if (opts.body) headers["Content-Type"] = "application/json";
+    if (!isPublic) {
+      var auth = authHeaders();
+      Object.keys(auth).forEach(function (name) {
+        if (headers[name] === undefined) headers[name] = auth[name];
+      });
     }
     var url = fullUrl(path);
     var response;
     try {
-      response = await fetch(url, opts);
+      response = await fetch(url, Object.assign({}, opts, { headers: headers }));
     } catch (networkError) {
       var err = new Error(
         "Cannot reach the Q-Guardian API at " +
@@ -88,6 +109,23 @@
     }
 
     if (!response.ok || (isPlainObject(payload) && payload.success === false)) {
+      /* Centralized 401 handling: for protected requests try one silent
+       * token refresh (via QG.auth), then retry the request once with the
+       * rotated credentials. Bootstrap (login/refresh) requests are exempt
+       * so a failed login can never spin a refresh loop. */
+      if (
+        response.status === 401 &&
+        !isPublic &&
+        !opts._retried &&
+        QG.auth &&
+        QG.auth.handleUnauthorized
+      ) {
+        var rotated = await QG.auth.handleUnauthorized();
+        if (rotated) {
+          return request(path, Object.assign({}, opts, { _retried: true }));
+        }
+      }
+
       var detail =
         (payload && (payload.detail || payload.message || payload.error)) ||
         "Request failed (HTTP " + response.status + ")";
@@ -99,14 +137,11 @@
           : detail && detail.message
             ? detail.message
             : JSON.stringify(detail);
+      if (response.status === 401 && !isPublic && (!QG.auth || !QG.auth.isAuthed())) {
+        message = "Session expired. Please sign in again.";
+      }
       var failure = new Error(message);
       failure.status = response.status;
-      if (failure.status === 401 && QG.auth && typeof QG.auth.handleUnauthorized === "function") {
-        var retry = await QG.auth.handleUnauthorized();
-        if (retry) {
-          return request(path, options);
-        }
-      }
       throw failure;
     }
 
@@ -120,8 +155,11 @@
       return request(path, { method: "GET" });
     },
 
-    post: function (path, body) {
-      return request(path, { method: "POST", body: JSON.stringify(body) });
+    post: function (path, body, options) {
+      var opts = Object.assign({}, options || {});
+      opts.method = "POST";
+      opts.body = JSON.stringify(body);
+      return request(path, opts);
     },
 
     delete: function (path) {
