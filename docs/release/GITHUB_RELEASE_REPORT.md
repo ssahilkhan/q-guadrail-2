@@ -92,7 +92,19 @@ Environment: Windows 11, `PYTHONPATH=src`, `SECRET_KEY` set to a test-only value
 * `origin/main` was **not** modified. It holds a collaborator commit (`dd76b08`, web-console UI) that is not
   in this branch; merging conflicts in 10 UI/config files. Decision needed from the owner: merge,
   replace, or open a pull request.
-* Commit hash, push verification and final `git status`: recorded below after the push.
+* Release commit: `dbd63ec984c2b52006f22c2c182f29fc51e76bd1` (133 files changed; message
+  "release: unified ML/QML/HYD inference, per-scan quantum backend selection, production-model audit").
+  A later commit only records these publication details in this report.
+* Push: `git push -u origin integration/unified-inference` (new remote branch, not forced).
+* Verification: `git ls-remote origin integration/unified-inference` returned the release commit hash
+  above, equal to the local `HEAD`; `origin/main` still `dd76b08`. The remote tree has 1164 files; README,
+  `pyproject.toml`, `requirements-quantum.txt`, `.env.example`, `scan_backends.py`, the Qiskit adapter test,
+  the production model bundle and its sha256 sidecar, and the UI are present. No `.env` file, no `artifacts/models`
+  (`arm_d_v1` model), no cache directories were pushed (the `arm_d` training scripts and dataset
+  under `experiments/` were already in the repository).
+* Final `git status`: clean (`## integration/unified-inference...origin/integration/unified-inference`).
+* Pull request link: <https://github.com/ssahilkhan/q-guardian/pull/new/integration/unified-inference>
+* Blockers: none for the branch push. Open decision: how to reconcile with `origin/main` (see above).
 
 ## G. Verdict
 
