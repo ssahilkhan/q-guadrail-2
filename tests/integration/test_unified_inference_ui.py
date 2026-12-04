@@ -111,7 +111,7 @@ async def test_every_provider_and_score_the_api_reports_is_rendered(quantum_dir:
         assert f"{provider['score']:.4f}" in text
     assert f"{inference['risk']['model_score']:.4f}" in text
     assert f"{inference['fusion']['fused_score']:.6f}" in text
-    assert "simulated / local" in text and "not quantum hardware" in text
+    assert "simulated / local-simulator" in text and "not quantum hardware" in text
     assert "reproducible" in text.lower()
 
 
@@ -219,3 +219,94 @@ async def test_unavailable_scan_shows_no_score_anywhere(tmp_path: Path) -> None:
     assert "ml_model_not_found" in text and "Request fulfilled no" in text
     assert "No provider ran for this scan" in text
     assert "Review" in text
+
+
+# ── Quantum backend selection and outcome states ──────────────────────────────────────────────
+
+RENDER_CELLS = """
+global.window = {};
+require(%(ui)s);
+require(%(panels)s);
+const QG = window.QG;
+const items = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+console.log(JSON.stringify({
+  select: QG.inference.backendSelect([
+    {id: 'local-simulator', available: true}, {id: 'qiskit-aer', available: false},
+    {id: 'pennylane', available: true}]),
+  cells: items.map(i => [QG.inference.providersSummary(i), QG.inference.backendSummary(i)]),
+}));
+"""
+
+
+def _render_cells(items: list[dict[str, Any]]) -> dict[str, Any]:
+    script = RENDER_CELLS % {
+        "ui": json.dumps(str(JS / "ui.js")),
+        "panels": json.dumps(str(JS / "views" / "inference_panels.js")),
+    }
+    result = subprocess.run(
+        ["node", "-e", script], input=json.dumps(items), capture_output=True, text=True,
+        encoding="utf-8", timeout=60, check=False,
+    )  # fmt: skip
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+async def _scan_on(model_dir: Path, mode: str, backend: str | None) -> dict[str, Any]:
+    from q_guardian.security.inference_contract import requested_quantum_backend
+
+    plugin = ThreatAnalysisPlugin()
+    plugin.inference_engine.register_detector(HybridEvaluatorPromptDetector(model_dir=model_dir))
+    t1 = requested_inference_mode.set(InferenceMode(mode))
+    t2 = requested_quantum_backend.set(backend)
+    try:
+        return _item(await plugin.scan_prompt(INJECTION))
+    finally:
+        requested_quantum_backend.reset(t2)
+        requested_inference_mode.reset(t1)
+
+
+def _outcome(html: str) -> str:
+    return re.search(r'data-outcome="(\w+)"', html).group(1)
+
+
+async def test_outcome_line_distinguishes_success_degraded_and_unavailable(
+    quantum_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import importlib.util
+
+    from q_guardian.evaluation import scan_backends
+
+    ok = await _scan_on(quantum_dir, "hyd", "local-simulator")
+    monkeypatch.setattr(scan_backends, "_instances", {})  # no Aer cached by an earlier test
+    real = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda n, *a, **k: None if n == "qiskit_aer" else real(n, *a, **k),
+    )
+    degraded = await _scan_on(quantum_dir, "hyd", "qiskit-aer")
+    unavailable = await _scan_on(quantum_dir, "qml", "qiskit-aer")
+    rendered = _render([ok, degraded, unavailable])
+    assert [_outcome(r["html"]) for r in rendered] == ["success", "degraded", "unavailable"]
+    ok_text, deg_text, un_text = (_plain(r["html"]) for r in rendered)
+    assert "Success: HYD ran as requested, quantum on Local simulator" in ok_text
+    assert "(not quantum hardware)" in ok_text
+    assert "Degraded: asked for HYD, ran ML" in deg_text
+    assert "requested quantum backend is not available; nothing else was substituted" in deg_text
+    assert "Unavailable: no provider produced a valid result" in un_text
+    assert "Quantum backend that ran none ran" in un_text
+    assert "Requested quantum backend Qiskit Aer simulator" in un_text
+
+
+async def test_backend_selector_and_list_cells_reflect_what_ran(
+    quantum_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran = await _scan_on(quantum_dir, "hyd", "local-simulator")
+    legacy = {"ml_status": "unknown", "inference": None}
+    out = _render_cells([ran, legacy])
+    select = out["select"]
+    assert all(v in select for v in ("auto", "local-simulator", "qiskit-aer", "pennylane"))
+    assert "Qiskit Aer simulator — SDK not installed (will report unavailable)" in select
+    assert "PennyLane simulator — SDK" not in select  # installed: no warning
+    assert out["cells"][0] == ["5 / 5 contributed", "Local simulator"]
+    assert out["cells"][1] == ["not recorded", "not recorded"]  # legacy record renders safely

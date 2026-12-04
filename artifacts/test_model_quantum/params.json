@@ -1,0 +1,20 @@
+{
+  "quantum": true,
+  "quantum_shots": 64,
+  "quantum_feature_count": 5,
+  "quantum_cap": null,
+  "n_estimators": 20,
+  "rf_n_estimators": null,
+  "xgb_n_estimators": null,
+  "contamination": 0.2,
+  "provider_weights": {
+    "rule-engine": 0.15,
+    "isolation-forest": 0.1,
+    "random-forest": 0.35,
+    "xgboost": 0.25,
+    "qsvm": 0.15
+  },
+  "random_state": 42,
+  "use_semantic_embedding": false,
+  "embedding_model_name": "sentence-transformers/all-MiniLM-L6-v2"
+}

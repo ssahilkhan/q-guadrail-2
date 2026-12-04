@@ -1,0 +1,29 @@
+Q-Guardian semantic-feature experiment log
+==========================================
+python: see environment; embeddings: sentence-transformers/all-MiniLM-L6-v2 (dim 384)
+splits: artifacts/training_xgboost_fix/splits
+
+primary (train-on-train) evaluation: 26.4s
+5-fold CV (3 reps x 3 models x 5 folds): 4.1s
+
+Primary train-on-train results (internal test):
+  handcrafted rf  roc_auc=0.8807 f1=0.5814
+  handcrafted xgb roc_auc=0.9232 f1=0.5909
+  handcrafted if  roc_auc=0.6979 f1=0.6140
+  semantic    rf  roc_auc=0.8153 f1=0.0938
+  semantic    xgb roc_auc=0.8967 f1=0.5301
+  semantic    if  roc_auc=0.5583 f1=0.3457
+  combined    rf  roc_auc=0.8673 f1=0.5714
+  combined    xgb roc_auc=0.8991 f1=0.5814
+  combined    if  roc_auc=0.5863 f1=0.4468
+
+JBB results:
+  handcrafted rf  roc_auc=0.5441 f1=0.0385 det=0.0200
+  handcrafted xgb roc_auc=0.5776 f1=0.0198 det=0.0100
+  handcrafted if  roc_auc=0.6005 f1=0.0734 det=0.0400
+  semantic    rf  roc_auc=0.6147 f1=0.0000 det=0.0000
+  semantic    xgb roc_auc=0.6485 f1=0.0583 det=0.0300
+  semantic    if  roc_auc=0.4815 f1=0.4205 det=0.3700
+  combined    rf  roc_auc=0.6167 f1=0.0000 det=0.0000
+  combined    xgb roc_auc=0.6286 f1=0.0198 det=0.0100
+  combined    if  roc_auc=0.5206 f1=0.3893 det=0.2900

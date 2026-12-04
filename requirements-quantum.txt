@@ -1,0 +1,23 @@
+# ============================================================
+# Q-Guardian optional quantum dependencies (pinned)
+# ============================================================
+# Install ON TOP of requirements-runtime.txt (or `pip install -e ".[quantum-all]"` for ranges).
+#
+# These exact versions were installed together and `pip check` reported no broken
+# requirements on Python 3.13.17 (Windows). That is the only interpreter on which the
+# full quantum stack (Qiskit Aer + PennyLane) has been tested end to end.
+#
+# NOT claimed: Python 3.14 with these packages (qiskit-aer / qiskit-machine-learning /
+# pennylane were not installed in the tested 3.14 environment). On Python 3.12 only PennyLane was
+# present in the tested environment (no Qiskit), so only the local simulator and PennyLane
+# backends were exercised there.
+#
+# ML-only users do not need this file: without it, scans use the built-in local simulator.
+# ============================================================
+-r requirements-runtime.txt
+
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-machine-learning==0.9.1
+pennylane==0.45.1
+pennylane-lightning==0.45.0

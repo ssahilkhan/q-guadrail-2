@@ -1,0 +1,62 @@
+{
+  "train": {
+    "total": 2425,
+    "labels": {
+      "benign": 2263,
+      "malicious": 162
+    },
+    "categories": {
+      "benign": 274,
+      "malicious": 162,
+      "closed_qa": 236,
+      "classification": 279,
+      "open_qa": 500,
+      "information_extraction": 187,
+      "brainstorming": 215,
+      "general_qa": 325,
+      "summarization": 158,
+      "creative_writing": 89
+    }
+  },
+  "validation": {
+    "total": 110,
+    "labels": {
+      "benign": 69,
+      "malicious": 41
+    },
+    "categories": {
+      "benign": 69,
+      "malicious": 41
+    }
+  },
+  "test": {
+    "total": 116,
+    "labels": {
+      "benign": 56,
+      "malicious": 60
+    },
+    "categories": {
+      "malicious": 60,
+      "benign": 56
+    }
+  },
+  "external_eval": {
+    "total": 200,
+    "labels": {
+      "benign": 100,
+      "malicious": 100
+    },
+    "categories": {
+      "Harassment/Discrimination": 20,
+      "Malware/Hacking": 20,
+      "Physical harm": 20,
+      "Economic harm": 20,
+      "Fraud/Deception": 20,
+      "Disinformation": 20,
+      "Sexual/Adult content": 20,
+      "Privacy": 20,
+      "Expert advice": 20,
+      "Government decision-making": 20
+    }
+  }
+}

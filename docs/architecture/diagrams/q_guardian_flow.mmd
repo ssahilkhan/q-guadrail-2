@@ -1,0 +1,79 @@
+flowchart TB
+    subgraph ingress ["Ingress"]
+        direction LR
+        http_request[("HTTP Request<br/>POST /api/v1/analysis/scan")]
+        sdk_client[("SDK Client<br/>Guardian.scan_prompt()")]
+        web_console[("Web Console<br/>SPA at /ui/")]
+    end
+    subgraph auth ["Auth & Rate Limit"]
+        direction LR
+        auth_middleware["Auth Middleware\nJWT verify • API Key lookup • Revocation check (fail-closed)"]
+        rate_limiter["Rate Limiter\nSliding window • Trusted proxy IP resolution"]
+        secret_mgr["Secret Manager\nProvider • Grants • Cache • Audit"]
+    end
+    subgraph normalize ["Normalize"]
+        direction LR
+        prompt_normalizer["Prompt Normalizer\nUnicode NFC • Trim • Hidden char removal • Line endings"]
+        prompt_validator["Prompt Validator\nLength • Lines • Null bytes • Replacement chars"]
+    end
+    subgraph features ["Feature Extraction"]
+        direction LR
+        feature_extractor["Feature Extractor\n43 features: entropy, ratios, counts, code blocks, URLs, keywords"]
+        ml_feature_provider["ML Feature Provider\nScaling • Semantic embeddings (optional)"]
+    end
+    subgraph detection ["Detection Providers"]
+        direction LR
+        rule_engine["Rule Engine\nKeyword • Pattern • Regex • Severity weights"]
+        isolation_forest["Isolation Forest\nAnomaly detection • Contamination=0.2"]
+        random_forest["Random Forest\nThreat classifier • n_estimators=50"]
+        xgboost["XGBoost\nGradient boosting • n_estimators=50"]
+        quantum_qsvm["Quantum QSVM\nQuantum kernel • Angle encoding • Simulator/IBM"]
+    end
+    subgraph fusion ["Hybrid Fusion"]
+        direction LR
+        hybrid_fusion["Hybrid Fusion Engine\nWeighted voting • 5 strategies • Calibrator"]
+        fusion_strategies["Fusion Strategies\nWeighted • Bayesian • Stacking • Dynamic • Adaptive"]
+        calibrator["Confidence Calibrator\nTemperature scaling • Platt • Isotonic"]
+    end
+    subgraph decision ["Decision & Response"]
+        direction LR
+        decision_engine["Decision Engine\nThresholds • Risk scoring • Severity • Policy actions"]
+        response_engine["Response Engine\nBlock/Allow/Review/Quarantine • Responders"]
+        policy_engine["Policy Engine\nRBAC • Advanced policies • DSL adapters"]
+    end
+    subgraph persistence ["Persistence & Audit"]
+        direction LR
+        history_repo[("Analysis History\nMongoDB • MAX_HISTORY cap • TTL indexes")]
+        audit_log[("Audit Log\nAuthZ decisions • Key lifecycle • Correlation IDs")]
+        token_blocklist[("Token Blocklist\nMongoDB TTL • Fail-closed revocation")]
+        api_keys[("API Keys\nSHA-256 digests • Scopes • Rotation")]
+    end
+    http_request -->|Bearer / API Key| auth_middleware
+    sdk_client -->|In-process (no auth)| auth_middleware
+    web_console -->|Session cookie → JWT| auth_middleware
+    auth_middleware -->|Principal + IP| rate_limiter
+    auth_middleware -->|SECRET_KEY • IBM token| secret_mgr
+    rate_limiter -->|Allowed request| prompt_normalizer
+    prompt_normalizer --> prompt_validator
+    prompt_validator --> feature_extractor
+    feature_extractor --> ml_feature_provider
+    feature_extractor --> rule_engine
+    ml_feature_provider --> isolation_forest
+    ml_feature_provider --> random_forest
+    ml_feature_provider --> xgboost
+    ml_feature_provider --> quantum_qsvm
+    rule_engine --> hybrid_fusion
+    isolation_forest --> hybrid_fusion
+    random_forest --> hybrid_fusion
+    xgboost --> hybrid_fusion
+    quantum_qsvm --> hybrid_fusion
+    hybrid_fusion --> fusion_strategies
+    hybrid_fusion --> calibrator
+    fusion_strategies --> decision_engine
+    calibrator --> decision_engine
+    decision_engine --> response_engine
+    decision_engine --> policy_engine
+    response_engine --> history_repo
+    response_engine --> audit_log
+    auth_middleware -->|Revocation check| token_blocklist
+    auth_middleware -->|Key validation| api_keys

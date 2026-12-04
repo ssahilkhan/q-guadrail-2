@@ -87,6 +87,21 @@ requested_inference_mode: contextvars.ContextVar[InferenceMode | None] = context
     "requested_inference_mode", default=None
 )
 
+# Quantum backend the caller asked the QSVM to run on. ``auto`` (or unset) means the backend the
+# model was built with; any other value is an explicit request that is honoured or reported as
+# unavailable, never replaced by a different backend.
+QUANTUM_BACKEND_AUTO = "auto"
+QUANTUM_BACKEND_IDS: tuple[str, ...] = ("local-simulator", "qiskit-aer", "pennylane")
+# Backend type ids reported by the backends themselves -> the id a scan selects them by.
+QUANTUM_BACKEND_BY_TYPE: dict[str, str] = {
+    "local": "local-simulator",
+    "qiskit_aer": "qiskit-aer",
+    "pennylane": "pennylane",
+}
+requested_quantum_backend: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "requested_quantum_backend", default=None
+)
+
 
 def provider_type(provider_id: str) -> str:
     """Return the provider's type; unknown ids are reported as ``other``, never guessed."""
@@ -139,7 +154,11 @@ class ProviderResult(BaseModel):
         default=None, description="Weight after renormalizing over contributors; sums to 1"
     )
     execution_kind: str = ""
-    backend: str = ""
+    backend: str = Field(default="", description="Backend type as the backend reported it")
+    backend_id: str = Field(
+        default="",
+        description="The selectable id of the backend that ran (empty if none ran or unknown)",
+    )
     is_hardware: bool = False
     reason_code: str = ""
     reason: str = Field(default="", description="Bounded, path-free explanation")
@@ -152,6 +171,10 @@ class ModeReport(BaseModel):
     executed: InferenceMode | None = None
     fulfilled: bool = Field(description="The executed mode is what was requested")
     reason_codes: list[str] = Field(default_factory=list)
+    requested_backend: str = Field(
+        default=QUANTUM_BACKEND_AUTO,
+        description="Quantum backend asked for; 'auto' is the backend the model was built with",
+    )
 
 
 class RiskReport(BaseModel):
@@ -298,7 +321,7 @@ def _provider_results(
                 provider_type=ptype,
                 state="contributed" if ok else ("not_available" if not_in_model else "failed"),
                 attempted=not not_in_model,
-                executed=ok or (kind != "unknown" and not not_in_model),
+                executed=ok or (kind not in ("", "unknown") and not not_in_model),
                 succeeded=ok,
                 score=round(float(scores[pid]), 4) if ok else None,
                 contributed=ok,
@@ -314,6 +337,11 @@ def _provider_results(
                     "classical" if ok and kind in ("", "unknown") and ptype != "quantum" else kind
                 ),
                 backend=str(entry.get("backend", "")),
+                backend_id=(
+                    QUANTUM_BACKEND_BY_TYPE.get(str(entry.get("backend", "")), "")
+                    if ok and ptype == "quantum"
+                    else ""
+                ),
                 is_hardware=bool(entry.get("is_hardware", False)),
                 reason_code="" if ok else (explicit or failed_code),
                 reason="" if ok else str(entry.get("error", "")),
@@ -398,6 +426,9 @@ def build_inference_report(
     }[mode_requested]
     fulfilled = executed is not None and executed == wanted
     mode_codes = [c for c in detection.reason_codes if c.startswith(("qml_", "ml_quantum"))]
+    for provider in providers:
+        if provider.reason_code.startswith("quantum_backend_") and not provider.contributed:
+            mode_codes.append(provider.reason_code)
 
     confidence_value = _finite_unit(meta.get("confidence")) if fused_valid else None
     model_score = _finite_unit(meta.get("fused_score")) if fused_valid else None
@@ -411,7 +442,8 @@ def build_inference_report(
             requested=mode_requested,
             executed=executed,
             fulfilled=fulfilled,
-            reason_codes=mode_codes,
+            reason_codes=list(dict.fromkeys(mode_codes)),
+            requested_backend=str(meta.get("requested_quantum_backend") or QUANTUM_BACKEND_AUTO),
         ),
         decision=decision,
         risk=RiskReport(score=round(max(0.0, min(1.0, decision_risk)), 4), model_score=model_score),

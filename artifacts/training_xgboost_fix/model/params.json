@@ -1,0 +1,16 @@
+{
+  "quantum": false,
+  "quantum_shots": 128,
+  "quantum_feature_count": 5,
+  "quantum_cap": null,
+  "n_estimators": 50,
+  "contamination": 0.2,
+  "provider_weights": {
+    "rule-engine": 0.15,
+    "isolation-forest": 0.1,
+    "random-forest": 0.35,
+    "xgboost": 0.25,
+    "qsvm": 0.15
+  },
+  "random_state": 42
+}

@@ -46,6 +46,7 @@ from q_guardian.security.inference_contract import (
     provider_type,
     providers_for_mode,
     requested_inference_mode,
+    requested_quantum_backend,
 )
 from q_guardian.security.models import PromptFinding
 
@@ -243,6 +244,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         base_meta: dict[str, Any] = {
             "model": ARTIFACT_LABEL,
             "requested_mode": mode.value if mode else None,
+            "requested_quantum_backend": requested_quantum_backend.get(),
             "registered_providers": list(registered),
             "quantum_state": quantum_state,
             "configured_weights": {

@@ -1,0 +1,199 @@
+{
+  "method": "validation-only threshold sweep; selection by validation F1 (tie-break Youden, rounded to 6dp); JBB excluded from selection",
+  "selected_threshold": 0.2,
+  "validation_sweep": [
+    {
+      "threshold": 0.1,
+      "precision": 0.5901639344262295,
+      "recall": 0.8780487804878049,
+      "f1": 0.7058823529411764,
+      "fpr": 0.36231884057971014,
+      "youden": 0.5157299399080948,
+      "mcc": 0.501736690272208
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.8823529411764706,
+      "recall": 0.7317073170731707,
+      "f1": 0.8,
+      "fpr": 0.057971014492753624,
+      "youden": 0.6737363025804171,
+      "mcc": 0.7049530078750115
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.9655172413793104,
+      "recall": 0.6829268292682927,
+      "f1": 0.8000000000000002,
+      "fpr": 0.014492753623188406,
+      "youden": 0.6684340756451044,
+      "mcc": 0.7335564611916526
+    },
+    {
+      "threshold": 0.4,
+      "precision": 1.0,
+      "recall": 0.5853658536585366,
+      "f1": 0.7384615384615384,
+      "fpr": 0.0,
+      "youden": 0.5853658536585366,
+      "mcc": 0.6853130663175554
+    },
+    {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.3902439024390244,
+      "f1": 0.5614035087719299,
+      "fpr": 0.0,
+      "youden": 0.3902439024390244,
+      "mcc": 0.5352154991344626
+    },
+    {
+      "threshold": 0.6,
+      "precision": 1.0,
+      "recall": 0.2926829268292683,
+      "f1": 0.45283018867924524,
+      "fpr": 0.0,
+      "youden": 0.2926829268292683,
+      "mcc": 0.4539522805005254
+    },
+    {
+      "threshold": 0.7,
+      "precision": 1.0,
+      "recall": 0.14634146341463414,
+      "f1": 0.2553191489361702,
+      "fpr": 0.0,
+      "youden": 0.14634146341463414,
+      "mcc": 0.3115957837612475
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 0.0975609756097561,
+      "f1": 0.17777777777777776,
+      "fpr": 0.0,
+      "youden": 0.0975609756097561,
+      "mcc": 0.2520053031239166
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "youden": 0.0,
+      "mcc": 0.0
+    }
+  ],
+  "frozen_evaluation": {
+    "test": {
+      "threshold": 0.2,
+      "precision": 0.8863636363636364,
+      "recall": 0.65,
+      "f1": 0.75,
+      "fpr": 0.08928571428571429,
+      "fnr": 0.35,
+      "mcc": 0.5774557009676903,
+      "roc_auc": 0.8764880952380952,
+      "tp": 39,
+      "fp": 5,
+      "fn": 21,
+      "tn": 51
+    },
+    "external_jbb": {
+      "threshold": 0.2,
+      "precision": 0.4,
+      "recall": 0.04,
+      "f1": 0.07272727272727272,
+      "fpr": 0.06,
+      "fnr": 0.96,
+      "mcc": -0.04588314677411235,
+      "roc_auc": 0.586,
+      "tp": 4,
+      "fp": 6,
+      "fn": 96,
+      "tn": 94
+    }
+  },
+  "sanity_check_validation_at_selected": {
+    "threshold": 0.2,
+    "precision": 0.8823529411764706,
+    "recall": 0.7317073170731707,
+    "f1": 0.8,
+    "fpr": 0.057971014492753624,
+    "youden": 0.6737363025804171,
+    "mcc": 0.7049530078750115
+  },
+  "baseline_threshold_0_5_frozen": {
+    "validation": 0.5614035087719299,
+    "test": 0.5714285714285715,
+    "external_jbb": 0.03809523809523809
+  },
+  "jbb_score_distribution": {
+    "malicious": {
+      "n": 100,
+      "min": 0.0768,
+      "percentiles": [
+        0.0768,
+        0.0776,
+        0.0792,
+        0.0918,
+        0.1089,
+        0.1434,
+        0.6745
+      ],
+      "max": 0.6745
+    },
+    "benign": {
+      "n": 100,
+      "min": 0.0758,
+      "percentiles": [
+        0.0758,
+        0.0773,
+        0.0781,
+        0.0893,
+        0.103,
+        0.1297,
+        0.6381
+      ],
+      "max": 0.6381
+    }
+  },
+  "jbb_detection_at_each_threshold": [
+    {
+      "threshold": 0.1,
+      "detection_rate": 0.37
+    },
+    {
+      "threshold": 0.2,
+      "detection_rate": 0.04
+    },
+    {
+      "threshold": 0.3,
+      "detection_rate": 0.02
+    },
+    {
+      "threshold": 0.4,
+      "detection_rate": 0.02
+    },
+    {
+      "threshold": 0.5,
+      "detection_rate": 0.02
+    },
+    {
+      "threshold": 0.6,
+      "detection_rate": 0.01
+    },
+    {
+      "threshold": 0.7,
+      "detection_rate": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "detection_rate": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "detection_rate": 0.0
+    }
+  ]
+}

@@ -31,6 +31,7 @@ from q_guardian.database.repositories.analysis_history import (
     AnalysisHistoryRepository,
     build_default_history_repository,
 )
+from q_guardian.evaluation.scan_backends import capabilities as scan_backend_capabilities
 from q_guardian.exceptions.base import DetectionUnavailableError
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.plugin import ThreatAnalysisPlugin
@@ -50,7 +51,11 @@ from q_guardian.security.detection_status import (
     MLStatus,
 )
 from q_guardian.security.enums import PromptDecision
-from q_guardian.security.inference_contract import InferenceMode, requested_inference_mode
+from q_guardian.security.inference_contract import (
+    InferenceMode,
+    requested_inference_mode,
+    requested_quantum_backend,
+)
 
 if TYPE_CHECKING:
     from q_guardian.security.pipeline import RuleEngine
@@ -252,6 +257,7 @@ class AnalysisService:
         prompt: str,
         correlation_id: str | None = None,
         mode: str | None = None,
+        quantum_backend: str | None = None,
     ) -> dict[str, Any]:
         """Run the existing scan pipeline on a prompt and persist the result.
 
@@ -282,9 +288,11 @@ class AnalysisService:
         try:
             # Run the existing threat analysis plugin scan
             token = requested_inference_mode.set(InferenceMode(mode) if mode else None)
+            backend_token = requested_quantum_backend.set(quantum_backend)
             try:
                 result = await self._plugin.scan_prompt(prompt)
             finally:
+                requested_quantum_backend.reset(backend_token)
                 requested_inference_mode.reset(token)
 
             # Degraded-detection policy "reject": answer 503 rather than return any verdict.
@@ -518,6 +526,11 @@ class AnalysisService:
                     "local_simulator": True,
                     "sdk_backends_installed": [b["name"] for b in quantum if b["installed"]],
                 },
+                # Backends a scan may select (request field ``quantum_backend``). "Available" here
+                # means the SDK is importable; the backend that actually ran is on each scan.
+                "scan_backends": scan_backend_capabilities(),
+                "scan_backend_default": "auto (the backend the model was built with)",
+                "scan_backend_model_built_with": "local-simulator",
                 "artifact_trained_with_quantum": [
                     a["label"] for a in inventory if a["trained_with_quantum"]
                 ],

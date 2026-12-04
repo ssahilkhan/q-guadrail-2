@@ -1,0 +1,106 @@
+flowchart TB
+    http_request[("HTTP Request\nPOST /api/v1/analysis/scan")]
+    sdk_client[("SDK Client\nGuardian.scan_prompt()")]
+    auth_middleware["Auth Middleware\nJWT / API Key + Revocation"]
+    rate_limiter["Rate Limiter\nSliding window • Trusted proxies"]
+    prompt_normalizer["Prompt Normalizer\nUnicode • Whitespace • Hidden chars"]
+    feature_extractor["Feature Extractor\n43 handcrafted features"]
+    rule_engine["Rule Engine\nKeyword/Pattern/Regex • Severity"]
+    classical_ml["Classical ML\nRF • XGB • IsolationForest"]
+    quantum_ml["Quantum ML\nQSVM • Quantum Kernel"]
+    hybrid_fusion["Hybrid Fusion\nWeighted voting • 5 strategies"]
+    decision_engine["Decision Engine\nThresholds • Risk scoring • Actions"]
+    response_engine["Response Engine\nBlock/Allow/Review/Quarantine"]
+    history_repo[("Analysis History\nMongoDB • TTL • MAX_HISTORY")]
+    audit_log[("Audit Log\nAuthZ decisions • Key lifecycle")]
+    secret_mgmt["Secret Manager\nProvider • Grants • Cache • Audit"]
+    auth_service["Auth Service\nJWT • Refresh • Register • Logout"]
+    token_blocklist["Token Blocklist\nMongoDB TTL • Fail-closed"]
+    api_key_svc["API Key Service\nSHA-256 • Scopes • Rotation"]
+    quantum_backends[("Quantum Backends\nSimulator • Qiskit Aer • IBM Runtime")]
+    feature_maps[("Feature Maps\nAngle • ZZ • Pauli encoding")]
+    quantum_kernels[("Quantum Kernels\nEstimator • Trainer • QSVM")]
+    training_pipeline["Training Pipeline\nPrep • Split • Train • Eval • Checkpoint"]
+    dataset_prep["Dataset Prep\nNormalize • Dedup • Leakage check"]
+    model_registry[("Model Registry\nArtifacts • Checkpoints • Metadata")]
+    observability["Observability\nStructured logs • Metrics • Health"]
+    health_checks["Health Checks\n/health • /ready • /live"]
+    web_console[("Web Console\nSPA at /ui/ • Dashboard")]
+    subgraph ingress_and_auth ["Ingress & Auth"]
+        direction TB
+        http_request
+        sdk_client
+        auth_middleware
+        rate_limiter
+    end
+    subgraph detection_pipeline ["Detection Pipeline"]
+        direction TB
+        prompt_normalizer
+        feature_extractor
+        rule_engine
+        classical_ml
+        quantum_ml
+        hybrid_fusion
+    end
+    subgraph decision_and_response ["Decision & Response"]
+        direction TB
+        decision_engine
+        response_engine
+        history_repo
+        audit_log
+    end
+    subgraph security_services ["Security Services"]
+        direction TB
+        secret_mgmt
+        auth_service
+        token_blocklist
+        api_key_svc
+    end
+    subgraph quantum_stack ["Quantum Stack"]
+        direction TB
+        quantum_backends
+        feature_maps
+        quantum_kernels
+    end
+    subgraph training_and_models ["Training & Models"]
+        direction TB
+        training_pipeline
+        dataset_prep
+        model_registry
+    end
+    subgraph platform_ops ["Platform Ops"]
+        direction TB
+        observability
+        health_checks
+        web_console
+    end
+    http_request --> auth_middleware
+    sdk_client --> auth_middleware
+    auth_middleware --> rate_limiter
+    rate_limiter --> prompt_normalizer
+    prompt_normalizer --> feature_extractor
+    feature_extractor --> rule_engine
+    feature_extractor --> classical_ml
+    feature_extractor --> quantum_ml
+    rule_engine --> hybrid_fusion
+    classical_ml --> hybrid_fusion
+    quantum_ml --> hybrid_fusion
+    hybrid_fusion --> decision_engine
+    decision_engine --> response_engine
+    decision_engine --> history_repo
+    response_engine --> audit_log
+    auth_middleware --> auth_service
+    auth_middleware --> token_blocklist
+    auth_middleware --> api_key_svc
+    secret_mgmt --> auth_service
+    secret_mgmt --> quantum_backends
+    secret_mgmt --> api_key_svc
+    quantum_backends --> quantum_ml
+    feature_maps --> quantum_ml
+    quantum_kernels --> quantum_ml
+    training_pipeline --> dataset_prep
+    training_pipeline --> model_registry
+    model_registry --> classical_ml
+    model_registry --> quantum_ml
+    observability --> health_checks
+    web_console --> auth_middleware

@@ -109,6 +109,7 @@
         { label: "Executed mode", value: countList(live.executed_mode) },
         { label: "Requested mode", value: countList(live.requested_mode) },
         { label: "ML availability", value: countList(live.ml_status) },
+        { label: "Quantum backend that ran", value: countList(live.quantum_backend_used) },
       ]) +
       "</div>"
     );

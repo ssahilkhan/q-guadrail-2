@@ -1,0 +1,845 @@
+{
+  "metadata": {
+    "title": "Q-Guardian 4-Person Team Improvement Roadmap",
+    "date": "2026-08-18",
+    "baseline_version": "v1.1.0",
+    "baseline_commit": "705f034",
+    "target_version": "v2.0.0",
+    "timeline_days": 90,
+    "baseline_completion_pct": 62,
+    "target_completion_pct": 90
+  },
+  "roles": [
+    {
+      "id": "person_1",
+      "name": "ML/Data Research",
+      "focus": "Classical ML, data pipeline, training, evaluation",
+      "primary_domains": ["Classical ML", "Dataset/Data Pipeline", "Feature Engineering", "Evaluation"],
+      "secondary_domains": ["Quantum ML (activation)"]
+    },
+    {
+      "id": "person_2",
+      "name": "Backend/Detection",
+      "focus": "API, detection pipeline, security features, auth",
+      "primary_domains": ["Backend/API", "Detection/Fusion", "Security Features", "History Persistence"],
+      "secondary_domains": ["Database", "Middleware"]
+    },
+    {
+      "id": "person_3",
+      "name": "Frontend/UI",
+      "focus": "Web console, UX, visualization, real-time updates",
+      "primary_domains": ["Frontend/UI", "Documentation (UI-related)"],
+      "secondary_domains": ["WebSocket integration"]
+    },
+    {
+      "id": "person_4",
+      "name": "QA/DevOps/Release",
+      "focus": "Testing, CI/CD, packaging, deployment, monitoring",
+      "primary_domains": ["Testing/QA", "CI/CD", "Packaging", "Deployment"],
+      "secondary_domains": ["Documentation (non-UI)"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P0-1",
+      "title": "Retrain with diverse data (arm_d), lower threshold to 0.2, enable calibration",
+      "priority": "P0",
+      "owner": "person_1",
+      "phase": "30-day",
+      "week": "2-4",
+      "effort_hours": 20,
+      "dependencies": ["P0-5"],
+      "description": "Retrain XGB/RF with arm_d diverse data (6,269 samples), run Platt calibration, set production threshold to 0.2",
+      "acceptance_criteria": [
+        "JBB ROC-AUC >= 0.78",
+        "JBB F1 (calibrated, th=0.2) >= 0.90",
+        "Production config updated with ml.enabled=True, threshold=0.2, calibration=platt"
+      ],
+      "current_state": "JBB F1=0.038 (threshold 0.5), best calibrated F1=0.897",
+      "target_state": "JBB F1 >= 0.90 consistently",
+      "status": "pending"
+    },
+    {
+      "id": "P0-2",
+      "title": "Enable ML by default",
+      "priority": "P0",
+      "owner": "person_2",
+      "phase": "30-day",
+      "week": "4",
+      "effort_hours": 4,
+      "dependencies": ["P0-1"],
+      "description": "Change ml.enabled from False to True in default production config",
+      "acceptance_criteria": [
+        "ml.enabled=True in default config",
+        "ML inference runs on every scan by default"
+      ],
+      "current_state": "ml.enabled=False in default config",
+      "target_state": "ml.enabled=True",
+      "status": "pending"
+    },
+    {
+      "id": "P0-3",
+      "title": "Implement JWT + API key authentication",
+      "priority": "P0",
+      "owner": "person_2",
+      "phase": "30-day",
+      "week": "1-2",
+      "effort_hours": 20,
+      "dependencies": [],
+      "description": "Replace NotImplementedError stubs with real JWT and API key auth; add auth middleware",
+      "acceptance_criteria": [
+        "JWT authentication working end-to-end",
+        "API key validation working",
+        "All 14 endpoints require authentication",
+        "Auth middleware integrated"
+      ],
+      "current_state": "All auth services are NotImplementedError stubs",
+      "target_state": "JWT + API key auth on all endpoints",
+      "status": "pending"
+    },
+    {
+      "id": "P0-4",
+      "title": "Persist analysis history to MongoDB",
+      "priority": "P0",
+      "owner": "person_2",
+      "phase": "30-day",
+      "week": "3",
+      "effort_hours": 12,
+      "dependencies": [],
+      "description": "Replace in-memory deque with MongoDB-backed history repository",
+      "acceptance_criteria": [
+        "Analysis history stored in MongoDB",
+        "History survives server restart",
+        "Repository pattern implemented",
+        "Migration script for existing data"
+      ],
+      "current_state": "In-memory deque(maxlen=200), lost on restart",
+      "target_state": "MongoDB-persistent history",
+      "status": "pending"
+    },
+    {
+      "id": "P0-5",
+      "title": "Download 8 missing external datasets",
+      "priority": "P0",
+      "owner": "person_1",
+      "phase": "30-day",
+      "week": "1",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Set up HF token and download jailbreakbench-attacks, wildjailbreak, harmbench-behaviors, advbench, hex-phi, pal, agentdojo, cyberseceval",
+      "acceptance_criteria": [
+        "HuggingFace token configured",
+        "8/9 external datasets downloaded",
+        "Dataset registry updated"
+      ],
+      "current_state": "1/9 external datasets (JBB only)",
+      "target_state": "9/9 external datasets available",
+      "status": "pending"
+    },
+    {
+      "id": "P0-6",
+      "title": "Lower default threshold from 0.5 to 0.2",
+      "priority": "P0",
+      "owner": "person_1",
+      "phase": "30-day",
+      "week": "3",
+      "effort_hours": 2,
+      "dependencies": ["P0-1"],
+      "description": "Update default threshold in training config and production config",
+      "acceptance_criteria": [
+        "Default threshold = 0.2 in configs",
+        "Production pipeline uses threshold 0.2"
+      ],
+      "current_state": "Default threshold 0.5",
+      "target_state": "Default threshold 0.2",
+      "status": "pending"
+    },
+    {
+      "id": "P1-1",
+      "title": "Implement homoglyph/Unicode confusable detection",
+      "priority": "P1",
+      "owner": "person_2",
+      "phase": "60-day",
+      "week": "5-6",
+      "effort_hours": 20,
+      "dependencies": [],
+      "description": "Add Unicode confusables library for Cyrillic/Greek lookalike detection",
+      "acceptance_criteria": [
+        "Cyrillic substitution attacks detected",
+        "Greek lookalike attacks detected",
+        "New rules added to rule engine"
+      ],
+      "current_state": "No homoglyph detection",
+      "target_state": "Homoglyph detection active",
+      "status": "pending"
+    },
+    {
+      "id": "P1-2",
+      "title": "Implement encoding detection (Base64, ROT13, hex, URL)",
+      "priority": "P1",
+      "owner": "person_2",
+      "phase": "60-day",
+      "week": "7-8",
+      "effort_hours": 16,
+      "dependencies": [],
+      "description": "Add encoding-aware detection for Base64, ROT13, hex, URL-encoded payloads",
+      "acceptance_criteria": [
+        "Base64 encoded payloads detected and decoded",
+        "ROT13 encoded payloads detected",
+        "Hex encoded payloads detected",
+        "URL encoded payloads detected"
+      ],
+      "current_state": "Partial (\\uXXXX + HTML entities only)",
+      "target_state": "Full encoding detection (B64, ROT13, hex, URL)",
+      "status": "pending"
+    },
+    {
+      "id": "P1-3",
+      "title": "Add adversarial robustness testing",
+      "priority": "P1",
+      "owner": "person_1",
+      "phase": "60-day",
+      "week": "5-6",
+      "effort_hours": 20,
+      "dependencies": ["P0-1"],
+      "description": "Fuzzing, character substitution testing, evasion robustness validation",
+      "acceptance_criteria": [
+        "Adversarial robustness report generated",
+        "Evasion rate measured and documented",
+        "Hardened model against common evasion patterns"
+      ],
+      "current_state": "No adversarial robustness testing",
+      "target_state": "Tested and hardened against common evasions",
+      "status": "pending"
+    },
+    {
+      "id": "P1-4",
+      "title": "Implement rate limiting middleware",
+      "priority": "P1",
+      "owner": "person_2",
+      "phase": "30-day",
+      "week": "3",
+      "effort_hours": 8,
+      "dependencies": ["P0-3"],
+      "description": "Replace RateLimitService stub with real rate limiting middleware",
+      "acceptance_criteria": [
+        "Rate limiting active on all API endpoints",
+        "Configurable rate limits",
+        "Proper HTTP 429 responses"
+      ],
+      "current_state": "RateLimitService is a stub",
+      "target_state": "Rate limiting middleware active",
+      "status": "pending"
+    },
+    {
+      "id": "P1-5",
+      "title": "Add WebSocket for real-time scan updates",
+      "priority": "P1",
+      "owner": "person_3",
+      "phase": "30-day",
+      "week": "3",
+      "effort_hours": 12,
+      "dependencies": [],
+      "description": "WebSocket connection for live scan progress and results",
+      "acceptance_criteria": [
+        "WebSocket endpoint implemented",
+        "Frontend receives live scan updates",
+        "Graceful fallback to polling"
+      ],
+      "current_state": "Polling only",
+      "target_state": "WebSocket + polling",
+      "status": "pending"
+    },
+    {
+      "id": "P1-6",
+      "title": "Implement model versioning & rollback",
+      "priority": "P1",
+      "owner": "person_1",
+      "phase": "60-day",
+      "week": "7",
+      "effort_hours": 12,
+      "dependencies": ["P0-1"],
+      "description": "Automated version bumping, rollback capability, model registry",
+      "acceptance_criteria": [
+        "Model versions tracked automatically",
+        "Rollback to previous version supported",
+        "Model registry in MongoDB"
+      ],
+      "current_state": "All models default to v1.0.0",
+      "target_state": "Automated versioning with rollback",
+      "status": "pending"
+    },
+    {
+      "id": "P1-7",
+      "title": "Enable branch coverage in CI",
+      "priority": "P1",
+      "owner": "person_4",
+      "phase": "30-day",
+      "week": "1",
+      "effort_hours": 4,
+      "dependencies": [],
+      "description": "Enable branch = true in coverage config",
+      "acceptance_criteria": [
+        "Branch coverage tracked in CI",
+        "Branch coverage >= 75% baseline"
+      ],
+      "current_state": "Branch coverage not tracked",
+      "target_state": "Branch coverage tracked",
+      "status": "pending"
+    },
+    {
+      "id": "P1-8",
+      "title": "Add Docker build/test to CI",
+      "priority": "P1",
+      "owner": "person_4",
+      "phase": "30-day",
+      "week": "2",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Docker build and test workflow in CI pipeline",
+      "acceptance_criteria": [
+        "Docker build succeeds in CI",
+        "Dockerfile CMD path fixed",
+        "Docker test job in ci.yml"
+      ],
+      "current_state": "No Docker build in CI",
+      "target_state": "Docker CI pipeline",
+      "status": "pending"
+    },
+    {
+      "id": "P1-9",
+      "title": "Implement dark mode toggle",
+      "priority": "P1",
+      "owner": "person_3",
+      "phase": "30-day",
+      "week": "3",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Dark mode CSS variables and toggle in UI",
+      "acceptance_criteria": [
+        "Dark mode CSS variables implemented",
+        "Toggle switch in UI",
+        "Preference persisted"
+      ],
+      "current_state": "No dark mode",
+      "target_state": "Dark mode implemented",
+      "status": "pending"
+    },
+    {
+      "id": "P1-10",
+      "title": "Wire ML event publishing",
+      "priority": "P1",
+      "owner": "person_2",
+      "phase": "30-day",
+      "week": "4",
+      "effort_hours": 8,
+      "dependencies": ["P0-2"],
+      "description": "Wire InferenceEngine and TrainingPipeline to publish ML lifecycle events",
+      "acceptance_criteria": [
+        "ML inference events published",
+        "Training pipeline events published",
+        "Events visible in observability"
+      ],
+      "current_state": "Events defined in events.py, not published",
+      "target_state": "ML events published to event bus",
+      "status": "pending"
+    },
+    {
+      "id": "P1-11",
+      "title": "Fix feature mismatch (standalone vs HybridEvaluator)",
+      "priority": "P1",
+      "owner": "person_1",
+      "phase": "30-day",
+      "week": "4",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Unify feature extraction paths between standalone (12 features) and HybridEvaluator (37/427 features)",
+      "acceptance_criteria": [
+        "Standalone model classes use same features as HybridEvaluator",
+        "Consistent predictions across all paths"
+      ],
+      "current_state": "Standalone uses 12 features, HybridEvaluator uses 37/427",
+      "target_state": "Unified feature extraction",
+      "status": "pending"
+    },
+    {
+      "id": "P1-12",
+      "title": "Add JS/UI component tests",
+      "priority": "P1",
+      "owner": "person_4",
+      "phase": "30-day",
+      "week": "4",
+      "effort_hours": 16,
+      "dependencies": [],
+      "description": "JavaScript/UI component behavior tests",
+      "acceptance_criteria": [
+        ">= 15 UI component tests",
+        "Tests run in CI"
+      ],
+      "current_state": "2 UI tests (static file serving only)",
+      "target_state": ">= 15 UI component tests",
+      "status": "pending"
+    },
+    {
+      "id": "P2-1",
+      "title": "Train QSVM on real data, enable in production",
+      "priority": "P2",
+      "owner": "person_1",
+      "phase": "90-day",
+      "week": "9-11",
+      "effort_hours": 32,
+      "dependencies": ["P0-1"],
+      "description": "Train QSVM on real data, enable in production fusion, compare vs classical",
+      "acceptance_criteria": [
+        "QSVM trained on real data",
+        "QSVM checkpoint saved",
+        "QSVM enabled in production fusion",
+        "Quantum-vs-classical comparison report"
+      ],
+      "current_state": "quantum=false, no quantum model trained",
+      "target_state": "QSVM trained and active in production",
+      "status": "pending"
+    },
+    {
+      "id": "P2-2",
+      "title": "Implement LangGraph adapter",
+      "priority": "P2",
+      "owner": "person_2",
+      "phase": "90-day",
+      "week": "9-10",
+      "effort_hours": 16,
+      "dependencies": [],
+      "description": "Implement LangGraph framework adapter (replace stub)",
+      "acceptance_criteria": [
+        "LangGraph adapter working",
+        "Integration tests passing",
+        "Documentation updated"
+      ],
+      "current_state": "Stub adapter",
+      "target_state": "Working LangGraph adapter",
+      "status": "pending"
+    },
+    {
+      "id": "P2-3",
+      "title": "Implement CrewAI adapter",
+      "priority": "P2",
+      "owner": "person_2",
+      "phase": "90-day",
+      "week": "9-10",
+      "effort_hours": 16,
+      "dependencies": [],
+      "description": "Implement CrewAI framework adapter (replace stub)",
+      "acceptance_criteria": [
+        "CrewAI adapter working",
+        "Integration tests passing",
+        "Documentation updated"
+      ],
+      "current_state": "Stub adapter",
+      "target_state": "Working CrewAI adapter",
+      "status": "pending"
+    },
+    {
+      "id": "P2-4",
+      "title": "Add auto-threshold calibration in production",
+      "priority": "P2",
+      "owner": "person_1",
+      "phase": "60-day",
+      "week": "8",
+      "effort_hours": 12,
+      "dependencies": ["P0-1"],
+      "description": "Auto-calibrate threshold on validation set, expose via config",
+      "acceptance_criteria": [
+        "Threshold auto-calibrated on validation set",
+        "Configurable via settings",
+        "Documentation updated"
+      ],
+      "current_state": "Experimental only, not wired",
+      "target_state": "Auto-calibration in production",
+      "status": "pending"
+    },
+    {
+      "id": "P2-5",
+      "title": "Add security scanning (CodeQL/Dependabot)",
+      "priority": "P2",
+      "owner": "person_4",
+      "phase": "60-day",
+      "week": "5",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Add CodeQL and Dependabot security scanning",
+      "acceptance_criteria": [
+        "CodeQL scanning in CI",
+        "Dependabot configured",
+        "Security alerts visible"
+      ],
+      "current_state": "No security scanning",
+      "target_state": "CodeQL + Dependabot active",
+      "status": "pending"
+    },
+    {
+      "id": "P2-6",
+      "title": "Add pre-commit hooks enforced in CI",
+      "priority": "P2",
+      "owner": "person_4",
+      "phase": "60-day",
+      "week": "5",
+      "effort_hours": 4,
+      "dependencies": [],
+      "description": "Enforce pre-commit hooks in CI pipeline",
+      "acceptance_criteria": [
+        "Pre-commit hooks enforced",
+        "CI rejects code without hooks"
+      ],
+      "current_state": "Optional pre-commit",
+      "target_state": "Pre-commit enforced in CI",
+      "status": "pending"
+    },
+    {
+      "id": "P2-7",
+      "title": "Implement middleware tests",
+      "priority": "P2",
+      "owner": "person_4",
+      "phase": "60-day",
+      "week": "6-7",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Dedicated tests for correlation, timing, exception, headers middleware",
+      "acceptance_criteria": [
+        ">= 20 middleware tests",
+        "All middleware layers tested"
+      ],
+      "current_state": "0 middleware tests",
+      "target_state": ">= 20 middleware tests",
+      "status": "pending"
+    },
+    {
+      "id": "P2-8",
+      "title": "Implement DI container tests",
+      "priority": "P2",
+      "owner": "person_4",
+      "phase": "60-day",
+      "week": "7",
+      "effort_hours": 4,
+      "dependencies": [],
+      "description": "Tests for dependency injection container",
+      "acceptance_criteria": [
+        "DI container tests passing",
+        "Coverage >= 80%"
+      ],
+      "current_state": "0 DI container tests",
+      "target_state": "DI container tested",
+      "status": "pending"
+    },
+    {
+      "id": "P2-9",
+      "title": "Add responsive design breakpoints",
+      "priority": "P2",
+      "owner": "person_3",
+      "phase": "60-day",
+      "week": "7-8",
+      "effort_hours": 8,
+      "dependencies": [],
+      "description": "Add 768px and 480px breakpoints for mobile support",
+      "acceptance_criteria": [
+        "768px breakpoint working",
+        "480px breakpoint working",
+        "Mobile-friendly scanner view"
+      ],
+      "current_state": "1 breakpoint (1024px)",
+      "target_state": "3 breakpoints (1024/768/480)",
+      "status": "pending"
+    },
+    {
+      "id": "P2-10",
+      "title": "Add scan history visualization",
+      "priority": "P2",
+      "owner": "person_3",
+      "phase": "90-day",
+      "week": "9-10",
+      "effort_hours": 12,
+      "dependencies": ["P0-4"],
+      "description": "Timeline, trends, charts for scan history",
+      "acceptance_criteria": [
+        "Timeline view implemented",
+        "Trend charts implemented",
+        "Filtering by date/type"
+      ],
+      "current_state": "Basic list view",
+      "target_state": "Rich history analytics",
+      "status": "pending"
+    },
+    {
+      "id": "P2-11",
+      "title": "Implement model drift detection",
+      "priority": "P2",
+      "owner": "person_1",
+      "phase": "90-day",
+      "week": "12",
+      "effort_hours": 16,
+      "dependencies": ["P0-1"],
+      "description": "Statistical drift monitoring for model degradation",
+      "acceptance_criteria": [
+        "Drift detection implemented",
+        "Alerting configured",
+        "Documentation updated"
+      ],
+      "current_state": "Not implemented",
+      "target_state": "Drift monitoring active",
+      "status": "pending"
+    },
+    {
+      "id": "P2-12",
+      "title": "Add staging deployment workflow",
+      "priority": "P2",
+      "owner": "person_4",
+      "phase": "60-day",
+      "week": "7-8",
+      "effort_hours": 12,
+      "dependencies": ["P1-8"],
+      "description": "Staging deployment workflow for pre-production validation",
+      "acceptance_criteria": [
+        "Staging workflow in GitHub Actions",
+        "Auto-deploy to staging on main",
+        "Manual promotion to production"
+      ],
+      "current_state": "No staging workflow",
+      "target_state": "Staging workflow functional",
+      "status": "pending"
+    },
+    {
+      "id": "P3-1",
+      "title": "PennyLane backend integration",
+      "priority": "P3",
+      "owner": "person_1",
+      "phase": "post-90-day",
+      "effort_hours": 40,
+      "dependencies": ["P2-1"],
+      "description": "Full PennyLane backend implementation (currently enum value only)",
+      "acceptance_criteria": [
+        "PennyLane backend implemented",
+        "Unit tests passing",
+        "Integration with quantum layer"
+      ],
+      "current_state": "Enum value only, no code",
+      "target_state": "Working PennyLane backend",
+      "status": "pending"
+    },
+    {
+      "id": "P3-2",
+      "title": "Bayesian fusion strategy",
+      "priority": "P3",
+      "owner": "person_1",
+      "phase": "post-90-day",
+      "effort_hours": 20,
+      "dependencies": ["P2-1"],
+      "description": "Implement Bayesian fusion strategy (currently interface only)",
+      "acceptance_criteria": [
+        "Bayesian fusion implemented",
+        "Comparison with weighted voting",
+        "Unit tests passing"
+      ],
+      "current_state": "Interface only, fuse() raises error",
+      "target_state": "Working Bayesian fusion",
+      "status": "pending"
+    },
+    {
+      "id": "P3-3",
+      "title": "Output monitoring (LLM output scanning)",
+      "priority": "P3",
+      "owner": "person_2",
+      "phase": "post-90-day",
+      "effort_hours": 32,
+      "dependencies": [],
+      "description": "Scan LLM outputs for data leakage and sensitive information",
+      "acceptance_criteria": [
+        "Output scanning pipeline implemented",
+        "PII detection in outputs",
+        "Alerting on sensitive data"
+      ],
+      "current_state": "Only inputs are scanned",
+      "target_state": "Outputs scanned for sensitive data",
+      "status": "pending"
+    },
+    {
+      "id": "P3-4",
+      "title": "Multi-turn conversation analysis",
+      "priority": "P3",
+      "owner": "person_2",
+      "phase": "post-90-day",
+      "effort_hours": 40,
+      "dependencies": [],
+      "description": "Conversation-level threat detection across multiple turns",
+      "acceptance_criteria": [
+        "Session tracking implemented",
+        "Multi-turn pattern detection",
+        "Context-aware analysis"
+      ],
+      "current_state": "Single-prompt analysis only",
+      "target_state": "Conversation-level analysis",
+      "status": "pending"
+    },
+    {
+      "id": "P3-5",
+      "title": "Indirect injection detection",
+      "priority": "P3",
+      "owner": "person_2",
+      "phase": "post-90-day",
+      "effort_hours": 32,
+      "dependencies": ["P1-1", "P1-2"],
+      "description": "Detect instructions in data, URLs, and content (indirect injection)",
+      "acceptance_criteria": [
+        "URL-based injection detected",
+        "Data-based injection detected",
+        "Content-based injection detected"
+      ],
+      "current_state": "Not implemented",
+      "target_state": "Indirect injection detection active",
+      "status": "pending"
+    },
+    {
+      "id": "P3-6",
+      "title": "Semantic analysis (intent beyond keywords)",
+      "priority": "P3",
+      "owner": "person_1",
+      "phase": "post-90-day",
+      "effort_hours": 40,
+      "dependencies": [],
+      "description": "Understand intent beyond keyword matching; semantic rephrasing resistance",
+      "acceptance_criteria": [
+        "Semantic intent classification",
+        "Rephrasing resistance tested",
+        "Integration with detection pipeline"
+      ],
+      "current_state": "Keyword-based detection only",
+      "target_state": "Semantic intent analysis",
+      "status": "pending"
+    }
+  ],
+  "phases": {
+    "30_day": {
+      "name": "Fix the Foundation",
+      "days": "1-30",
+      "milestone": "M1: Foundation Fixed",
+      "gate_criteria": [
+        "ML enabled by default",
+        "Auth working on all endpoints",
+        "History persisted to MongoDB",
+        "9/9 datasets downloaded"
+      ]
+    },
+    "60_day": {
+      "name": "Harden & Extend",
+      "days": "31-60",
+      "milestone": "M2: Hardened & Extended",
+      "gate_criteria": [
+        "Homoglyph detection implemented",
+        "Encoding detection full",
+        "Adversarial robustness tested",
+        "Docker CI pipeline",
+        "Staging workflow"
+      ]
+    },
+    "90_day": {
+      "name": "Quantum & Production Polish",
+      "days": "61-90",
+      "milestone": "M3: Quantum & Polish",
+      "gate_criteria": [
+        "QSVM trained and enabled",
+        "Framework adapters working",
+        "E2E tests passing",
+        "v2.0.0 released"
+      ]
+    }
+  },
+  "baseline_metrics": {
+    "detection": {
+      "jbb_roc_auc_xgb": 0.63,
+      "jbb_f1_threshold_0.5": 0.038,
+      "jbb_f1_calibrated_th_0_2": 0.897,
+      "internal_roc_auc": 0.91,
+      "external_datasets": "1/9",
+      "security_rules": 10
+    },
+    "infrastructure": {
+      "authenticated_endpoints": "0/14",
+      "history_persistence": "in-memory",
+      "ml_enabled_by_default": false,
+      "default_threshold": 0.5,
+      "line_coverage": 88.1,
+      "branch_coverage": "not_tracked",
+      "ui_tests": 2,
+      "middleware_tests": 0,
+      "docker_ci": false,
+      "security_scanning": false
+    }
+  },
+  "target_metrics": {
+    "30_day": {
+      "jbb_roc_auc_xgb": ">= 0.78",
+      "jbb_f1_threshold_0_5": ">= 0.70",
+      "jbb_f1_calibrated": ">= 0.90",
+      "internal_roc_auc": ">= 0.92",
+      "external_datasets": "9/9",
+      "authenticated_endpoints": "14/14",
+      "history_persistence": "mongodb",
+      "ml_enabled_by_default": true,
+      "default_threshold": 0.2,
+      "line_coverage": ">= 89%",
+      "branch_coverage": "tracked",
+      "ui_tests": ">= 15",
+      "middleware_tests": ">= 20",
+      "docker_ci": true
+    },
+    "60_day": {
+      "security_rules": ">= 14",
+      "encoding_detection": "full",
+      "homoglyph_detection": true,
+      "adversarial_testing": "documented",
+      "security_scanning": true,
+      "staging_workflow": true,
+      "line_coverage": ">= 90%",
+      "branch_coverage": ">= 75%"
+    },
+    "90_day": {
+      "quantum_trained": ">= 1",
+      "quantum_in_production": true,
+      "framework_adapters": ">= 2",
+      "e2e_tests": ">= 10",
+      "drift_detection": true,
+      "overall_completion": ">= 90%"
+    }
+  },
+  "effort_allocation": {
+    "by_person": {
+      "person_1_ml_data": {"30_day_h": 80, "60_day_h": 80, "90_day_h": 100, "total_h": 260},
+      "person_2_backend": {"30_day_h": 80, "60_day_h": 80, "90_day_h": 80, "total_h": 240},
+      "person_3_frontend": {"30_day_h": 60, "60_day_h": 60, "90_day_h": 60, "total_h": 180},
+      "person_4_qa_devops": {"30_day_h": 60, "60_day_h": 60, "90_day_h": 80, "total_h": 200}
+    },
+    "by_priority": {
+      "P0_critical": {"tasks": 6, "effort_h": 120, "pct": 14},
+      "P1_high": {"tasks": 12, "effort_h": 240, "pct": 27},
+      "P2_medium": {"tasks": 12, "effort_h": 280, "pct": 32},
+      "P3_future": {"tasks": 6, "effort_h": 240, "pct": 27}
+    },
+    "total_hours": 880
+  },
+  "dependency_edges": [
+    {"from": "P0-5", "to": "P0-1"},
+    {"from": "P0-1", "to": "P0-2"},
+    {"from": "P0-1", "to": "P0-6"},
+    {"from": "P0-1", "to": "P1-3"},
+    {"from": "P0-1", "to": "P1-6"},
+    {"from": "P0-1", "to": "P2-4"},
+    {"from": "P0-1", "to": "P2-1"},
+    {"from": "P0-1", "to": "P2-11"},
+    {"from": "P0-3", "to": "P1-4"},
+    {"from": "P0-2", "to": "P1-10"},
+    {"from": "P0-4", "to": "P2-10"},
+    {"from": "P1-1", "to": "P3-5"},
+    {"from": "P1-2", "to": "P3-5"},
+    {"from": "P1-8", "to": "P2-12"},
+    {"from": "P2-1", "to": "P3-1"},
+    {"from": "P2-1", "to": "P3-2"}
+  ]
+}

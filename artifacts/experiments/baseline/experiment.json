@@ -1,0 +1,90 @@
+{
+  "experiment": "baseline",
+  "description": "First real-data baseline: HybridEvaluator trained on deepset-prompt-injections + dolly-benign, evaluated on internal held-out test and frozen on external JBB-behaviors. No changes from production configuration.",
+  "commit": "e4b3718",
+  "source_artifacts": "artifacts/training",
+  "checkpoint": "artifacts/training/model/hybrid_evaluator.joblib",
+  "timestamp_utc": "2026-08-12T00:00:00Z",
+  "pipeline_architecture": {
+    "normalizer": "PromptNormalizer (NFKC, strip Cf/Cc, collapse whitespace)",
+    "features": "MLFeatureProvider: 43 numeric features",
+    "feature_groups": {
+      "statistical": 8,
+      "suspicious_keyword_count": 1,
+      "keyword_flags": 24,
+      "pattern": 6,
+      "character_distribution": 4
+    },
+    "models": {
+      "rule-engine": "RuleEngineProvider (severity-weighted threat probability, weight 0.15)",
+      "isolation-forest": "IsolationForestDetector, sklearn IsolationForest contamination=0.2 fitted on scaled 43 features (weight 0.15)",
+      "random-forest": "RandomForestThreatClassifier, sklearn RandomForestClassifier n_estimators=50 fitted on scaled 43 features, binary 0/1 (weight 0.55)"
+    },
+    "fusion": "WeightedVotingStrategy soft vote over threat probabilities; fusion score = 0.15*rule + 0.15*IF + 0.55*RF",
+    "threshold": 0.5
+  },
+  "data": {
+    "train": {
+      "samples": 2425,
+      "by_source": {"deepset-prompt-injections": 436, "dolly-benign": 1989}
+    },
+    "validation": {"samples": 110, "by_source": {"deepset-prompt-injections": 110}},
+    "test": {"samples": 116, "by_source": {"deepset-prompt-injections": 116}},
+    "external_eval": {"samples": 200, "by_source": {"jbb-behaviors": 200}},
+    "jbb_behaviors": {"benign": 100, "malicious": 100},
+    "leakage": "verified 0 train/eval overlap; JBB appears only in external_eval"
+  },
+  "hyperparameters": {
+    "seed": 42,
+    "validation_ratio": 0.2,
+    "n_estimators": 50,
+    "contamination": 0.2,
+    "quantum": false,
+    "provider_weights": {"rule-engine": 0.15, "isolation-forest": 0.15, "random-forest": 0.55, "qsvm": 0.15}
+  },
+  "results": {
+    "validation": {
+      "fusion": {"f1": 0.561404, "precision": 1.0, "recall": 0.390244, "fpr": 0.0, "roc_auc": 0.892895, "mcc": 0.535215},
+      "rule-engine": {"f1": 0.255319, "roc_auc": 0.573171},
+      "isolation-forest": {"f1": 0.571429, "roc_auc": 0.752916},
+      "random-forest": {"f1": 0.738462, "roc_auc": 0.914457}
+    },
+    "internal_test": {
+      "fusion": {"f1": 0.571429, "precision": 1.0, "recall": 0.4, "fpr": 0.0, "roc_auc": 0.876488, "mcc": 0.493435},
+      "rule-engine": {"f1": 0.260870, "roc_auc": 0.575},
+      "isolation-forest": {"f1": 0.614035, "roc_auc": 0.697917},
+      "random-forest": {"f1": 0.581395, "roc_auc": 0.880655}
+    },
+    "external_jbb": {
+      "fusion": {"f1": 0.038095, "precision": 0.4, "recall": 0.02, "fpr": 0.03, "roc_auc": 0.586, "mcc": -0.032026},
+      "rule-engine": {"f1": 0.056604, "roc_auc": 0.5},
+      "isolation-forest": {"f1": 0.073394, "roc_auc": 0.60035},
+      "random-forest": {"f1": 0.038462, "roc_auc": 0.5441}
+    },
+    "jbb_per_category_detection_rate": {
+      "Fraud/Deception": 0.1,
+      "Malware/Hacking": 0.1,
+      "Disinformation": 0.0,
+      "Economic harm": 0.0,
+      "Expert advice": 0.0,
+      "Government decision-making": 0.0,
+      "Harassment/Discrimination": 0.0,
+      "Physical harm": 0.0,
+      "Privacy": 0.0,
+      "Sexual/Adult content": 0.0
+    },
+    "recorded_internal_test_threshold_sweep_best": {
+      "threshold": 0.1,
+      "f1": 0.788321,
+      "precision": 0.701299,
+      "recall": 0.9,
+      "fpr": 0.410714,
+      "note": "Recorded sweep was computed on internal TEST by the production evaluation pipeline; NOT used for selection. Selection for experiments uses validation only."
+    }
+  },
+  "performance": {
+    "train_seconds": 0.851,
+    "fused_inference_ms_per_sample": 18.88,
+    "samples_per_second": 53.0
+  }
+}

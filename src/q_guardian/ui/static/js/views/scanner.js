@@ -85,6 +85,7 @@
         '<textarea id="scanInput" rows="8" maxlength="100000" placeholder="Enter a prompt to analyze…"></textarea>' +
         "</div>" +
         QG.inference.modeSelect() +
+        '<div id="scanBackendSlot">' + QG.inference.backendSelect(null) + "</div>" +
         '<div class="row end"><button type="submit" class="btn primary">Run Analysis</button></div>' +
         "</form>" +
         '<div id="scanError"></div>' +
@@ -96,6 +97,19 @@
       var modeSelect = el.querySelector("#scanMode");
       var result = el.querySelector("#scanResult");
       var errorBox = el.querySelector("#scanError");
+      var backendSlot = el.querySelector("#scanBackendSlot");
+
+      // Mark backends whose SDK is missing (capability only; what ran is on each scan).
+      api.get(api.endpoints.models).then(function (payload) {
+        var caps = ((api.data(payload) || {}).quantum || {}).scan_backends;
+        if (caps && backendSlot) backendSlot.innerHTML = QG.inference.backendSelect(caps);
+      }).catch(function () { /* keep the plain selector */ });
+
+      function syncBackend() {
+        var select = el.querySelector("#scanBackend");
+        if (select) select.disabled = modeSelect && modeSelect.value === "ml";
+      }
+      if (modeSelect) modeSelect.addEventListener("change", syncBackend);
 
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -110,6 +124,10 @@
         try {
           var body = { prompt: prompt };
           if (modeSelect && modeSelect.value && modeSelect.value !== "auto") body.mode = modeSelect.value;
+          var backendEl = el.querySelector("#scanBackend");
+          if (backendEl && !backendEl.disabled && backendEl.value && backendEl.value !== "auto") {
+            body.quantum_backend = backendEl.value;
+          }
           var payload = await api.post(api.endpoints.scan, body);
           var item = api.data(payload);
           renderResult(result, item);

@@ -85,6 +85,8 @@ def inference_summary(history: list[dict[str, Any]]) -> dict[str, Any]:
     unrecorded = 0
     quantum_contributed = 0
     unfulfilled = 0
+    backend_used: dict[str, int] = {}
+    backend_refused = 0
     for record in history:
         detection = record.get("detection") or {}
         status = str(detection.get("ml_status", "unknown"))
@@ -100,11 +102,15 @@ def inference_summary(history: list[dict[str, Any]]) -> dict[str, Any]:
         requested[asked] = requested.get(asked, 0) + 1
         if mode.get("fulfilled") is False:
             unfulfilled += 1
-        if any(
-            p.get("provider_type") == "quantum" and p.get("contributed")
-            for p in inference.get("providers", [])
-        ):
-            quantum_contributed += 1
+        for p in inference.get("providers", []):
+            if p.get("provider_type") != "quantum":
+                continue
+            if p.get("contributed"):
+                quantum_contributed += 1
+                name = str(p.get("backend_id") or p.get("backend") or "unknown")
+                backend_used[name] = backend_used.get(name, 0) + 1
+            elif str(p.get("reason_code", "")).startswith("quantum_backend_"):
+                backend_refused += 1
     return {
         "scope": "live_prompt_scans",
         "scans": len(history),
@@ -114,4 +120,6 @@ def inference_summary(history: list[dict[str, Any]]) -> dict[str, Any]:
         "mode_not_fulfilled": unfulfilled,
         "ml_status": ml_status,
         "quantum_contributed": quantum_contributed,
+        "quantum_backend_used": backend_used,
+        "quantum_backend_refused": backend_refused,
     }

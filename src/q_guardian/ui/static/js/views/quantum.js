@@ -55,6 +55,18 @@
             }).join(" ")
           : U.emptyState("No fusion strategies configured.");
 
+        var scanBackends = quantum.scan_backends || [];
+        var used = (participation && participation.quantum_backend_used) || {};
+        var backendRows = scanBackends.map(function (b) {
+          return [
+            { value: b.id, cls: "cell-strong cell-mono" },
+            b.label,
+            { html: QG.inference.availabilityBadge(b.available ? "available" : "unavailable") },
+            b.available ? "—" : b.reason || "not available",
+            b.is_hardware ? "hardware" : "simulator",
+            { value: used[b.id] || 0, cls: "cell-mono" },
+          ];
+        });
         var liveCount = participation ? participation.quantum_contributed : null;
         var liveRows = participation
           ? [
@@ -63,6 +75,7 @@
               { label: "Scans where a quantum provider contributed", value: liveCount },
               { label: "Scans without a recorded inference report", value: participation.unrecorded },
               { label: "Requests whose mode could not be honoured", value: participation.mode_not_fulfilled },
+              { label: "Requests refused because the backend was unavailable", value: participation.quantum_backend_refused },
             ]
           : [{ label: "Live participation", value: "unavailable" }];
 
@@ -82,6 +95,15 @@
             { label: "3. Provider initialised in a loaded model", value: yes(quantum.provider_initialized) },
             { label: "4. Loaded model reports", value: modelStatus.length ? modelStatus.map(function (m) { return m.state; }).join(", ") : "no model loaded yet" },
           ]) +
+          "</div>" +
+
+          '<div class="card"><div class="card-head"><div><div class="card-title">Scan backends</div>' +
+          '<div class="card-sub">Selectable per scan. Configured: ' + U.text(quantum.scan_backend_default || "auto") +
+          '; the stored model was built on ' + U.text(quantum.scan_backend_model_built_with || "unknown") +
+          '. "Available" is SDK capability; "Scans run" counts stored scans in which that backend actually ran. All are simulators, none is quantum hardware.</div></div></div>' +
+          (backendRows.length
+            ? U.table(["Id", "Backend", "Available", "Why not", "Kind", "Scans run"], backendRows)
+            : U.emptyState("No selectable scan backends reported.")) +
           "</div>" +
 
           '<div class="card"><div class="card-head"><div><div class="card-title">Live participation</div>' +

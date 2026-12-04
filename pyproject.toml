@@ -61,6 +61,16 @@ quantum-pennylane = [
     "pennylane>=0.35.0",
     "pennylane-lightning>=0.35.0",
 ]
+# Every optional quantum SDK Q-Guardian can run scans on (Qiskit Aer + PennyLane). Verified together
+# on Python 3.13 only; see requirements-quantum.txt and the README support matrix.
+quantum-all = [
+    "qiskit>=1.0.0",
+    "qiskit-machine-learning>=0.7.0",
+    "qiskit-aer>=0.13.0",
+    "pennylane>=0.35.0",
+    "pennylane-lightning>=0.35.0",
+    "numpy>=1.24.0",
+]
 langgraph = [
     "langgraph>=1.2.0",
     "langchain-core>=1.4.0",

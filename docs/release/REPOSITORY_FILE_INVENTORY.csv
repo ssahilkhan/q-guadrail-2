@@ -1,0 +1,1842 @@
+path,category,status,published,reason,flag,bytes
+.dockerignore,build / dependency / project config,tracked,yes,,,518
+.env.example,build / dependency / project config,tracked (modified),yes,,,5427
+.env.production.example,environment file,tracked,yes,,,1647
+.github/workflows/benchmark.yml,CI / repo config,tracked,yes,,,651
+.github/workflows/ci.yml,CI / repo config,tracked,yes,,,7291
+.github/workflows/release.yml,CI / repo config,tracked,yes,,,1406
+.gitignore,build / dependency / project config,tracked (modified),yes,,,1369
+.vercelignore,other root file,tracked,yes,,,436
+CHANGELOG.md,project documentation,tracked,yes,,,20102
+CODE_OF_CONDUCT.md,project documentation,tracked,yes,,,1902
+CONTINUE_HANDOFF.md,project documentation,tracked,yes,,,5730
+CONTRIBUTING.md,project documentation,tracked,yes,,,1513
+IMPLEMENTATION_STATUS.md,project documentation,tracked,yes,,,36095
+IMPLEMENTATION_TODO.md,project documentation,tracked,yes,,,28704
+LICENSE,project documentation,tracked,yes,,,1102
+LICENSE_PENDING.md,project documentation,tracked,yes,,,867
+Makefile,build / dependency / project config,tracked,yes,,,1961
+OPENCODE_HANDOFF_XFF.md,project documentation,tracked,yes,,,4687
+PHASE3_APPROVAL_REVISION.md,project documentation,tracked,yes,,,12849
+PHASE3_F07_DEFAULT_DENY_DESIGN.md,project documentation,tracked,yes,,,10151
+PHASE3_F08_AUDIT_CONTRACT.md,project documentation,tracked,yes,,,17687
+PHASE3_FINAL_COMPLETION_REPORT.md,project documentation,tracked,yes,,,3310
+PHASE3_FINAL_IMPLEMENTATION_GATE.md,project documentation,tracked,yes,,,22904
+PHASE3_FINAL_IMPLEMENTATION_REPORT.md,project documentation,tracked,yes,,,3190
+PHASE3_FINAL_TEST_REPORT.md,project documentation,tracked,yes,,,2076
+PHASE3_OWNERSHIP_RECONCILIATION.md,project documentation,tracked,yes,,,13193
+PHASE3_SECURITY_VERIFICATION_REPORT.md,project documentation,tracked,yes,,,2038
+PHASE3_WORKTREE_ISOLATION_REPORT.md,project documentation,tracked,yes,,,12415
+README.md,project documentation,tracked (modified),yes,,,29752
+RELEASE_NOTES.md,project documentation,tracked,yes,,,4740
+SECURITY.md,project documentation,tracked,yes,,,1222
+api/index.py,other,tracked,yes,,,430
+asgi.py,other root file,tracked,yes,,,444
+configs/training.json,config / data / example,tracked,yes,,,1059
+data/benchmark_prompts.jsonl,config / data / example,tracked,yes,,,7018
+data/prompt_injections.jsonl,config / data / example,tracked,yes,,,97172
+deploy/Caddyfile,config / data / example,tracked,yes,,,344
+deploy/mongo-init.js,config / data / example,tracked,yes,,,556
+deploy/monitoring/README.md,config / data / example,tracked,yes,,,1615
+deploy/monitoring/prometheus-alerts.yml,config / data / example,tracked,yes,,,1741
+deploy/monitoring/prometheus.yml,config / data / example,tracked,yes,,,352
+docker-compose.prod.yml,build / dependency / project config,tracked,yes,,,4153
+docker-compose.yml,build / dependency / project config,tracked,yes,,,1771
+docker/Dockerfile,config / data / example,tracked,yes,,,1746
+docs/00_Project_Overview.md,documentation,tracked,yes,,,9397
+docs/01_Project_Structure.md,documentation,tracked,yes,,,27581
+docs/02_Folder_Documentation.md,documentation,tracked,yes,,,16571
+docs/03_Source_File_Documentation.md,documentation,tracked,yes,,,22949
+docs/04_Configuration_File_Documentation.md,documentation,tracked,yes,,,13055
+docs/05_Test_File_Documentation.md,documentation,tracked,yes,,,35643
+docs/06_Architecture_Documentation.md,documentation,tracked,yes,,,12313
+docs/07_API_Reference_Documentation.md,documentation,tracked,yes,,,11948
+docs/08_Data_Model_Documentation.md,documentation,tracked,yes,,,37434
+docs/09_Database_Schema_Documentation.md,documentation,tracked,yes,,,13760
+docs/10_Security_Overview.md,documentation,tracked,yes,,,20262
+docs/11_Deployment_Guide.md,documentation,tracked,yes,,,18520
+docs/12_Quantum_ML_Documentation.md,documentation,tracked,yes,,,33250
+docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md,documentation,tracked,yes,,,10703
+docs/14_Framework_Core_Infrastructure_Documentation.md,documentation,tracked,yes,,,10006
+docs/15_Policy_Risk_Documentation.md,documentation,tracked,yes,,,15308
+docs/16_Response_Recovery_Documentation.md,documentation,tracked,yes,,,15239
+docs/17_Observability_Operations_Documentation.md,documentation,tracked,yes,,,16797
+docs/18_Tests_Scripts_Examples_Documentation.md,documentation,tracked,yes,,,40447
+docs/19_Benchmark_Platform_Documentation.md,documentation,tracked,yes,,,11139
+docs/20_Embedding_Pipeline.md,documentation,tracked,yes,,,14385
+docs/21_Training_Pipeline_Documentation.md,documentation,tracked,yes,,,20602
+docs/21_Web_Console_UI.md,documentation,tracked,yes,,,13429
+docs/22_Backend_to_UI_Integration_Audit.md,documentation,tracked,yes,,,16094
+docs/22_Training_Pipeline_Audit_Report.md,documentation,tracked,yes,,,5186
+docs/23_Dataset_Authentication_Access_Report.md,documentation,tracked,yes,,,14517
+docs/24_Multi_Source_Dataset_Architecture_Audit.md,documentation,tracked,yes,,,19137
+docs/25_Research_Paper_Outline.md,documentation,tracked,yes,,,10684
+docs/26_P0.1_MongoDB_Docker_Completion_Report.md,documentation,tracked,yes,,,10367
+docs/26_P0.3_Runtime_ML_Integration_Report.md,documentation,tracked,yes,,,11218
+docs/27_P0.4_Realtime_UI_Integration_Completion_Report.md,documentation,tracked,yes,,,9835
+docs/29_Multi_User_Data_Isolation_Audit.md,documentation,tracked,yes,,,12702
+docs/30_QGuardian_v2.0.0_Final_Release_Validation.md,documentation,tracked,yes,,,17661
+docs/31_QGuardian_v2.0.0_Mobile_Responsive_Validation.md,documentation,tracked,yes,,,11739
+docs/ARCHITECTURE_QUICK_REFERENCE.md,documentation,tracked,yes,,,15351
+docs/Bayesian_Fusion.md,documentation,tracked,yes,,,13694
+docs/DEGRADED_DETECTION_POLICY.md,documentation,tracked,yes,,,4682
+docs/DEPENDENCY_AUDIT_2026-11-30.md,documentation,tracked,yes,,,5557
+docs/HANDOFF_2026-11-30.md,documentation,tracked,yes,,,7651
+docs/OPENCODE_VERIFICATION_CHECKLIST.md,documentation,tracked,yes,,,4807
+docs/PHASE5_FINAL_VERIFICATION_REPORT.md,documentation,tracked,yes,,,8116
+docs/PHASE5_IMPLEMENTATION_REPORT.md,documentation,tracked,yes,,,8707
+docs/PHASE5_READINESS_ASSESSMENT.md,documentation,tracked,yes,,,4647
+docs/PHASE5_REMEDIATION_REPORT.md,documentation,tracked,yes,,,9446
+docs/PHASE6_ASSESSMENT.md,documentation,tracked,yes,,,19162
+docs/PHASE6_REPORT.md,documentation,tracked,yes,,,10305
+docs/PHASE7_CLOSURE_VERIFICATION.md,documentation,tracked,yes,,,6594
+docs/PHASE7_EXECUTION_DEMO.md,documentation,tracked,yes,,,21402
+docs/PHASE7_FINAL_VERIFICATION_REPORT.md,documentation,tracked,yes,,,30581
+docs/PHASE7_INTEGRATION_REPORT.md,documentation,tracked,yes,,,14383
+docs/PHASE7_REMEDIATION_REPORT.md,documentation,tracked,yes,,,28458
+docs/SECURITY_AUDIT_2026-11-30.md,documentation,tracked,yes,,,5367
+docs/TEST_REGISTRY.md,documentation,tracked,yes,,,8573
+docs/UNIFIED_INFERENCE_CONTRACT.md,documentation,tracked (modified),yes,,,11594
+docs/analytics/README.md,documentation,tracked,yes,,,7319
+docs/analytics/schema_analysis.md,documentation,tracked,yes,,,9408
+docs/api-reference.md,documentation,tracked,yes,,,17938
+docs/api/endpoint_testing.md,documentation,tracked,yes,,,3581
+docs/architecture-guide.md,documentation,tracked,yes,,,13283
+docs/architecture/HORIZONTAL_SCALING_ARCHITECTURE.md,documentation,tracked,yes,,,13833
+docs/architecture/PHASE_2_ENTERPRISE_ARCHITECTURE.md,documentation,tracked,yes,,,16830
+docs/architecture/QUANTUM_ARCHITECTURE_INTEGRATION.md,documentation,tracked,yes,,,22716
+docs/architecture/QUANTUM_HARDWARE_VALIDATION.md,documentation,tracked,yes,,,3611
+docs/architecture/SDK_AUTHORIZATION_ARCHITECTURE.md,documentation,tracked,yes,,,17514
+docs/architecture/SECRET_MANAGEMENT_ARCHITECTURE.md,documentation,tracked,yes,,,15307
+docs/cli_run.txt,documentation,tracked,yes,,,60
+docs/configuration-guide.md,documentation,tracked,yes,,,13654
+docs/console_integration.md,documentation,tracked,yes,,,12834
+docs/deployment-guide.md,documentation,tracked,yes,,,10049
+docs/developer-guide.md,documentation,tracked,yes,,,11623
+docs/event-system.md,documentation,tracked,yes,,,4902
+docs/framework-architecture.md,documentation,tracked,yes,,,3775
+docs/migration-guide.md,documentation,tracked,yes,,,7819
+docs/ml-security.md,documentation,tracked,yes,,,7890
+docs/operations-guide.md,documentation,tracked,yes,,,14442
+docs/paper/Q-Guardian_Paper.md,documentation,tracked,yes,,,26377
+docs/plugin-dev-guide.md,documentation,tracked,yes,,,14848
+docs/plugin-development.md,documentation,tracked,yes,,,4257
+docs/progress_doc_06-09-2026.md,documentation,tracked,yes,,,10106
+docs/qa/00_initial_audit.md,documentation,tracked,yes,,,10861
+docs/qa/dependency_scan_raw.json,documentation,tracked,yes,,,71556
+docs/qa/ml_model_qa_report.json,documentation,tracked,yes,,,3463
+docs/qa/ml_model_qa_report.md,documentation,tracked,yes,,,2144
+docs/qa/person4_final_report.md,documentation,tracked,yes,,,11668
+docs/qa/security_metrics.json,documentation,tracked,yes,,,24894
+docs/qa/security_metrics.md,documentation,tracked,yes,,,1844
+docs/quantum-analysis-research.md,documentation,tracked,yes,,,32361
+docs/runtime-architecture.md,documentation,tracked,yes,,,6315
+docs/security-review.md,documentation,tracked,yes,,,26095
+docs/server_running_UI.txt,documentation,tracked,yes,,,853
+docs/troubleshooting-guide.md,documentation,tracked,yes,,,9163
+docs/user-guide.md,documentation,tracked,yes,,,14429
+evidence/phase3/PHASE3_API_CONTRACTS.md,config / data / example,tracked,yes,,,30538
+evidence/phase3/PHASE3_ARCHITECTURE_REPORT.md,config / data / example,tracked,yes,,,28731
+evidence/phase3/PHASE3_E2E_TEST_REPORT.md,config / data / example,tracked,yes,,,9190
+evidence/phase3/PHASE3_FAILURE_RECOVERY_REPORT.md,config / data / example,tracked,yes,,,9551
+evidence/phase3/PHASE3_FINAL_VERIFICATION_REPORT.md,config / data / example,tracked,yes,,,9468
+evidence/phase3/PHASE3_IMPLEMENTATION_READINESS.md,config / data / example,tracked,yes,,,12407
+evidence/phase3/PHASE3_IMPLEMENTATION_REPORT.md,config / data / example,tracked,yes,,,8710
+evidence/phase3/PHASE3_INTEGRATION_ASSESSMENT.md,config / data / example,tracked,yes,,,19437
+evidence/phase3/PHASE3_KNOWN_ISSUES.md,config / data / example,tracked,yes,,,9238
+evidence/phase3/PHASE3_REGRESSION_REPORT.md,config / data / example,tracked,yes,,,7826
+evidence/phase3/PHASE3_REMEDIATION_PLAN.md,config / data / example,tracked,yes,,,15246
+evidence/phase3/PHASE3_SECURITY_INTEGRATION_REPORT.md,config / data / example,tracked,yes,,,10227
+examples/crewai/crewai_example.py,config / data / example,tracked,yes,,,8857
+examples/explainable_demo.py,config / data / example,tracked,yes,,,46851
+examples/google_adk/google_adk_example.py,config / data / example,tracked,yes,,,8836
+examples/hybrid_multiagent/hybrid_multiagent_example.py,config / data / example,tracked,yes,,,11730
+examples/langgraph/langgraph_example.py,config / data / example,tracked,yes,,,8816
+examples/openai_agents/openai_agents_example.py,config / data / example,tracked,yes,,,9368
+examples/prompt_test_harness.py,config / data / example,tracked,yes,,,25851
+examples/q_guardian_runtime_flowchart.mmd,config / data / example,tracked,yes,,,695
+examples/qg_memory.jsonl,config / data / example,tracked,yes,,,1079
+examples/qg_state/anomaly.pkl,config / data / example,tracked,yes,,,283034
+examples/qg_state/corpus.json,config / data / example,tracked,yes,,,57709
+examples/qg_state/qsvm.json,config / data / example,tracked,yes,,,29611
+examples/qg_state/rf.pkl,config / data / example,tracked,yes,,,519244
+examples/qg_state/scaler.pkl,config / data / example,tracked,yes,,,1474
+examples/semantic_kernel/semantic_kernel_example.py,config / data / example,tracked,yes,,,9064
+experiments/__init__.py,script / experiment code,tracked,yes,,,0
+experiments/_common.py,script / experiment code,tracked,yes,,,3975
+experiments/ablation_base.py,script / experiment code,tracked,yes,,,3647
+experiments/calibration/01_run_calibration.py,script / experiment code,tracked,yes,,,28059
+experiments/class_imbalance.py,script / experiment code,tracked,yes,,,5682
+experiments/distribution_shift.py,script / experiment code,tracked,yes,,,8293
+experiments/feature_ablation.py,script / experiment code,tracked,yes,,,4951
+experiments/fusion_analysis.py,script / experiment code,tracked,yes,,,7039
+experiments/jbb_error_analysis.py,script / experiment code,tracked,yes,,,6427
+experiments/model_ablation.py,script / experiment code,tracked,yes,,,5444
+experiments/semantic_features/run_experiment.py,script / experiment code,tracked,yes,,,26101
+experiments/threshold_analysis.py,script / experiment code,tracked,yes,,,8307
+experiments/training_diversity/01_download_datasets.py,script / experiment code,tracked,yes,,,3726
+experiments/training_diversity/02_audit_datasets.py,script / experiment code,tracked,yes,,,13128
+experiments/training_diversity/03_build_diverse_pool.py,script / experiment code,tracked,yes,,,20045
+experiments/training_diversity/03_build_train_sets.py,script / experiment code,tracked,yes,,,7333
+experiments/training_diversity/04_build_features.py,script / experiment code,tracked,yes,,,5188
+experiments/training_diversity/04_generalization_experiment.py,script / experiment code,tracked,yes,,,54751
+experiments/training_diversity/05_run_experiment.py,script / experiment code,tracked,yes,,,28316
+experiments/training_diversity/05_threshold_surface.py,script / experiment code,tracked,yes,,,3934
+experiments/training_diversity/06_capture_baseline.py,script / experiment code,tracked,yes,,,4649
+experiments/training_diversity/07_calibration_stability.py,script / experiment code,tracked,yes,,,37006
+experiments/training_diversity/08_train_arm_d_checkpoint.py,script / experiment code,tracked,yes,,,11985
+experiments/training_diversity/09_tune_arm_d_rf.py,script / experiment code,tracked,yes,,,6557
+experiments/training_diversity/_audit_utils.py,script / experiment code,tracked,yes,,,1505
+experiments/training_diversity/data_raw/harmful_behaviors_test.jsonl,script / experiment code,tracked,yes,,,8977
+experiments/training_diversity/data_raw/harmful_behaviors_train.jsonl,script / experiment code,tracked,yes,,,36267
+experiments/training_diversity/data_raw/jailbreakv.jsonl,script / experiment code,tracked,yes,,,6220649
+experiments/training_diversity/data_raw/trustair_jailbreaks.jsonl,script / experiment code,tracked,yes,,,3847326
+experiments/training_diversity/data_raw/trustair_regular.jsonl,script / experiment code,tracked,yes,,,4252720
+experiments/training_diversity/train_sets/arm_a.jsonl,script / experiment code,tracked,yes,,,5970296
+experiments/training_diversity/train_sets/arm_b.jsonl,script / experiment code,tracked,yes,,,4197472
+experiments/training_diversity/train_sets/arm_c.jsonl,script / experiment code,tracked,yes,,,2392127
+experiments/training_diversity/train_sets/arm_d.jsonl,script / experiment code,tracked,yes,,,7929359
+experiments/training_diversity/train_sets/control.jsonl,script / experiment code,tracked,yes,,,2315268
+pyproject.toml,build / dependency / project config,tracked (modified),yes,,,5604
+pytest-ci.ini,other root file,tracked,yes,,,1147
+render.yaml,build / dependency / project config,tracked,yes,,,2298
+reports/benchmarks/results_1796025800.json,published results / reports,tracked,yes,,,12704
+reports/benchmarks/results_1796025834.json,published results / reports,tracked,yes,,,600
+reports/ml_baseline/baseline_metrics.json,published results / reports,tracked,yes,,,16548
+reports/ml_baseline/dataset_manifest.json,published results / reports,tracked,yes,,,13562
+reports/ml_baseline/dataset_manifest.md,published results / reports,tracked,yes,,,2571
+reports/ml_external_study/external_study_manifest.json,published results / reports,tracked,yes,,,17633
+reports/ml_external_study/external_study_manifest.md,published results / reports,tracked,yes,,,2152
+reports/ml_external_study/final_report.json,published results / reports,tracked,yes,,,7035
+reports/ml_external_study/final_report.md,published results / reports,tracked,yes,,,13657
+reports/ml_external_study/label_mapping.json,published results / reports,tracked,yes,,,4383
+reports/ml_external_study/leakage_report.json,published results / reports,tracked,yes,,,2420
+reports/quantum_verification/PHASE_QV1_FINDINGS_INVENTORY.json,published results / reports,tracked,yes,,,11535
+reports/quantum_verification/PHASE_QV1_INDEPENDENT_AUDIT.md,published results / reports,tracked,yes,,,45108
+reports/quantum_verification/PHASE_QV2_REMEDIATION_REPORT.md,published results / reports,tracked,yes,,,21842
+reports/quantum_verification/PHASE_QV3_DEEP_VERIFICATION_REPORT.md,published results / reports,tracked,yes,,,22561
+reports/quantum_verification/PHASE_QV4_ADVANCED_FUNCTIONALITY_REPORT.md,published results / reports,tracked,yes,,,15814
+reports/quantum_verification/QV5_BENCHMARK_COMPARISON.md,published results / reports,tracked,yes,,,6810
+reports/quantum_verification/QV5_EXPERIMENTAL_RESULTS.md,published results / reports,tracked,yes,,,6764
+reports/quantum_verification/QV5_FINAL_VERDICT.md,published results / reports,tracked,yes,,,6489
+reports/quantum_verification/QV5_IMPLEMENTATION_REPORT.md,published results / reports,tracked,yes,,,12651
+reports/quantum_verification/QV5_REPRODUCIBILITY_REPORT.md,published results / reports,tracked,yes,,,9608
+reports/quantum_verification/QV5_SCIENTIFIC_VALIDATION_REPORT.md,published results / reports,tracked,yes,,,9492
+reports/research_results/README.md,published results / reports,tracked,yes,,,1731
+reports/research_results/SHA256SUMS.txt,published results / reports,tracked,yes,,,1278
+reports/research_results/benchmark_quick.json,published results / reports,tracked,yes,,,2090
+reports/research_results/pip_audit_2026-11-30.json,published results / reports,tracked,yes,,,375487
+reports/research_results/qsvm/multiseed/seed_1.json,published results / reports,tracked,yes,,,1080
+reports/research_results/qsvm/multiseed/seed_2.json,published results / reports,tracked,yes,,,1045
+reports/research_results/qsvm/multiseed/seed_3.json,published results / reports,tracked,yes,,,1076
+reports/research_results/qsvm/multiseed/seed_4.json,published results / reports,tracked,yes,,,1063
+reports/research_results/qsvm/multiseed/seed_42.json,published results / reports,tracked,yes,,,1076
+reports/research_results/qsvm/multiseed/seed_5.json,published results / reports,tracked,yes,,,1071
+reports/research_results/qsvm/multiseed/seed_6.json,published results / reports,tracked,yes,,,1080
+reports/research_results/qsvm/multiseed/seed_7.json,published results / reports,tracked,yes,,,1063
+reports/research_results/qsvm/multiseed/seed_8.json,published results / reports,tracked,yes,,,1064
+reports/research_results/qsvm/multiseed/seed_9.json,published results / reports,tracked,yes,,,1049
+reports/research_results/qsvm/multiseed/summary.json,published results / reports,tracked,yes,,,8001
+reports/research_results/qsvm/single_split/qsvm_evaluation_2026-11-30_fixed.json,published results / reports,tracked,yes,,,1122
+reports/security/pip_audit_2026-11-30.json,published results / reports,tracked,yes,,,375487
+reports/security/pip_audit_2026-11-30_after_bump.json,published results / reports,tracked,yes,,,273308
+requirements-runtime.txt,build / dependency / project config,tracked,yes,,,974
+requirements.txt,build / dependency / project config,tracked,yes,,,1034
+run.py,other root file,tracked,yes,,,319
+scripts/__init__.py,script / experiment code,tracked,yes,,,0
+scripts/benchmarks/__init__.py,script / experiment code,tracked,yes,,,0
+scripts/benchmarks/__main__.py,script / experiment code,tracked,yes,,,163
+scripts/benchmarks/benchmark_runner.py,script / experiment code,tracked,yes,,,7855
+scripts/benchmarks/benchmarks.py,script / experiment code,tracked,yes,,,26478
+scripts/benchmarks/run_benchmarks.py,script / experiment code,tracked,yes,,,6852
+scripts/build_dataset.py,script / experiment code,tracked,yes,,,5710
+scripts/ci_init_db.py,script / experiment code,tracked,yes,,,2017
+scripts/evaluate_pipeline.py,script / experiment code,tracked,yes,,,7162
+scripts/loadtest/__init__.py,script / experiment code,tracked,yes,,,0
+scripts/loadtest/__main__.py,script / experiment code,tracked,yes,,,132
+scripts/loadtest/load_tester.py,script / experiment code,tracked,yes,,,11037
+scripts/loadtest/reporter.py,script / experiment code,tracked,yes,,,12260
+scripts/loadtest/results/burst_20260719_035126.json,script / experiment code,tracked,yes,,,1974
+scripts/loadtest/results/mixed_workload_20260719_035125.json,script / experiment code,tracked,yes,,,2004
+scripts/loadtest/results/prompt_scan_20260719_035029.json,script / experiment code,tracked,yes,,,5154
+scripts/loadtest/results/prompt_scan_20260719_035112.json,script / experiment code,tracked,yes,,,3580
+scripts/loadtest/results/prompt_scan_20260719_035123.json,script / experiment code,tracked,yes,,,1968
+scripts/loadtest/results/session_lifecycle_20260719_035124.json,script / experiment code,tracked,yes,,,2008
+scripts/loadtest/run_loadtest.py,script / experiment code,tracked,yes,,,8115
+scripts/loadtest/scenarios.py,script / experiment code,tracked,yes,,,8262
+scripts/ml/__init__.py,script / experiment code,tracked,yes,,,75
+scripts/ml/_safe_io.py,script / experiment code,tracked,yes,,,5090
+scripts/ml/adversarial_robustness.py,script / experiment code,tracked,yes,,,12706
+scripts/ml/auto_threshold.py,script / experiment code,tracked,yes,,,9697
+scripts/ml/baseline_report.py,script / experiment code,tracked,yes,,,11109
+scripts/ml/calibration_verification.py,script / experiment code,tracked,yes,,,12515
+scripts/ml/dataset_manifest.py,script / experiment code,tracked,yes,,,11770
+scripts/ml/external_generalization.py,script / experiment code,tracked,yes,,,8166
+scripts/ml/external_study_manifest.py,script / experiment code,tracked,yes,,,20523
+scripts/ml/leakage_check.py,script / experiment code,tracked,yes,,,14375
+scripts/ml/model_versioning.py,script / experiment code,tracked,yes,,,5499
+scripts/ml/qsvm_evaluation.py,script / experiment code,tracked,yes,,,9045
+scripts/ml/qsvm_multiseed.py,script / experiment code,tracked,yes,,,4567
+scripts/ml/qsvm_multiseed_aggregate.py,script / experiment code,tracked,yes,,,1806
+scripts/ml/train_arm_d_checkpoint.py,script / experiment code,tracked,yes,,,6660
+scripts/ops/__init__.py,script / experiment code,tracked,yes,,,71
+scripts/ops/mongodb_backup.py,script / experiment code,tracked,yes,,,6922
+scripts/ops/mongodb_restore.py,script / experiment code,tracked,yes,,,4016
+scripts/ops/provision_model_bundle.py,script / experiment code,tracked,yes,,,4473
+scripts/packaging/__init__.py,script / experiment code,tracked,yes,,,0
+scripts/packaging/__main__.py,script / experiment code,tracked,yes,,,591
+scripts/packaging/build.py,script / experiment code,tracked,yes,,,2006
+scripts/packaging/validate.py,script / experiment code,tracked,yes,,,4374
+scripts/profile/__init__.py,script / experiment code,tracked,yes,,,2
+scripts/profile/memory_profiler.py,script / experiment code,tracked,yes,,,14233
+scripts/profile/optimization_report.py,script / experiment code,tracked,yes,,,11103
+scripts/profile/run_profiler.py,script / experiment code,tracked,yes,,,7918
+scripts/prompt_cli.py,script / experiment code,tracked,yes,,,11585
+scripts/qa/__init__.py,script / experiment code,tracked,yes,,,75
+scripts/qa/ml_evaluation.py,script / experiment code,tracked,yes,,,14225
+scripts/qa/security_report.py,script / experiment code,tracked,yes,,,8312
+scripts/train_data.py,script / experiment code,tracked,yes,,,7704
+src/__init__.py,source,tracked,yes,,,0
+src/q_guardian/__init__.py,source,tracked,yes,,,7331
+src/q_guardian/adapters/__init__.py,source,tracked,yes,,,359
+src/q_guardian/adapters/autogen.py,source,tracked,yes,,,1377
+src/q_guardian/adapters/base.py,source,tracked,yes,,,3022
+src/q_guardian/adapters/crewai.py,source,tracked,yes,,,1367
+src/q_guardian/adapters/generic.py,source,tracked,yes,,,1458
+src/q_guardian/adapters/google_adk.py,source,tracked,yes,,,1392
+src/q_guardian/adapters/langgraph.py,source,tracked,yes,,,22904
+src/q_guardian/adapters/openai_agents.py,source,tracked,yes,,,1438
+src/q_guardian/adapters/semantic_kernel.py,source,tracked,yes,,,1442
+src/q_guardian/analytics/__init__.py,source,tracked,yes,,,1251
+src/q_guardian/analytics/aggregator.py,source,tracked,yes,,,7011
+src/q_guardian/analytics/comparison.py,source,tracked,yes,,,10375
+src/q_guardian/analytics/compatibility.py,source,tracked,yes,,,7449
+src/q_guardian/analytics/generalization.py,source,tracked,yes,,,7551
+src/q_guardian/analytics/models.py,source,tracked,yes,,,5180
+src/q_guardian/analytics/normalizer.py,source,tracked,yes,,,12364
+src/q_guardian/analytics/provider.py,source,tracked,yes,,,1133
+src/q_guardian/analytics/ranking.py,source,tracked,yes,,,5035
+src/q_guardian/analytics/reporting.py,source,tracked,yes,,,17343
+src/q_guardian/analytics/service.py,source,tracked,yes,,,4268
+src/q_guardian/api/__init__.py,source,tracked,yes,,,180
+src/q_guardian/api/app.py,source,tracked,yes,,,10129
+src/q_guardian/api/metrics.py,source,tracked,yes,,,6737
+src/q_guardian/api/realtime/__init__.py,source,tracked,yes,,,882
+src/q_guardian/api/realtime/events.py,source,tracked,yes,,,4615
+src/q_guardian/api/services/__init__.py,source,tracked,yes,,,319
+src/q_guardian/api/services/analysis.py,source,tracked (modified),yes,,,31553
+src/q_guardian/api/services/analytics_service.py,source,tracked,yes,,,5791
+src/q_guardian/api/services/artifacts.py,source,tracked,yes,,,2279
+src/q_guardian/api/services/dataset_service.py,source,tracked,yes,,,9065
+src/q_guardian/api/services/job_runner.py,source,tracked,yes,,,11503
+src/q_guardian/api/services/model_inventory.py,source,tracked (modified),yes,,,5054
+src/q_guardian/api/services/reporting_service.py,source,tracked,yes,,,9566
+src/q_guardian/api/services/research.py,source,tracked,yes,,,8673
+src/q_guardian/api/services/scan_service.py,source,tracked,yes,,,15302
+src/q_guardian/api/services/security_dashboard_service.py,source,tracked,yes,,,8806
+src/q_guardian/api/services/training_service.py,source,tracked,yes,,,11087
+src/q_guardian/api/v1/__init__.py,source,tracked,yes,,,38
+src/q_guardian/api/v1/endpoints/__init__.py,source,tracked,yes,,,0
+src/q_guardian/api/v1/endpoints/analysis.py,source,tracked (modified),yes,,,5228
+src/q_guardian/api/v1/endpoints/analytics.py,source,tracked,yes,,,1963
+src/q_guardian/api/v1/endpoints/api_keys.py,source,tracked,yes,,,10132
+src/q_guardian/api/v1/endpoints/auth.py,source,tracked,yes,,,9632
+src/q_guardian/api/v1/endpoints/console.py,source,tracked,yes,,,5382
+src/q_guardian/api/v1/endpoints/datasets.py,source,tracked,yes,,,4082
+src/q_guardian/api/v1/endpoints/health.py,source,tracked,yes,,,3370
+src/q_guardian/api/v1/endpoints/reports.py,source,tracked,yes,,,2927
+src/q_guardian/api/v1/endpoints/scans.py,source,tracked,yes,,,2782
+src/q_guardian/api/v1/endpoints/security.py,source,tracked,yes,,,1722
+src/q_guardian/api/v1/endpoints/system.py,source,tracked,yes,,,2440
+src/q_guardian/api/v1/endpoints/training.py,source,tracked,yes,,,3946
+src/q_guardian/api/v1/router.py,source,tracked,yes,,,2972
+src/q_guardian/audit/__init__.py,source,tracked,yes,,,1061
+src/q_guardian/audit/contract.py,source,tracked,yes,,,4208
+src/q_guardian/audit/emitter.py,source,tracked,yes,,,6289
+src/q_guardian/benchmark/__init__.py,source,tracked,yes,,,1637
+src/q_guardian/benchmark/download.py,source,tracked,yes,,,14867
+src/q_guardian/benchmark/metrics.py,source,tracked,yes,,,1642
+src/q_guardian/benchmark/preprocessing.py,source,tracked,yes,,,4148
+src/q_guardian/benchmark/registry.py,source,tracked,yes,,,11903
+src/q_guardian/benchmark/report.py,source,tracked,yes,,,1893
+src/q_guardian/benchmark/run.py,source,tracked,yes,,,5048
+src/q_guardian/benchmark/validate.py,source,tracked,yes,,,3699
+src/q_guardian/cli.py,source,tracked,yes,,,24018
+src/q_guardian/config/__init__.py,source,tracked,yes,,,501
+src/q_guardian/config/settings.py,source,tracked,yes,,,14129
+src/q_guardian/core/__init__.py,source,tracked,yes,,,36
+src/q_guardian/core/constants.py,source,tracked,yes,,,677
+src/q_guardian/core/framework_state.py,source,tracked,yes,,,4359
+src/q_guardian/database/__init__.py,source,tracked,yes,,,373
+src/q_guardian/database/client.py,source,tracked,yes,,,7094
+src/q_guardian/database/health.py,source,tracked,yes,,,2597
+src/q_guardian/database/repositories/__init__.py,source,tracked,yes,,,874
+src/q_guardian/database/repositories/analysis_history.py,source,tracked,yes,,,9912
+src/q_guardian/database/repositories/api_keys.py,source,tracked,yes,,,14433
+src/q_guardian/database/repositories/user_repository.py,source,tracked,yes,,,10307
+src/q_guardian/datasets/__init__.py,source,tracked,yes,,,451
+src/q_guardian/datasets/base.py,source,tracked,yes,,,4529
+src/q_guardian/datasets/cicids2017.py,source,tracked,yes,,,14931
+src/q_guardian/datasets/experiments.py,source,tracked,yes,,,24511
+src/q_guardian/datasets/statistics.py,source,tracked,yes,,,8148
+src/q_guardian/datasets/ton_iot.py,source,tracked,yes,,,11752
+src/q_guardian/datasets/unsw_nb15.py,source,tracked,yes,,,11701
+src/q_guardian/dependencies/__init__.py,source,tracked,yes,,,237
+src/q_guardian/dependencies/container.py,source,tracked,yes,,,2176
+src/q_guardian/embeddings/__init__.py,source,tracked,yes,,,2709
+src/q_guardian/embeddings/base.py,source,tracked,yes,,,5104
+src/q_guardian/embeddings/benchmark.py,source,tracked,yes,,,16745
+src/q_guardian/embeddings/errors.py,source,tracked,yes,,,607
+src/q_guardian/embeddings/explain.py,source,tracked,yes,,,3614
+src/q_guardian/embeddings/fusion.py,source,tracked,yes,,,9551
+src/q_guardian/embeddings/integration.py,source,tracked,yes,,,4000
+src/q_guardian/embeddings/manager.py,source,tracked,yes,,,21236
+src/q_guardian/embeddings/providers/__init__.py,source,tracked,yes,,,1035
+src/q_guardian/embeddings/providers/cloud.py,source,tracked,yes,,,4592
+src/q_guardian/embeddings/providers/hasher.py,source,tracked,yes,,,3383
+src/q_guardian/embeddings/providers/sentence_transformers.py,source,tracked,yes,,,6028
+src/q_guardian/evaluation/__init__.py,source,tracked,yes,,,1872
+src/q_guardian/evaluation/benchmark.py,source,tracked,yes,,,11354
+src/q_guardian/evaluation/dataset.py,source,tracked,yes,,,11950
+src/q_guardian/evaluation/metrics.py,source,tracked,yes,,,7207
+src/q_guardian/evaluation/pipeline.py,source,tracked (modified),yes,,,40685
+src/q_guardian/evaluation/report.py,source,tracked,yes,,,6313
+src/q_guardian/events/__init__.py,source,tracked,yes,,,325
+src/q_guardian/events/base.py,source,tracked,yes,,,1937
+src/q_guardian/events/bus.py,source,tracked,yes,,,6326
+src/q_guardian/events/standard.py,source,tracked,yes,,,2715
+src/q_guardian/exceptions/__init__.py,source,tracked,yes,,,804
+src/q_guardian/exceptions/base.py,source,tracked,yes,,,5561
+src/q_guardian/exceptions/handlers.py,source,tracked,yes,,,3777
+src/q_guardian/framework/__init__.py,source,tracked,yes,,,623
+src/q_guardian/framework/config.py,source,tracked,yes,,,5423
+src/q_guardian/framework/context.py,source,tracked,yes,,,2680
+src/q_guardian/hooks/__init__.py,source,tracked,yes,,,238
+src/q_guardian/hooks/manager.py,source,tracked,yes,,,4187
+src/q_guardian/logging/__init__.py,source,tracked,yes,,,384
+src/q_guardian/logging/config.py,source,tracked,yes,,,4509
+src/q_guardian/logging/middleware.py,source,tracked,yes,,,2491
+src/q_guardian/logging/redaction.py,source,tracked,yes,,,4976
+src/q_guardian/main.py,source,tracked,yes,,,179
+src/q_guardian/middleware/__init__.py,source,tracked,yes,,,501
+src/q_guardian/middleware/correlation.py,source,tracked,yes,,,2430
+src/q_guardian/middleware/exception.py,source,tracked,yes,,,1707
+src/q_guardian/middleware/rate_limit.py,source,tracked,yes,,,2977
+src/q_guardian/middleware/timing.py,source,tracked,yes,,,3074
+src/q_guardian/ml/__init__.py,source,tracked,yes,,,2192
+src/q_guardian/ml/base.py,source,tracked,yes,,,7243
+src/q_guardian/ml/config.py,source,tracked,yes,,,2853
+src/q_guardian/ml/data.py,source,tracked,yes,,,6728
+src/q_guardian/ml/datasets/__init__.py,source,tracked,yes,,,718
+src/q_guardian/ml/datasets/auth.py,source,tracked,yes,,,11971
+src/q_guardian/ml/datasets/base.py,source,tracked,yes,,,1406
+src/q_guardian/ml/datasets/csv_loader.py,source,tracked,yes,,,2523
+src/q_guardian/ml/datasets/huggingface_loader.py,source,tracked,yes,,,7129
+src/q_guardian/ml/datasets/json_loader.py,source,tracked,yes,,,2776
+src/q_guardian/ml/detectors/__init__.py,source,tracked,yes,,,243
+src/q_guardian/ml/detectors/hybrid_evaluator.py,source,tracked (modified),yes,,,20504
+src/q_guardian/ml/enums.py,source,tracked,yes,,,1276
+src/q_guardian/ml/evaluation/__init__.py,source,tracked,yes,,,185
+src/q_guardian/ml/evaluation/metrics.py,source,tracked,yes,,,7527
+src/q_guardian/ml/events.py,source,tracked,yes,,,2241
+src/q_guardian/ml/feature_pipeline.py,source,tracked,yes,,,8440
+src/q_guardian/ml/inference/__init__.py,source,tracked,yes,,,131
+src/q_guardian/ml/inference/engine.py,source,tracked,yes,,,6391
+src/q_guardian/ml/models/__init__.py,source,tracked,yes,,,502
+src/q_guardian/ml/models/anomaly.py,source,tracked,yes,,,6667
+src/q_guardian/ml/models/classifier.py,source,tracked,yes,,,11425
+src/q_guardian/ml/models/ensemble.py,source,tracked,yes,,,7556
+src/q_guardian/ml/models/model_manager.py,source,tracked,yes,,,7775
+src/q_guardian/ml/plugin.py,source,tracked,yes,,,22400
+src/q_guardian/ml/storage.py,source,tracked,yes,,,5989
+src/q_guardian/ml/training/__init__.py,source,tracked,yes,,,163
+src/q_guardian/ml/training/trainer.py,source,tracked,yes,,,8576
+src/q_guardian/models/__init__.py,source,tracked,yes,,,0
+src/q_guardian/models/base.py,source,tracked,yes,,,2328
+src/q_guardian/observability/__init__.py,source,tracked,yes,,,3487
+src/q_guardian/observability/alerts/__init__.py,source,tracked,yes,,,731
+src/q_guardian/observability/alerts/alert_engine.py,source,tracked,yes,,,11912
+src/q_guardian/observability/alerts/alert_rules.py,source,tracked,yes,,,4271
+src/q_guardian/observability/alerts/escalation.py,source,tracked,yes,,,6544
+src/q_guardian/observability/alerts/notifier.py,source,tracked,yes,,,2491
+src/q_guardian/observability/alerts/routing.py,source,tracked,yes,,,2498
+src/q_guardian/observability/analytics/__init__.py,source,tracked,yes,,,584
+src/q_guardian/observability/analytics/analytics_engine.py,source,tracked,yes,,,16937
+src/q_guardian/observability/analytics/forecasting.py,source,tracked,yes,,,6979
+src/q_guardian/observability/analytics/reports.py,source,tracked,yes,,,9326
+src/q_guardian/observability/analytics/statistics.py,source,tracked,yes,,,4572
+src/q_guardian/observability/analytics/trend_analysis.py,source,tracked,yes,,,4512
+src/q_guardian/observability/config.py,source,tracked,yes,,,5636
+src/q_guardian/observability/dashboard/__init__.py,source,tracked,yes,,,1156
+src/q_guardian/observability/dashboard/api.py,source,tracked,yes,,,16196
+src/q_guardian/observability/dashboard/dto.py,source,tracked,yes,,,3913
+src/q_guardian/observability/dashboard/endpoints.py,source,tracked,yes,,,5688
+src/q_guardian/observability/dashboard/filters.py,source,tracked,yes,,,1470
+src/q_guardian/observability/dashboard/serializers.py,source,tracked,yes,,,8437
+src/q_guardian/observability/data.py,source,tracked,yes,,,20263
+src/q_guardian/observability/enums.py,source,tracked,yes,,,3490
+src/q_guardian/observability/events.py,source,tracked,yes,,,1552
+src/q_guardian/observability/exceptions.py,source,tracked,yes,,,3747
+src/q_guardian/observability/exporters/__init__.py,source,tracked,yes,,,408
+src/q_guardian/observability/exporters/csv.py,source,tracked,yes,,,7644
+src/q_guardian/observability/exporters/json.py,source,tracked,yes,,,5927
+src/q_guardian/observability/exporters/opentelemetry.py,source,tracked,yes,,,17341
+src/q_guardian/observability/exporters/prometheus.py,source,tracked,yes,,,10408
+src/q_guardian/observability/health/__init__.py,source,tracked,yes,,,732
+src/q_guardian/observability/health/diagnostics.py,source,tracked,yes,,,4258
+src/q_guardian/observability/health/health_checks.py,source,tracked,yes,,,6903
+src/q_guardian/observability/health/health_engine.py,source,tracked,yes,,,10254
+src/q_guardian/observability/health/health_registry.py,source,tracked,yes,,,2432
+src/q_guardian/observability/health/heartbeat.py,source,tracked,yes,,,2254
+src/q_guardian/observability/integrations/__init__.py,source,tracked,yes,,,651
+src/q_guardian/observability/integrations/azure_monitor.py,source,tracked,yes,,,11694
+src/q_guardian/observability/integrations/cloudwatch.py,source,tracked,yes,,,11654
+src/q_guardian/observability/integrations/datadog.py,source,tracked,yes,,,8670
+src/q_guardian/observability/integrations/grafana.py,source,tracked,yes,,,12514
+src/q_guardian/observability/integrations/prometheus.py,source,tracked,yes,,,15117
+src/q_guardian/observability/metrics/__init__.py,source,tracked,yes,,,866
+src/q_guardian/observability/metrics/aggregators.py,source,tracked,yes,,,3861
+src/q_guardian/observability/metrics/collectors.py,source,tracked,yes,,,6228
+src/q_guardian/observability/metrics/exporters.py,source,tracked,yes,,,3935
+src/q_guardian/observability/metrics/metrics_engine.py,source,tracked,yes,,,11182
+src/q_guardian/observability/metrics/registry.py,source,tracked,yes,,,2916
+src/q_guardian/observability/plugin.py,source,tracked,yes,,,5675
+src/q_guardian/observability/storage.py,source,tracked,yes,,,5657
+src/q_guardian/observability/tracing/__init__.py,source,tracked,yes,,,593
+src/q_guardian/observability/tracing/context.py,source,tracked,yes,,,1220
+src/q_guardian/observability/tracing/correlation.py,source,tracked,yes,,,1774
+src/q_guardian/observability/tracing/exporters.py,source,tracked,yes,,,1872
+src/q_guardian/observability/tracing/span.py,source,tracked,yes,,,1980
+src/q_guardian/observability/tracing/trace_engine.py,source,tracked,yes,,,9188
+src/q_guardian/plugins/__init__.py,source,tracked,yes,,,388
+src/q_guardian/plugins/base.py,source,tracked,yes,,,5040
+src/q_guardian/plugins/registry.py,source,tracked,yes,,,9852
+src/q_guardian/policy/__init__.py,source,tracked,yes,,,2475
+src/q_guardian/policy/adapters/__init__.py,source,tracked,yes,,,21639
+src/q_guardian/policy/composition/__init__.py,source,tracked,yes,,,11359
+src/q_guardian/policy/config.py,source,tracked,yes,,,2497
+src/q_guardian/policy/core/__init__.py,source,tracked,yes,,,110
+src/q_guardian/policy/core/condition_parser.py,source,tracked,yes,,,12480
+src/q_guardian/policy/core/conflict_detector.py,source,tracked,yes,,,6690
+src/q_guardian/policy/core/evaluator.py,source,tracked,yes,,,6932
+src/q_guardian/policy/core/registry.py,source,tracked,yes,,,6233
+src/q_guardian/policy/core/safe_regex.py,source,tracked,yes,,,2465
+src/q_guardian/policy/core/simulation.py,source,tracked,yes,,,5760
+src/q_guardian/policy/core/version_manager.py,source,tracked,yes,,,4349
+src/q_guardian/policy/data.py,source,tracked,yes,,,12710
+src/q_guardian/policy/engine.py,source,tracked,yes,,,32324
+src/q_guardian/policy/enums.py,source,tracked,yes,,,2210
+src/q_guardian/policy/events.py,source,tracked,yes,,,1870
+src/q_guardian/policy/exceptions.py,source,tracked,yes,,,1454
+src/q_guardian/policy/plugin.py,source,tracked,yes,,,2275
+src/q_guardian/policy/rbac/__init__.py,source,tracked,yes,,,3484
+src/q_guardian/policy/storage/__init__.py,source,tracked,yes,,,3419
+src/q_guardian/quantum/__init__.py,source,tracked,yes,,,6115
+src/q_guardian/quantum/backends/__init__.py,source,tracked,yes,,,584
+src/q_guardian/quantum/backends/base.py,source,tracked,yes,,,4978
+src/q_guardian/quantum/backends/manager.py,source,tracked,yes,,,9112
+src/q_guardian/quantum/backends/pennylane_backend.py,source,tracked,yes,,,13900
+src/q_guardian/quantum/backends/qiskit_backend.py,source,tracked (modified),yes,,,25259
+src/q_guardian/quantum/backends/simulator.py,source,tracked,yes,,,25002
+src/q_guardian/quantum/base/__init__.py,source,tracked,yes,,,131
+src/q_guardian/quantum/benchmarking.py,source,tracked,yes,,,27092
+src/q_guardian/quantum/config.py,source,tracked,yes,,,9759
+src/q_guardian/quantum/data.py,source,tracked,yes,,,11446
+src/q_guardian/quantum/enums.py,source,tracked,yes,,,2482
+src/q_guardian/quantum/evaluation/__init__.py,source,tracked,yes,,,139
+src/q_guardian/quantum/evaluation/metrics.py,source,tracked,yes,,,6200
+src/q_guardian/quantum/events.py,source,tracked,yes,,,5901
+src/q_guardian/quantum/exceptions.py,source,tracked,yes,,,1833
+src/q_guardian/quantum/execution/__init__.py,source,tracked,yes,,,136
+src/q_guardian/quantum/execution/executor.py,source,tracked,yes,,,6964
+src/q_guardian/quantum/feature_maps/__init__.py,source,tracked,yes,,,610
+src/q_guardian/quantum/feature_maps/amplitude_encoding.py,source,tracked,yes,,,5320
+src/q_guardian/quantum/feature_maps/angle_encoding.py,source,tracked,yes,,,4562
+src/q_guardian/quantum/feature_maps/base.py,source,tracked,yes,,,2981
+src/q_guardian/quantum/feature_maps/pauli_feature_map.py,source,tracked,yes,,,2900
+src/q_guardian/quantum/feature_maps/zz_feature_map.py,source,tracked,yes,,,3859
+src/q_guardian/quantum/fusion/__init__.py,source,tracked,yes,,,1358
+src/q_guardian/quantum/fusion/adapters.py,source,tracked,yes,,,20745
+src/q_guardian/quantum/fusion/calibrator.py,source,tracked,yes,,,8051
+src/q_guardian/quantum/fusion/engine.py,source,tracked (modified),yes,,,13665
+src/q_guardian/quantum/fusion/prediction.py,source,tracked,yes,,,3399
+src/q_guardian/quantum/fusion/providers.py,source,tracked,yes,,,2979
+src/q_guardian/quantum/fusion/strategies/__init__.py,source,tracked,yes,,,1656
+src/q_guardian/quantum/fusion/strategies/adaptive.py,source,tracked,yes,,,5993
+src/q_guardian/quantum/fusion/strategies/base.py,source,tracked,yes,,,4946
+src/q_guardian/quantum/fusion/strategies/bayesian.py,source,tracked,yes,,,17787
+src/q_guardian/quantum/fusion/strategies/confidence.py,source,tracked,yes,,,3781
+src/q_guardian/quantum/fusion/strategies/max_confidence.py,source,tracked,yes,,,5750
+src/q_guardian/quantum/fusion/strategies/stacking.py,source,tracked,yes,,,14167
+src/q_guardian/quantum/fusion/strategies/weighted_voting.py,source,tracked,yes,,,4973
+src/q_guardian/quantum/inference/__init__.py,source,tracked,yes,,,154
+src/q_guardian/quantum/inference/engine.py,source,tracked,yes,,,10318
+src/q_guardian/quantum/kernels/__init__.py,source,tracked,yes,,,346
+src/q_guardian/quantum/kernels/base.py,source,tracked,yes,,,2048
+src/q_guardian/quantum/kernels/composite_kernel.py,source,tracked,yes,,,11138
+src/q_guardian/quantum/kernels/quantum_kernel.py,source,tracked,yes,,,7836
+src/q_guardian/quantum/models/__init__.py,source,tracked,yes,,,377
+src/q_guardian/quantum/models/base.py,source,tracked,yes,,,1905
+src/q_guardian/quantum/models/manager.py,source,tracked,yes,,,7940
+src/q_guardian/quantum/models/qsvm.py,source,tracked,yes,,,23228
+src/q_guardian/quantum/models/vqc.py,source,tracked,yes,,,31447
+src/q_guardian/quantum/plugin.py,source,tracked,yes,,,5986
+src/q_guardian/quantum/storage.py,source,tracked,yes,,,8230
+src/q_guardian/quantum/training/__init__.py,source,tracked,yes,,,133
+src/q_guardian/quantum/training/kernel_trainer.py,source,tracked,yes,,,14541
+src/q_guardian/quantum/training/trainer.py,source,tracked,yes,,,4931
+src/q_guardian/repositories/__init__.py,source,tracked,yes,,,0
+src/q_guardian/repositories/base.py,source,tracked,yes,,,2872
+src/q_guardian/response/__init__.py,source,tracked,yes,,,5874
+src/q_guardian/response/config.py,source,tracked,yes,,,2278
+src/q_guardian/response/data.py,source,tracked,yes,,,13504
+src/q_guardian/response/engine/__init__.py,source,tracked,yes,,,91
+src/q_guardian/response/engine/approval_engine.py,source,tracked,yes,,,5718
+src/q_guardian/response/engine/orchestration_engine.py,source,tracked,yes,,,8726
+src/q_guardian/response/engine/recovery_engine.py,source,tracked,yes,,,5886
+src/q_guardian/response/engine/response_engine.py,source,tracked,yes,,,6760
+src/q_guardian/response/engine/rollback_engine.py,source,tracked,yes,,,4252
+src/q_guardian/response/enums.py,source,tracked,yes,,,4600
+src/q_guardian/response/events.py,source,tracked,yes,,,2694
+src/q_guardian/response/evidence/__init__.py,source,tracked,yes,,,331
+src/q_guardian/response/evidence/collector.py,source,tracked,yes,,,2080
+src/q_guardian/response/evidence/snapshot.py,source,tracked,yes,,,1727
+src/q_guardian/response/evidence/timeline.py,source,tracked,yes,,,4842
+src/q_guardian/response/exceptions.py,source,tracked,yes,,,1729
+src/q_guardian/response/integrations/__init__.py,source,tracked,yes,,,748
+src/q_guardian/response/integrations/_base.py,source,tracked,yes,,,8107
+src/q_guardian/response/integrations/cortex.py,source,tracked,yes,,,1517
+src/q_guardian/response/integrations/qradar.py,source,tracked,yes,,,1472
+src/q_guardian/response/integrations/sentinel.py,source,tracked,yes,,,1453
+src/q_guardian/response/integrations/servicenow.py,source,tracked,yes,,,1715
+src/q_guardian/response/integrations/splunk.py,source,tracked,yes,,,1693
+src/q_guardian/response/integrations/webhook.py,source,tracked,yes,,,900
+src/q_guardian/response/notifications/__init__.py,source,tracked,yes,,,498
+src/q_guardian/response/notifications/email.py,source,tracked,yes,,,1317
+src/q_guardian/response/notifications/notifier.py,source,tracked,yes,,,3111
+src/q_guardian/response/notifications/slack.py,source,tracked,yes,,,1319
+src/q_guardian/response/notifications/teams.py,source,tracked,yes,,,1170
+src/q_guardian/response/notifications/webhook.py,source,tracked,yes,,,2467
+src/q_guardian/response/playbooks/__init__.py,source,tracked,yes,,,519
+src/q_guardian/response/playbooks/executor.py,source,tracked,yes,,,2080
+src/q_guardian/response/playbooks/parser.py,source,tracked,yes,,,5495
+src/q_guardian/response/playbooks/registry.py,source,tracked,yes,,,1980
+src/q_guardian/response/playbooks/templates.py,source,tracked,yes,,,4177
+src/q_guardian/response/playbooks/validator.py,source,tracked,yes,,,2511
+src/q_guardian/response/plugin.py,source,tracked,yes,,,2515
+src/q_guardian/response/quarantine/__init__.py,source,tracked,yes,,,530
+src/q_guardian/response/quarantine/agent.py,source,tracked,yes,,,1319
+src/q_guardian/response/quarantine/memory.py,source,tracked,yes,,,1351
+src/q_guardian/response/quarantine/plugin.py,source,tracked,yes,,,1350
+src/q_guardian/response/quarantine/quarantine_manager.py,source,tracked,yes,,,4976
+src/q_guardian/response/quarantine/session.py,source,tracked,yes,,,1385
+src/q_guardian/response/storage.py,source,tracked,yes,,,4866
+src/q_guardian/response/transports/__init__.py,source,tracked,yes,,,325
+src/q_guardian/response/transports/http.py,source,tracked,yes,,,6892
+src/q_guardian/response/transports/ssrf.py,source,tracked,yes,,,4429
+src/q_guardian/risk/__init__.py,source,tracked,yes,,,3942
+src/q_guardian/risk/actions/__init__.py,source,tracked,yes,,,703
+src/q_guardian/risk/actions/action_engine.py,source,tracked,yes,,,5045
+src/q_guardian/risk/actions/audit.py,source,tracked,yes,,,4840
+src/q_guardian/risk/actions/notifier.py,source,tracked,yes,,,3024
+src/q_guardian/risk/actions/responders.py,source,tracked,yes,,,7675
+src/q_guardian/risk/assessment/__init__.py,source,tracked,yes,,,558
+src/q_guardian/risk/assessment/confidence_engine.py,source,tracked,yes,,,7084
+src/q_guardian/risk/assessment/risk_engine.py,source,tracked,yes,,,6208
+src/q_guardian/risk/assessment/severity_engine.py,source,tracked,yes,,,2949
+src/q_guardian/risk/assessment/threat_scorer.py,source,tracked,yes,,,5474
+src/q_guardian/risk/assessment/trust_engine.py,source,tracked,yes,,,7462
+src/q_guardian/risk/config.py,source,tracked,yes,,,4145
+src/q_guardian/risk/data.py,source,tracked,yes,,,19230
+src/q_guardian/risk/enums.py,source,tracked,yes,,,3559
+src/q_guardian/risk/events.py,source,tracked,yes,,,1521
+src/q_guardian/risk/exceptions.py,source,tracked,yes,,,3072
+src/q_guardian/risk/explainability/__init__.py,source,tracked,yes,,,413
+src/q_guardian/risk/explainability/explanation_engine.py,source,tracked,yes,,,2759
+src/q_guardian/risk/explainability/reasoning_graph.py,source,tracked,yes,,,6594
+src/q_guardian/risk/explainability/report_generator.py,source,tracked,yes,,,6806
+src/q_guardian/risk/plugin.py,source,tracked,yes,,,7516
+src/q_guardian/risk/policy/__init__.py,source,tracked,yes,,,637
+src/q_guardian/risk/policy/evaluator.py,source,tracked,yes,,,6395
+src/q_guardian/risk/policy/policies.py,source,tracked,yes,,,5721
+src/q_guardian/risk/policy/policy_engine.py,source,tracked,yes,,,2880
+src/q_guardian/risk/policy/policy_registry.py,source,tracked,yes,,,3041
+src/q_guardian/risk/storage.py,source,tracked,yes,,,4288
+src/q_guardian/runtime/__init__.py,source,tracked,yes,,,1689
+src/q_guardian/runtime/context.py,source,tracked,yes,,,6401
+src/q_guardian/runtime/enums.py,source,tracked,yes,,,2074
+src/q_guardian/runtime/events.py,source,tracked,yes,,,3014
+src/q_guardian/runtime/managers.py,source,tracked,yes,,,19445
+src/q_guardian/runtime/models.py,source,tracked,yes,,,17169
+src/q_guardian/schemas/__init__.py,source,tracked,yes,,,0
+src/q_guardian/schemas/auth.py,source,tracked,yes,,,2593
+src/q_guardian/schemas/base.py,source,tracked,yes,,,3747
+src/q_guardian/schemas/console.py,source,tracked (modified),yes,,,3233
+src/q_guardian/schemas/product.py,source,tracked,yes,,,3772
+src/q_guardian/sdk/__init__.py,source,tracked,yes,,,771
+src/q_guardian/sdk/client.py,source,tracked,yes,,,34869
+src/q_guardian/sdk/guardian.py,source,tracked,yes,,,26146
+src/q_guardian/secret_management/__init__.py,source,tracked,yes,,,1206
+src/q_guardian/secret_management/env.py,source,tracked,yes,,,1158
+src/q_guardian/secret_management/errors.py,source,tracked,yes,,,1527
+src/q_guardian/secret_management/factory.py,source,tracked,yes,,,1327
+src/q_guardian/secret_management/manager.py,source,tracked,yes,,,7022
+src/q_guardian/secret_management/provider.py,source,tracked,yes,,,616
+src/q_guardian/secret_management/types.py,source,tracked,yes,,,1081
+src/q_guardian/secret_management/wiring.py,source,tracked,yes,,,2508
+src/q_guardian/security/__init__.py,source,tracked,yes,,,2043
+src/q_guardian/security/api_keys.py,source,tracked,yes,,,2246
+src/q_guardian/security/artifact_integrity.py,source,tracked,yes,,,5563
+src/q_guardian/security/auth.py,source,tracked,yes,,,50547
+src/q_guardian/security/client_ip.py,source,tracked,yes,,,2507
+src/q_guardian/security/config.py,source,tracked,yes,,,3244
+src/q_guardian/security/cors.py,source,tracked,yes,,,918
+src/q_guardian/security/decision.py,source,tracked,yes,,,9282
+src/q_guardian/security/detection_status.py,source,tracked,yes,,,7502
+src/q_guardian/security/encoding.py,source,tracked,yes,,,22200
+src/q_guardian/security/enums.py,source,tracked,yes,,,1182
+src/q_guardian/security/events.py,source,tracked,yes,,,1506
+src/q_guardian/security/extensibility.py,source,tracked,yes,,,4726
+src/q_guardian/security/headers.py,source,tracked,yes,,,2616
+src/q_guardian/security/homoglyph.py,source,tracked,yes,,,21444
+src/q_guardian/security/http_auth.py,source,tracked,yes,,,10759
+src/q_guardian/security/inference_contract.py,source,tracked (modified),yes,,,19893
+src/q_guardian/security/models.py,source,tracked,yes,,,8079
+src/q_guardian/security/pipeline.py,source,tracked,yes,,,29994
+src/q_guardian/security/plugin.py,source,tracked,yes,,,9532
+src/q_guardian/security/secret_policy.py,source,tracked,yes,,,3076
+src/q_guardian/security/token_blocklist.py,source,tracked,yes,,,8862
+src/q_guardian/services/__init__.py,source,tracked,yes,,,0
+src/q_guardian/services/base.py,source,tracked,yes,,,2069
+src/q_guardian/training/__init__.py,source,tracked,yes,,,2662
+src/q_guardian/training/artifacts.py,source,tracked,yes,,,3382
+src/q_guardian/training/config.py,source,tracked,yes,,,7548
+src/q_guardian/training/dedup.py,source,tracked,yes,,,10199
+src/q_guardian/training/evaluate.py,source,tracked,yes,,,17166
+src/q_guardian/training/manifest.py,source,tracked,yes,,,3493
+src/q_guardian/training/normalize.py,source,tracked,yes,,,3948
+src/q_guardian/training/prepare.py,source,tracked,yes,,,12622
+src/q_guardian/training/schema.py,source,tracked,yes,,,2884
+src/q_guardian/training/splitting.py,source,tracked,yes,,,5587
+src/q_guardian/training/train.py,source,tracked,yes,,,15075
+src/q_guardian/ui/static/css/console.css,source,tracked,yes,,,28296
+src/q_guardian/ui/static/favicon.svg,source,tracked,yes,,,411
+src/q_guardian/ui/static/index.html,source,tracked (modified),yes,,,3849
+src/q_guardian/ui/static/js/api.js,source,tracked,yes,,,7916
+src/q_guardian/ui/static/js/auth.js,source,tracked,yes,,,4618
+src/q_guardian/ui/static/js/console.js,source,tracked,yes,,,18397
+src/q_guardian/ui/static/js/ui.js,source,tracked,yes,,,15241
+src/q_guardian/ui/static/js/views/analytics.js,source,tracked,yes,,,12676
+src/q_guardian/ui/static/js/views/audit.js,source,tracked,yes,,,6144
+src/q_guardian/ui/static/js/views/benchmarks.js,source,tracked,yes,,,5513
+src/q_guardian/ui/static/js/views/configuration.js,source,tracked,yes,,,2777
+src/q_guardian/ui/static/js/views/dashboard.js,source,tracked (modified),yes,,,9634
+src/q_guardian/ui/static/js/views/datasets.js,source,tracked,yes,,,8850
+src/q_guardian/ui/static/js/views/detection.js,source,tracked (modified),yes,,,11244
+src/q_guardian/ui/static/js/views/documentation.js,source,tracked,yes,,,5538
+src/q_guardian/ui/static/js/views/evaluation.js,source,tracked,yes,,,5785
+src/q_guardian/ui/static/js/views/inference_panels.js,source,tracked (modified),yes,,,17613
+src/q_guardian/ui/static/js/views/login.js,source,tracked,yes,,,9847
+src/q_guardian/ui/static/js/views/models.js,source,tracked,yes,,,6509
+src/q_guardian/ui/static/js/views/observability.js,source,tracked,yes,,,7123
+src/q_guardian/ui/static/js/views/pipeline.js,source,tracked,yes,,,2367
+src/q_guardian/ui/static/js/views/quantum.js,source,tracked (modified),yes,,,6853
+src/q_guardian/ui/static/js/views/reports.js,source,tracked,yes,,,8544
+src/q_guardian/ui/static/js/views/rules.js,source,tracked,yes,,,2188
+src/q_guardian/ui/static/js/views/scan_history.js,source,tracked,yes,,,6943
+src/q_guardian/ui/static/js/views/scanner.js,source,tracked (modified),yes,,,6519
+src/q_guardian/ui/static/js/views/scans.js,source,tracked,yes,,,8587
+src/q_guardian/ui/static/js/views/security.js,source,tracked,yes,,,13437
+src/q_guardian/ui/static/js/views/settings.js,source,tracked,yes,,,5089
+src/q_guardian/ui/static/js/views/threats.js,source,tracked,yes,,,12596
+src/q_guardian/ui/static/js/views/training.js,source,tracked,yes,,,16955
+src/q_guardian/utils/__init__.py,source,tracked,yes,,,693
+src/q_guardian/utils/datetime_utils.py,source,tracked,yes,,,917
+src/q_guardian/utils/env_utils.py,source,tracked,yes,,,1285
+src/q_guardian/utils/helpers.py,source,tracked,yes,,,1806
+src/q_guardian/utils/json_utils.py,source,tracked,yes,,,1258
+src/q_guardian/utils/uuid_utils.py,source,tracked,yes,,,609
+tests/__init__.py,test,tracked,yes,,,0
+tests/ci_test_config.py,test,tracked,yes,,,5356
+tests/conftest.py,test,tracked,yes,,,8788
+tests/conftest_ci.py,test,tracked,yes,,,5356
+tests/db_guard/qg_test_db_guard.py,test,tracked,yes,,,2129
+tests/db_guard/sitecustomize.py,test,tracked,yes,,,880
+tests/deployment/test_deployment_config.py,test,tracked,yes,,,2802
+tests/e2e/conftest.py,test,tracked,yes,,,1559
+tests/e2e/test_phase3_e2e_workflows.py,test,tracked,yes,,,32391
+tests/e2e/test_phase3_failure_recovery.py,test,tracked,yes,,,33134
+tests/e2e/test_phase3_security_adversarial.py,test,tracked,yes,,,31136
+tests/e2e/test_scan_actor_binding.py,test,tracked,yes,,,9519
+tests/fixtures/__init__.py,test,tracked,yes,,,0
+tests/fixtures/conftest.py,test,tracked,yes,,,2042
+tests/integration/__init__.py,test,tracked,yes,,,0
+tests/integration/phase3/test_auth_rbac_integration.py,test,tracked,yes,,,21475
+tests/integration/phase3/test_policy_engine_integration.py,test,tracked,yes,,,23662
+tests/integration/phase3/test_quantum_backend_integration.py,test,tracked,yes,,,21623
+tests/integration/phase3/test_response_integration.py,test,tracked,yes,,,22139
+tests/integration/phase3/test_sdk_api_integration.py,test,tracked,yes,,,7932
+tests/integration/test_api.py,test,tracked,yes,,,4637
+tests/integration/test_api_auth.py,test,tracked,yes,,,10259
+tests/integration/test_api_contract.py,test,tracked,yes,,,13822
+tests/integration/test_api_key_repository.py,test,tracked,yes,,,2002
+tests/integration/test_api_keys.py,test,tracked,yes,,,12757
+tests/integration/test_api_security.py,test,tracked,yes,,,6764
+tests/integration/test_auth_e2e.py,test,tracked,yes,,,5284
+tests/integration/test_auth_endpoints.py,test,tracked,yes,,,8893
+tests/integration/test_auth_registration_endpoints.py,test,tracked,yes,,,6813
+tests/integration/test_console_api.py,test,tracked,yes,,,12575
+tests/integration/test_database_isolation_live.py,test,tracked,yes,,,1136
+tests/integration/test_e2e_flows.py,test,tracked,yes,,,5944
+tests/integration/test_framework_lifecycle.py,test,tracked,yes,,,4343
+tests/integration/test_history_persistence.py,test,tracked,yes,,,13452
+tests/integration/test_metrics_endpoint.py,test,tracked,yes,,,3860
+tests/integration/test_mongodb_backup_restore.py,test,tracked,yes,,,2797
+tests/integration/test_p04_ui_wiring.py,test,tracked,yes,,,9926
+tests/integration/test_p0_detection_availability_api.py,test,tracked,yes,,,16147
+tests/integration/test_p29_multi_user_isolation.py,test,tracked,yes,,,10427
+tests/integration/test_phase5_independent_verification.py,test,tracked,yes,,,23942
+tests/integration/test_phase5_sdk_client.py,test,tracked,yes,,,8671
+tests/integration/test_phase5_security_dashboard.py,test,tracked,yes,,,6269
+tests/integration/test_phase5_ui_wiring.py,test,tracked,yes,,,5285
+tests/integration/test_phase7_history_utc.py,test,tracked,yes,,,3139
+tests/integration/test_phase7_legacy_quantum_checkpoint.py,test,tracked,yes,,,5034
+tests/integration/test_phase7_production_secret_boundary.py,test,tracked,yes,,,7110
+tests/integration/test_phase7_quantum_batch_scoring.py,test,tracked,yes,,,5936
+tests/integration/test_phase7_scan_record_provenance.py,test,tracked,yes,,,3001
+tests/integration/test_phase7_ui_badges.py,test,tracked,yes,,,2878
+tests/integration/test_phase7_ui_evaluation_metrics.py,test,tracked,yes,,,2715
+tests/integration/test_phase7_ui_risk_note.py,test,tracked,yes,,,2446
+tests/integration/test_product_api.py,test,tracked,yes,,,35417
+tests/integration/test_rate_limiting.py,test,tracked,yes,,,5828
+tests/integration/test_release_version_consistency.py,test,tracked,yes,,,2113
+tests/integration/test_runtime_ml_integration.py,test,tracked,yes,,,15581
+tests/integration/test_scan_endpoint_bounds.py,test,tracked,yes,,,7337
+tests/integration/test_scan_quantum_integration.py,test,tracked,yes,,,12575
+tests/integration/test_scan_quantum_robustness.py,test,tracked,yes,,,10924
+tests/integration/test_sdk_quickstart.py,test,tracked,yes,,,977
+tests/integration/test_training_endpoint_bounds.py,test,tracked,yes,,,6883
+tests/integration/test_ui_scripts_parse.py,test,tracked,yes,,,2441
+tests/integration/test_unified_inference_modes.py,test,tracked (modified),yes,,,34357
+tests/integration/test_unified_inference_ui.py,test,tracked (modified),yes,,,13430
+tests/manual/__init__.py,test,tracked,yes,,,0
+tests/manual/test_base64.py,test,tracked,yes,,,421
+tests/manual/test_homoglyph_encoding.py,test,tracked,yes,,,768
+tests/manual/test_login_rate_limit.py,test,tracked,yes,,,751
+tests/observability/__init__.py,test,tracked,yes,,,0
+tests/observability/test_alert_engine.py,test,tracked,yes,,,7750
+tests/observability/test_alert_helpers.py,test,tracked,yes,,,8848
+tests/observability/test_analytics_engine.py,test,tracked,yes,,,8786
+tests/observability/test_config.py,test,tracked,yes,,,8160
+tests/observability/test_dashboard.py,test,tracked,yes,,,11913
+tests/observability/test_data_models.py,test,tracked,yes,,,17289
+tests/observability/test_enums.py,test,tracked,yes,,,7528
+tests/observability/test_events.py,test,tracked,yes,,,3051
+tests/observability/test_exceptions.py,test,tracked,yes,,,4441
+tests/observability/test_exporters.py,test,tracked,yes,,,10761
+tests/observability/test_health_engine.py,test,tracked,yes,,,7223
+tests/observability/test_health_helpers.py,test,tracked,yes,,,4879
+tests/observability/test_integrations.py,test,tracked,yes,,,14356
+tests/observability/test_metric_aggregators.py,test,tracked,yes,,,5432
+tests/observability/test_metric_collectors.py,test,tracked,yes,,,3638
+tests/observability/test_metric_registry.py,test,tracked,yes,,,3917
+tests/observability/test_metrics_engine.py,test,tracked,yes,,,13255
+tests/observability/test_performance.py,test,tracked,yes,,,7880
+tests/observability/test_plugin.py,test,tracked,yes,,,4610
+tests/observability/test_statistics.py,test,tracked,yes,,,5586
+tests/observability/test_storage.py,test,tracked,yes,,,7381
+tests/observability/test_trace_engine.py,test,tracked,yes,,,9438
+tests/observability/test_tracing_helpers.py,test,tracked,yes,,,8333
+tests/observability/test_trend_forecast.py,test,tracked,yes,,,5371
+tests/response/__init__.py,test,tracked,yes,,,30
+tests/response/test_engines.py,test,tracked,yes,,,9262
+tests/response/test_evidence.py,test,tracked,yes,,,6202
+tests/response/test_http_transport_f02.py,test,tracked,yes,,,6417
+tests/response/test_integrations.py,test,tracked,yes,,,3509
+tests/response/test_notifications.py,test,tracked,yes,,,2987
+tests/response/test_orchestration.py,test,tracked,yes,,,4157
+tests/response/test_playbooks.py,test,tracked,yes,,,9170
+tests/response/test_plugin_storage.py,test,tracked,yes,,,5538
+tests/response/test_quarantine.py,test,tracked,yes,,,5754
+tests/response/test_response_engine.py,test,tracked,yes,,,4449
+tests/response/test_siem_integrations_f02.py,test,tracked,yes,,,10353
+tests/response/test_ssrf_deadline_f02.py,test,tracked,yes,,,4873
+tests/security/__init__.py,test,tracked,yes,,,189
+tests/security/conftest.py,test,tracked,yes,,,3428
+tests/security/corpus.py,test,tracked,yes,,,14912
+tests/security/test_api_key_management.py,test,tracked,yes,,,9111
+tests/security/test_benign_false_positives.py,test,tracked,yes,,,2140
+tests/security/test_client_ip.py,test,tracked,yes,,,8144
+tests/security/test_console_logout.py,test,tracked,yes,,,2036
+tests/security/test_evasion_regression.py,test,tracked,yes,,,27305
+tests/security/test_forwarded_for_bypass.py,test,tracked,yes,,,2379
+tests/security/test_injection_detection.py,test,tracked,yes,,,1689
+tests/security/test_jailbreak_detection.py,test,tracked,yes,,,1838
+tests/security/test_obfuscation_robustness.py,test,tracked,yes,,,2247
+tests/security/test_phase7_production_secrets.py,test,tracked,yes,,,5537
+tests/security/test_phase7_prompt_detection.py,test,tracked,yes,,,3950
+tests/security/test_revocation_fail_closed.py,test,tracked,yes,,,11669
+tests/security/test_security_metrics.py,test,tracked,yes,,,4589
+tests/unit/__init__.py,test,tracked,yes,,,0
+tests/unit/test_analytics_aggregator.py,test,tracked,yes,,,3666
+tests/unit/test_analytics_cli.py,test,tracked,yes,,,3569
+tests/unit/test_analytics_comparison.py,test,tracked,yes,,,4112
+tests/unit/test_analytics_compatibility.py,test,tracked,yes,,,4217
+tests/unit/test_analytics_generalization.py,test,tracked,yes,,,4239
+tests/unit/test_analytics_normalizer.py,test,tracked,yes,,,10249
+tests/unit/test_analytics_ranking.py,test,tracked,yes,,,2099
+tests/unit/test_analytics_reporting.py,test,tracked,yes,,,6797
+tests/unit/test_artifact_path_safety.py,test,tracked,yes,,,1811
+tests/unit/test_audit_f08.py,test,tracked,yes,,,9376
+tests/unit/test_auth.py,test,tracked,yes,,,24517
+tests/unit/test_auth_hardening.py,test,tracked,yes,,,1792
+tests/unit/test_auth_registration.py,test,tracked,yes,,,10759
+tests/unit/test_authorization_enforcement.py,test,tracked,yes,,,14036
+tests/unit/test_authorization_evaluation.py,test,tracked,yes,,,3010
+tests/unit/test_backup_retention.py,test,tracked,yes,,,1032
+tests/unit/test_benchmark_download.py,test,tracked,yes,,,5111
+tests/unit/test_benchmark_preprocessing.py,test,tracked,yes,,,4021
+tests/unit/test_benchmark_registry.py,test,tracked,yes,,,4647
+tests/unit/test_benchmark_runner.py,test,tracked,yes,,,4224
+tests/unit/test_benchmark_validate.py,test,tracked,yes,,,3381
+tests/unit/test_cli_dataset_auth.py,test,tracked,yes,,,12433
+tests/unit/test_config.py,test,tracked,yes,,,3497
+tests/unit/test_database_health.py,test,tracked,yes,,,2838
+tests/unit/test_database_isolation.py,test,tracked,yes,,,6484
+tests/unit/test_dataset_auth.py,test,tracked,yes,,,13042
+tests/unit/test_dataset_multi_source.py,test,tracked,yes,,,17444
+tests/unit/test_downloader_auth.py,test,tracked,yes,,,7429
+tests/unit/test_edge_cases.py,test,tracked,yes,,,6369
+tests/unit/test_embeddings_base.py,test,tracked,yes,,,4447
+tests/unit/test_embeddings_benchmark.py,test,tracked,yes,,,11558
+tests/unit/test_embeddings_cache.py,test,tracked,yes,,,2883
+tests/unit/test_embeddings_errors.py,test,tracked,yes,,,1421
+tests/unit/test_embeddings_explain.py,test,tracked,yes,,,4864
+tests/unit/test_embeddings_fusion.py,test,tracked,yes,,,8483
+tests/unit/test_embeddings_hasher.py,test,tracked,yes,,,4665
+tests/unit/test_embeddings_integration.py,test,tracked,yes,,,4815
+tests/unit/test_embeddings_manager.py,test,tracked,yes,,,18317
+tests/unit/test_embeddings_providers.py,test,tracked,yes,,,7622
+tests/unit/test_evaluation_benchmark.py,test,tracked,yes,,,7304
+tests/unit/test_evaluation_dataset.py,test,tracked,yes,,,3671
+tests/unit/test_evaluation_metrics.py,test,tracked,yes,,,3925
+tests/unit/test_evaluation_pipeline.py,test,tracked,yes,,,13290
+tests/unit/test_event_bus.py,test,tracked,yes,,,5816
+tests/unit/test_exceptions.py,test,tracked,yes,,,4169
+tests/unit/test_executor_timeout.py,test,tracked,yes,,,5154
+tests/unit/test_f07_fail_closed.py,test,tracked,yes,,,5773
+tests/unit/test_f21_deserialization.py,test,tracked,yes,,,14113
+tests/unit/test_f7_hardening.py,test,tracked,yes,,,7696
+tests/unit/test_framework_config.py,test,tracked,yes,,,3210
+tests/unit/test_framework_state.py,test,tracked,yes,,,4715
+tests/unit/test_fusion_adapters.py,test,tracked,yes,,,14134
+tests/unit/test_fusion_bayesian.py,test,tracked,yes,,,15620
+tests/unit/test_fusion_calibrator.py,test,tracked,yes,,,4635
+tests/unit/test_fusion_engine.py,test,tracked,yes,,,9247
+tests/unit/test_fusion_events.py,test,tracked,yes,,,1718
+tests/unit/test_fusion_max_confidence.py,test,tracked,yes,,,8113
+tests/unit/test_fusion_prediction.py,test,tracked,yes,,,6380
+tests/unit/test_fusion_strategies.py,test,tracked,yes,,,21413
+tests/unit/test_history_repository.py,test,tracked,yes,,,3944
+tests/unit/test_honest_delivery.py,test,tracked,yes,,,5274
+tests/unit/test_hooks.py,test,tracked,yes,,,4990
+tests/unit/test_huggingface_loader_auth.py,test,tracked,yes,,,2990
+tests/unit/test_hybrid_evaluator_detector.py,test,tracked,yes,,,11287
+tests/unit/test_inference_contract.py,test,tracked,yes,,,17740
+tests/unit/test_logging_redaction.py,test,tracked,yes,,,2827
+tests/unit/test_main_entry.py,test,tracked,yes,,,1884
+tests/unit/test_metrics.py,test,tracked,yes,,,2839
+tests/unit/test_ml_base.py,test,tracked,yes,,,3547
+tests/unit/test_ml_config_events.py,test,tracked,yes,,,3469
+tests/unit/test_ml_data.py,test,tracked,yes,,,4351
+tests/unit/test_ml_datasets.py,test,tracked,yes,,,3849
+tests/unit/test_ml_detectors.py,test,tracked,yes,,,6700
+tests/unit/test_ml_ensemble.py,test,tracked,yes,,,3690
+tests/unit/test_ml_evaluation.py,test,tracked,yes,,,3129
+tests/unit/test_ml_feature_contract.py,test,tracked,yes,,,2575
+tests/unit/test_ml_features.py,test,tracked,yes,,,3708
+tests/unit/test_ml_inference.py,test,tracked,yes,,,3427
+tests/unit/test_ml_model_manager.py,test,tracked,yes,,,3147
+tests/unit/test_ml_plugin.py,test,tracked,yes,,,3774
+tests/unit/test_ml_qa_lifecycle.py,test,tracked,yes,,,9690
+tests/unit/test_ml_storage.py,test,tracked,yes,,,3415
+tests/unit/test_ml_training.py,test,tracked,yes,,,3561
+tests/unit/test_normalization_contract.py,test,tracked,yes,,,6221
+tests/unit/test_p0_detection_availability.py,test,tracked,yes,,,29154
+tests/unit/test_pennylane_backend.py,test,tracked,yes,,,2236
+tests/unit/test_pennylane_scientific.py,test,tracked,yes,,,7713
+tests/unit/test_phase2_blockers.py,test,tracked,yes,,,5614
+tests/unit/test_phase3_platform_remediation.py,test,tracked,yes,,,4351
+tests/unit/test_phase3_verifier_fixes.py,test,tracked,yes,,,3435
+tests/unit/test_phase7_circuit_resource_limits.py,test,tracked,yes,,,3329
+tests/unit/test_phase7_invalid_quantum_evidence.py,test,tracked,yes,,,3743
+tests/unit/test_phase7_model_bundle_provisioning.py,test,tracked,yes,,,2532
+tests/unit/test_phase7_stacking_direction.py,test,tracked,yes,,,4508
+tests/unit/test_plugins.py,test,tracked,yes,,,8746
+tests/unit/test_policy_composition.py,test,tracked,yes,,,6298
+tests/unit/test_policy_composition_safety.py,test,tracked,yes,,,5973
+tests/unit/test_policy_condition_parser.py,test,tracked,yes,,,8352
+tests/unit/test_policy_conflict_detector.py,test,tracked,yes,,,4622
+tests/unit/test_policy_core.py,test,tracked,yes,,,20483
+tests/unit/test_policy_default_deny.py,test,tracked,yes,,,5308
+tests/unit/test_policy_dsl_adapters.py,test,tracked,yes,,,6748
+tests/unit/test_policy_engine.py,test,tracked,yes,,,15043
+tests/unit/test_policy_engine_hardening.py,test,tracked,yes,,,11735
+tests/unit/test_policy_evaluator.py,test,tracked,yes,,,6604
+tests/unit/test_policy_failclosed.py,test,tracked,yes,,,9864
+tests/unit/test_policy_rbac.py,test,tracked,yes,,,4024
+tests/unit/test_policy_registry.py,test,tracked,yes,,,5417
+tests/unit/test_policy_simulation.py,test,tracked,yes,,,5995
+tests/unit/test_policy_storage.py,test,tracked,yes,,,4634
+tests/unit/test_policy_version_manager.py,test,tracked,yes,,,4405
+tests/unit/test_product_schema_bounds.py,test,tracked,yes,,,1563
+tests/unit/test_production_config.py,test,tracked,yes,,,3435
+tests/unit/test_qf10_unknown_not_threat.py,test,tracked,yes,,,3204
+tests/unit/test_qsvm_svm_fit.py,test,tracked,yes,,,8873
+tests/unit/test_quantum_amplitude_encoding.py,test,tracked,yes,,,4782
+tests/unit/test_quantum_backends.py,test,tracked,yes,,,12609
+tests/unit/test_quantum_benchmarking.py,test,tracked,yes,,,3764
+tests/unit/test_quantum_composite_kernel.py,test,tracked,yes,,,7112
+tests/unit/test_quantum_config_data.py,test,tracked,yes,,,10329
+tests/unit/test_quantum_correctness.py,test,tracked,yes,,,19067
+tests/unit/test_quantum_evaluator.py,test,tracked,yes,,,6947
+tests/unit/test_quantum_events.py,test,tracked,yes,,,3416
+tests/unit/test_quantum_execution_plugin.py,test,tracked,yes,,,8178
+tests/unit/test_quantum_feature_maps.py,test,tracked,yes,,,12600
+tests/unit/test_quantum_inference_engine.py,test,tracked,yes,,,10213
+tests/unit/test_quantum_kernel_trainer.py,test,tracked,yes,,,9759
+tests/unit/test_quantum_kernels.py,test,tracked,yes,,,13541
+tests/unit/test_quantum_model_manager.py,test,tracked,yes,,,9003
+tests/unit/test_quantum_models_training.py,test,tracked,yes,,,9037
+tests/unit/test_quantum_pennylane_backend.py,test,tracked,yes,,,10032
+tests/unit/test_quantum_phase2_events.py,test,tracked,yes,,,2062
+tests/unit/test_quantum_provenance.py,test,tracked,yes,,,8311
+tests/unit/test_quantum_qsvm.py,test,tracked,yes,,,12419
+tests/unit/test_quantum_storage.py,test,tracked,yes,,,7053
+tests/unit/test_quantum_vqc.py,test,tracked,yes,,,7091
+tests/unit/test_rate_limit_isolation.py,test,tracked,yes,,,1392
+tests/unit/test_realtime_events_job.py,test,tracked,yes,,,1244
+tests/unit/test_response_timeouts_idempotency.py,test,tracked,yes,,,4696
+tests/unit/test_risk_actions.py,test,tracked,yes,,,9591
+tests/unit/test_risk_assessment.py,test,tracked,yes,,,12866
+tests/unit/test_risk_assessment_engine.py,test,tracked,yes,,,4329
+tests/unit/test_risk_core.py,test,tracked,yes,,,11596
+tests/unit/test_risk_explainability.py,test,tracked,yes,,,7623
+tests/unit/test_risk_plugin_storage.py,test,tracked,yes,,,7600
+tests/unit/test_risk_policy.py,test,tracked,yes,,,9631
+tests/unit/test_runtime_context.py,test,tracked,yes,,,4332
+tests/unit/test_runtime_events.py,test,tracked,yes,,,3096
+tests/unit/test_runtime_managers.py,test,tracked,yes,,,11877
+tests/unit/test_runtime_models.py,test,tracked,yes,,,15378
+tests/unit/test_runtime_sdk.py,test,tracked,yes,,,5822
+tests/unit/test_runtime_secret.py,test,tracked,yes,,,3270
+tests/unit/test_sdk.py,test,tracked,yes,,,8173
+tests/unit/test_sdk_client.py,test,tracked,yes,,,31077
+tests/unit/test_sdk_policy_dispatch.py,test,tracked,yes,,,2530
+tests/unit/test_sdk_risk_dispatch.py,test,tracked,yes,,,1417
+tests/unit/test_secret_management.py,test,tracked,yes,,,15312
+tests/unit/test_secret_wiring.py,test,tracked,yes,,,16996
+tests/unit/test_security_decision.py,test,tracked,yes,,,4966
+tests/unit/test_security_models.py,test,tracked,yes,,,6703
+tests/unit/test_security_pipeline.py,test,tracked,yes,,,10720
+tests/unit/test_security_plugin.py,test,tracked,yes,,,6982
+tests/unit/test_training_artifacts.py,test,tracked,yes,,,2176
+tests/unit/test_training_cli.py,test,tracked,yes,,,14905
+tests/unit/test_training_config.py,test,tracked,yes,,,3225
+tests/unit/test_training_dedup.py,test,tracked,yes,,,6544
+tests/unit/test_training_evaluate.py,test,tracked,yes,,,7196
+tests/unit/test_training_normalize.py,test,tracked,yes,,,3628
+tests/unit/test_training_prepare.py,test,tracked,yes,,,8778
+tests/unit/test_training_schema.py,test,tracked,yes,,,1395
+tests/unit/test_training_splitting.py,test,tracked,yes,,,4525
+tests/unit/test_training_train.py,test,tracked,yes,,,18478
+tests/unit/test_utils.py,test,tracked,yes,,,4774
+vercel.json,build / dependency / project config,tracked,yes,,,69
+artifacts/audit/analyze_generalization.py,model / experiment artifact,"untracked (new, to be added)",yes,,,6649
+artifacts/audit/generalization_report.txt,model / experiment artifact,"untracked (new, to be added)",yes,,,17136
+artifacts/audit/markdown_to_pdf.py,model / experiment artifact,"untracked (new, to be added)",yes,,,19456
+artifacts/audit/q_guardian_4_person_roadmap.json,model / experiment artifact,"untracked (new, to be added)",yes,,,27565
+artifacts/audit/q_guardian_4_person_roadmap.md,model / experiment artifact,"untracked (new, to be added)",yes,,,30056
+artifacts/audit/q_guardian_complete_implementation_audit.json,model / experiment artifact,"untracked (new, to be added)",yes,,,33898
+artifacts/audit/q_guardian_complete_implementation_audit.md,model / experiment artifact,"untracked (new, to be added)",yes,,,45284
+artifacts/audit/q_guardian_release_readiness.json,model / experiment artifact,"untracked (new, to be added)",yes,,,11204
+artifacts/audit/q_guardian_release_readiness.md,model / experiment artifact,"untracked (new, to be added)",yes,,,16776
+artifacts/experiments/_scores/providers_external_jbb.json,model / experiment artifact,"untracked (new, to be added)",yes,,,47237
+artifacts/experiments/_scores/providers_test.json,model / experiment artifact,"untracked (new, to be added)",yes,,,32785
+artifacts/experiments/_scores/providers_validation.json,model / experiment artifact,"untracked (new, to be added)",yes,,,28602
+artifacts/experiments/adversarial_robustness/adversarial_robustness.json,model / experiment artifact,"untracked (new, to be added)",yes,,,7042
+artifacts/experiments/auto_threshold/auto_threshold.json,model / experiment artifact,"untracked (new, to be added)",yes,,,30664
+artifacts/experiments/baseline/experiment.json,model / experiment artifact,"untracked (new, to be added)",yes,,,3955
+artifacts/experiments/baseline/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,3053
+artifacts/experiments/calibration/baseline_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1992
+artifacts/experiments/calibration/calibration_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,24138
+artifacts/experiments/calibration/comparison.csv,model / experiment artifact,"untracked (new, to be added)",yes,,,4560
+artifacts/experiments/calibration/comparison.json,model / experiment artifact,"untracked (new, to be added)",yes,,,19590
+artifacts/experiments/calibration/experiment_log.txt,model / experiment artifact,"untracked (new, to be added)",yes,,,912
+artifacts/experiments/calibration/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,11731
+artifacts/experiments/calibration/score_distribution.json,model / experiment artifact,"untracked (new, to be added)",yes,,,5563
+artifacts/experiments/calibration/threshold_sweep.json,model / experiment artifact,"untracked (new, to be added)",yes,,,5307
+artifacts/experiments/calibration_verification/calibration_verification.json,model / experiment artifact,"untracked (new, to be added)",yes,,,13156
+artifacts/experiments/class_imbalance/class_imbalance_report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,872
+artifacts/experiments/class_imbalance/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,4718
+artifacts/experiments/distribution_shift/distribution_shift.md,model / experiment artifact,"untracked (new, to be added)",yes,,,2053
+artifacts/experiments/distribution_shift/distribution_statistics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,13886
+artifacts/experiments/external_generalization/external_generalization.json,model / experiment artifact,"untracked (new, to be added)",yes,,,8291
+artifacts/experiments/feature_ablation/feature_ablation_report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,771
+artifacts/experiments/feature_ablation/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,5563
+artifacts/experiments/fusion_analysis/fusion_analysis_report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,1027
+artifacts/experiments/fusion_analysis/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,6880
+artifacts/experiments/jbb_error_analysis/jbb_error_analysis.md,model / experiment artifact,"untracked (new, to be added)",yes,,,4268
+artifacts/experiments/jbb_error_analysis/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,6485
+artifacts/experiments/model_ablation/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,5660
+artifacts/experiments/model_ablation/model_ablation_report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,1831
+artifacts/experiments/qsvm_evaluation/qsvm_evaluation.json,model / experiment artifact,"untracked (new, to be added)",yes,,,644
+artifacts/experiments/qsvm_evaluation/qsvm_evaluation_2026-11-30_fixed.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1122
+artifacts/experiments/qsvm_multiseed/seed_1.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1080
+artifacts/experiments/qsvm_multiseed/seed_2.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1045
+artifacts/experiments/qsvm_multiseed/seed_3.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1076
+artifacts/experiments/qsvm_multiseed/seed_4.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1063
+artifacts/experiments/qsvm_multiseed/seed_42.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1076
+artifacts/experiments/qsvm_multiseed/seed_5.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1071
+artifacts/experiments/qsvm_multiseed/seed_6.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1080
+artifacts/experiments/qsvm_multiseed/seed_7.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1063
+artifacts/experiments/qsvm_multiseed/seed_8.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1064
+artifacts/experiments/qsvm_multiseed/seed_9.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1049
+artifacts/experiments/qsvm_multiseed/summary.json,model / experiment artifact,"untracked (new, to be added)",yes,,,8001
+artifacts/experiments/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,7835
+artifacts/experiments/semantic_features/baseline_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,23780
+artifacts/experiments/semantic_features/comparison.csv,model / experiment artifact,"untracked (new, to be added)",yes,,,1525
+artifacts/experiments/semantic_features/comparison.json,model / experiment artifact,"untracked (new, to be added)",yes,,,17211
+artifacts/experiments/semantic_features/experiment_log.txt,model / experiment artifact,"untracked (new, to be added)",yes,,,1273
+artifacts/experiments/semantic_features/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,7163
+artifacts/experiments/semantic_features/semantic_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,23808
+artifacts/experiments/threshold_analysis/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,4503
+artifacts/experiments/threshold_analysis/threshold_report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,2268
+artifacts/experiments/training_diversity/comparison.csv,model / experiment artifact,"untracked (new, to be added)",yes,,,3670
+artifacts/experiments/training_diversity/comparison.json,model / experiment artifact,"untracked (new, to be added)",yes,,,37052
+artifacts/experiments/training_diversity/control_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,4664
+artifacts/experiments/training_diversity/dataset_composition.json,model / experiment artifact,"untracked (new, to be added)",yes,,,9971
+artifacts/experiments/training_diversity/dataset_composition.md,model / experiment artifact,"untracked (new, to be added)",yes,,,3672
+artifacts/experiments/training_diversity/diverse_metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,20008
+artifacts/experiments/training_diversity/experiment_log.txt,model / experiment artifact,"untracked (new, to be added)",yes,,,1627
+artifacts/experiments/training_diversity/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,12674
+artifacts/experiments/training_diversity/score_distribution.json,model / experiment artifact,"untracked (new, to be added)",yes,,,3380
+artifacts/experiments/training_diversity/train_sets_summary.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1483
+artifacts/test_model_quantum/hybrid_evaluator.joblib,model / experiment artifact,"untracked (new, to be added)",yes,,,144326
+artifacts/test_model_quantum/params.json,model / experiment artifact,"untracked (new, to be added)",yes,,,490
+artifacts/training_xgboost_fix/benchmark/report.json,model / experiment artifact,"untracked (new, to be added)",yes,,,12112
+artifacts/training_xgboost_fix/benchmark/report.md,model / experiment artifact,"untracked (new, to be added)",yes,,,2775
+artifacts/training_xgboost_fix/benchmark/scores.csv,model / experiment artifact,"untracked (new, to be added)",yes,,,19483
+artifacts/training_xgboost_fix/evaluation.json,model / experiment artifact,"untracked (new, to be added)",yes,,,11074
+artifacts/training_xgboost_fix/evaluation.md,model / experiment artifact,"untracked (new, to be added)",yes,,,2909
+artifacts/training_xgboost_fix/label_distribution.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1240
+artifacts/training_xgboost_fix/metrics.json,model / experiment artifact,"untracked (new, to be added)",yes,,,4477
+artifacts/training_xgboost_fix/model/hybrid_evaluator.joblib,model / experiment artifact,"untracked (new, to be added)",yes,,,1571304
+artifacts/training_xgboost_fix/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,"untracked (new, to be added)",yes,,,64
+artifacts/training_xgboost_fix/model/params.json,model / experiment artifact,"untracked (new, to be added)",yes,,,330
+artifacts/training_xgboost_fix/splits/external_eval.jsonl,model / experiment artifact,"untracked (new, to be added)",yes,,,100063
+artifacts/training_xgboost_fix/splits/test.jsonl,model / experiment artifact,"untracked (new, to be added)",yes,,,46990
+artifacts/training_xgboost_fix/splits/train.jsonl,model / experiment artifact,"untracked (new, to be added)",yes,,,2315268
+artifacts/training_xgboost_fix/splits/validation.jsonl,model / experiment artifact,"untracked (new, to be added)",yes,,,39671
+artifacts/training_xgboost_fix/training_config.json,model / experiment artifact,"untracked (new, to be added)",yes,,,1284
+artifacts/training_xgboost_fix/training_log.txt,model / experiment artifact,"untracked (new, to be added)",yes,,,5029
+docs/architecture/diagrams/q_guardian_arch.mmd,documentation,"untracked (new, to be added)",yes,,,4273
+docs/architecture/diagrams/q_guardian_dataflow.html,documentation,"untracked (new, to be added)",yes,,,829871
+docs/architecture/diagrams/q_guardian_flow.mmd,documentation,"untracked (new, to be added)",yes,,,4097
+docs/architecture/diagrams/q_guardian_pipeline.html,documentation,"untracked (new, to be added)",yes,,,107426
+docs/architecture/diagrams/q_guardian_training.mmd,documentation,"untracked (new, to be added)",yes,,,3265
+docs/archive/README_v2.0.0_previous.md,documentation,"untracked (new, to be added)",yes,,,28743
+docs/assets/q_gaudrail.png,documentation,"untracked (new, to be added)",yes,,,1670855
+docs/notes/phases_notes.docx,documentation,"untracked (new, to be added)",yes,,,13109
+docs/presentations/QGuardian_Status_Report.pptx,documentation,"untracked (new, to be added)",yes,,,357144
+docs/release/GITHUB_RELEASE_REPORT.md,documentation (release audit),"untracked (new, to be added)",yes,,,6860
+docs/release/PRODUCTION_QUANTUM_MODEL_AUDIT.md,documentation (release audit),"untracked (new, to be added)",yes,,,10051
+docs/release/REPOSITORY_FILE_INVENTORY.csv,documentation (release audit),"untracked (new, to be added)",yes,,,185304
+docs/release/REPOSITORY_FILE_INVENTORY.md,documentation (release audit),"untracked (new, to be added)",yes,,,20199
+docs/release/THIRD_PARTY_DATA_NOTICE.md,documentation (release audit),"untracked (new, to be added)",yes,,,3626
+docs/research_documents/Q-Gaudrail_Technical_Reference.docx,documentation,"untracked (new, to be added)",yes,,,81647
+docs/research_documents/Q-Gaudrail_Technical_Reference.pdf,documentation,"untracked (new, to be added)",yes,,,1095381
+docs/research_documents/Q-Gaudrail_Theory_Research_Companion.docx,documentation,"untracked (new, to be added)",yes,,,208515
+docs/research_documents/Q-Gaudrail_Theory_Research_Companion.pdf,documentation,"untracked (new, to be added)",yes,,,2087155
+requirements-quantum.txt,build / dependency / project config,"untracked (new, to be added)",yes,,,1124
+scripts/tools/archify_to_mermaid.py,script / experiment code,"untracked (new, to be added)",yes,,,6043
+src/q_guardian/evaluation/scan_backends.py,source,"untracked (new, to be added)",yes,,,5956
+tests/integration/test_scan_backend_selection.py,test,"untracked (new, to be added)",yes,,,13919
+tests/unit/test_qiskit_backend_adapter.py,test,"untracked (new, to be added)",yes,,,10336
+artifacts/audit/q_guardian_4_person_roadmap.pdf,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39148
+artifacts/audit/q_guardian_complete_implementation_audit.pdf,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,61080
+artifacts/experiments/semantic_features/cache/features.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4960188
+artifacts/experiments/semantic_features/cache/features.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5172474
+artifacts/experiments/training_diversity/cache/arm_a.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,7631980
+artifacts/experiments/training_diversity/cache/arm_a.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,9922279
+artifacts/experiments/training_diversity/cache/arm_b.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,6963955
+artifacts/experiments/training_diversity/cache/arm_b.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,7338961
+artifacts/experiments/training_diversity/cache/arm_c.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5071988
+artifacts/experiments/training_diversity/cache/arm_c.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5311606
+artifacts/experiments/training_diversity/cache/arm_d.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,11249275
+artifacts/experiments/training_diversity/cache/arm_d.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,15445804
+artifacts/experiments/training_diversity/cache/control.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4210263
+artifacts/experiments/training_diversity/cache/control.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4406751
+artifacts/experiments/training_diversity/cache/jbb.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,348143
+artifacts/experiments/training_diversity/cache/jbb.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,352795
+artifacts/experiments/training_diversity/cache/test.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,205905
+artifacts/experiments/training_diversity/cache/test.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,212054
+artifacts/experiments/training_diversity/cache/validation.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,194900
+artifacts/experiments/training_diversity/cache/validation.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,199907
+artifacts/models/arm_d_v1/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4511250
+artifacts/models/arm_d_v1/model_card.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,3050
+artifacts/models/arm_d_v1/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,487
+artifacts/models/arm_d_v1/version_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,201
+artifacts/test_model_roundtrip/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,103878
+artifacts/test_model_roundtrip/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/test_model_scores/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,103878
+artifacts/test_model_scores/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5077
+artifacts/training/evaluation.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,11020
+artifacts/training/evaluation.md,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2904
+artifacts/training/generalization_experiment/attack_families.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,22839
+artifacts/training/generalization_experiment/attack_families.md,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,13466
+artifacts/training/generalization_experiment/baseline.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,9244
+artifacts/training/generalization_experiment/cache/additions.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,11652407
+artifacts/training/generalization_experiment/cache/additions.safe.npz,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,15941308
+artifacts/training/generalization_experiment/metrics.csv,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,43833
+artifacts/training/generalization_experiment/pool_build_log.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2657
+artifacts/training/generalization_experiment/report.md,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,15329
+artifacts/training/generalization_experiment/results.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1130765
+artifacts/training/generalization_experiment/splits/train_diverse.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,15921480
+artifacts/training/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1240
+artifacts/training/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,3580
+artifacts/training/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1477972
+artifacts/training/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,309
+artifacts/training/per_model_comparison.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2881
+artifacts/training/performance_reproducibility.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1000
+artifacts/training/report.md,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4995
+artifacts/training/run-1796218009/c8ddcb597ec9.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796218009/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796218009/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796218009/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796218009/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796218009/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796218009/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796218009/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796218009/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796218009/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796218009/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796218009/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796218009/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796218009/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796218032/98dfc2cae902.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796218042/b65064215977.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796218077/f8e0f26f95f5.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796218080/446d1a289aec.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796218083/1ca4a7d32405.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219285/069f598c4e14.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796219285/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796219285/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796219285/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796219285/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796219285/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796219285/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796219285/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796219285/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796219285/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796219285/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796219285/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796219285/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796219285/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796219336/7273737a1419.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796219352/6de659cb7a5f.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219425/6933bbd34594.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796219425/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796219425/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796219425/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796219425/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796219425/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796219425/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796219425/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796219425/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796219425/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796219425/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796219425/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796219425/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796219425/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796219466/5611ea6d1efd.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219472/e555ec707175.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219708/830a99a51246.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1097
+artifacts/training/run-1796219708/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796219708/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796219708/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796219708/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796219708/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796219708/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796219708/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796219708/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796219708/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796219708/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796219708/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796219708/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796219708/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796219726/eb50b2202270.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796219736/10c603038d35.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219868/4558dc8c89da.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796219868/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796219868/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796219868/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796219868/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796219868/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796219868/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796219868/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796219868/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796219868/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796219868/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796219868/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796219868/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796219868/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796219918/49f62bb88a88.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796219923/413d583fbd8d.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796220757/17433aa1a418.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796220757/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796220757/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796220757/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796220757/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796220757/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796220757/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796220757/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796220757/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796220757/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796220757/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796220757/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796220757/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796220757/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796220783/ef7098170acd.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796220792/51dc4bf52655.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796220987/0cb568afe9bb.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796220987/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796220987/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796220987/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796220987/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796220987/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796220987/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796220987/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796220987/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796220987/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796220987/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796220987/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796220987/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796220987/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796221020/ca242e51717f.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796221024/f369769469c3.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796221412/5cb064698f97.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796221412/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796221412/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796221412/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796221412/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796221412/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796221412/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796221412/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796221412/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796221412/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796221412/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796221412/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796221412/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796221412/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796221461/e85110c3428e.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796221464/eaf0c1c7fc4c.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796221883/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796221883/fe62f8b4d217.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796221883/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796221883/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796221883/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796221883/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796221883/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796221883/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796221883/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796221883/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796221883/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796221883/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796221883/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796221883/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796221922/b84ac9672986.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796221927/ccc2da4e6fb5.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796225138/065cab8a2215.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,588
+artifacts/training/run-1796225440/3a401725e357.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796225440/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796225440/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796225440/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796225440/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796225440/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796225440/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796225440/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796225440/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796225440/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796225440/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796225440/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796225440/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796225440/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796225501/9df04e8ccb66.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796225996/106324c0f754.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,789
+artifacts/training/run-1796226024/8a75027fca17.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,796
+artifacts/training/run-1796226052/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796226052/f190ba0e0d8d.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796226052/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796226052/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796226052/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796226052/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796226052/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796226052/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796226052/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796226052/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796226052/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796226052/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796226052/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796226052/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796267012/ce738c4fde7f.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796267012/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796267012/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796267012/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796267012/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796267012/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796267012/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796267012/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796267012/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796267012/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796267012/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796267012/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796267012/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796267012/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796267038/9d29a683fde4.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796267052/90396f50feef.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796267774/3e7da7e04bf8.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796267774/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796267774/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796267774/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796267774/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796267774/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796267774/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796267774/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796267774/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796267774/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796267774/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796267774/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796267774/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796267774/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796267795/af2f28f1c133.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796267811/06aae2f39314.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796267852/af48743914ff.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796267854/c2032c571c56.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796267857/27e66474aa59.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796267890/887d9367cf34.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1096
+artifacts/training/run-1796267890/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796267890/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796267890/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796267890/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4478
+artifacts/training/run-1796267890/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796267890/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796267890/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796267890/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796267890/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796267890/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796267890/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796267890/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796267890/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5030
+artifacts/training/run-1796267906/841603832b81.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796267921/143a4e757767.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796268113/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796268113/ee856558c7d9.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1097
+artifacts/training/run-1796268113/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796268113/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796268113/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796268113/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796268113/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796268113/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796268113/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796268113/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796268113/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796268113/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796268113/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796268113/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796268142/b9bbd46ebe7b.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796268152/e9dc38a04592.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796269018/d740731526b8.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1097
+artifacts/training/run-1796269018/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796269018/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796269018/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796269018/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796269018/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796269018/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796269018/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796269018/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796269018/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796269018/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796269018/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796269018/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796269018/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796269043/37ca3297fc78.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796269058/10db62135c11.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796271200/83535da33791.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1099
+artifacts/training/run-1796271200/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796271200/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796271200/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796271200/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796271200/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796271200/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796271200/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796271200/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796271200/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796271200/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796271200/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796271200/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796271200/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796271228/b7a6e8f0a580.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796271234/a395674d8e30.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796271794/b23f64027c04.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796271794/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796271794/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796271794/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796271794/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796271794/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796271794/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796271794/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796271794/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796271794/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796271794/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796271794/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796271794/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796271794/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796271812/b4fc761ab868.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796271827/eea75ab71a61.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796271930/8a1c1d85f094.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796271930/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796271930/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796271930/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796271930/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796271930/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796271930/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796271930/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796271930/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796271930/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796271930/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796271930/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796271930/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796271930/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796271952/642ef31e8ef7.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796271963/1da859d2775b.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796273082/6b00f4d29ba9.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796273082/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796273082/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796273082/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796273082/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796273082/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796273082/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796273082/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796273082/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796273082/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796273082/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796273082/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796273082/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796273082/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796273108/601cd87c64b6.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796273123/69d836c2c2c2.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796274441/5a8860e85da9.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796274441/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796274441/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796274441/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796274441/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796274441/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796274441/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796274441/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796274441/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796274441/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796274441/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796274441/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796274441/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796274441/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796274461/73fc17d0dd07.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796274461/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796274461/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796274461/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796274461/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796274461/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796274461/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796274461/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796274461/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796274461/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796274461/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796274461/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796274461/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796274461/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796274478/a9a14aa4bb6c.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796274957/1989b75653fb.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796274957/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796274957/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796274957/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796274957/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796274957/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796274957/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796274957/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796274957/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796274957/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796274957/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796274957/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796274957/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796274957/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796274996/df262370484b.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796275005/c4b2c60d2bf5.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796276435/8b9dc42c1274.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796276435/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796276435/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796276435/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796276435/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796276435/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796276435/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796276435/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796276435/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796276435/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796276435/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796276435/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796276435/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796276435/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796276467/5df64d7d1113.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796276474/fdd202e4d4c2.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796277607/7bd9741780c1.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796277607/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796277607/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796277607/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796277607/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796277607/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796277607/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796277607/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796277607/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796277607/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796277607/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796277607/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796277607/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796277607/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796277635/0db3afd85445.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796277635/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796277635/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796277635/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796277635/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796277635/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796277635/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796277635/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796277635/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796277635/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796277635/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796277635/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796277635/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796277635/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796277663/0fade1075962.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796278359/6c5c7483cbb0.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796278359/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796278359/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796278359/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796278359/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796278359/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796278359/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796278359/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796278359/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796278359/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796278359/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796278359/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796278359/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796278359/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796278382/297b14c7bfc5.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796278389/0e567ec36c1a.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796281364/58435795d6ba.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796281364/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796281364/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796281364/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796281364/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796281364/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796281364/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796281364/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796281364/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796281364/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796281364/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796281364/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796281364/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796281364/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796281387/8e247ce44510.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796281402/d0de02d9ccae.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796284152/465d6670c577.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796284152/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796284152/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796284152/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796284152/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796284152/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796284152/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796284152/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796284152/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796284152/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796284152/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796284152/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796284152/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796284152/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796284170/c3841e609976.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796284183/4c1493b30073.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796284402/be03159fa56e.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1097
+artifacts/training/run-1796284402/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796284402/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796284402/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796284402/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4478
+artifacts/training/run-1796284402/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796284402/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796284402/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796284402/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796284402/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796284402/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796284402/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796284402/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796284402/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5030
+artifacts/training/run-1796284428/a5fe5fc080eb.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796284440/a97a92854945.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796285213/131713dbcaed.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1096
+artifacts/training/run-1796285213/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796285213/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796285213/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796285213/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4478
+artifacts/training/run-1796285213/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796285213/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796285213/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796285213/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796285213/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796285213/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796285213/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796285213/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796285213/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5030
+artifacts/training/run-1796285238/dbc389acc7f3.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796285251/d6826a10d261.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796286691/bc0335bcf419.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796286691/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796286691/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796286691/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796286691/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4479
+artifacts/training/run-1796286691/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571457
+artifacts/training/run-1796286691/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796286691/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796286691/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796286691/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796286691/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796286691/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796286691/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796286691/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5031
+artifacts/training/run-1796286712/6a3211382a32.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796286728/d91339916bd5.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796287097/3c8d6d762811.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1096
+artifacts/training/run-1796287097/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796287097/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796287097/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796287097/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4478
+artifacts/training/run-1796287097/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796287097/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796287097/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796287097/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796287097/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796287097/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796287097/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796287097/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796287097/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5030
+artifacts/training/run-1796287126/e5d1b9a10dd2.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796287130/446b4a3c3cce.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796287799/1381631ec654.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796287801/78b4d5bbd713.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796287804/5d61cc154bb4.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796289322/5c1bc8548c86.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796289322/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796289322/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796289322/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796289322/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4774
+artifacts/training/run-1796289322/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796289322/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796289322/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796289322/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796289322/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796289322/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796289322/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796289322/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796289322/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5306
+artifacts/training/run-1796289356/a5f863e7d6ce.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796289366/764030337155.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796290316/2f9d9407b86e.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1097
+artifacts/training/run-1796290316/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796290316/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796290316/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796290316/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4773
+artifacts/training/run-1796290316/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571457
+artifacts/training/run-1796290316/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796290316/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796290316/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796290316/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796290316/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796290316/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796290316/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796290316/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5305
+artifacts/training/run-1796290345/07395a693f58.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796290354/86dca27a1224.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796291536/a8e9d7386f49.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796291536/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796291536/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796291536/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796291536/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4774
+artifacts/training/run-1796291536/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796291536/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796291536/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796291536/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796291536/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796291536/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796291536/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796291536/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796291536/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5306
+artifacts/training/run-1796291562/95eee2bda39f.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,792
+artifacts/training/run-1796291571/0a34ee1196fd.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796292126/7e53c7112055.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796292126/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796292126/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796292126/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796292126/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4774
+artifacts/training/run-1796292126/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796292126/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796292126/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796292126/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796292126/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796292126/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796292126/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796292126/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796292126/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5306
+artifacts/training/run-1796292169/444801f76ab9.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796292178/c5bd9df3731d.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/run-1796381248/0634cd10c846.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1098
+artifacts/training/run-1796381248/dataset_manifest.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1554
+artifacts/training/run-1796381248/label_distribution.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,918
+artifacts/training/run-1796381248/leakage_report.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,288
+artifacts/training/run-1796381248/metrics.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4774
+artifacts/training/run-1796381248/model/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1571696
+artifacts/training/run-1796381248/model/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training/run-1796381248/model/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,492
+artifacts/training/run-1796381248/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,0
+artifacts/training/run-1796381248/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/run-1796381248/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/run-1796381248/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/run-1796381248/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/run-1796381248/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,5306
+artifacts/training/run-1796381280/1977f79e666a.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,800
+artifacts/training/run-1796381290/561a03a24709.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,793
+artifacts/training/sahil/a2e6566ab9b2.job.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,768
+artifacts/training/splits/external_eval.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,100063
+artifacts/training/splits/test.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,46990
+artifacts/training/splits/train.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,2315268
+artifacts/training/splits/validation.jsonl,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,39671
+artifacts/training/test_model_quantum/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,144326
+artifacts/training/test_model_quantum/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,490
+artifacts/training/training_config.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,1272
+artifacts/training/training_log.txt,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4061
+artifacts/training_arm_d/hybrid_evaluator.joblib,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,4511250
+artifacts/training_arm_d/hybrid_evaluator.joblib.sha256,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,64
+artifacts/training_arm_d/params.json,model / experiment artifact,ignored,no,ignored (rule not resolved),generated/large,487
+logs/q_guardian.log,generated: log,ignored,no,ignored (rule not resolved),generated,49772
+reports/ml_baseline/runs/20260824_051809_git45628fe/baseline_metrics.json,published results / reports,ignored,no,ignored (rule not resolved),,16547
+reports/ml_baseline/runs/20260824_051809_git45628fe/dataset_manifest.json,published results / reports,ignored,no,ignored (rule not resolved),,1739
+reports/ml_baseline/runs/20260824_051912_git45628fe/baseline_metrics.json,published results / reports,ignored,no,ignored (rule not resolved),,16548
+reports/ml_baseline/runs/20260824_051912_git45628fe/dataset_manifest.json,published results / reports,ignored,no,ignored (rule not resolved),,1739

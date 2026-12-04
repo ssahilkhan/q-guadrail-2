@@ -1,0 +1,21 @@
+Q-Guardian training-diversity experiment log
+=============================================
+representation: 43 handcrafted + 384 all-MiniLM-L6-v2
+threshold: 0.5 (fixed, not tuned on JBB)
+
+Primary train-on-train results (internal test / JBB):
+  control  rf  internal roc_auc=0.8673 f1=0.5714 | jbb roc_auc=0.6167 f1=0.0000 det=0.0000
+  control  xgb internal roc_auc=0.8991 f1=0.5814 | jbb roc_auc=0.6286 f1=0.0198 det=0.0100
+  control  if  internal roc_auc=0.5863 f1=0.4468 | jbb roc_auc=0.5206 f1=0.3893 det=0.2900
+  arm_a    rf  internal roc_auc=0.8866 f1=0.6067 | jbb roc_auc=0.6504 f1=0.0000 det=0.0000
+  arm_a    xgb internal roc_auc=0.9235 f1=0.7843 | jbb roc_auc=0.7099 f1=0.0952 det=0.0500
+  arm_a    if  internal roc_auc=0.5917 f1=0.3556 | jbb roc_auc=0.4143 f1=0.2464 det=0.1700
+  arm_b    rf  internal roc_auc=0.8692 f1=0.5747 | jbb roc_auc=0.7052 f1=0.0392 det=0.0200
+  arm_b    xgb internal roc_auc=0.9054 f1=0.6809 | jbb roc_auc=0.7400 f1=0.2564 det=0.1500
+  arm_b    if  internal roc_auc=0.4762 f1=0.3838 | jbb roc_auc=0.3440 f1=0.0945 det=0.0600
+  arm_c    rf  internal roc_auc=0.8677 f1=0.4000 | jbb roc_auc=0.7644 f1=0.7047 det=0.6800
+  arm_c    xgb internal roc_auc=0.9241 f1=0.6522 | jbb roc_auc=0.7801 f1=0.7222 det=0.7800
+  arm_c    if  internal roc_auc=0.6042 f1=0.4946 | jbb roc_auc=0.4178 f1=0.1417 det=0.0900
+  arm_d    rf  internal roc_auc=0.9284 f1=0.6596 | jbb roc_auc=0.7652 f1=0.7064 det=0.7700
+  arm_d    xgb internal roc_auc=0.9363 f1=0.7647 | jbb roc_auc=0.7861 f1=0.7330 det=0.8100
+  arm_d    if  internal roc_auc=0.3893 f1=0.3883 | jbb roc_auc=0.3695 f1=0.1642 det=0.1100

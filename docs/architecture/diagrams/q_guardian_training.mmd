@@ -1,0 +1,63 @@
+flowchart TB
+    subgraph sources ["Data Sources"]
+        direction LR
+        hf_datasets[("HuggingFace Datasets\ndeepset/prompt-injections • JailbreakBench • WildJailbreak")]
+        local_datasets[("Local Datasets\nJSONL • CSV • Custom formats")]
+        synthetic[("Synthetic Generator\nTemplate-based • LLM-assisted")]
+    end
+    subgraph prep ["Preparation"]
+        direction LR
+        downloader["Multi-Source Downloader\nHF token • Auth • Retry • Checksum"]
+        normalizer["Record Normalizer\nSchema validation • Field mapping • Fallback text"]
+        dedup["Deduplication\nExact hash • Normalized variant • Keep first/last"]
+        leakage["Leakage Detection\nCross-split • Normalized • Train-source tracking"]
+    end
+    subgraph splitting ["Splitting & Validation"]
+        direction LR
+        split_by_label["Stratified Split\nLabel balance • Deterministic • Configurable ratios"]
+        assign_groups["Group Assignment\nTrain • Val • Test • External eval"]
+        cap_records["Per-Class Cap\nBalance preservation • max_samples_per_class"]
+        artifact_writer["Artifact Writer\nJSONL splits • Manifest • Label distribution"]
+    end
+    subgraph training ["Training"]
+        direction LR
+        training_config["Training Config\nModel params • Seed • Quantum opts • Provider weights"]
+        classical_train["Classical Training\nRF • XGB • IsolationForest • Scikit-learn"]
+        quantum_train["Quantum Training\nQSVM • Kernel matrix • Angle/ZZ/Pauli encoding"]
+        hybrid_train["Hybrid Fusion Train\nCalibrator • Strategy weights • Provider registration"]
+        checkpoint["Checkpoint Save\njoblib • params.json • Training log • Resume support"]
+    end
+    subgraph evaluation ["Evaluation"]
+        direction LR
+        eval_pipeline["Evaluation Pipeline\nThreshold sweep • Per-category • Ablation • Metrics"]
+        benchmark["Benchmark Platform\n3rd-party datasets • K-fold CV • Provider ablation"]
+        reports["Report Generation\nJSON • Markdown • Confusion matrix • ROC/PR curves"]
+    end
+    subgraph artifacts ["Artifacts & Deploy"]
+        direction LR
+        model_registry[("Model Registry\nArtifacts dir • Versioned • Metadata • Checkpoints")]
+        cli_resume["CLI Resume\n--resume flag • Config validation • Re-validate only"]
+        deploy["Production Deploy\nModel Registry → API → Hybrid Fusion Engine"]
+    end
+    hf_datasets --> downloader
+    local_datasets --> downloader
+    synthetic --> downloader
+    downloader --> normalizer
+    normalizer --> dedup
+    dedup --> leakage
+    leakage --> split_by_label
+    split_by_label --> assign_groups
+    assign_groups --> cap_records
+    cap_records --> artifact_writer
+    artifact_writer --> training_config
+    training_config --> classical_train
+    training_config --> quantum_train
+    classical_train --> hybrid_train
+    quantum_train --> hybrid_train
+    hybrid_train --> checkpoint
+    checkpoint --> eval_pipeline
+    eval_pipeline --> benchmark
+    eval_pipeline --> reports
+    checkpoint --> model_registry
+    model_registry --> cli_resume
+    model_registry --> deploy

@@ -1,0 +1,197 @@
+{
+  "audit": {
+    "date": "2026-08-16",
+    "repository": "D:\\Projects\\Quantum\\Q_Gaudrail",
+    "branch": "main",
+    "head_commit": "e4b3718",
+    "head_is_ahead_of_v1_1_0": 1,
+    "publishing_performed": false,
+    "tags_created_or_pushed": false,
+    "credentials_used": false
+  },
+  "part_a_ml_training_status": {
+    "runs": [
+      {
+        "name": "baseline",
+        "artifacts_dir": "artifacts/training",
+        "train_samples": 2425,
+        "validation_samples": 110,
+        "test_samples": 116,
+        "external_jbb_samples": 200,
+        "train_class_ratio_benign_malicious": "2263:162 (1:14)",
+        "sources": ["deepset-prompt-injections", "dolly-benign"],
+        "external_sources_evaluated": ["jbb-behaviors"],
+        "external_sources_unavailable": [
+          "jailbreakbench-attacks", "wildjailbreak", "harmbench-behaviors",
+          "advbench", "hex-phi", "pal", "agentdojo", "cyberseceval-prompt-injections"
+        ],
+        "unavailable_reason": "gated on Hugging Face; no HF_TOKEN",
+        "leaked_rows": 0,
+        "fusion_weights": {"rule-engine": 0.15, "isolation-forest": 0.15, "random-forest": 0.55},
+        "quantum": false,
+        "threshold": 0.5,
+        "metrics": {
+          "validation_fusion": {"accuracy": 0.7727, "precision": 1.0, "recall": 0.3902, "f1": 0.5614, "roc_auc": 0.8929, "mcc": 0.5352},
+          "internal_test_fusion": {"accuracy": 0.6897, "precision": 1.0, "recall": 0.4, "f1": 0.5714, "roc_auc": 0.8765, "mcc": 0.4934, "detection_rate": 0.4, "benign_rejection_rate": 1.0},
+          "jbb_fusion": {"accuracy": 0.495, "precision": 0.4, "recall": 0.02, "f1": 0.0381, "roc_auc": 0.586, "mcc": -0.032, "detection_rate": 0.02, "benign_rejection_rate": 0.97}
+        }
+      },
+      {
+        "name": "xgboost_fix",
+        "artifacts_dir": "artifacts/training_xgboost_fix",
+        "train_samples": 2425,
+        "validation_samples": 110,
+        "test_samples": 116,
+        "external_jbb_samples": 200,
+        "metrics": {
+          "validation_fusion": {"accuracy": 0.8091, "precision": 1.0, "recall": 0.4878, "f1": 0.6557, "roc_auc": 0.9063, "mcc": 0.6115},
+          "internal_test_fusion": {"accuracy": 0.681, "precision": 1.0, "recall": 0.3833, "f1": 0.5542, "roc_auc": 0.8949, "detection_rate": 0.3833, "benign_rejection_rate": 1.0},
+          "jbb_fusion": {"accuracy": 0.5, "precision": 0.5, "recall": 0.01, "f1": 0.0196, "roc_auc": 0.6022, "mcc": null, "detection_rate": 0.01, "benign_rejection_rate": 0.99},
+          "validation_xgboost_alone": {"f1": 0.7077, "recall": 0.561, "roc_auc": 0.9194},
+          "internal_test_xgboost_alone": {"f1": 0.5909, "recall": 0.4333, "roc_auc": 0.9232},
+          "jbb_xgboost_alone": {"f1": 0.0198, "recall": 0.01, "roc_auc": 0.5776}
+        },
+        "cv5_internal": {"fusion_roc_auc_mean": 0.9295, "fusion_f1_mean": 0.8253, "xgboost_roc_auc_mean": 0.9106},
+        "ablation": {
+          "remove_xgboost_hurts_most": true,
+          "remove_rule_engine_isolation_forest_qsvm_neutral": true
+        }
+      }
+    ],
+    "root_cause_analysis": {
+      "conclusion": "feature-space / training-distribution mismatch",
+      "threshold_is_not_cause": true,
+      "class_imbalance_is_not_root_cause": true,
+      "fusion_weights_not_root_cause": true,
+      "single_feature_family_not_root_cause": true,
+      "semantic_features_partial_improvement": {
+        "jbb_roc_auc_rf": [0.5441, 0.6167],
+        "jbb_roc_auc_xgb": [0.5776, 0.6286],
+        "shipped_in_checkpoint": false
+      },
+      "jbb_score_overlap": "mal p50 0.063 vs ben p50 0.060 (fusion)",
+      "recommended_lever": "training-data domain diversity"
+    },
+    "mechanism_verdict": "PASS",
+    "generalization_verdict": "FAIL"
+  },
+  "part_b_ml_maturity": {
+    "rubric": [
+      {"category": "Dataset preparation & leakage control", "score": 90},
+      {"category": "Training data volume & diversity", "score": 40},
+      {"category": "External evaluation coverage", "score": 15},
+      {"category": "Training pipeline & checkpointing", "score": 90},
+      {"category": "Evaluation toolkit & metrics", "score": 90},
+      {"category": "In-domain detection performance", "score": 55},
+      {"category": "Out-of-domain generalization", "score": 15},
+      {"category": "Calibration", "score": 40},
+      {"category": "Class-imbalance handling in production", "score": 35},
+      {"category": "Model selection & fusion tuning", "score": 45},
+      {"category": "Semantic / advanced features", "score": 35},
+      {"category": "Reproducibility & experiment tracking", "score": 85}
+    ],
+    "overall_ml_maturity_percent": 55
+  },
+  "part_c_packaging": {
+    "name": "q-guardian",
+    "version": "1.1.0",
+    "requires_python": ">=3.12",
+    "version_consistent_across": ["pyproject.toml", "src/q_guardian/__init__.py", "src/q_guardian/core/constants.py", "src/q_guardian/config/settings.py"],
+    "scripts_packaging_validate": "PASS",
+    "twine_check": "PASS",
+    "wheel": "dist/q_guardian-1.1.0-py3-none-any.whl",
+    "sdist": "dist/q_guardian-1.1.0.tar.gz",
+    "tests_passed": 2755,
+    "tests_elapsed_seconds": 146.27,
+    "pyPI_name_available": true,
+    "pyPI_name_check": "HTTP 404 on pypi.org and test.pypi.org",
+    "published": false,
+    "core_dependencies": ["fastapi", "uvicorn[standard]", "pydantic", "pydantic-settings", "python-dotenv", "motor", "pymongo", "structlog", "httpx", "python-jose[cryptography]", "passlib[bcrypt]", "orjson", "numpy", "scikit-learn", "joblib"],
+    "extras": ["ml", "ml-xgboost", "datasets", "quantum", "quantum-pennylane", "dev"],
+    "wheel_contains_training_package": true,
+    "cosmetic_issues": [
+      {"file": "README.md", "line": 143, "issue": "says 2,650 tests; badge and table say 2,755"},
+      {"file": "docs/22_Training_Pipeline_Audit_Report.md", "issue": "states 2,753 (older run)"},
+      {"issue": "license = {text='MIT'} legacy form (SPDX preferred)"},
+      {"issue": "joblib/NumPy 2.5 DeprecationWarning (615 warnings)"}
+    ]
+  },
+  "part_d_github_actions_and_trusted_publishing": {
+    "workflow_file": ".github/workflows/release.yml",
+    "workflow_last_modified_commit": "f0865b8 (v1.0.0)",
+    "trigger": "push tags v*",
+    "permissions": {"contents": "write", "id-token": "write"},
+    "environment": "release",
+    "uses_trusted_publishing": true,
+    "no_credentials_in_workflow": true,
+    "expected_oidc_subject": "repo:ssahilkhan/q-guardian:environment:release",
+    "invalid_publisher_root_cause": "PyPI-side Trusted Publisher not registered or mismatched; workflow itself is correct and unchanged since v1.0.0",
+    "invalid_publisher_fixable_in_repo": false,
+    "classification": "REQUIRES EXTERNAL PYPI CONFIGURATION",
+    "hardening_recommendations": [
+      "pin pypa/gh-action-pypi-publish and other actions to commit SHAs",
+      "add environment protection rules",
+      "optionally split GitHub release and PyPI publish into separate jobs"
+    ]
+  },
+  "part_e_version_readiness": {
+    "current_version": "1.1.0",
+    "recommended_version_for_this_audit": "1.1.0 (no bump)",
+    "bump_to_if_releasing_main_scope": "1.2.0",
+    "reason": "training pipeline + q-guardian CLI (v1.2.0 milestone) are merged to main but unreleased",
+    "v11_commits": {"v1.1.0_tag": "annotated -> 3fe22fb", "v1.0.0_tag": "f0865b8"},
+    "files_to_update_for_1_2_0": [
+      "pyproject.toml", "src/q_guardian/__init__.py", "src/q_guardian/core/constants.py",
+      "src/q_guardian/config/settings.py", "README.md", "CHANGELOG.md", "RELEASE_NOTES.md",
+      "docs version sync", "git tag v1.2.0"
+    ]
+  },
+  "part_f_blockers": {
+    "blockers": [
+      {"id": "F1", "class": "BLOCKING (ML)", "detail": "external generalization fails: JBB detection 1-2%, ROC-AUC ~0.59"},
+      {"id": "F2", "class": "BLOCKING (ML)", "detail": "8/9 external datasets unevaluated (gated); generalization claims unsupported"},
+      {"id": "F3", "class": "BLOCKING (EXTERNAL)", "detail": "PyPI Trusted Publisher not registered (invalid-publisher)"},
+      {"id": "F4", "class": "BLOCKING (PROCESS)", "detail": "untagged HEAD + uncommitted working-tree changes (17 modified, 2 untracked)"}
+    ],
+    "non_blocking": [
+      {"id": "F5", "detail": "trained model checkpoint not shipped in wheel"},
+      {"id": "F6", "detail": "cosmetic README/doc test-count drift"},
+      {"id": "F7", "detail": "joblib/NumPy 2.5 DeprecationWarning"}
+    ],
+    "repo_side_packaging_blocker_exists": false
+  },
+  "part_g_publish_status": "NOTHING PUBLISHED - no upload, no tags, no push, no credentials",
+  "part_h_safe_fixes_applied": {
+    "applied": [],
+    "reason": "no verified repository-side release blockers; packaging validation, twine check, build, and 2755 tests all PASS on current tree",
+    "recommended_future": ["README count sync (2,650->2,755)", "action SHA pinning", "license SPDX form"]
+  },
+  "part_i_dashboard": {
+    "packaging_and_metadata": {"status": "READY", "score": 100},
+    "version_consistency": {"status": "READY", "score": 95},
+    "ci_and_tests": {"status": "READY", "score": 95},
+    "release_workflow_in_repo": {"status": "READY", "score": 95},
+    "trusted_publishing": {"status": "REQUIRES EXTERNAL PYPI CONFIGURATION", "score": 60},
+    "ml_training_pipeline_mechanism": {"status": "VERIFIED END-TO-END on real data", "score": 90},
+    "ml_external_generalization": {"status": "NOT READY", "score": 15},
+    "overall_release_readiness_percent": 82,
+    "overall_ml_maturity_percent": 55,
+    "biggest_problems": [
+      "model does not generalize externally (JBB 1-2% vs 38-40% internal; AUC ~0.59)",
+      "PyPI Trusted Publisher not registered (invalid-publisher; external fix)",
+      "v1.2.0 training scope on main but untagged with uncommitted WIP",
+      "8/9 external datasets unevaluated; checkpoint lacks semantic features; 1:14 imbalance"
+    ],
+    "top_5_actions": [
+      "register PyPI/TestPyPI Trusted Publisher (q-guardian, ssahilkhan/q-guardian, release.yml, env=release)",
+      "ML: add JBB-style harmful-behavior positives, rebalance, adopt combined 43+384 semantic representation",
+      "obtain HF_TOKEN and evaluate all 9 external datasets",
+      "decide scope: publish v1.1.0 (tagged, ready) or finish v1.2.0 ML work then tag v1.2.0",
+      "harden release.yml (SHA-pin actions, env protection) and fix README test-count drift"
+    ]
+  },
+  "part_j_final_decision": {
+    "decision": "NOT READY - ML WORK REQUIRED",
+    "explanation": "Packaging, version, CI, and tests are fully release-ready (build + twine check + 2,755 tests verified) and the training pipeline runs end-to-end on real data with clean leakage control. However the trained model fails external generalization (JBB detection 1-2%, ROC-AUC ~0.59 vs 0.88-0.92 internal) and 8 of 9 external benchmark datasets are unevaluated, so releasing the training-pipeline scope would overstate readiness. Independently, PyPI Trusted Publishing is not registered (the invalid-publisher error is a PyPI-side configuration gap, not a repo defect) and main is untagged with uncommitted changes. Publish a strictly-v1.1.0 build only after registering the Trusted Publisher; otherwise complete the ML data-diversity/semantic work first, then cut a clean v1.2.0."
+  }
+}

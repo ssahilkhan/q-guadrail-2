@@ -1,0 +1,38 @@
+{
+  "train": {
+    "samples": 200,
+    "cap": 200
+  },
+  "test": {
+    "f1": 0.3516,
+    "precision": 0.5161,
+    "recall": 0.2667,
+    "fpr": 0.2679,
+    "roc_auc": 0.4994
+  },
+  "jbb": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "roc_auc": 0.5
+  },
+  "classical_baseline": {
+    "rf_5dim_test": {
+      "f1": 0.3902,
+      "roc_auc": 0.6588
+    },
+    "rf_5dim_jbb": {
+      "f1": 0.3787,
+      "roc_auc": 0.4859
+    },
+    "xgb_5dim_test": {
+      "f1": 0.5111,
+      "roc_auc": 0.7565
+    },
+    "xgb_5dim_jbb": {
+      "f1": 0.4239,
+      "roc_auc": 0.4879
+    }
+  }
+}

@@ -70,6 +70,8 @@
             { value: Math.round(Number(item.risk_score || 0) * 100) + "%", cls: "cell-mono" },
             { html: QG.inference.availabilityBadge(item.ml_status) },
             modeCell(item),
+            QG.inference.providersSummary(item),
+            QG.inference.backendSummary(item),
             item.finding_count,
             item.high_severity_count,
             item.processing_time_ms == null ? "—" : item.processing_time_ms + " ms",
@@ -87,14 +89,14 @@
           '<div class="page-head">' +
           "<div>" +
           '<h2 class="page-title">Detection</h2>' +
-          '<p class="page-sub">Persisted console-wide scan history. Every prompt scanned through this console is retained here — shared across all authenticated operators and bounded to the last 200 records. Each entry links to a full report with findings, features and the pipeline decision.</p>' +
+          '<p class="page-sub">Live prompt scan history (batch and training evaluations are under Security Scans). Every prompt scanned through this console is retained here — shared across all authenticated operators and bounded to the last 200 records. Each entry links to a full report with findings, features and the pipeline decision.</p>' +
           "</div>" +
           "</div>" +
           '<div class="toolbar"><div class="chips">' + chips + "</div>" +
           '<button type="button" class="btn ghost" id="refreshDetection">Refresh</button>' +
           "</div>" +
           U.table(
-            ["Analysis", "Timestamp", "Decision", "Decision risk", "ML", "Mode run", "Findings", "High / Critical", "Time"],
+            ["Analysis", "Timestamp", "Decision", "Decision risk", "ML", "Mode run", "Providers", "Quantum backend", "Findings", "High / Critical", "Time"],
             rows
           ) +
           '<div class="pagination"><span>Shared history persisted in MongoDB and bounded to the last 200 scans.</span></div>';

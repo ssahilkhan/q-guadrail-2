@@ -59,10 +59,19 @@ Thumbs.db
 # Byte-compiled
 *.pyc
 
-# Runtime artifacts
+# Runtime artifacts. Generated output is ignored; the curated set re-included below is what a
+# fresh clone needs to run the default scan and to reproduce the published research results
+# (see docs/release/REPOSITORY_FILE_INVENTORY.md). artifacts/models (arm_d_v1) is NOT re-included:
+# its model card says "Proprietary - internal use only", which needs an owner decision first.
 examples/qg_memory.jsonl
 docs/output/
-artifacts/
+artifacts/*
+!artifacts/training_xgboost_fix/
+!artifacts/test_model_quantum/
+!artifacts/audit/
+!artifacts/experiments/
+artifacts/experiments/**/cache/
+artifacts/audit/*.pdf
 runs/
 
 # Binary tools (downloaded, not source-controlled)

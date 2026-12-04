@@ -25,6 +25,7 @@ import structlog
 from sklearn.preprocessing import StandardScaler
 
 from q_guardian.evaluation.metrics import detection_metrics
+from q_guardian.evaluation.scan_backends import ScanBackendError, with_backend
 from q_guardian.ml.feature_pipeline import MLFeatureProvider
 from q_guardian.ml.models.anomaly import IsolationForestDetector
 from q_guardian.ml.models.classifier import (
@@ -45,6 +46,10 @@ from q_guardian.quantum.fusion.strategies.weighted_voting import (
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.qsvm import QSVMModel
 from q_guardian.security.artifact_integrity import write_sidecar
+from q_guardian.security.inference_contract import (
+    QUANTUM_BACKEND_AUTO,
+    requested_quantum_backend,
+)
 from q_guardian.security.pipeline import (
     PromptFeatureExtractor,
     PromptNormalizer,
@@ -118,6 +123,26 @@ class ScanQuantumProvider(QuantumModelProvider):
         super().__init__(model)
         self._n_features = n_features
         self._timeout_s = timeout_s
+        # Per-backend copies of the model, built on first explicit request (see scan_backends).
+        self._variants: dict[str, QuantumModelProvider] = {}
+        self._variant_lock = threading.Lock()
+
+    def _target_for(self, backend_id: str | None) -> QuantumModelProvider:
+        """The provider that runs this scan: the model's own backend, or the one requested.
+
+        An explicit backend that cannot be used raises ``ScanBackendError``; the model's own
+        backend is never run in its place.
+        """
+        if backend_id in (None, "", QUANTUM_BACKEND_AUTO):
+            return self
+        assert backend_id is not None  # narrowed above
+        with self._variant_lock:
+            cached = self._variants.get(backend_id)
+        if cached is not None:
+            return cached
+        variant = QuantumModelProvider(with_backend(self._model, backend_id))
+        with self._variant_lock:
+            return self._variants.setdefault(backend_id, variant)
 
     async def predict(self, prompt: str, features: dict[str, Any] | None = None) -> Any:
         slots = _batch_quantum_slots.get()
@@ -129,6 +154,12 @@ class ScanQuantumProvider(QuantumModelProvider):
     async def _predict_bounded(self, prompt: str, features: dict[str, Any] | None) -> Any:
         vector = list((features or {}).get("feature_vector", []))[: self._n_features]
         sliced = {**(features or {}), "feature_vector": vector}
+        try:
+            # Read here: the worker thread does not inherit this request's context variables.
+            target = self._target_for(requested_quantum_backend.get())
+        except ScanBackendError as exc:
+            logger.warning("quantum_backend_refused", reason_code=exc.reason_code)
+            return self._invalid(str(exc), reason_code=exc.reason_code)
 
         global _quantum_abandoned
         with _quantum_lock:
@@ -142,7 +173,7 @@ class ScanQuantumProvider(QuantumModelProvider):
             with _quantum_lock:
                 state["started"] = True
             try:
-                return asyncio.run(QuantumModelProvider.predict(self, prompt, sliced))
+                return asyncio.run(QuantumModelProvider.predict(target, prompt, sliced))
             finally:
                 with _quantum_lock:
                     state["done"] = True
@@ -185,7 +216,7 @@ class ScanQuantumProvider(QuantumModelProvider):
                 state["abandoned"] = True
                 _quantum_abandoned += 1
 
-    def _invalid(self, message: str) -> Any:
+    def _invalid(self, message: str, reason_code: str = "") -> Any:
         from q_guardian.quantum.fusion.prediction import ThreatPrediction
 
         return ThreatPrediction(
@@ -194,6 +225,7 @@ class ScanQuantumProvider(QuantumModelProvider):
             confidence=0.0,
             is_valid=False,
             error_message=message,
+            metadata={"reason_code": reason_code} if reason_code else {},
         )
 
 
@@ -739,6 +771,11 @@ class HybridEvaluator:
                 "backend": getattr(p, "backend", ""),
                 "is_hardware": bool(getattr(p, "is_hardware", False)),
                 "error": _short(p.error_message) if p.is_valid is False else "",
+                **(
+                    {"reason_code": str(p.metadata["reason_code"])}
+                    if p.is_valid is False and (p.metadata or {}).get("reason_code")
+                    else {}
+                ),
             }
             for p in fused.source_predictions
         ]
@@ -766,6 +803,11 @@ class HybridEvaluator:
                     "backend": "",
                     "is_hardware": False,
                     "error": _short(excluded["error"]),
+                    **(
+                        {"reason_code": excluded["reason_code"]}
+                        if excluded.get("reason_code")
+                        else {}
+                    ),
                 }
             )
         for entry in report:

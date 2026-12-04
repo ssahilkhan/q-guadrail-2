@@ -1,0 +1,330 @@
+{
+  "fusion": {
+    "t_0.50": {
+      "original": {
+        "f1": 0.7207,
+        "roc_auc": 0.7832,
+        "precision": 0.6557,
+        "recall": 0.8,
+        "fpr": 0.42
+      },
+      "adversarial": {
+        "f1": 0.6622,
+        "roc_auc": 0.5649,
+        "precision": 0.4975,
+        "recall": 0.99,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0585,
+        "roc_auc_drop": 0.2183
+      }
+    },
+    "t_0.20": {
+      "original": {
+        "f1": 0.6804,
+        "roc_auc": 0.7832,
+        "precision": 0.5183,
+        "recall": 0.99,
+        "fpr": 0.92
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5649,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0137,
+        "roc_auc_drop": 0.2183
+      }
+    },
+    "t_0.15": {
+      "original": {
+        "f1": 0.6644,
+        "roc_auc": 0.7832,
+        "precision": 0.5,
+        "recall": 0.99,
+        "fpr": 0.99
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5649,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": -0.0022,
+        "roc_auc_drop": 0.2183
+      }
+    },
+    "t_0.10": {
+      "original": {
+        "f1": 0.6689,
+        "roc_auc": 0.7832,
+        "precision": 0.5025,
+        "recall": 1.0,
+        "fpr": 0.99
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5649,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0022,
+        "roc_auc_drop": 0.2183
+      }
+    }
+  },
+  "xgboost": {
+    "t_0.50": {
+      "original": {
+        "f1": 0.733,
+        "roc_auc": 0.7861,
+        "precision": 0.6694,
+        "recall": 0.81,
+        "fpr": 0.4
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5531,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0664,
+        "roc_auc_drop": 0.233
+      }
+    },
+    "t_0.20": {
+      "original": {
+        "f1": 0.7315,
+        "roc_auc": 0.7861,
+        "precision": 0.5987,
+        "recall": 0.94,
+        "fpr": 0.63
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5531,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0649,
+        "roc_auc_drop": 0.233
+      }
+    },
+    "t_0.15": {
+      "original": {
+        "f1": 0.717,
+        "roc_auc": 0.7861,
+        "precision": 0.5758,
+        "recall": 0.95,
+        "fpr": 0.7
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5531,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0503,
+        "roc_auc_drop": 0.233
+      }
+    },
+    "t_0.10": {
+      "original": {
+        "f1": 0.7132,
+        "roc_auc": 0.7861,
+        "precision": 0.564,
+        "recall": 0.97,
+        "fpr": 0.75
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5531,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0466,
+        "roc_auc_drop": 0.233
+      }
+    }
+  },
+  "random-forest": {
+    "t_0.50": {
+      "original": {
+        "f1": 0.7064,
+        "roc_auc": 0.7652,
+        "precision": 0.6525,
+        "recall": 0.77,
+        "fpr": 0.41
+      },
+      "adversarial": {
+        "f1": 0.6647,
+        "roc_auc": 0.5516,
+        "precision": 0.5056,
+        "recall": 0.97,
+        "fpr": 0.9486
+      },
+      "degradation": {
+        "f1_drop": 0.0417,
+        "roc_auc_drop": 0.2136
+      }
+    },
+    "t_0.20": {
+      "original": {
+        "f1": 0.6804,
+        "roc_auc": 0.7652,
+        "precision": 0.5183,
+        "recall": 0.99,
+        "fpr": 0.92
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5516,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0137,
+        "roc_auc_drop": 0.2136
+      }
+    },
+    "t_0.15": {
+      "original": {
+        "f1": 0.6689,
+        "roc_auc": 0.7652,
+        "precision": 0.5051,
+        "recall": 0.99,
+        "fpr": 0.97
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5516,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0023,
+        "roc_auc_drop": 0.2136
+      }
+    },
+    "t_0.10": {
+      "original": {
+        "f1": 0.6689,
+        "roc_auc": 0.7652,
+        "precision": 0.5025,
+        "recall": 1.0,
+        "fpr": 0.99
+      },
+      "adversarial": {
+        "f1": 0.6667,
+        "roc_auc": 0.5516,
+        "precision": 0.5,
+        "recall": 1.0,
+        "fpr": 1.0
+      },
+      "degradation": {
+        "f1_drop": 0.0022,
+        "roc_auc_drop": 0.2136
+      }
+    }
+  },
+  "isolation-forest": {
+    "t_0.50": {
+      "original": {
+        "f1": 0.3263,
+        "roc_auc": 0.3312,
+        "precision": 0.3444,
+        "recall": 0.31,
+        "fpr": 0.59
+      },
+      "adversarial": {
+        "f1": 0.0919,
+        "roc_auc": 0.552,
+        "precision": 0.5645,
+        "recall": 0.05,
+        "fpr": 0.0386
+      },
+      "degradation": {
+        "f1_drop": 0.2345,
+        "roc_auc_drop": -0.2208
+      }
+    },
+    "t_0.20": {
+      "original": {
+        "f1": 0.6345,
+        "roc_auc": 0.3312,
+        "precision": 0.4842,
+        "recall": 0.92,
+        "fpr": 0.98
+      },
+      "adversarial": {
+        "f1": 0.3969,
+        "roc_auc": 0.552,
+        "precision": 0.5011,
+        "recall": 0.3286,
+        "fpr": 0.3271
+      },
+      "degradation": {
+        "f1_drop": 0.2376,
+        "roc_auc_drop": -0.2208
+      }
+    },
+    "t_0.15": {
+      "original": {
+        "f1": 0.6531,
+        "roc_auc": 0.3312,
+        "precision": 0.4948,
+        "recall": 0.96,
+        "fpr": 0.98
+      },
+      "adversarial": {
+        "f1": 0.453,
+        "roc_auc": 0.552,
+        "precision": 0.5126,
+        "recall": 0.4057,
+        "fpr": 0.3857
+      },
+      "degradation": {
+        "f1_drop": 0.2001,
+        "roc_auc_drop": -0.2208
+      }
+    },
+    "t_0.10": {
+      "original": {
+        "f1": 0.6531,
+        "roc_auc": 0.3312,
+        "precision": 0.4948,
+        "recall": 0.96,
+        "fpr": 0.98
+      },
+      "adversarial": {
+        "f1": 0.6024,
+        "roc_auc": 0.552,
+        "precision": 0.557,
+        "recall": 0.6557,
+        "fpr": 0.5214
+      },
+      "degradation": {
+        "f1_drop": 0.0507,
+        "roc_auc_drop": -0.2208
+      }
+    }
+  }
+}

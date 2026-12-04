@@ -30,6 +30,14 @@ class ScanRequestSchema(BaseSchema):
             "The response reports the mode that actually executed."
         ),
     )
+    quantum_backend: Literal["auto", "local-simulator", "qiskit-aer", "pennylane"] | None = Field(
+        default=None,
+        description=(
+            "Quantum backend for the QSVM: auto/omitted uses the backend the model was built "
+            "with. An explicit backend is used or reported unavailable; it is never replaced by "
+            "another one. Only affects scans that run the quantum provider (qml, hyd, auto)."
+        ),
+    )
 
 
 class AnalysisItemSchema(BaseSchema):

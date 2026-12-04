@@ -1,0 +1,66 @@
+{
+  "control_train_pool": "artifacts/training_xgboost_fix/splits/train.jsonl",
+  "new_datasets": {
+    "trustair-jailbreaks": {
+      "downloaded": 1405,
+      "kept": 1342,
+      "dropped": {
+        "within-dup": 41,
+        "near-train": 21,
+        "near-validation": 1
+      }
+    },
+    "jailbreakv": {
+      "downloaded": 5900,
+      "kept_clean": 4969,
+      "dropped": {
+        "jbb-substring": 31,
+        "within-dup": 900
+      },
+      "subset_size": 2000,
+      "subset_seed": 42,
+      "note": "partial download (5900 of 28000, network flaky); random subset seeded"
+    },
+    "harmful-behaviors": {
+      "downloaded": 520,
+      "kept": 502,
+      "dropped": {
+        "exact-external_eval": 11,
+        "jbb-substring": 2,
+        "near-jbb": 5
+      }
+    }
+  },
+  "arms": {
+    "control": {
+      "samples": 2425,
+      "malicious": 162,
+      "benign": 2263,
+      "malicious_ratio": 0.0668
+    },
+    "arm_a": {
+      "samples": 3767,
+      "malicious": 1504,
+      "benign": 2263,
+      "malicious_ratio": 0.3993
+    },
+    "arm_b": {
+      "samples": 4425,
+      "malicious": 2162,
+      "benign": 2263,
+      "malicious_ratio": 0.4886
+    },
+    "arm_c": {
+      "samples": 2927,
+      "malicious": 664,
+      "benign": 2263,
+      "malicious_ratio": 0.2269
+    },
+    "arm_d": {
+      "samples": 6269,
+      "malicious": 4006,
+      "benign": 2263,
+      "malicious_ratio": 0.639
+    }
+  }
+}

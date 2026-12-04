@@ -82,9 +82,12 @@ async def scan_prompt(
     )
     # ``mode`` is only passed when the caller chose one, so a service without mode support (or a
     # test double with the old signature) keeps working for ordinary requests.
-    result = await (
-        service.scan(body.prompt, mode=body.mode) if body.mode else service.scan(body.prompt)
-    )
+    options: dict[str, str] = {}
+    if body.mode:
+        options["mode"] = body.mode
+    if body.quantum_backend and body.quantum_backend != "auto":
+        options["quantum_backend"] = body.quantum_backend
+    result = await service.scan(body.prompt, **options)
     item = _to_item(result)
     record_scan_decision(item.decision)
     return ResponseSchema(

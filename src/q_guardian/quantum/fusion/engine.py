@@ -213,7 +213,16 @@ class HybridFusionEngine:
         # Strategies keep only valid predictions in source_predictions, so a provider that failed
         # or was excluded would otherwise vanish without trace. Record who, and why.
         fused.metadata["excluded_providers"] = [
-            {"provider_id": p.provider_id, "error": p.error_message or "invalid prediction"}
+            {
+                "provider_id": p.provider_id,
+                "error": p.error_message or "invalid prediction",
+                # A provider may name why it refused (e.g. an unavailable quantum backend).
+                **(
+                    {"reason_code": str(p.metadata["reason_code"])}
+                    if (p.metadata or {}).get("reason_code")
+                    else {}
+                ),
+            }
             for p in predictions
             if p.is_valid is False
         ]

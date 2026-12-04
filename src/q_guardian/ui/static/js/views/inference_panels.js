@@ -48,7 +48,33 @@
     ml_inference_error: "Inference raised an error",
     ml_quantum_not_available: "The loaded model has no usable quantum provider",
     qml_not_available: "QML was requested but no quantum provider is available",
+    quantum_backend_unavailable: "The requested quantum backend is not available; nothing else was substituted",
+    quantum_backend_unsupported: "The requested quantum backend cannot run this model",
   };
+
+  var BACKEND_LABELS = {
+    auto: "Auto (the backend the model was built with)",
+    "local-simulator": "Local simulator",
+    "qiskit-aer": "Qiskit Aer simulator",
+    pennylane: "PennyLane simulator",
+  };
+
+  function backendLabel(id) {
+    if (!id) return "none";
+    return BACKEND_LABELS[id] || String(id);
+  }
+
+  function quantumProvider(inference) {
+    return (inference.providers || []).filter(function (p) {
+      return p.provider_type === "quantum";
+    })[0];
+  }
+
+  /* The backend that actually ran the quantum provider, or "" if none did. */
+  function ranOn(inference) {
+    var q = quantumProvider(inference || {});
+    return q && q.executed ? q.backend_id || q.backend || "" : "";
+  }
 
   var PROVIDER_STATE_TONES = {
     contributed: "success",
@@ -113,6 +139,14 @@
         html: U.badge(mode.fulfilled ? "yes" : "no", mode.fulfilled ? "success" : "warn"),
       },
     ];
+    var q = quantumProvider(inference);
+    if (mode.requested !== "ml") {
+      rows.push({ label: "Requested quantum backend", value: backendLabel(mode.requested_backend || "auto") });
+      rows.push({
+        label: "Quantum backend that ran",
+        value: q ? (ranOn(inference) ? backendLabel(ranOn(inference)) + " (not quantum hardware)" : "none ran") : "no quantum provider took part",
+      });
+    }
     var body = U.keyValue(rows);
     if (!mode.fulfilled) {
       var why = reasonSentences(mode.reason_codes).join("; ");
@@ -197,7 +231,9 @@
         p.weight == null
           ? "—"
           : num(p.weight, 2) + (p.effective_weight != null ? " → " + num(p.effective_weight, 3) : "");
-      var how = p.execution_kind ? p.execution_kind + (p.backend ? " / " + p.backend : "") : "—";
+      var how = p.execution_kind
+        ? p.execution_kind + (p.backend_id || p.backend ? " / " + (p.backend_id || p.backend) : "")
+        : "—";
       return [
         { value: p.provider_id, cls: "cell-strong" },
         p.provider_type,
@@ -267,8 +303,13 @@
         label: "Run on",
         value: !q.executed
           ? "did not run"
-          : (q.execution_kind || "unknown") + (q.backend ? " / " + q.backend : "") +
+          : (q.execution_kind || "unknown") + (q.backend_id || q.backend ? " / " + (q.backend_id || q.backend) : "") +
             (q.is_hardware ? " (real hardware)" : " (not quantum hardware)"),
+      });
+      var asked = (inference.mode || {}).requested_backend || "auto";
+      rows.push({
+        label: "Backend requested",
+        value: backendLabel(asked) + (asked !== "auto" && q.executed && ranOn(inference) !== asked ? " — differs from what ran" : ""),
       });
       if (q.reason_code) rows.push({ label: "Reason", html: reasonChips([q.reason_code]) });
     }
@@ -285,11 +326,62 @@
     );
   }
 
+  /* One-sentence outcome: success, degraded (asked for more than ran) or unavailable. */
+  function outcomeCard(inference, item) {
+    var mode = inference.mode || {};
+    var detection = inference.detection || (item && item.detection) || {};
+    var status = detection.ml_status || "unknown";
+    var asked = String(mode.requested || "auto").toUpperCase();
+    var ran = mode.executed ? String(mode.executed).toUpperCase() : null;
+    var backend = ranOn(inference);
+    var text;
+    var tone;
+    if (status === "unavailable" || !ran) {
+      tone = "block";
+      text = "Unavailable: no provider produced a valid result, so no model score is reported. Decision " +
+        String(inference.decision || "").toUpperCase() + " follows the degraded-detection policy, not a model verdict." +
+        (mode.reason_codes && mode.reason_codes.length ? " Reason: " + reasonSentences(mode.reason_codes).join("; ") + "." : "");
+    } else if (!mode.fulfilled || status === "degraded") {
+      tone = "warn";
+      text = "Degraded: asked for " + asked + ", ran " + ran + "." +
+        (mode.reason_codes && mode.reason_codes.length ? " " + reasonSentences(mode.reason_codes).join("; ") + "." : "");
+    } else {
+      tone = "success";
+      text = "Success: " + ran + " ran as requested" +
+        (backend ? ", quantum on " + backendLabel(backend) + " (not quantum hardware)" : "") + ".";
+    }
+    var label = { success: "success", warn: "degraded", block: "unavailable" }[tone];
+    return (
+      '<div class="card" id="inferenceOutcome" data-outcome="' + label + '">' +
+      '<div class="row">' + U.badge(label, tone) + " <span>" + U.text(text) + "</span></div></div>"
+    );
+  }
+
+  /* Compact cells for list pages. */
+  function providersSummary(item) {
+    var inference = item && item.inference;
+    if (!inference) return "not recorded";
+    var all = (inference.providers || []).filter(function (p) {
+      return p.state !== "not_requested";
+    });
+    var ok = all.filter(function (p) {
+      return p.contributed;
+    });
+    return ok.length + " / " + all.length + " contributed";
+  }
+
+  function backendSummary(item) {
+    var inference = item && item.inference;
+    if (!inference) return "not recorded";
+    return ranOn(inference) ? backendLabel(ranOn(inference)) : "—";
+  }
+
   /* All panels for one analysis item. */
   function render(item) {
     var inference = item && item.inference;
     if (!inference) return legacyNote(item);
     return (
+      outcomeCard(inference, item) +
       modeCard(inference) +
       decisionCard(inference, item) +
       availabilityCard(inference, item) +
@@ -312,8 +404,36 @@
     );
   }
 
+  /* Backend selector. `capabilities` (from /console/models quantum.scan_backends) marks
+   * backends whose SDK is missing; they stay selectable so the scan reports "unavailable"
+   * explicitly instead of the UI hiding the choice. */
+  function backendSelect(capabilities) {
+    var caps = {};
+    (capabilities || []).forEach(function (c) {
+      caps[c.id] = c;
+    });
+    var options = ["auto", "local-simulator", "qiskit-aer", "pennylane"]
+      .map(function (key) {
+        var c = caps[key];
+        var suffix = c && !c.available ? " — SDK not installed (will report unavailable)" : "";
+        return '<option value="' + U.esc(key) + '">' + U.text(BACKEND_LABELS[key] + suffix) + "</option>";
+      })
+      .join("");
+    return (
+      '<div class="field"><label for="scanBackend">Quantum backend</label>' +
+      '<select id="scanBackend">' + options + "</select>" +
+      '<div class="hint" id="scanBackendHint">Used only when the quantum provider runs (QML, HYD, Auto). ' +
+      "An explicit choice is never replaced by another backend. All backends are simulators; none is quantum hardware.</div></div>"
+    );
+  }
+
   QG.inference = {
     render: render,
+    backendSelect: backendSelect,
+    backendLabel: backendLabel,
+    ranOn: ranOn,
+    providersSummary: providersSummary,
+    backendSummary: backendSummary,
     modeSelect: modeSelect,
     modeLabel: modeLabel,
     availabilityBadge: availabilityBadge,

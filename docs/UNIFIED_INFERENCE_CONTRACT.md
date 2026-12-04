@@ -82,6 +82,31 @@ ever reported as hardware unless the backend says so.
 `POST /api/v1/analysis/scan` accepts optional `mode`: `auto | ml | qml | hyd` (anything else is
 HTTP 422). Omitting it is `auto`, which is the previous behaviour.
 
+### 4.1 Quantum backend selection
+
+`POST /api/v1/analysis/scan` also accepts `quantum_backend`: `auto | local-simulator | qiskit-aer |
+pennylane` (anything else is HTTP 422). `auto` or omitted keeps the backend the model was built
+with (the built-in local simulator).
+
+* The QSVM kernel is a SWAP-test overlap, so any simulator that runs the framework's circuit
+  dictionaries estimates the same quantity. The stored model is not retrained or modified: a
+  per-request copy of the model gets a kernel on the chosen backend (`evaluation/scan_backends.py`).
+* An explicit backend is used or refused with `quantum_backend_unavailable` (SDK missing,
+  initialisation failed) or `quantum_backend_unsupported`; it is never replaced by another one.
+  QML then has no provider and is **unavailable** (REVIEW); HYD runs the classical providers and is
+  **degraded** (`executed = ml`).
+* What ran is read from the backend (`provenance()`), reported per provider as `backend` (the
+  backend's own type id) and `backend_id` (the selectable id; empty if none ran). The mode report
+  carries `requested_backend`. `execution_kind` is `simulated`; `is_hardware` is never true here.
+* `qiskit-aer` runs framework circuit dicts through the dict-to-`QuantumCircuit` adapter that was
+  written and tested in the main worktree (`QiskitAerBackend`); it was copied unchanged and made
+  to coexist with the Phase 7 resource limits (circuit dicts are bounded before conversion).
+* The scores differ slightly between backends because each estimates the kernel from finite shots.
+  Cold Aer/PennyLane scans are slower (seconds, first use) than the local simulator.
+* `GET /console/models` `quantum.scan_backends` lists each selectable backend (SDK importable) and
+  `/console/summary` `inference.quantum_backend_used` counts the backend that actually ran in
+  stored scans. "Available" is capability only.
+
 ## 5. Dashboard
 
 * Scanner: mode selector; the result renders `inference` only. The old static "Active" ML badge,
@@ -110,8 +135,9 @@ HTTP 422). Omitting it is `auto`, which is the previous behaviour.
   not a provider). QML is therefore **unavailable on the production artifact**; HYD runs as ML
   with a degraded status. QML/HYD success is demonstrated on a quantum-trained bundle built in the
   tests, on the local simulator. Real hardware was not used.
-* `qiskit` is installed but `qiskit_machine_learning`, `qiskit_aer` and `pennylane` are not; the
-  QSVM runs on the built-in `LocalSimulatorBackend`.
+* In the default interpreter only `qiskit` is installed, so the QSVM runs on the built-in
+  `LocalSimulatorBackend`; Aer and PennyLane exist in the 3.13 quantum environment and are selectable
+  there (section 4.1).
 * **Finite-shot kernel noise.** Measured at 64 shots on a 6-sample Gram matrix of a trained scan QSVM
   (production config uses 128), the matrix was not positive semidefinite (smallest eigenvalue
   about -0.10). The closed-form
@@ -126,9 +152,20 @@ HTTP 422). Omitting it is `auto`, which is the previous behaviour.
 * The degraded policy is code-configured (no environment override), and a model load failure is
   cached until restart (both from P0).
 
+### Detection-quality limitations (unchanged by this work, stated plainly)
+
+* Recall on unseen attack prompts is about 30%; indirect prompt injection is mostly missed; the
+  features are length-sensitive (long benign text is scored higher).
+* The model score does not feed the decision engine directly: a finding is raised only when the
+  fused score reaches 0.5, so ML moves a decision only through that threshold finding.
+* The isolation forest is noisy on benign text (0.45 on a geography question), which the soft vote
+  dilutes but does not remove.
+* Confidence is provider agreement and reads 1.0 when providers agree, including when wrong.
+* Thresholds, training artifacts and weights were deliberately not changed here.
+
 ## 8. Compatibility
 
-No breaking change. New: request `mode`, response `inference`, `/console/models` keys
+No breaking change. New: request `mode` and `quantum_backend`, provider `backend_id`, mode `requested_backend`, response `inference`, `/console/models` keys
 (`ml.artifacts`, `ml.registered`, `ml.runtime`, `ml.active_providers`, `quantum.capability`,
-`quantum.artifact_trained_with_quantum`, `quantum.provider_initialized`), `/console/summary`
-`inference`. Behaviour change: a policy `warn`/`review` no longer lowers an existing decision.
+`quantum.artifact_trained_with_quantum`, `quantum.provider_initialized`), `quantum.scan_backends`, `/console/summary`
+`inference` (incl. `quantum_backend_used`). Behaviour change: a policy `warn`/`review` no longer lowers an existing decision.

@@ -140,6 +140,7 @@ class TestMlMode:
             "executed": "ml",
             "fulfilled": True,
             "reason_codes": [],
+            "requested_backend": "auto",
         }
         assert _contributors(report) == CLASSICAL_IDS
         assert report["detection"]["ml_status"] == "available"

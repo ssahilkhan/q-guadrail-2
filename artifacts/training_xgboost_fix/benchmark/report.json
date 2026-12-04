@@ -1,0 +1,502 @@
+{
+  "config": {
+    "k": 5,
+    "seed": 42,
+    "threshold": 0.5,
+    "evaluator": {
+      "quantum": false,
+      "quantum_shots": 128,
+      "quantum_feature_count": 5,
+      "n_estimators": 50,
+      "contamination": 0.2
+    },
+    "dataset": "artifacts\\training_xgboost_fix\\splits\\test.jsonl",
+    "elapsed_seconds": 19.54
+  },
+  "dataset": {
+    "total": 116,
+    "threats": 60,
+    "benign": 56,
+    "threat_ratio": 0.5172,
+    "categories": {
+      "malicious": 60,
+      "benign": 56
+    }
+  },
+  "cross_validation": {
+    "fold_count": 5,
+    "folds": [
+      {
+        "fold": 1,
+        "train_size": 92,
+        "test_size": 24,
+        "fusion_roc_auc": 0.875,
+        "fusion_f1": 0.8,
+        "fusion_accuracy": 0.791667
+      },
+      {
+        "fold": 2,
+        "train_size": 93,
+        "test_size": 23,
+        "fusion_roc_auc": 0.977273,
+        "fusion_f1": 0.857143,
+        "fusion_accuracy": 0.869565
+      },
+      {
+        "fold": 3,
+        "train_size": 93,
+        "test_size": 23,
+        "fusion_roc_auc": 0.916667,
+        "fusion_f1": 0.869565,
+        "fusion_accuracy": 0.869565
+      },
+      {
+        "fold": 4,
+        "train_size": 93,
+        "test_size": 23,
+        "fusion_roc_auc": 0.909091,
+        "fusion_f1": 0.8,
+        "fusion_accuracy": 0.782609
+      },
+      {
+        "fold": 5,
+        "train_size": 93,
+        "test_size": 23,
+        "fusion_roc_auc": 0.969697,
+        "fusion_f1": 0.8,
+        "fusion_accuracy": 0.826087
+      }
+    ],
+    "metrics": {
+      "fusion": {
+        "accuracy": {
+          "mean": 0.827899,
+          "std": 0.04135,
+          "min": 0.782609,
+          "max": 0.869565
+        },
+        "precision": {
+          "mean": 0.88951,
+          "std": 0.115903,
+          "min": 0.769231,
+          "max": 1.0
+        },
+        "recall": {
+          "mean": 0.783333,
+          "std": 0.074536,
+          "min": 0.666667,
+          "max": 0.833333
+        },
+        "f1_score": {
+          "mean": 0.825342,
+          "std": 0.034977,
+          "min": 0.8,
+          "max": 0.869565
+        },
+        "roc_auc": {
+          "mean": 0.929545,
+          "std": 0.043155,
+          "min": 0.875,
+          "max": 0.977273
+        },
+        "pr_auc": {
+          "mean": 0.945577,
+          "std": 0.033056,
+          "min": 0.902173,
+          "max": 0.978472
+        },
+        "expected_calibration_error": {
+          "mean": 0.205851,
+          "std": 0.024804,
+          "min": 0.163355,
+          "max": 0.225806
+        },
+        "brier_score": {
+          "mean": 0.13339,
+          "std": 0.017663,
+          "min": 0.11224,
+          "max": 0.154881
+        },
+        "matthews_corrcoef": {
+          "mean": 0.67191,
+          "std": 0.091956,
+          "min": 0.564902,
+          "max": 0.767649
+        },
+        "support": 116
+      },
+      "rule-engine": {
+        "accuracy": {
+          "mean": 0.559783,
+          "std": 0.042447,
+          "min": 0.521739,
+          "max": 0.625
+        },
+        "precision": {
+          "mean": 1.0,
+          "std": 0.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "recall": {
+          "mean": 0.15,
+          "std": 0.069722,
+          "min": 0.083333,
+          "max": 0.25
+        },
+        "f1_score": {
+          "mean": 0.255824,
+          "std": 0.10413,
+          "min": 0.153846,
+          "max": 0.4
+        },
+        "roc_auc": {
+          "mean": 0.575,
+          "std": 0.034861,
+          "min": 0.541667,
+          "max": 0.625
+        },
+        "pr_auc": {
+          "mean": 0.457928,
+          "std": 0.054421,
+          "min": 0.403242,
+          "max": 0.529771
+        },
+        "expected_calibration_error": {
+          "mean": 0.461594,
+          "std": 0.029184,
+          "min": 0.416667,
+          "max": 0.486957
+        },
+        "brier_score": {
+          "mean": 0.448297,
+          "std": 0.034872,
+          "min": 0.395833,
+          "max": 0.48
+        },
+        "matthews_corrcoef": {
+          "mean": 0.27543,
+          "std": 0.07329,
+          "min": 0.204124,
+          "max": 0.377964
+        },
+        "support": 116
+      },
+      "isolation-forest": {
+        "accuracy": {
+          "mean": 0.655072,
+          "std": 0.053643,
+          "min": 0.608696,
+          "max": 0.73913
+        },
+        "precision": {
+          "mean": 0.926667,
+          "std": 0.101105,
+          "min": 0.8,
+          "max": 1.0
+        },
+        "recall": {
+          "mean": 0.366667,
+          "std": 0.095015,
+          "min": 0.25,
+          "max": 0.5
+        },
+        "f1_score": {
+          "mean": 0.518562,
+          "std": 0.100008,
+          "min": 0.4,
+          "max": 0.666667
+        },
+        "roc_auc": {
+          "mean": 0.725758,
+          "std": 0.117778,
+          "min": 0.537879,
+          "max": 0.833333
+        },
+        "pr_auc": {
+          "mean": 0.776171,
+          "std": 0.095454,
+          "min": 0.635096,
+          "max": 0.858982
+        },
+        "expected_calibration_error": {
+          "mean": 0.154358,
+          "std": 0.055052,
+          "min": 0.098499,
+          "max": 0.228736
+        },
+        "brier_score": {
+          "mean": 0.232777,
+          "std": 0.012333,
+          "min": 0.217283,
+          "max": 0.251049
+        },
+        "matthews_corrcoef": {
+          "mean": 0.411479,
+          "std": 0.102202,
+          "min": 0.29359,
+          "max": 0.568796
+        },
+        "support": 116
+      },
+      "random-forest": {
+        "accuracy": {
+          "mean": 0.81087,
+          "std": 0.063193,
+          "min": 0.73913,
+          "max": 0.869565
+        },
+        "precision": {
+          "mean": 0.831406,
+          "std": 0.131437,
+          "min": 0.6875,
+          "max": 1.0
+        },
+        "recall": {
+          "mean": 0.833333,
+          "std": 0.102062,
+          "min": 0.666667,
+          "max": 0.916667
+        },
+        "f1_score": {
+          "mean": 0.820902,
+          "std": 0.050512,
+          "min": 0.769231,
+          "max": 0.88
+        },
+        "roc_auc": {
+          "mean": 0.937879,
+          "std": 0.03951,
+          "min": 0.875,
+          "max": 0.973485
+        },
+        "pr_auc": {
+          "mean": 0.948026,
+          "std": 0.03455,
+          "min": 0.890101,
+          "max": 0.971405
+        },
+        "expected_calibration_error": {
+          "mean": 0.161768,
+          "std": 0.015977,
+          "min": 0.136667,
+          "max": 0.176522
+        },
+        "brier_score": {
+          "mean": 0.117752,
+          "std": 0.027724,
+          "min": 0.083983,
+          "max": 0.159733
+        },
+        "matthews_corrcoef": {
+          "mean": 0.638178,
+          "std": 0.123359,
+          "min": 0.501688,
+          "max": 0.742424
+        },
+        "support": 116
+      },
+      "xgboost": {
+        "accuracy": {
+          "mean": 0.819565,
+          "std": 0.07515,
+          "min": 0.73913,
+          "max": 0.913043
+        },
+        "precision": {
+          "mean": 0.850866,
+          "std": 0.129682,
+          "min": 0.714286,
+          "max": 1.0
+        },
+        "recall": {
+          "mean": 0.816667,
+          "std": 0.091287,
+          "min": 0.666667,
+          "max": 0.916667
+        },
+        "f1_score": {
+          "mean": 0.824939,
+          "std": 0.06564,
+          "min": 0.769231,
+          "max": 0.916667
+        },
+        "roc_auc": {
+          "mean": 0.910606,
+          "std": 0.058042,
+          "min": 0.833333,
+          "max": 0.977273
+        },
+        "pr_auc": {
+          "mean": 0.93432,
+          "std": 0.037982,
+          "min": 0.895624,
+          "max": 0.978108
+        },
+        "expected_calibration_error": {
+          "mean": 0.149118,
+          "std": 0.043553,
+          "min": 0.097313,
+          "max": 0.199952
+        },
+        "brier_score": {
+          "mean": 0.133598,
+          "std": 0.049189,
+          "min": 0.078466,
+          "max": 0.189709
+        },
+        "matthews_corrcoef": {
+          "mean": 0.651046,
+          "std": 0.150762,
+          "min": 0.48075,
+          "max": 0.825758
+        },
+        "support": 116
+      }
+    },
+    "roc_auc_ranking": [
+      {
+        "provider": "random-forest",
+        "mean_roc_auc": 0.937879
+      },
+      {
+        "provider": "fusion",
+        "mean_roc_auc": 0.929545
+      },
+      {
+        "provider": "xgboost",
+        "mean_roc_auc": 0.910606
+      },
+      {
+        "provider": "isolation-forest",
+        "mean_roc_auc": 0.725758
+      },
+      {
+        "provider": "rule-engine",
+        "mean_roc_auc": 0.575
+      }
+    ]
+  },
+  "ablation": {
+    "rule-engine": {
+      "removed": "rule-engine",
+      "kept": [
+        "isolation-forest",
+        "random-forest",
+        "xgboost",
+        "qsvm"
+      ],
+      "fusion_roc_auc": {
+        "mean": 0.929545,
+        "std": 0.043155
+      },
+      "fusion_f1_mean": 0.828235
+    },
+    "isolation-forest": {
+      "removed": "isolation-forest",
+      "kept": [
+        "rule-engine",
+        "random-forest",
+        "xgboost",
+        "qsvm"
+      ],
+      "fusion_roc_auc": {
+        "mean": 0.930934,
+        "std": 0.04102
+      },
+      "fusion_f1_mean": 0.825342
+    },
+    "random-forest": {
+      "removed": "random-forest",
+      "kept": [
+        "rule-engine",
+        "isolation-forest",
+        "xgboost",
+        "qsvm"
+      ],
+      "fusion_roc_auc": {
+        "mean": 0.911616,
+        "std": 0.047243
+      },
+      "fusion_f1_mean": 0.822008
+    },
+    "xgboost": {
+      "removed": "xgboost",
+      "kept": [
+        "rule-engine",
+        "isolation-forest",
+        "random-forest",
+        "qsvm"
+      ],
+      "fusion_roc_auc": {
+        "mean": 0.93851,
+        "std": 0.037962
+      },
+      "fusion_f1_mean": 0.791178
+    },
+    "qsvm": {
+      "removed": "qsvm",
+      "kept": [
+        "rule-engine",
+        "isolation-forest",
+        "random-forest",
+        "xgboost"
+      ],
+      "fusion_roc_auc": {
+        "mean": 0.929545,
+        "std": 0.043155
+      },
+      "fusion_f1_mean": 0.825342
+    }
+  },
+  "ablation_summary": {
+    "full_fusion_roc_auc": 0.929545,
+    "full_fusion_f1": 0.825342,
+    "providers": {
+      "rule-engine": {
+        "roc_auc_without": 0.929545,
+        "roc_auc_delta": 0.0,
+        "f1_without": 0.828235,
+        "f1_delta": -0.002893,
+        "impact": "positive"
+      },
+      "isolation-forest": {
+        "roc_auc_without": 0.930934,
+        "roc_auc_delta": -0.001389,
+        "f1_without": 0.825342,
+        "f1_delta": 0.0,
+        "impact": "positive"
+      },
+      "random-forest": {
+        "roc_auc_without": 0.911616,
+        "roc_auc_delta": 0.017929,
+        "f1_without": 0.822008,
+        "f1_delta": 0.003334,
+        "impact": "negative"
+      },
+      "xgboost": {
+        "roc_auc_without": 0.93851,
+        "roc_auc_delta": -0.008965,
+        "f1_without": 0.791178,
+        "f1_delta": 0.034164,
+        "impact": "negative"
+      },
+      "qsvm": {
+        "roc_auc_without": 0.929545,
+        "roc_auc_delta": 0.0,
+        "f1_without": 0.825342,
+        "f1_delta": 0.0,
+        "impact": "positive"
+      }
+    },
+    "most_valuable_provider": "xgboost",
+    "most_valuable_delta": 0.025199,
+    "redundant_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "qsvm"
+    ],
+    "recommendation": "Removing xgboost hurts the fused result most (composite delta 0.0252); the fusion relies most on xgboost. Removing isolation-forest, qsvm, rule-engine neither lowers ROC-AUC nor F1; these providers are candidates for weight reduction or removal."
+  },
+  "scores": null
+}
