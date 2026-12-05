@@ -310,6 +310,113 @@
     );
   }
 
+  /* ---- Request outcome helpers ----------------------------------------
+   * Views that load several independent endpoints use these so that a failed
+   * request is never rendered as an empty or zero-valued dataset. api.js sets
+   * `err.status` on HTTP failures and wraps transport failures with a `cause`. */
+
+  var MAX_ERROR_DETAIL = 240;
+
+  /* First line only (never a stack trace), credential-looking text removed,
+   * bounded in length. Error text is also HTML-escaped when rendered. */
+  function safeDetail(value) {
+    var line = String(value == null ? "" : value).split(/\r?\n/)[0];
+    line = line
+      .replace(/Bearer\s+[A-Za-z0-9._~+\/=-]+/gi, "Bearer [redacted]")
+      .replace(/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*/g, "[redacted-token]")
+      .replace(
+        /\b(token|secret|password|passwd|api[_-]?key|authorization)(\s*[=:]\s*)\S+/gi,
+        "$1$2[redacted]"
+      );
+    line = line.trim();
+    if (line.length > MAX_ERROR_DETAIL) line = line.slice(0, MAX_ERROR_DETAIL - 1) + "…";
+    return line;
+  }
+
+  /* Map an error thrown by QG.api to a failure kind a view can show honestly:
+   * unauthenticated (401), forbidden (403), unavailable (404/502/503/504),
+   * server (other 5xx), network (no response), request_failed (other 4xx),
+   * error (anything else). `retryable` says whether trying again can help. */
+  function classifyError(err) {
+    var status = err && typeof err.status === "number" ? err.status : null;
+    var detail = safeDetail(err && err.message);
+    var info = { kind: "error", status: status, title: "Request failed", hint: "", retryable: true };
+
+    if (status === 401) {
+      info.kind = "unauthenticated";
+      info.title = "Session expired";
+      info.hint = "Your session is no longer valid. Sign in again to continue.";
+      info.retryable = false;
+    } else if (status === 403) {
+      info.kind = "forbidden";
+      info.title = "Permission denied";
+      info.hint = "Your account is not permitted to view this data.";
+      info.retryable = false;
+    } else if (status === 404 || status === 502 || status === 503 || status === 504) {
+      info.kind = "unavailable";
+      info.title = "Service unavailable";
+      info.hint = "The API endpoint for this data is not available right now.";
+    } else if (status !== null && status >= 500) {
+      info.kind = "server";
+      info.title = "Server error";
+      info.hint = "The server could not complete the request.";
+    } else if (status !== null && status >= 400) {
+      info.kind = "request_failed";
+      info.title = "Request rejected";
+      info.hint = "The server rejected the request.";
+      info.retryable = status === 408 || status === 429;
+    } else if (err && (err.cause !== undefined || /^Cannot reach/i.test(String(err.message || "")))) {
+      info.kind = "network";
+      info.title = "API unreachable";
+      info.hint = "The console could not reach the Q-Guardian API.";
+    }
+    info.message = detail;
+    return info;
+  }
+
+  /* Inline, per-section failure panel. Never reads as "no data": it names the
+   * failure, shows the (sanitised) server message and offers Retry when that
+   * can help. `retryKey` is placed in data-retry for the view to bind. */
+  function sectionError(info, retryKey, label) {
+    info = info || classifyError(null);
+    var heading =
+      (label ? label + ": " : "") + info.title + (info.status ? " (HTTP " + info.status + ")" : "");
+    var body = info.hint ? "<div>" + text(info.hint) + "</div>" : "";
+    if (info.message && info.message !== info.hint) {
+      body += '<div class="text-dim">' + text(info.message) + "</div>";
+    }
+    var actions = "";
+    if (info.retryable && retryKey) {
+      actions +=
+        '<button type="button" class="btn ghost" data-retry="' + esc(retryKey) + '">Retry</button>';
+    }
+    if (info.kind === "unauthenticated") {
+      actions += '<a class="btn ghost" href="#/login">Sign in</a>';
+    }
+    return (
+      '<div class="error-state" role="alert" data-error-kind="' + esc(info.kind) + '">' +
+      "<div><strong>" + text(heading) + "</strong>" + body + "</div>" +
+      actions +
+      "</div>"
+    );
+  }
+
+  /* Run independent loaders one after another (not in parallel: a burst of 401s
+   * would race the refresh-token rotation) and never throw. Resolves to
+   * { name: {ok: true, data} | {ok: false, error: classifyError(...)} }. */
+  async function settle(loaders) {
+    var out = {};
+    var names = Object.keys(loaders);
+    for (var i = 0; i < names.length; i += 1) {
+      try {
+        out[names[i]] = { ok: true, data: await loaders[names[i]]() };
+      } catch (err) {
+        out[names[i]] = { ok: false, error: classifyError(err) };
+      }
+    }
+    return out;
+  }
+
   function loadingState(message) {
     message = message || "Loading…";
     return (
@@ -608,6 +715,9 @@
   U.verdictBanner = verdictBanner;
   U.emptyState = emptyState;
   U.errorState = errorState;
+  U.classifyError = classifyError;
+  U.sectionError = sectionError;
+  U.settle = settle;
   U.loadingState = loadingState;
   U.note = note;
   U.keyValue = keyValue;

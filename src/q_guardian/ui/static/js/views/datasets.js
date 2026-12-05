@@ -3,6 +3,11 @@
  * /api/v1/datasets, dataset-authentication state from /auth-status, and an
  * inventory of on-disk prepared data from /prepared. Preparation is
  * scheduled as an asynchronous job via POST /{dataset_id}/prepare.
+ *
+ * Each endpoint is loaded independently and reported honestly: a failed request
+ * is shown as a failure (with its HTTP status and a Retry where that can help),
+ * never as an empty catalog or a zero count, and one failure never hides the
+ * data the other requests returned.
  */
 (function () {
   "use strict";
@@ -12,11 +17,32 @@
   var api = QG.api;
   var U = QG.ui;
 
+  var UNEXPECTED = "The server returned an unexpected response.";
+
   var ACCESS_LABELS = {
     public: "public",
     authenticated: "authenticated",
     gated: "gated",
     private: "private",
+  };
+
+  function listOf(payload) {
+    var data = api.data(payload);
+    if (!Array.isArray(data)) throw new Error(UNEXPECTED);
+    return data;
+  }
+
+  /* One loader per independent endpoint. Each throws on failure. */
+  var LOADERS = {
+    catalog: async function () {
+      return listOf(await api.get(api.endpoints.datasets));
+    },
+    auth: async function () {
+      return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+    },
+    prepared: async function () {
+      return listOf(await api.get(api.endpoints.datasetsPrepared));
+    },
   };
 
   function accessBadge(access) {
@@ -40,7 +66,7 @@
   }
 
   function renderAuth(auth) {
-    if (!auth) return U.emptyState("Authentication status is unavailable.");
+    if (!auth) return U.emptyState("The server returned no authentication status.");
     return U.keyValue([
       { label: "Provider", value: auth.provider || "—", mono: true },
       { label: "Token Env Var", value: auth.token_env_var || "—", mono: true },
@@ -88,53 +114,76 @@
     );
   }
 
+  function needsToken(dataset) {
+    return !!(dataset.requires_token || (dataset.access || {}).requires_token);
+  }
+
+  function preparedRowsOf(prepared) {
+    return prepared.map(function (entry) {
+      var pools = [];
+      Object.keys(entry.pools || {}).forEach(function (pool) {
+        var stats = entry.pools[pool] || {};
+        pools.push(pool + ": " + U.fmtNum(stats.samples || 0));
+      });
+      return [
+        { value: entry.id, cls: "cell-mono cell-strong" },
+        entry.kind || "—",
+        (entry.dataset_ids || []).join(", ") || "—",
+        pools.join(" · ") || "—",
+        U.fmtDateTime(entry.generated_at),
+      ];
+    });
+  }
+
+  function sampleTotal(prepared) {
+    var total = 0;
+    prepared.forEach(function (entry) {
+      Object.keys(entry.pools || {}).forEach(function (pool) {
+        total += Number((entry.pools[pool] || {}).samples || 0);
+      });
+    });
+    return total;
+  }
+
+  /* Stat card for one section: a real value when it loaded, "—" and an
+   * explicit "unavailable" footer when it did not (never a fabricated 0). */
+  function stat(label, section, valueOf, foot, tone) {
+    if (!section || !section.ok) return U.statCard(label, null, "unavailable", "warn");
+    return U.statCard(label, valueOf(section.data), foot(section.data), tone);
+  }
+
   QG.views.datasets = {
     title: "Datasets",
     group: "overview",
     render: async function (el) {
-      el.innerHTML = U.loadingState("Loading datasets…");
-      try {
-        var catalogPayload, authPayload, preparedPayload;
-        try {
-          catalogPayload = await api.get(api.endpoints.datasets);
-        } catch (e) {
-          catalogPayload = { data: [] };
-        }
-        try {
-          authPayload = await api.get(api.endpoints.datasetsAuthStatus);
-        } catch (e) {
-          authPayload = { data: null };
-        }
-        try {
-          preparedPayload = await api.get(api.endpoints.datasetsPrepared);
-        } catch (e) {
-          preparedPayload = { data: [] };
-        }
-        var catalog = api.data(catalogPayload) || [];
-        var auth = api.data(authPayload);
-        var prepared = api.data(preparedPayload) || [];
+      /* A newer render (Refresh) or leaving the view supersedes this one, so a
+       * slow response can never paint over whatever is on screen now. */
+      if (typeof el._viewCleanup === "function") el._viewCleanup();
+      var cancelled = false;
+      el._viewCleanup = function () {
+        cancelled = true;
+      };
 
-        var preparedSamples = 0;
-        prepared.forEach(function (entry) {
-          Object.keys(entry.pools || {}).forEach(function (pool) {
-            preparedSamples += Number((entry.pools[pool] || {}).samples || 0);
-          });
-        });
+      var state = {};
+      var job = null;
+      var prepareError = "";
 
-        var preparedRows = prepared.map(function (entry) {
-          var pools = [];
-          Object.keys(entry.pools || {}).forEach(function (pool) {
-            var stats = entry.pools[pool] || {};
-            pools.push(pool + ": " + U.fmtNum(stats.samples || 0));
-          });
-          return [
-            { value: entry.id, cls: "cell-mono cell-strong" },
-            entry.kind || "—",
-            (entry.dataset_ids || []).join(", ") || "—",
-            pools.join(" · ") || "—",
-            U.fmtDateTime(entry.generated_at),
-          ];
-        });
+      function draw() {
+        if (cancelled) return;
+        var catalogSection = state.catalog;
+        var preparedSection = state.prepared;
+
+        var catalogBlock = catalogSection.ok
+          ? catalogSection.data.length
+            ? renderCatalog(catalogSection.data)
+            : U.emptyState("The catalog is empty: no datasets are registered.")
+          : U.sectionError(catalogSection.error, "catalog");
+
+        var preparedBlock = preparedSection.ok
+          ? preparedSection.data.length
+            ? U.table(["ID", "Kind", "Datasets", "Pools", "Generated"], preparedRowsOf(preparedSection.data))
+            : U.emptyState("No datasets are prepared yet. Use Prepare above to stage one.")
+          : U.sectionError(preparedSection.error, "prepared");
 
         el.innerHTML =
           '<div class="page-head">' +
@@ -146,64 +195,85 @@
           "</div>" +
 
           '<div class="grid grid-4">' +
-          U.statCard("Catalog", catalog.length, "registered datasets", "info") +
-          U.statCard("Public", catalog.filter(function (d) { return !(d.requires_token || ((d.access || {}).requires_token)); }).length, "no token required", "success") +
-          U.statCard("Gated", catalog.filter(function (d) { return !!(d.requires_token || ((d.access || {}).requires_token)); }).length, "token required", "") +
-          U.statCard("Prepared", prepared.length, U.fmtNum(preparedSamples) + " samples staged", "success") +
+          stat("Catalog", catalogSection, function (d) { return d.length; }, function () { return "registered datasets"; }, "info") +
+          stat("Public", catalogSection, function (d) { return d.filter(function (x) { return !needsToken(x); }).length; }, function () { return "no token required"; }, "success") +
+          stat("Gated", catalogSection, function (d) { return d.filter(needsToken).length; }, function () { return "token required"; }, "") +
+          stat("Prepared", preparedSection, function (d) { return d.length; }, function (d) { return U.fmtNum(sampleTotal(d)) + " samples staged"; }, "success") +
           "</div>" +
 
           '<div class="card"><div class="card-head"><div class="card-title">Dataset Authentication</div>' +
           '<div class="card-sub">Server-side Hugging Face token state — the token value is never exposed</div></div>' +
-          renderAuth(auth) +
+          (state.auth.ok ? renderAuth(state.auth.data) : U.sectionError(state.auth.error, "auth")) +
           "</div>" +
 
           '<div class="card"><div class="card-head"><div class="card-title">Catalog & Preparation</div>' +
           '<div class="card-sub">Prepare a dataset to download, normalize, split and persist it on-disk</div></div>' +
-          '<div id="catalogWrap"></div>' +
-          '<div id="jobResult"></div>' +
+          catalogBlock +
+          renderJob(job) +
           "</div>" +
 
           '<div class="card"><div class="card-head"><div class="card-title">Prepared Data</div>' +
           '<div class="card-sub">Persisted dataset manifests and their pool statistics</div></div>' +
-          (preparedRows.length ? U.table(["ID", "Kind", "Datasets", "Pools", "Generated"], preparedRows) : U.emptyState("No datasets are prepared yet. Use Prepare above to stage one.")) +
+          preparedBlock +
           "</div>" +
-          '<div id="prepareError"></div>';
-
-        var errors = el.querySelector("#prepareError");
-        var jobSlot = el.querySelector("#jobResult");
-
-        function bindPrepare() {
-          var buttons = el.querySelectorAll("[data-prepare]");
-          buttons.forEach(function (button) {
-            button.addEventListener("click", async function () {
-              var dsId = button.getAttribute("data-prepare");
-              errors.innerHTML = "";
-              jobSlot.innerHTML = "";
-              button.disabled = true;
-              try {
-                var payload = await api.post(api.endpoints.datasets + "/" + encodeURIComponent(dsId) + "/prepare", {});
-                var job = api.data(payload);
-                jobSlot.innerHTML = renderJob(job);
-                U.toast("Preparation queued for " + dsId + ".", "success");
-                QG.views.datasets.render(el);
-              } catch (err) {
-                errors.innerHTML = U.errorState(err.message || "Could not queue preparation.");
-              } finally {
-                button.disabled = false;
-              }
-            });
-          });
-        }
-
-        el.querySelector("#catalogWrap").innerHTML = renderCatalog(catalog);
-        bindPrepare();
+          prepareError;
 
         el.querySelector("#refreshDatasets").addEventListener("click", function () {
           QG.views.datasets.render(el);
         });
-      } catch (err) {
-        el.innerHTML = U.errorState(err.message || "Could not load datasets.");
+        el.querySelectorAll("[data-retry]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            retry(button.getAttribute("data-retry"), button);
+          });
+        });
+        el.querySelectorAll("[data-prepare]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            prepare(button.getAttribute("data-prepare"), button);
+          });
+        });
       }
+
+      /* Reload one failed section; every other section keeps its data. */
+      async function reload(name) {
+        var loaders = {};
+        loaders[name] = LOADERS[name];
+        var result = await U.settle(loaders);
+        state[name] = result[name];
+      }
+
+      async function retry(name, button) {
+        if (!LOADERS[name]) return;
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Retrying…";
+        }
+        await reload(name);
+        draw();
+      }
+
+      async function prepare(datasetId, button) {
+        prepareError = "";
+        job = null;
+        button.disabled = true;
+        try {
+          var payload = await api.post(
+            api.endpoints.datasets + "/" + encodeURIComponent(datasetId) + "/prepare",
+            {}
+          );
+          job = api.data(payload);
+          U.toast("Preparation queued for " + datasetId + ".", "success");
+          /* Refresh only the prepared inventory so the queued-job card stays visible. */
+          await reload("prepared");
+        } catch (err) {
+          /* No Retry button: pressing Prepare again is the retry. */
+          prepareError = U.sectionError(U.classifyError(err), null, "Could not queue preparation");
+        }
+        draw();
+      }
+
+      el.innerHTML = U.loadingState("Loading datasets…");
+      state = await U.settle(LOADERS);
+      draw();
     },
   };
 })();

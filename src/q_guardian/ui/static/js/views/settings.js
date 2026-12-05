@@ -2,6 +2,11 @@
  * Product-workflow settings that the operator can inspect from the console:
  * dataset authentication state and the on-disk artifact workspace. All values
  * come from real endpoints; secret material is never exposed.
+ *
+ * Each endpoint is loaded independently and reported honestly: a failed request
+ * is shown as a failure (with its HTTP status and a Retry where that can help),
+ * never as an empty dataset or a zero count, and one failure never hides the
+ * data the other requests returned.
  */
 (function () {
   "use strict";
@@ -11,8 +16,39 @@
   var api = QG.api;
   var U = QG.ui;
 
+  var UNEXPECTED = "The server returned an unexpected response.";
+
+  function listOf(payload) {
+    var data = api.data(payload);
+    if (!Array.isArray(data)) throw new Error(UNEXPECTED);
+    return data;
+  }
+
+  /* One loader per independent endpoint. Each throws on failure. */
+  var LOADERS = {
+    auth: async function () {
+      return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+    },
+    prepared: async function () {
+      return listOf(await api.get(api.endpoints.datasetsPrepared));
+    },
+    reports: async function () {
+      return listOf(await api.get(api.endpoints.reports));
+    },
+    runs: async function () {
+      return listOf(await api.get(api.endpoints.training));
+    },
+  };
+
+  var LABELS = {
+    auth: "Dataset authentication",
+    prepared: "Prepared artifacts",
+    reports: "Report files",
+    runs: "Training runs",
+  };
+
   function renderAuth(auth) {
-    if (!auth) return U.emptyState("Dataset authentication status is unavailable.");
+    if (!auth) return U.emptyState("The server returned no dataset authentication status.");
     return U.keyValue([
       { label: "Provider", value: auth.provider || "—", mono: true },
       { label: "Token Env Var", value: auth.token_env_var || "—", mono: true },
@@ -49,44 +85,50 @@
     return U.table(["ID", "Kind", "Datasets", "Pools", "Generated"], rows);
   }
 
+  function sampleTotal(prepared) {
+    var total = 0;
+    prepared.forEach(function (entry) {
+      Object.keys(entry.pools || {}).forEach(function (pool) {
+        total += Number((entry.pools[pool] || {}).samples || 0);
+      });
+    });
+    return total;
+  }
+
+  /* Stat card for one section: a real value when it loaded, "—" and an
+   * explicit "unavailable" footer when it did not (never a fabricated 0). */
+  function stat(label, section, valueOf, foot, tone) {
+    if (!section || !section.ok) return U.statCard(label, null, "unavailable", "warn");
+    return U.statCard(label, valueOf(section.data), foot, tone);
+  }
+
   QG.views.settings = {
     title: "Settings",
     group: "system",
     render: async function (el) {
-      el.innerHTML = U.loadingState("Loading settings…");
-      try {
-        var authPayload, preparedPayload, reportsPayload, runsPayload;
-        try {
-          authPayload = await api.get(api.endpoints.datasetsAuthStatus);
-        } catch (e) {
-          authPayload = { data: null };
-        }
-        try {
-          preparedPayload = await api.get(api.endpoints.datasetsPrepared);
-        } catch (e) {
-          preparedPayload = { data: [] };
-        }
-        try {
-          reportsPayload = await api.get(api.endpoints.reports);
-        } catch (e) {
-          reportsPayload = { data: [] };
-        }
-        try {
-          runsPayload = await api.get(api.endpoints.training);
-        } catch (e) {
-          runsPayload = { data: [] };
-        }
-        var auth = api.data(authPayload);
-        var prepared = api.data(preparedPayload) || [];
-        var reports = api.data(reportsPayload) || [];
-        var runs = api.data(runsPayload) || [];
+      /* A newer render (Refresh) or leaving the view supersedes this one, so a
+       * slow response can never paint over whatever is on screen now. */
+      if (typeof el._viewCleanup === "function") el._viewCleanup();
+      var cancelled = false;
+      el._viewCleanup = function () {
+        cancelled = true;
+      };
 
-        var totalSamples = 0;
-        prepared.forEach(function (entry) {
-          Object.keys(entry.pools || {}).forEach(function (pool) {
-            totalSamples += Number((entry.pools[pool] || {}).samples || 0);
-          });
-        });
+      var state = {};
+
+      function draw() {
+        if (cancelled) return;
+        var prepared = state.prepared;
+        var preparedOk = prepared && prepared.ok;
+
+        var sourceErrors = ["reports", "runs"]
+          .filter(function (name) {
+            return state[name] && !state[name].ok;
+          })
+          .map(function (name) {
+            return U.sectionError(state[name].error, name, LABELS[name]);
+          })
+          .join("");
 
         el.innerHTML =
           '<div class="page-head">' +
@@ -98,20 +140,21 @@
           "</div>" +
 
           '<div class="grid grid-4">' +
-          U.statCard("Prepared Artifacts", prepared.length, "on disk", "info") +
-          U.statCard("Prepared Samples", U.fmtNum(totalSamples), "across pools", "") +
-          U.statCard("Training Runs", runs.length, "persisted", "info") +
-          U.statCard("Report Files", reports.length, "artifact entries", "") +
+          stat("Prepared Artifacts", state.prepared, function (d) { return d.length; }, "on disk", "info") +
+          stat("Prepared Samples", state.prepared, function (d) { return U.fmtNum(sampleTotal(d)); }, "across pools", "") +
+          stat("Training Runs", state.runs, function (d) { return d.length; }, "persisted", "info") +
+          stat("Report Files", state.reports, function (d) { return d.length; }, "artifact entries", "") +
           "</div>" +
+          sourceErrors +
 
           '<div class="card"><div class="card-head"><div class="card-title">Dataset Authentication</div>' +
           '<div class="card-sub">Server-side Hugging Face token used by dataset preparation — the token value is never exposed to the console</div></div>' +
-          renderAuth(auth) +
+          (state.auth.ok ? renderAuth(state.auth.data) : U.sectionError(state.auth.error, "auth")) +
           "</div>" +
 
           '<div class="card"><div class="card-head"><div class="card-title">Prepared Data Workspace</div>' +
           '<div class="card-sub">Dataset manifests persisted under the artifact root</div></div>' +
-          renderPrepared(prepared) +
+          (preparedOk ? renderPrepared(prepared.data) : U.sectionError(prepared.error, "prepared")) +
           "</div>";
 
         var refreshBtn = el.querySelector("#refreshSettings");
@@ -120,9 +163,30 @@
             QG.views.settings.render(el);
           });
         }
-      } catch (err) {
-        el.innerHTML = U.errorState(err.message || "Could not load settings.");
+        el.querySelectorAll("[data-retry]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            retry(button.getAttribute("data-retry"), button);
+          });
+        });
       }
+
+      /* Reload one failed section; every other section keeps its data. */
+      async function retry(name, button) {
+        if (!LOADERS[name]) return;
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Retrying…";
+        }
+        var loaders = {};
+        loaders[name] = LOADERS[name];
+        var result = await U.settle(loaders);
+        state[name] = result[name];
+        draw();
+      }
+
+      el.innerHTML = U.loadingState("Loading settings…");
+      state = await U.settle(LOADERS);
+      draw();
     },
   };
 })();
