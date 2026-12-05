@@ -220,7 +220,7 @@ class ToNIoTAdapter(DatasetAdapter):
 
         # Split data
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y_encoded,
+            X_scaled, y_encoded,
             test_size=self.config.test_size,
             random_state=self.config.random_state,
             stratify=y if self.config.stratify else None
