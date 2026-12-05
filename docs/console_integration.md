@@ -61,6 +61,8 @@ Error (401): `{ "error": { "code": "AUTHENTICATION_ERROR", "message": "Invalid u
 ```json
 {
   "ml": {
+    "config": { "enabled": true },
+    "registration_failure_reason": null,
     "active": true,
     "detector_count": 2,
     "classifier_count": 1,
@@ -85,8 +87,22 @@ Error (401): `{ "error": { "code": "AUTHENTICATION_ERROR", "message": "Invalid u
 }
 ```
 
+#### ML status facts (independent, never inferred from one another)
+
+| Field | Meaning |
+|---|---|
+| `ml.config.enabled` | ML enabled in configuration. Says nothing about registration or loading. |
+| `ml.artifacts[]` | A model bundle exists on disk. |
+| `ml.registered[]` / `ml.registration_failure_reason` | A detector/classifier is registered on the inference engine, or the reason ML is enabled but could not be set up. |
+| `ml.runtime[].state` | `loaded` (a model is in memory), `not_loaded` (registered, loads on first scan or readiness probe) or `unavailable` (load failed; see `reason_code`). |
+| `ml.runtime[].providers[].state` | `active`: the provider is present in the loaded model. |
+| `ml.runtime[].last_execution` | How the detector's most recent scoring call ended: `status` (`ok`, `partial`, `unavailable`, `error`), `reason_code`, `at`, `requested_mode`, `providers_ran`, `providers_excluded`. `null` until it has scored once; held in process memory, so it resets on restart. |
+| `ml.active` | The one derived flag: ML is enabled **and** a model is loaded. **Changed:** it was previously "something is registered", which reported a detector that had never loaded a model as active. |
+
+`GET /console/summary` embeds the same `ml` object. All fields except the semantics of `ml.active` and the `ml` component `status` are additive.
+
 ### `/console/components` — Dynamic ML Status
-The `ml` component now reports `status: "active"` when models are loaded, otherwise `"available"` (research layer).
+The `ml` component status is derived from live state: `"active"` (ML enabled and a model is loaded), `"available"` (enabled and registered, model not loaded yet), `"inactive"` (disabled by configuration, or nothing registered). `detail` names the same state.
 
 ### `/console/observability` — Response
 ```json

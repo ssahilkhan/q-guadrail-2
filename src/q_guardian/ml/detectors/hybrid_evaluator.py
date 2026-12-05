@@ -21,6 +21,7 @@ Truthfulness contract
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -30,6 +31,7 @@ from q_guardian.evaluation.pipeline import HybridEvaluator
 from q_guardian.ml.config import MLConfig
 from q_guardian.security.detection_status import (
     ML_ALL_PROVIDERS_FAILED,
+    ML_DETECTOR_ERROR,
     ML_MODEL_INTEGRITY_FAILED,
     ML_MODEL_LOAD_FAILED,
     ML_MODEL_NOT_FOUND,
@@ -130,6 +132,8 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         self._evaluator: HybridEvaluator | None = None
         self._load_error: Exception | None = None
         self._load_lock = asyncio.Lock()
+        # How the most recent detect() call ended; None until one has run. See last_execution().
+        self._last_execution: dict[str, Any] | None = None
 
     @property
     def name(self) -> str:
@@ -206,7 +210,67 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         await self._ensure_loaded()
         return self.health()
 
+    def last_execution(self) -> dict[str, Any] | None:
+        """How the most recent scoring call ended, or None if this detector has not scored yet.
+
+        ``status`` is ``ok`` (a valid inference), ``partial`` (valid, but at least one provider was
+        excluded), ``unavailable`` (the detector reported no inference: model missing, QML with
+        nothing quantum to run, every provider failed) or ``error`` (it raised). This is observed
+        runtime state, independent of whether a model is currently loaded or the config enables ML.
+        """
+        last = self._last_execution
+        if last is None:
+            return None
+        # Copy the nested lists too, so a caller cannot alter the recorded state.
+        return {
+            **last,
+            "providers_ran": list(last["providers_ran"]),
+            "providers_excluded": list(last["providers_excluded"]),
+        }
+
+    def _record_execution(
+        self,
+        status: str,
+        *,
+        reason_code: str = "",
+        requested_mode: str | None = None,
+        providers_ran: list[str] | None = None,
+        providers_excluded: list[str] | None = None,
+    ) -> None:
+        self._last_execution = {
+            "status": status,
+            "reason_code": reason_code,
+            "at": datetime.now(UTC).isoformat(),
+            "requested_mode": requested_mode,
+            "providers_ran": list(providers_ran or []),
+            "providers_excluded": list(providers_excluded or []),
+        }
+
     async def detect(self, prompt: str, features: PromptFeatures) -> DetectionResult:
+        """Score a prompt through the trained model and remember how the call ended."""
+        mode = requested_inference_mode.get()
+        requested = mode.value if mode else None
+        try:
+            result = await self._run_detection(prompt, features)
+        except Exception:
+            self._record_execution("error", reason_code=ML_DETECTOR_ERROR, requested_mode=requested)
+            raise
+        meta = result.metadata or {}
+        excluded = [str(p) for p in meta.get("excluded_providers") or []]
+        if not meta.get("inference_valid", False):
+            status = "unavailable"
+        else:
+            status = "partial" if excluded else "ok"
+        self._record_execution(
+            status,
+            reason_code=str(meta.get("reason_code") or ""),
+            requested_mode=requested,
+            providers_ran=list(meta.get("provider_ids") or []),
+            providers_excluded=excluded,
+        )
+        return result
+
+    async def _run_detection(self, prompt: str, features: PromptFeatures) -> DetectionResult:
         """Score a prompt through the trained model and merge results.
 
         Args:
@@ -436,10 +500,14 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                         "provider_id": pid,
                         "provider_type": provider_type(pid),
                         "weight": round(float(weights.get(pid, 0.0)), 4),
+                        # Present in the loaded model. Whether a scan runs it also depends on the
+                        # ML config being enabled, which is reported separately.
+                        "state": "active",
                     }
                     for pid in evaluator.provider_ids()
                 ],
                 "quantum": dict(self.quantum_status() or {}),
+                "last_execution": self.last_execution(),
             }
         failed = self._load_error is not None
         return {
@@ -450,6 +518,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             "threshold": self._threshold,
             "providers": [],
             "quantum": None,
+            "last_execution": self.last_execution(),
         }
 
     def health(self) -> dict[str, Any]:

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from q_guardian.api.services.analysis import AnalysisService
+from q_guardian.api.services.analysis import AnalysisService, get_analysis_service
 from q_guardian.ml.config import MLConfig
 from q_guardian.ml.detectors.hybrid_evaluator import (
     HybridEvaluatorPromptDetector,
@@ -67,7 +67,7 @@ class TestServiceLevelRuntimeML:
     async def test_detector_registered_when_artifact_available(self) -> None:
         service = _reset_service()
         assert service.plugin.inference_engine.detector_count >= 1
-        assert service._ml_active is True
+        assert service._ml_registered is True
 
     async def test_benign_scan_allowed_with_low_ml_risk(self) -> None:
         service = _reset_service()
@@ -86,11 +86,31 @@ class TestServiceLevelRuntimeML:
         assert "hybrid-evaluator" in rule_ids
         assert rule_ids - {"hybrid-evaluator"}, "rule engine must still produce findings"
 
-    async def test_models_status_reports_active_detector(self) -> None:
+    async def test_models_status_separates_registered_from_active(self) -> None:
         service = _reset_service()
-        status = service.models_status()
-        assert status["ml"]["active"] is True
-        assert status["ml"]["detector_count"] >= 1
+        before = service.models_status()["ml"]
+        assert before["detector_count"] >= 1
+        assert before["config"] == {"enabled": True}
+        # Registered, but the model loads lazily on first use: nothing is running yet.
+        assert before["active"] is False
+        assert before["active_providers"] == []
+        assert [r["state"] for r in before["runtime"]] == ["not_loaded"]
+
+        await service.scan(BENIGN_PROMPT)
+        after = service.models_status()["ml"]
+        assert after["active"] is True
+        assert after["active_providers"]
+
+
+async def _load_model_without_scanning() -> None:
+    """Make the shared service's lazily loaded model resident via the readiness path.
+
+    Same load a scan triggers, but it writes no scan history, so these status checks do not need
+    the database (a scan returns 503 when MongoDB is down).
+    """
+    service = get_analysis_service()
+    for detector in service.plugin.inference_engine._detectors:
+        await detector.ensure_ready()
 
 
 @pytest.mark.requires_model_bundle
@@ -139,21 +159,26 @@ class TestApiContractWithRuntimeML:
 
     @pytest.mark.requires_model_bundle
     async def test_models_status_truthful_and_active(self, authorized_client: AsyncClient) -> None:
+        await _load_model_without_scanning()
         response = await authorized_client.get("/api/v1/console/models")
         assert response.status_code == 200
         status = response.json()["data"]
         assert isinstance(status, dict)
-        assert status["ml"]["active"] is True
+        assert status["ml"]["config"]["enabled"] is True
         assert status["ml"]["detector_count"] >= 1
+        assert status["ml"]["active"] is True
+        assert status["ml"]["active_providers"]
 
     @pytest.mark.requires_model_bundle
     async def test_components_report_ml_active(self, authorized_client: AsyncClient) -> None:
+        await _load_model_without_scanning()
         response = await authorized_client.get("/api/v1/console/components")
         assert response.status_code == 200
         components = response.json()["data"]
         ml = next((component for component in components if component["id"] == "ml"), None)
         assert ml is not None
         assert "(active)" in ml["detail"]
+        assert ml["status"] == "active"
 
     async def test_configuration_reports_ml_enabled(self, authorized_client: AsyncClient) -> None:
         response = await authorized_client.get("/api/v1/console/configuration")

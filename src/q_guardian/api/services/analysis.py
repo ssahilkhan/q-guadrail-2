@@ -143,6 +143,21 @@ _COMPONENTS: tuple[dict[str, Any], ...] = (
     },
 )
 
+# Classical ML component, reported from live state (see AnalysisService._ml_state).
+_ML_COMPONENT_BASE = "Isolation Forest, Random Forest and XGBoost detectors"
+_ML_COMPONENT_STATUS: dict[str, str] = {
+    "disabled": "inactive",
+    "not_registered": "inactive",
+    "registered": "available",
+    "loaded": "active",
+}
+_ML_COMPONENT_NOTE: dict[str, str] = {
+    "disabled": "disabled by configuration",
+    "not_registered": "no models registered",
+    "registered": "registered, not loaded yet",
+    "loaded": "active",
+}
+
 # Keys never exposed by the configuration endpoint, regardless of source.
 _REDACTED_KEYS = frozenset(
     {"secret_key", "api_key", "password", "token", "client_secret", "private_key"}
@@ -445,11 +460,14 @@ class AnalysisService:
     def components(self) -> list[dict[str, Any]]:
         """Return the pipeline stage inventory with live status."""
         rule_count = len(self.rule_engine.list_rules())
-        ml_active = self._ml_active
-        return [
-            {**component, "detail": self._component_detail(component, rule_count, ml_active)}
-            for component in _COMPONENTS
-        ]
+        ml_state = self._ml_state()
+        components: list[dict[str, Any]] = []
+        for component in _COMPONENTS:
+            item = {**component, "detail": self._component_detail(component, rule_count, ml_state)}
+            if component["id"] == "ml":
+                item["status"] = _ML_COMPONENT_STATUS[ml_state]
+            components.append(item)
+        return components
 
     def models_status(self) -> dict[str, Any]:
         """Return ML model and quantum backend status."""
@@ -482,9 +500,23 @@ class AnalysisService:
             if (model_dir := getattr(d, "model_dir", None))
         }
         inventory = artifact_inventory(registered_dirs)
+        active_providers = [
+            p["provider_id"] for r in runtime if r["state"] == "loaded" for p in r["providers"]
+        ]
+        ml_enabled = bool(self._plugin.ml_config.enabled)
         return {
             "ml": {
-                "active": self._ml_active,
+                # The independent facts, each reported on its own and never inferred from another:
+                #   config        ML enabled in configuration (says nothing about the rest)
+                #   artifacts     a bundle exists on disk
+                #   registered    a detector/classifier is registered on the inference engine
+                #   runtime       a registered detector has really loaded a model (+ last execution)
+                #   providers     the providers of a loaded model
+                # ``active`` is the one derived flag: a scan runs ML right now, i.e. ML is enabled
+                # AND a model is loaded. A registered-but-unloaded detector is not active.
+                "config": {"enabled": ml_enabled},
+                "registration_failure_reason": self._plugin.ml_declared_unavailable,
+                "active": ml_enabled and bool(active_providers),
                 "detector_count": self._plugin.inference_engine.detector_count,
                 "classifier_count": self._plugin.inference_engine.classifier_count,
                 "total_models": manager.health()["total_models"],
@@ -501,12 +533,7 @@ class AnalysisService:
                     for c in self._plugin.inference_engine._classifiers
                 ],
                 "runtime": runtime,
-                "active_providers": [
-                    p["provider_id"]
-                    for r in runtime
-                    if r["state"] == "loaded"
-                    for p in r["providers"]
-                ],
+                "active_providers": active_providers,
             },
             "quantum": {
                 # Active only when a loaded scan model actually carries a quantum provider.
@@ -551,7 +578,8 @@ class AnalysisService:
         """
         settings = get_settings()
         prompt_config = PromptSecurityConfig()
-        ml_config = MLConfig()
+        # The config scans actually obey (the plugin's), not a freshly built default.
+        ml_config = self._plugin.ml_config
         return {
             "application": {
                 "name": settings.app.name,
@@ -684,22 +712,38 @@ class AnalysisService:
         }
 
     @property
-    def _ml_active(self) -> bool:
+    def _ml_registered(self) -> bool:
+        """True when a detector or classifier is registered (says nothing about being loaded)."""
         return (
             self._plugin.inference_engine.detector_count
             + self._plugin.inference_engine.classifier_count
         ) > 0
 
+    def _ml_state(self) -> str:
+        """One of ``disabled`` / ``not_registered`` / ``registered`` / ``loaded``.
+
+        ``disabled`` is the configuration; the others are what is registered and loaded right now.
+        A model is ``loaded`` only when a registered detector holds one in memory.
+        """
+        if not self._plugin.ml_config.enabled:
+            return "disabled"
+        if not self._ml_registered:
+            return "not_registered"
+        detectors = list(self._plugin.inference_engine._detectors)
+        if any(
+            d.runtime_status()["state"] == "loaded"
+            for d in detectors
+            if hasattr(d, "runtime_status")
+        ):
+            return "loaded"
+        return "registered"
+
     @staticmethod
-    def _component_detail(component: dict[str, Any], rule_count: int, ml_active: bool) -> str:
+    def _component_detail(component: dict[str, Any], rule_count: int, ml_state: str) -> str:
         if component["id"] == "rules":
             return f"Built-in and custom detection rules ({rule_count} registered)"
         if component["id"] == "ml":
-            return (
-                "Isolation Forest, Random Forest and XGBoost detectors (active)"
-                if ml_active
-                else "Isolation Forest, Random Forest and XGBoost detectors (no models loaded)"
-            )
+            return f"{_ML_COMPONENT_BASE} ({_ML_COMPONENT_NOTE[ml_state]})"
         if component["id"] == "policy":
             return "Advanced policy evaluation with default-deny semantics"
         return str(component["detail"])
