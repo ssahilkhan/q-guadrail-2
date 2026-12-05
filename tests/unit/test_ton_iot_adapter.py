@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from q_guardian.datasets.ton_iot import ToNIoTAdapter, ToNIoTConfig
 
@@ -55,3 +56,54 @@ def test_split_features_are_not_the_raw_values(tmp_path: Path) -> None:
 
     # Raw feature_large is about 1000; a standardized feature is within a few sigma of 0.
     assert float(np.abs(np.asarray(x_train)).max()) < 10.0
+
+
+class TestUnsupportedMerges:
+    """Telemetry and OS merges are not implemented; requesting one must fail loudly."""
+
+    def test_merges_are_off_by_default(self, tmp_path: Path) -> None:
+        config = ToNIoTConfig(data_dir=tmp_path)
+        assert config.merge_telemetry is False
+        assert config.merge_os is False
+
+    def test_default_merge_settings_still_load_the_network_file(self, tmp_path: Path) -> None:
+        _write_network_csv(tmp_path)
+        adapter = ToNIoTAdapter(ToNIoTConfig(data_dir=tmp_path, handle_categorical=False))
+
+        x_train, x_test, _y_train, _y_test = adapter.load()
+
+        assert len(x_train) + len(x_test) == 200
+
+    @pytest.mark.parametrize("telemetry_file_exists", [True, False])
+    def test_requested_telemetry_merge_raises(
+        self, tmp_path: Path, telemetry_file_exists: bool
+    ) -> None:
+        _write_network_csv(tmp_path)
+        if telemetry_file_exists:
+            (tmp_path / "ToN-IoT_telemetry.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+        adapter = ToNIoTAdapter(
+            ToNIoTConfig(data_dir=tmp_path, merge_telemetry=True, handle_categorical=False)
+        )
+
+        with pytest.raises(NotImplementedError, match="telemetry"):
+            adapter.load()
+
+    @pytest.mark.parametrize("os_file_exists", [True, False])
+    def test_requested_os_merge_raises(self, tmp_path: Path, os_file_exists: bool) -> None:
+        _write_network_csv(tmp_path)
+        if os_file_exists:
+            (tmp_path / "ToN-IoT_operating_system.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+        adapter = ToNIoTAdapter(
+            ToNIoTConfig(data_dir=tmp_path, merge_os=True, handle_categorical=False)
+        )
+
+        with pytest.raises(NotImplementedError, match="OS"):
+            adapter.load()
+
+    def test_failure_does_not_depend_on_the_network_file_being_present(
+        self, tmp_path: Path
+    ) -> None:
+        adapter = ToNIoTAdapter(ToNIoTConfig(data_dir=tmp_path, merge_telemetry=True))
+
+        with pytest.raises(NotImplementedError):
+            adapter.load()
