@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -116,10 +117,6 @@ class DatasetAdapter:
             "class_distribution": {},
         }
 
-    def get_dataset_info(self) -> dict:
-        """Get dataset information."""
-        return self.get_dataset_info()
-
     def _get_class_distribution(self) -> dict:
         return {}
 
@@ -130,10 +127,6 @@ class DatasetAdapter:
     def load_processed(self, path: str | Path) -> tuple:
         """Load preprocessed dataset from disk."""
         raise NotImplementedError
-
-    def get_dataset_info(self) -> dict:
-        """Get dataset information."""
-        return self.get_dataset_info()
 
 
 class BinaryDatasetAdapterMixin:
