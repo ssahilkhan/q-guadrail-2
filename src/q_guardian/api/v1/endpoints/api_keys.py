@@ -12,7 +12,7 @@ threadpool.
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, field_validator
 from q_guardian.exceptions.base import AuthorizationError
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.security.api_keys import APIKeyRecord  # noqa: TC001
-from q_guardian.security.auth import get_api_key_service
+from q_guardian.security.auth import AuthorizationService, get_api_key_service
 from q_guardian.security.http_auth import (
     PERMISSIONS,
     Principal,
@@ -37,6 +37,11 @@ router = APIRouter(prefix="/api-keys", tags=["API Keys"])
 # alone keeps key management enforced under AUTHZ_MODE=report.
 _MANAGE = [Depends(require_permission("apikey:manage", always_enforce=True))]
 
+# Roles a key may carry. Shared by request validation and GET /api-keys/options, so the
+# Console offers exactly what the API accepts.
+ASSIGNABLE_ROLES = frozenset({"admin", "operator", "analyst", "service"})
+MAX_TTL_DAYS = 365
+
 
 class APIKeyCreateRequest(BaseModel):
     """Request model for creating a new API key."""
@@ -51,15 +56,16 @@ class APIKeyCreateRequest(BaseModel):
     scopes: list[str] | None = Field(
         default=None, description="Optional permissions narrowing the roles; [] denies all"
     )
-    ttl_days: int | None = Field(default=None, ge=1, le=365, description="Optional expiry in days")
+    ttl_days: int | None = Field(
+        default=None, ge=1, le=MAX_TTL_DAYS, description="Optional expiry in days"
+    )
 
     @field_validator("roles")
     @classmethod
     def validate_roles(cls, v: list[str]) -> list[str]:
-        allowed = {"admin", "operator", "analyst", "service"}
         for role in v:
-            if role not in allowed:
-                raise ValueError(f"Invalid role: {role}. Allowed: {sorted(allowed)}")
+            if role not in ASSIGNABLE_ROLES:
+                raise ValueError(f"Invalid role: {role}. Allowed: {sorted(ASSIGNABLE_ROLES)}")
         return v
 
     @field_validator("scopes")
@@ -100,11 +106,17 @@ class APIKeyResponse(BaseModel):
     revoked: bool
     revoked_at: str | None = None
     last_used_at: str | None = None
+    # "managed" keys can be revoked and rotated here; "environment" keys come from the
+    # API_KEYS secret and cannot (the API answers 400 INVALID_KEY_STATE).
+    source: Literal["managed", "environment"] = "managed"
 
     @classmethod
     def from_record(cls, record: APIKeyRecord | dict[str, Any]) -> APIKeyResponse:
         """Create response from either APIKeyRecord or dict (from public_dict)."""
-        return cls.model_validate(record if isinstance(record, dict) else record.public_dict())
+        response = cls.model_validate(record if isinstance(record, dict) else record.public_dict())
+        if get_api_key_service().is_env_key(response.key_id):
+            response.source = "environment"
+        return response
 
 
 class APIKeyCreatedResponse(APIKeyResponse):
@@ -181,6 +193,29 @@ def list_api_keys(
         success=True,
         message=f"Found {len(records)} API keys",
         data=[APIKeyResponse.from_record(r) for r in records],
+    )
+
+
+@router.get("/options", response_model=ResponseSchema[dict[str, Any]], dependencies=_MANAGE)
+def api_key_options() -> ResponseSchema[dict[str, Any]]:
+    """What a new key may be given: the assignable roles, scope permissions and maximum expiry.
+
+    Declared before ``/{key_id}`` so ``options`` is never read as a key id.
+    """
+    return ResponseSchema(
+        success=True,
+        message="API key options",
+        data={
+            "roles": sorted(ASSIGNABLE_ROLES),
+            "permissions": sorted(PERMISSIONS),
+            # What each role allows, so "everything the role allows" is not a blind choice.
+            # ``*`` is the admin wildcard.
+            "role_permissions": {
+                role: sorted(AuthorizationService.DEFAULT_ROLE_PERMISSIONS[role])
+                for role in sorted(ASSIGNABLE_ROLES)
+            },
+            "max_ttl_days": MAX_TTL_DAYS,
+        },
     )
 
 

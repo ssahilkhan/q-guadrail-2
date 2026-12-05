@@ -27,6 +27,12 @@ All endpoints below are mounted under `/api/v1` and require authentication (JWT 
 | POST | `/analysis/scan` | ✅ | Run detection pipeline on a prompt | `scanner.js`, `dashboard.js` |
 | GET | `/analysis?limit=N` | ✅ | Bounded history (most recent N, max 200) | `detection.js` (list), `dashboard.js` (recent) |
 | GET | `/analysis/{id}` | ✅ | Full analysis record by ID | `detection.js` (detail) |
+| **API Keys (admin only, `apikey:manage`)** |
+| GET | `/api-keys?include_revoked=` | ✅ | Key metadata, never secrets; each key has `source` (`managed` or `environment`) | `api_keys.js` |
+| GET | `/api-keys/options` | ✅ | Assignable `roles`, scope `permissions`, `role_permissions`, `max_ttl_days` | `api_keys.js` |
+| POST | `/api-keys` | ✅ | Create; the raw `api_key` is returned in this response only | `api_keys.js` |
+| POST | `/api-keys/{id}/revoke` | ✅ | Revoke a managed key (environment keys: 400) | `api_keys.js` |
+| POST | `/api-keys/{id}/rotate` | ✅ | Replace a managed key; the new raw `api_key` is returned once | `api_keys.js` |
 
 ## 2. Request/Response Shapes (Key Fields)
 
@@ -114,6 +120,16 @@ Error (401): `{ "error": { "code": "AUTHENTICATION_ERROR", "message": "Invalid u
 | `note` | Plain-language statement of the above, shown by the Quantum view. |
 
 Behaviour change: the `confidence_based` strategy used to register itself under the name `confidence_fusion`, so selecting it by the advertised key raised `ConfigurationError`, and its `FusedPrediction.strategy_name` read `confidence_fusion`. Its name is now `confidence_based`, the same as its registry key and `FusionStrategyType` value. `confidence_fusion` is not kept as an alias.
+
+### API Keys view
+
+- **Who:** only principals holding `apikey:manage` (the `admin` role). The server enforces it on every route, even when `AUTHZ_MODE=report`; the view does not know the caller's permissions in advance, so a non-admin sees the classified "Permission denied (HTTP 403)" state, never an empty key list.
+- **Secret handling:** the raw key exists only in the create/rotate response. The view holds it in memory for the one panel that displays it (until dismissed or the view is left, and it stays visible even if refreshing the list fails). It is never written to browser storage, the URL, a toast or the console. The list shows only the 8-character prefix. Q-Guardian stores a SHA-256 digest only.
+- **Creation:** name and owner are required (the owner is the identity recorded for requests made with the key, so it is not defaulted); one role; expiry 7/30/90/180/365 days or never (with a warning); permissions either everything the role allows or an explicit non-empty selection. The roles and permissions offered come from `GET /api-keys/options`, so the form cannot offer what the API rejects.
+- **Revoke / rotate:** both require an inline confirmation. Rotating an expired key requires choosing a new expiry. If the browser session itself uses an API key, the confirmation warns that revoking that key signs the user out.
+- **Environment keys:** keys loaded from the `API_KEYS` secret are labelled `environment` and offer no actions (the API answers 400 `INVALID_KEY_STATE`); change them in the secret.
+- **Additive API changes:** `GET /api-keys/options`; `source` on every key response. Existing fields and clients are unchanged.
+- **Not covered:** User Management and Roles/Permissions screens do not exist and are not advertised. Key lifecycle actions are written to the application log (`api_key_created`, `api_key_revoked`, `api_key_rotated`, with the acting principal) and denied authorization decisions are logged, but no dedicated audit-contract event type (`EventType`) exists for them yet and nothing is written to the audit trail for a successful create, revoke or rotate. Adding one is the smallest backend follow-up if an audit trail of key lifecycle is required.
 
 ### `/console/components` — Dynamic ML Status
 The `ml` component status is derived from live state: `"active"` (ML enabled and a model is loaded), `"available"` (enabled and registered, model not loaded yet), `"inactive"` (disabled by configuration, or nothing registered). `detail` names the same state.

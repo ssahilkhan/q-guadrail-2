@@ -249,6 +249,16 @@
       scan: "/api/v1/analysis/scan",
       securityDashboard: "/api/v1/security/dashboard",
 
+      /* API key management (administrators; requires apikey:manage). */
+      apiKeys: "/api/v1/api-keys",
+      apiKeyOptions: "/api/v1/api-keys/options",
+      apiKeyRevoke: function (keyId) {
+        return "/api/v1/api-keys/" + encodeURIComponent(keyId) + "/revoke";
+      },
+      apiKeyRotate: function (keyId) {
+        return "/api/v1/api-keys/" + encodeURIComponent(keyId) + "/rotate";
+      },
+
       /* Product workflow APIs (datasets, training, scans, analytics, reports). */
       datasets: "/api/v1/datasets",
       datasetsAuthStatus: "/api/v1/datasets/auth-status",

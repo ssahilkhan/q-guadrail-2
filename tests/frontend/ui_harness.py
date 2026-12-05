@@ -15,7 +15,8 @@ A scenario is a plain dict:
     ``{"network": True}`` (fetch rejects) or ``{"hang": True}`` (never settles).
 ``steps``
     Actions applied after the first render, each ``{event: target}`` where the event is ``click``,
-    ``input`` or ``change`` and the target is ``{"id": ...}`` or ``{"attr": ..., "value": ...}``
+    ``input``, ``change`` or ``submit`` and the target is ``{"id": ...}`` or
+    ``{"attr": ..., "value": ...}``
     (an optional ``"set"`` first assigns the element's ``value``), e.g.
     ``{"click": {"attr": "data-retry", "value": "auth"}}`` or
     ``{"input": {"id": "threatSearch", "set": "beta"}}``. The page HTML is captured after each.
@@ -42,7 +43,7 @@ SIGNED_IN = {"qg.access": "ACCESS-TOKEN-VALUE", "qg.refresh": "REFRESH-TOKEN-VAL
 RUNNER = r"""
 const fs = require('fs');
 const scenario = JSON.parse(fs.readFileSync(0, 'utf8'));
-const calls = [], unrouted = [], toasts = [];
+const calls = [], unrouted = [], toasts = [], bodies = [];
 
 const queues = {};
 for (const [key, value] of Object.entries(scenario.routes || {})) {
@@ -52,6 +53,8 @@ global.fetch = async (url, opts) => {
   const method = ((opts && opts.method) || 'GET').toUpperCase();
   const path = String(url).split('?')[0];
   calls.push(method + ' ' + String(url));
+  const body = opts && opts.body ? JSON.parse(opts.body) : null;
+  bodies.push({ call: method + ' ' + path, body });
   let key = null;
   if (queues[method + ' ' + path]) key = method + ' ' + path;
   else if (method === 'GET' && queues[path]) key = path;
@@ -190,7 +193,7 @@ function makeRoot() {
     await root.fire(event, step[event]);
     frames.push({ label: JSON.stringify(step), html: root.innerHTML });
   }
-  const out = JSON.stringify({ frames, calls, toasts, unrouted, storage: memory });
+  const out = JSON.stringify({ frames, calls, bodies, toasts, unrouted, storage: memory });
   process.stdout.write(out + '\n', () => process.exit(0));
 })().catch((err) => {
   process.stderr.write(String(err && err.stack || err) + '\n');

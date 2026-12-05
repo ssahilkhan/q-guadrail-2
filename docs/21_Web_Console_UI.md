@@ -88,6 +88,7 @@ vanilla HTML/CSS/JS SPA:
 | **System** | Audit | Security posture (redacted config flags), decision distribution, pipeline health, recent activity trail | `/api/v1/console/summary`, `/api/v1/console/configuration`, `/api/v1/analysis` |
 | **System** | Observability | Live in-process metrics from the response-timing middleware (per-route request counts/latency, error rate, scan decisions, uptime); polled, clearly labeled LIVE / STALE / UNAVAILABLE | `GET /api/v1/console/observability` |
 | **System** | Configuration | Read-only, sanitized application + security configuration | `GET /api/v1/console/configuration` |
+| **System** | API Keys (`#/api_keys`) | Administrators only: list, create (name, owner, one role, expiry, optional permission scopes), rotate and revoke API keys. The raw key is shown once in a panel and never stored by the browser; revoke/rotate need an explicit confirmation; keys from the `API_KEYS` secret are labelled and not actionable. Everyone else sees a permission-denied state | `/api/v1/api-keys` (list, create), `/api-keys/options`, `/api-keys/{id}/revoke`, `/api-keys/{id}/rotate` |
 | **System** | Documentation | About + endpoint reference + research-data semantics | `/api/v1/system/version` |
 
 ### Primary user workflow

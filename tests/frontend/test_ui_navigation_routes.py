@@ -94,3 +94,13 @@ def test_every_view_script_in_the_tree_is_loaded_by_index_html() -> None:
     on_disk = {p.stem for p in (JS / "views").glob("*.js")}
 
     assert on_disk - loaded == set(), f"view files never loaded: {sorted(on_disk - loaded)}"
+
+
+def test_api_keys_entry_is_wired_to_its_view_and_endpoints() -> None:
+    assert "api_keys" in _nav_ids()
+    assert _registered_views().get("api_keys") is True
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert "js/views/api_keys.js" in html
+    api = (JS / "api.js").read_text(encoding="utf-8")
+    for endpoint in ("/api/v1/api-keys", "/api/v1/api-keys/options"):
+        assert f'"{endpoint}"' in api

@@ -231,7 +231,8 @@ original authentication error instead of replaying.
 | `security_dashboard()` | `GET /api/v1/security/dashboard` | `console:read` |
 | `system_status()` / `system_version()` | `GET /api/v1/system/{status,version}` | `system:read` |
 | `create_api_key(...)` | `POST /api/v1/api-keys` | `apikey:manage` |
-| `list_api_keys()` / `get_api_key(id)` | `GET /api/v1/api-keys[/{id}]` | `apikey:manage` |
+| `list_api_keys()` / `get_api_key(id)` | `GET /api/v1/api-keys[/{id}]` (each key reports `source`: `managed` or `environment`) | `apikey:manage` |
+| (Console only) assignable roles and scopes | `GET /api/v1/api-keys/options` | `apikey:manage` |
 | `revoke_api_key(id)` | `POST /api/v1/api-keys/{id}/revoke` | `apikey:manage` |
 | `rotate_api_key(id)` | `POST /api/v1/api-keys/{id}/rotate` | `apikey:manage` |
 

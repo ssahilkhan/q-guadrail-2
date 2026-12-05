@@ -193,6 +193,7 @@ def test_api_key_routes_have_a_single_prefix(app: Any) -> None:
     paths = {path for path in app.openapi()["paths"] if "api-keys" in path}
     assert paths == {
         "/api/v1/api-keys",
+        "/api/v1/api-keys/options",
         "/api/v1/api-keys/{key_id}",
         "/api/v1/api-keys/{key_id}/revoke",
         "/api/v1/api-keys/{key_id}/rotate",

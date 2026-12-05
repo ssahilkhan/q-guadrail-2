@@ -60,6 +60,7 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/system/status"): "system:read",
     ("POST", "/api/v1/api-keys"): "apikey:manage",
     ("GET", "/api/v1/api-keys"): "apikey:manage",
+    ("GET", "/api/v1/api-keys/options"): "apikey:manage",
     ("GET", "/api/v1/api-keys/{key_id}"): "apikey:manage",
     ("POST", "/api/v1/api-keys/{key_id}/revoke"): "apikey:manage",
     ("POST", "/api/v1/api-keys/{key_id}/rotate"): "apikey:manage",
