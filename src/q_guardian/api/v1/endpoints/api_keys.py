@@ -18,6 +18,7 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, field_validator
 
+from q_guardian.audit import EventType, Outcome, emit_audit_event_nowait
 from q_guardian.exceptions.base import AuthorizationError
 from q_guardian.schemas.base import ResponseSchema
 from q_guardian.security.api_keys import APIKeyRecord  # noqa: TC001
@@ -129,11 +130,53 @@ class APIKeyCreatedResponse(APIKeyResponse):
         return cls(**APIKeyResponse.from_record(record).model_dump(), api_key=raw_key)
 
 
-def _check_delegation(principal: Principal, scopes: list[str] | None) -> None:
+def _audit(
+    principal: Principal,
+    event_type: str,
+    *,
+    key_id: str,
+    action: str,
+    outcome: str,
+    reason: str,
+) -> None:
+    """Record an administrator key action in the audit trail.
+
+    Only identifiers and the decision go in: never the key, its digest or its prefix.
+    """
+    emit_audit_event_nowait(
+        source_module="api.v1.endpoints.api_keys",
+        event_type=event_type,
+        actor={
+            "type": principal.auth_type,
+            "subject": principal.subject,
+            "roles": principal.roles,
+            "scopes": principal.scopes,
+            "jti": principal.jti,
+        },
+        resource={"type": "api_key", "identifier": key_id, "action": action},
+        decision={"outcome": outcome, "reason": reason},
+    )
+
+
+def _refused(principal: Principal, *, key_id: str, action: str, reason: str) -> None:
+    _audit(
+        principal,
+        EventType.API_KEY_ACTION_REFUSED,
+        key_id=key_id,
+        action=action,
+        outcome=Outcome.DENIED,
+        reason=reason,
+    )
+
+
+def _check_delegation(
+    principal: Principal, scopes: list[str] | None, *, action: str, key_id: str = ""
+) -> None:
     """A scoped key may only issue keys no broader than itself."""
     if principal.scopes is not None and (
         scopes is None or not set(scopes) <= set(principal.scopes)
     ):
+        _refused(principal, key_id=key_id, action=action, reason="scope_escalation")
         raise AuthorizationError(details={"reason": "scope_escalation"})
 
 
@@ -141,8 +184,9 @@ def _invalid_state(message: str) -> HTTPException:
     return HTTPException(status_code=400, detail={"code": "INVALID_KEY_STATE", "message": message})
 
 
-def _reject_env_key(key_id: str) -> None:
+def _reject_env_key(principal: Principal, key_id: str, *, action: str) -> None:
     if get_api_key_service().is_env_key(key_id):
+        _refused(principal, key_id=key_id, action=action, reason="environment_key_is_read_only")
         raise _invalid_state("Environment keys are managed through the API_KEYS secret")
 
 
@@ -160,13 +204,25 @@ def create_api_key(
 
     Only admins can create keys. The raw key is returned exactly once in the response.
     """
-    _check_delegation(principal, body.scopes)
+    _check_delegation(principal, body.scopes, action="create")
     raw_key, record = get_api_key_service().generate_api_key(
         name=body.name,
         owner=body.owner,
         roles=body.roles,
         ttl_days=body.ttl_days,
         scopes=body.scopes,
+    )
+    _audit(
+        principal,
+        EventType.API_KEY_CREATED,
+        key_id=record.key_id,
+        action="create",
+        outcome=Outcome.ALLOWED,
+        reason=(
+            f"owner={body.owner} roles={','.join(body.roles)} "
+            f"scopes={'all' if body.scopes is None else ','.join(body.scopes) or 'none'} "
+            f"ttl_days={body.ttl_days}"
+        ),
     )
 
     logger.info(
@@ -241,9 +297,18 @@ def revoke_api_key(
     principal: Annotated[Principal, Depends(get_current_principal)],
 ) -> ResponseSchema[dict[str, Any]]:
     """Revoke an API key by ID."""
-    _reject_env_key(key_id)
+    _reject_env_key(principal, key_id, action="revoke")
     if not get_api_key_service().revoke_api_key(key_id):
+        _refused(principal, key_id=key_id, action="revoke", reason="not_found_or_already_revoked")
         raise HTTPException(status_code=404, detail="API key not found or already revoked")
+    _audit(
+        principal,
+        EventType.API_KEY_REVOKED,
+        key_id=key_id,
+        action="revoke",
+        outcome=Outcome.ALLOWED,
+        reason="revoked",
+    )
 
     logger.info("api_key_revoked", key_id=key_id, principal=principal.subject)
 
@@ -269,12 +334,14 @@ def rotate_api_key(
     record = service.get_api_key_by_id(key_id)
     if record is None:
         raise HTTPException(status_code=404, detail="API key not found")
-    _reject_env_key(key_id)
+    _reject_env_key(principal, key_id, action="rotate")
     if record.revoked:
+        _refused(principal, key_id=key_id, action="rotate", reason="key_is_revoked")
         raise _invalid_state("Cannot rotate a revoked key")
     if body.ttl_days is None and record.expires_at and record.expires_at <= datetime.now(UTC):
+        _refused(principal, key_id=key_id, action="rotate", reason="key_is_expired")
         raise _invalid_state("Cannot rotate an expired key without ttl_days")
-    _check_delegation(principal, record.scopes)
+    _check_delegation(principal, record.scopes, action="rotate", key_id=key_id)
 
     # Create first, so a failed write leaves the old key working. Then revoke
     # the old key atomically: if a concurrent request revoked or rotated it
@@ -291,6 +358,7 @@ def rotate_api_key(
     )
     if not service.revoke_api_key(key_id):
         service.discard_unissued_api_key(new_record.key_id)
+        _refused(principal, key_id=key_id, action="rotate", reason="revoked_concurrently")
         raise HTTPException(
             status_code=409,
             detail={
@@ -298,6 +366,15 @@ def rotate_api_key(
                 "message": "API key was revoked concurrently; not rotated",
             },
         )
+
+    _audit(
+        principal,
+        EventType.API_KEY_ROTATED,
+        key_id=key_id,
+        action="rotate",
+        outcome=Outcome.ALLOWED,
+        reason=f"replaced_by={new_record.key_id}",
+    )
 
     logger.info(
         "api_key_rotated",

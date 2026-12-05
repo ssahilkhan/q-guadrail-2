@@ -126,6 +126,12 @@ class EventType:
     RESPONSE_DELIVERED = "response_delivered"
     RESPONSE_FAILED = "response_failed"
 
+    # API key lifecycle (administrator actions; the event never contains the key itself)
+    API_KEY_CREATED = "api_key_created"
+    API_KEY_REVOKED = "api_key_revoked"
+    API_KEY_ROTATED = "api_key_rotated"
+    API_KEY_ACTION_REFUSED = "api_key_action_refused"
+
     # Quantum (Phase 4)
     BACKEND_SELECTED = "backend_selected"
     BACKEND_FALLBACK = "backend_fallback"

@@ -236,6 +236,19 @@ original authentication error instead of replaying.
 | `revoke_api_key(id)` | `POST /api/v1/api-keys/{id}/revoke` | `apikey:manage` |
 | `rotate_api_key(id)` | `POST /api/v1/api-keys/{id}/rotate` | `apikey:manage` |
 
+Key handling guarantees:
+
+- a key from the `API_KEYS` secret (`source: environment`) is listed only as the fixed mask `qg_*****`; no
+  character of it is ever shown. Managed keys keep an 8-character random prefix (`qg_` plus five random
+  characters) because the service generated them;
+- in production a plaintext `API_KEYS` entry must pass the production secret policy (at least 32
+  characters, enough variety, not a placeholder). A weaker entry is refused and logged as
+  `api_key_env_rejected` (index and reason, never the value). `sha256:<digest>` entries are accepted as is;
+- create, revoke and rotate each emit an audit event (`api_key_created`, `api_key_revoked`,
+  `api_key_rotated`) naming the acting principal and the key id, and every refused attempt emits
+  `api_key_action_refused` with a reason (`environment_key_is_read_only`, `key_is_revoked`,
+  `scope_escalation`, ...). Events never contain the key, its digest or its prefix.
+
 Behavioral guarantees:
 
 - every transport, authentication, authorization, validation and server failure

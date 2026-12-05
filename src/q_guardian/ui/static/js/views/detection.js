@@ -109,11 +109,23 @@
         var refresh = el.querySelector("#refreshDetection");
         if (refresh) refresh.addEventListener("click", load);
       } catch (err) {
-        el.innerHTML = U.errorState(err.message || "Could not load scan history.");
+        el.innerHTML =
+          '<div class="page-head"><div><h2 class="page-title">Detection</h2></div></div>' +
+          U.sectionError(U.classifyError(err), "detection", "Could not load scan history");
+        wireRetry(el, load);
       }
     }
 
     return load();
+  }
+
+  /* A retryable failure (network, 5xx, 429) shows a Retry button; run `again` when it is used. */
+  function wireRetry(el, again) {
+    el.querySelectorAll("[data-retry]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        again();
+      });
+    });
   }
 
   function featureRows(features) {
@@ -253,7 +265,12 @@
       })
       .catch(function (err) {
         el.innerHTML =
-          U.errorState(err.message || "Could not load the detection report.");
+          '<div class="page-head"><div><h2 class="page-title">Detection Report</h2></div>' +
+          '<a class="btn ghost" href="#/detection">Back to Detection</a></div>' +
+          U.sectionError(U.classifyError(err), "detection-report", "Could not load the detection report");
+        wireRetry(el, function () {
+          detailView(el, analysisId);
+        });
       });
   }
 

@@ -896,14 +896,22 @@ class APIKeyService:
             entry = entry.strip()
             if not entry:
                 continue
+            # No part of a bootstrap secret is ever displayed: a short key would be shown in
+            # full and a long one would lose its first characters, to every administrator
+            # and to the console. Managed keys keep a short random prefix because the service
+            # generates them (256 random bits), so eight characters reveal nothing useful.
+            prefix = f"{self.KEY_PREFIX}{'*' * (self.DISPLAY_PREFIX_LENGTH - len(self.KEY_PREFIX))}"
             if entry.startswith(self.HASH_PREFIX):
                 key_hash = entry[len(self.HASH_PREFIX) :].lower()
-                prefix = (
-                    f"{self.KEY_PREFIX}{'*' * (self.DISPLAY_PREFIX_LENGTH - len(self.KEY_PREFIX))}"
-                )
             else:
+                problem = self._env_key_problem(entry, index)
+                if problem is not None and is_production_environment():
+                    # Refuse the key (fail closed) and say why without echoing the value.
+                    logger.error("api_key_env_rejected", index=index, reason=problem)
+                    continue
+                if problem is not None:
+                    logger.warning("api_key_env_weak", index=index, reason=problem)
                 key_hash = self._hash_key(entry)
-                prefix = entry[: self.DISPLAY_PREFIX_LENGTH]
             # Bootstrap keys live only in memory: the API_KEYS secret is their
             # source of truth, so rotating or removing one there retires it on
             # restart and nothing stale is left behind in the key store.
@@ -917,6 +925,13 @@ class APIKeyService:
             )
             self._env[key_hash] = record
         logger.info("api_keys_loaded_from_env", count=len(self._env))
+
+    @staticmethod
+    def _env_key_problem(entry: str, index: int) -> str | None:
+        """Why a plaintext ``API_KEYS`` entry is too weak to use in production (else ``None``)."""
+        from q_guardian.security.secret_policy import production_secret_problem
+
+        return production_secret_problem(entry, name=f"API_KEYS entry {index}")
 
     @staticmethod
     def _hash_key(raw_key: str) -> str:
