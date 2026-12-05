@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import traceback
-from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import SecretStr, ValidationError
@@ -24,6 +24,9 @@ from q_guardian.secret_management import (
     SecretProviderError,
     build_secret_provider,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # Fabricated test values, never real credentials.
 VALUE = "test-value-7f3a"
@@ -335,9 +338,7 @@ def test_value_is_absent_from_repr_str_and_default_audit_log(
 
 
 def test_require_reports_every_missing_secret_in_one_error() -> None:
-    manager = SecretManager(
-        EnvironmentSecretProvider({}), grants=GRANTS, audit_sink=lambda _: None
-    )
+    manager = SecretManager(EnvironmentSecretProvider({}), grants=GRANTS, audit_sink=lambda _: None)
 
     with pytest.raises(SecretConfigurationError) as caught:
         manager.require([("HF_TOKEN", "ml.datasets"), ("SECRET_KEY", "auth.jwt")])

@@ -161,7 +161,7 @@ class TestVQCMulticlassUntrainedSubmodel:
         ]
         self.y = [0, 0, 1, 1, 2, 2]
         self.vqc = VQCModel(
-            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=3
+            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=12
         )
         self.vqc.train(self.x, self.y)
 
@@ -182,7 +182,7 @@ class TestVQCMulticlassUntrainedSubmodel:
         state["binary_models"]["1"]["theta"] = []
         state["binary_models"]["1"]["trained"] = False
         reloaded = VQCModel(
-            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=3
+            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=12
         )
         reloaded.load(state)
         assert reloaded.is_trained is True

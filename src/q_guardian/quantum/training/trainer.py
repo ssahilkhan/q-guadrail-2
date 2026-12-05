@@ -71,7 +71,7 @@ class QuantumTrainer:
                     raise ValueError(msg)
                 if hasattr(model, "predict"):
                     correct = 0
-                    for xi, yi in zip(x_val, y_val):
+                    for xi, yi in zip(x_val, y_val, strict=True):
                         import asyncio
 
                         result = asyncio.run(model.predict(xi))

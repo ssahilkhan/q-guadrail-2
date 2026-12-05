@@ -13,21 +13,24 @@ Size: Multiple CSV files for different attack types
 
 from __future__ import annotations
 
-import hashlib
 import logging
-import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, cast
 
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
-from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata, DatasetSplit
+from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata
 
 logger = logging.getLogger(__name__)
+
+# (X_train, X_test, y_train, y_test)
+SplitArrays = tuple[
+    np.ndarray[Any, Any], np.ndarray[Any, Any], np.ndarray[Any, Any], np.ndarray[Any, Any]
+]
 
 # ToN-IoT attack categories
 TON_IOT_LABEL_MAP = {
@@ -45,10 +48,7 @@ TON_IOT_LABEL_MAP = {
     "gafgyt": 8,
 }
 
-TON_IOT_BINARY_MAP = {
-    "normal": 0,
-    **{k: 1 for k in TON_IOT_LABEL_MAP if k != "normal"}
-}
+TON_IOT_BINARY_MAP = {"normal": 0, **{k: 1 for k in TON_IOT_LABEL_MAP if k != "normal"}}
 
 # Expected files in ToN-IoT dataset
 TON_IOT_EXPECTED_FILES = [
@@ -61,12 +61,12 @@ TON_IOT_EXPECTED_FILES = [
 @dataclass
 class ToNIoTConfig:
     """Configuration for ToN-IoT dataset loading."""
+
     data_dir: Path
     binary_classification: bool = True
     network_file: str = "ToN-IoT_network.csv"
     telemetry_file: str | None = "ToN-IoT_telemetry.csv"
     os_file: str | None = "ToN-IoT_operating_system.csv"
-    binary_classification: bool = True
     # Neither merge is implemented. They default to off, and ``load`` raises
     # ``NotImplementedError`` if either is requested.
     merge_telemetry: bool = False
@@ -88,13 +88,13 @@ class ToNIoTAdapter(DatasetAdapter):
     VERSION = "2020"
     SOURCE_URL = "https://www.unsw.adfa.edu.au/unsw-canberra-cyber/cybersecurity/ton-iot/"
     LICENSE = "Academic research use"
-    EXPECTED_FILES = [
+    EXPECTED_FILES: ClassVar[list[str]] = [
         "ToN-IoT_network.csv",
         "ToN-IoT_telemetry.csv",
         "ToN-IoT_operating_system.csv",
     ]
 
-    def __init__(self, config: ToNIoTConfig | None = None):
+    def __init__(self, config: ToNIoTConfig | None = None) -> None:
         self.config = config or ToNIoTConfig(data_dir=Path("data/ton_iot"))
         self._cache: dict[str, Any] = {}
         self._label_encoder = LabelEncoder()
@@ -118,7 +118,7 @@ class ToNIoTAdapter(DatasetAdapter):
             checksum="",
         )
 
-    def validate_source(self, path: Path) -> bool:
+    def validate_source(self, path: str | Path) -> bool:
         if not self.config.data_dir.exists():
             logger.warning(f"ToN-IoT data directory not found: {self.config.data_dir}")
             return False
@@ -135,7 +135,7 @@ class ToNIoTAdapter(DatasetAdapter):
 
         return True
 
-    def load(self, force_reload: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def load(self, force_reload: bool = False) -> SplitArrays:
         """Load and preprocess ToN-IoT dataset."""
         # Fail loudly instead of loading the network file alone and reporting a merged dataset.
         if self.config.merge_telemetry:
@@ -151,7 +151,7 @@ class ToNIoTAdapter(DatasetAdapter):
 
         cache_key = f"ton_iot_{self.config.binary_classification}"
         if not force_reload and cache_key in self._cache:
-            return self._cache[cache_key]
+            return cast("SplitArrays", self._cache[cache_key])
 
         # Load network traffic data (primary)
         network_path = self.config.data_dir / self.config.network_file
@@ -167,9 +167,10 @@ class ToNIoTAdapter(DatasetAdapter):
         # Drop identifier columns
         if self.config.remove_identifier_features:
             id_cols = ["src_ip", "dst_ip", "src_port", "dst_port", "timestamp", "flow_id"]
-            df = df.drop(columns=[c for c in df.columns if c.lower() in [c.lower() for c in [
-                "src_ip", "dst_ip", "src_port", "dst_port", "timestamp", "flow_id"
-            ]]], errors="ignore")
+            df = df.drop(
+                columns=[c for c in df.columns if c.lower() in [i.lower() for i in id_cols]],
+                errors="ignore",
+            )
 
         # Handle missing values
         if self.config.handle_missing:
@@ -192,7 +193,13 @@ class ToNIoTAdapter(DatasetAdapter):
                     self._categorical_encoders[col] = le
 
         # Encode labels
-        label_col = "label" if "label" in df.columns else "attack_type" if "attack_type" in df.columns else "type"
+        label_col = (
+            "label"
+            if "label" in df.columns
+            else "attack_type"
+            if "attack_type" in df.columns
+            else "type"
+        )
         if label_col not in df.columns:
             raise ValueError(f"Label column not found. Available columns: {df.columns.tolist()}")
 
@@ -202,36 +209,39 @@ class ToNIoTAdapter(DatasetAdapter):
             y = df[label_col].map(TON_IOT_LABEL_MAP).fillna(0).astype(int)
 
         # Prepare features
-        X = df.drop(columns=[label_col], errors="ignore")
-        X = X.select_dtypes(include=[np.number])  # Only numeric
+        x = df.drop(columns=[label_col], errors="ignore")
+        x = x.select_dtypes(include=[np.number])  # Only numeric
 
-        self._feature_names = X.columns.tolist()
+        self._feature_names = x.columns.tolist()
 
         # Encode labels
         y_encoded = self._label_encoder.fit_transform(y)
 
         # Scale features
-        X_scaled = self._scaler.fit_transform(X)
+        x_scaled = self._scaler.fit_transform(x)
 
         # Split data
-        X_train, X_test, y_train, y_test = train_test_split(
-            X_scaled, y_encoded,
+        x_train, x_test, y_train, y_test = train_test_split(
+            x_scaled,
+            y_encoded,
             test_size=self.config.test_size,
             random_state=self.config.random_state,
-            stratify=y if self.config.stratify else None
+            stratify=y if self.config.stratify else None,
         )
 
         # Cache results
-        self._cache["full"] = (X_train, X_test, y_train, y_test)
+        self._cache["full"] = (x_train, x_test, y_train, y_test)
         self._cache["feature_names"] = self._feature_names
         self._cache["label_encoder"] = self._label_encoder
 
-        logger.info(f"Loaded ToN-IoT: {len(X_train)} train, {len(X_test)} test samples")
-        return X_train, X_test, y_train, y_test
+        logger.info(f"Loaded ToN-IoT: {len(x_train)} train, {len(x_test)} test samples")
+        return x_train, x_test, y_train, y_test
 
-    def get_splits(self, test_size: float | None = None, random_state: int | None = None) -> tuple:
-        X_train, X_test, y_train, y_test = self.load()
-        return X_train, X_test, y_train, y_test
+    def get_splits(
+        self, test_size: float | None = None, random_state: int | None = None
+    ) -> SplitArrays:
+        x_train, x_test, y_train, y_test = self.load()
+        return x_train, x_test, y_train, y_test
 
     def get_feature_names(self) -> list[str]:
         if not self._feature_names:
@@ -239,20 +249,22 @@ class ToNIoTAdapter(DatasetAdapter):
         return self._feature_names
 
     def get_class_names(self) -> list[str]:
-        return ["Normal", "Attack"] if self.config.binary_classification else list(TON_IOT_LABEL_MAP.keys())
+        if self.config.binary_classification:
+            return ["Normal", "Attack"]
+        return list(TON_IOT_LABEL_MAP.keys())
 
-    def get_train_test_split(self) -> dict:
-        X_train, X_test, y_train, y_test = self.load()
+    def get_train_test_split(self) -> dict[str, Any]:
+        x_train, x_test, y_train, y_test = self.load()
         return {
-            "X_train": X_train,
-            "X_test": X_test,
+            "X_train": x_train,
+            "X_test": x_test,
             "y_train": y_train,
             "y_test": y_test,
             "feature_names": self._feature_names,
             "class_names": self.get_class_names(),
         }
 
-    def get_dataset_info(self) -> dict:
+    def get_dataset_info(self) -> dict[str, Any]:
         return {
             "name": self.NAME,
             "version": self.VERSION,
@@ -264,20 +276,20 @@ class ToNIoTAdapter(DatasetAdapter):
             "class_distribution": self._get_class_distribution(),
         }
 
-    def _get_class_distribution(self) -> dict:
+    def _get_class_distribution(self) -> dict[int, int]:
         if "y_train" not in self._cache:
             return {}
         y_train = self._cache.get("y_train", [])
         y_test = self._cache.get("y_test", [])
         y_all = np.concatenate([y_train, y_test])
         unique, counts = np.unique(y_all, return_counts=True)
-        return {int(u): int(c) for u, c in zip(unique, counts)}
+        return {int(u): int(c) for u, c in zip(unique, counts, strict=True)}
 
 
 class ToNIoTBinaryAdapter(ToNIoTAdapter):
     """Binary classification variant of ToN-IoT."""
 
-    def __init__(self, config: ToNIoTConfig | None = None):
+    def __init__(self, config: ToNIoTConfig | None = None) -> None:
         if config is None:
             config = ToNIoTConfig(data_dir=Path("data/ton_iot"), binary_classification=True)
         elif config.binary_classification is False:
@@ -295,7 +307,7 @@ class ToNIoTBinaryAdapter(ToNIoTAdapter):
 class ToNIoTMultiClassAdapter(ToNIoTAdapter):
     """Multi-class variant of ToN-IoT (12 classes)."""
 
-    def __init__(self, config: ToNIoTConfig | None = None):
+    def __init__(self, config: ToNIoTConfig | None = None) -> None:
         if config is None:
             config = ToNIoTConfig(data_dir=Path("data/ton_iot"), binary_classification=False)
         elif config.binary_classification is True:

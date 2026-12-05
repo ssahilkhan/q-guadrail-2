@@ -72,9 +72,7 @@ def _as_utc(value: Any) -> Any:
 
 def _strip_internal(document: dict[str, Any]) -> dict[str, Any]:
     """Return a copy of the document without internal fields, with UTC-aware datetimes."""
-    return {
-        key: _as_utc(value) for key, value in document.items() if key not in _INTERNAL_FIELDS
-    }
+    return {key: _as_utc(value) for key, value in document.items() if key not in _INTERNAL_FIELDS}
 
 
 class MongoAnalysisHistoryRepository:

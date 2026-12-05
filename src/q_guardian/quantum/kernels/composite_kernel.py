@@ -16,18 +16,13 @@ QV-5 Enhancements:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 
 from q_guardian.quantum.data import QuantumCircuitInfo
 from q_guardian.quantum.enums import CircuitType
-from q_guardian.quantum.exceptions import KernelError
 from q_guardian.quantum.kernels.base import QuantumKernel
-
-if TYPE_CHECKING:
-    from q_guardian.quantum.backends.base import QuantumBackend
-    from q_guardian.quantum.feature_maps.base import QuantumFeatureMap
 
 
 def _condition_kernel_matrix(
@@ -113,35 +108,6 @@ class CompositeKernel(QuantumKernel):
         self._kernel_ridge = kernel_ridge
         self._eigen_floor = eigen_floor
 
-    def __init__(
-        self,
-        kernels: list[QuantumKernel],
-        operation: str = "sum",
-        weights: list[float] | None = None,
-        normalize: bool = False,
-        psd_validation: bool = True,
-        kernel_ridge: float = 1e-10,
-        eigen_floor: float = 1e-12,
-        name: str | None = None,
-    ) -> None:
-        if len(kernels) < 2:
-            msg = "CompositeKernel requires at least two kernels"
-            raise ValueError(msg)
-        if operation not in ("sum", "product"):
-            msg = f"operation must be 'sum' or 'product', got {operation!r}"
-            raise ValueError(msg)
-        n = kernels[0].num_qubits
-        if not all(k.num_qubits == n for k in kernels):
-            msg = "All component kernels must have the same num_qubits"
-            raise ValueError(msg)
-
-        self._kernels = list(kernels)
-        self._operation = operation
-        self._normalize = normalize
-        self._psd_validation = psd_validation
-        self._kernel_ridge = kernel_ridge
-        self._eigen_floor = eigen_floor
-
         if weights is not None:
             if len(weights) != len(kernels):
                 msg = (
@@ -195,7 +161,7 @@ class CompositeKernel(QuantumKernel):
     def evaluate(self, x1: list[float], x2: list[float]) -> float:
         if self._operation == "sum":
             result = sum(
-                w * k.evaluate(x1, x2) for w, k in zip(self._weights, self._kernels)
+                w * k.evaluate(x1, x2) for w, k in zip(self._weights, self._kernels, strict=True)
             )
         else:
             result = 1.0
@@ -206,10 +172,7 @@ class CompositeKernel(QuantumKernel):
             k11 = self._kernel_self(x1)
             k22 = self._kernel_self(x2)
             denom = (k11 * k22) ** 0.5
-            if denom > 1e-12:
-                result = result / denom
-            else:
-                result = 0.0
+            result = result / denom if denom > 1e-12 else 0.0
 
         # Only clamp for product operation or when normalized.
         # For sum operation without normalization, the result can exceed 1.0.
@@ -222,7 +185,7 @@ class CompositeKernel(QuantumKernel):
         """K(x, x) for the composite kernel (used for normalization)."""
         if self._operation == "sum":
             return sum(
-                w * k.evaluate(x, x) for w, k in zip(self._weights, self._kernels)
+                w * k.evaluate(x, x) for w, k in zip(self._weights, self._kernels, strict=True)
             )
         result = 1.0
         for k in self._kernels:
@@ -239,7 +202,7 @@ class CompositeKernel(QuantumKernel):
         result: list[list[float]] = [[0.0] * n2 for _ in range(n1)]
 
         if self._operation == "sum":
-            for w, m in zip(self._weights, matrices):
+            for w, m in zip(self._weights, matrices, strict=True):
                 for i in range(n1):
                     for j in range(n2):
                         result[i][j] += w * m[i][j]

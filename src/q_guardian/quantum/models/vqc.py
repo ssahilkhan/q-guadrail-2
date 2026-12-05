@@ -43,9 +43,6 @@ from q_guardian.quantum.data import (
 )
 from q_guardian.quantum.enums import QuantumBackendType, QuantumModelType
 from q_guardian.quantum.exceptions import ModelNotTrainedError, TrainingError
-from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
-from q_guardian.quantum.feature_maps.base import QuantumFeatureMap
-from q_guardian.quantum.kernels.base import QuantumKernel
 from q_guardian.quantum.models.base import BaseQuantumModel
 from q_guardian.security.enums import PromptCategory, PromptSeverity
 from q_guardian.security.extensibility import DetectionResult
@@ -53,6 +50,7 @@ from q_guardian.security.models import PromptFeatures, PromptFinding
 
 if TYPE_CHECKING:
     from q_guardian.quantum.backends.base import QuantumBackend
+    from q_guardian.quantum.feature_maps.base import QuantumFeatureMap
 
 logger = structlog.get_logger("quantum.vqc")
 
@@ -344,9 +342,7 @@ class VQCModel(BaseQuantumModel):
             "measurements": list(range(n)),
         }
 
-    def _build_full_circuit(
-        self, features: list[float], theta: np.ndarray
-    ) -> dict[str, Any]:
+    def _build_full_circuit(self, features: list[float], theta: np.ndarray) -> dict[str, Any]:
         """Encode features then apply the bound ansatz."""
         encoded = self._feature_map.encode(features)
         ansatz = self._build_ansatz(theta)
@@ -363,18 +359,12 @@ class VQCModel(BaseQuantumModel):
 
     # ── Probability computation ─────────────────────────────────
 
-    async def _threat_probability(
-        self, features: list[float], theta: np.ndarray
-    ) -> float:
+    async def _threat_probability(self, features: list[float], theta: np.ndarray) -> float:
         """P(qubit0=1) for binary classification."""
         circuit = self._build_full_circuit(features, theta)
         result = await self._backend.execute_circuit(circuit, shots=self._shots)
         nq = self._feature_map.num_qubits
-        p1 = sum(
-            v
-            for k, v in result.probabilities.items()
-            if int(k, 2) & (1 << (nq - 1))
-        )
+        p1 = sum(v for k, v in result.probabilities.items() if int(k, 2) & (1 << (nq - 1)))
         return max(0.0, min(1.0, p1))
 
     # ── Loss computation ────────────────────────────────────────
@@ -399,16 +389,12 @@ class VQCModel(BaseQuantumModel):
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
 
-        for xi, yi in zip(x, y):
+        for xi, yi in zip(x, y, strict=True):
             circuit = self._build_full_circuit(xi, theta)
             result = loop.run_until_complete(
                 self._backend.execute_circuit(circuit, shots=self._shots)
             )
-            p1 = sum(
-                v
-                for k, v in result.probabilities.items()
-                if int(k, 2) & (1 << (nq - 1))
-            )
+            p1 = sum(v for k, v in result.probabilities.items() if int(k, 2) & (1 << (nq - 1)))
             p1 = max(1e-12, min(1 - 1e-12, p1))
             yf = float(yi)
             if yf == 1.0:
@@ -459,9 +445,7 @@ class VQCModel(BaseQuantumModel):
 
         self._trained = True
 
-    def _train_binary(
-        self, x: list[list[float]], y: list[int], theta0: np.ndarray
-    ) -> None:
+    def _train_binary(self, x: list[list[float]], y: list[int], theta0: np.ndarray) -> None:
         """Train a binary VQC model."""
         # Compute class weights
         n_pos = sum(1 for yi in y if yi == 1)
@@ -507,9 +491,7 @@ class VQCModel(BaseQuantumModel):
             converged=self._converged,
         )
 
-    def _train_multiclass(
-        self, x: list[list[float]], y: list[int], theta0: np.ndarray
-    ) -> None:
+    def _train_multiclass(self, x: list[list[float]], y: list[int], theta0: np.ndarray) -> None:
         """Train one-vs-rest binary VQC models for multiclass classification."""
         self._binary_models = {}
         start = time.monotonic()
@@ -543,12 +525,8 @@ class VQCModel(BaseQuantumModel):
             self._theta = first_model.theta
             self._num_params = first_model._num_params
             self._loss_history = first_model.loss_history
-            self._converged = all(
-                m.converged for m in self._binary_models.values()
-            )
-            self._n_iterations = max(
-                m.n_iterations for m in self._binary_models.values()
-            )
+            self._converged = all(m.converged for m in self._binary_models.values())
+            self._n_iterations = max(m.n_iterations for m in self._binary_models.values())
 
         self._training_time_s = time.monotonic() - start
 
@@ -568,10 +546,7 @@ class VQCModel(BaseQuantumModel):
 
     async def predict(self, features: list[float]) -> dict[str, Any]:
         if not self._trained:
-            msg = (
-                f"VQC model '{self._name}' is not trained; "
-                "call train() before predict()."
-            )
+            msg = f"VQC model '{self._name}' is not trained; call train() before predict()."
             raise ModelNotTrainedError(msg)
 
         theta = self._theta
@@ -602,7 +577,7 @@ class VQCModel(BaseQuantumModel):
             else:
                 class_probs = {k: 1.0 / len(class_probs) for k in class_probs}
 
-            predicted_class = max(class_probs, key=class_probs.get)
+            predicted_class = max(class_probs, key=lambda c: class_probs[c])
             confidence = class_probs[predicted_class]
             probabilities = {str(k): round(v, 4) for k, v in class_probs.items()}
 
@@ -610,9 +585,9 @@ class VQCModel(BaseQuantumModel):
             "predicted_class": str(predicted_class),
             "confidence": round(confidence, 4),
             "probabilities": probabilities,
-            "threat_probability": round(
-                probabilities.get("1", 0.0), 4
-            ) if "1" in probabilities else 0.0,
+            "threat_probability": round(probabilities.get("1", 0.0), 4)
+            if "1" in probabilities
+            else 0.0,
         }
 
     async def predict_quantum(self, features: list[float]) -> QuantumInferenceResult:
@@ -622,9 +597,7 @@ class VQCModel(BaseQuantumModel):
 
         return QuantumInferenceResult(
             model_name=self._name,
-            predictions={
-                str(k): float(v) for k, v in result.get("probabilities", {}).items()
-            },
+            predictions={str(k): float(v) for k, v in result.get("probabilities", {}).items()},
             predicted_class=predicted_class,
             confidence=float(confidence),
             risk_score=confidence if predicted_class != "0" else 0.0,
@@ -689,8 +662,7 @@ class VQCModel(BaseQuantumModel):
                     category=category,
                     severity=severity,
                     description=(
-                        f"VQC classified as threat class {class_idx} "
-                        f"(confidence: {confidence:.3f})"
+                        f"VQC classified as threat class {class_idx} (confidence: {confidence:.3f})"
                     ),
                     confidence=confidence,
                     metadata={
@@ -735,9 +707,7 @@ class VQCModel(BaseQuantumModel):
             "feature_map_name": self._feature_map.name,
             "train_X": self._train_X,
             "train_y": self._train_y,
-            "binary_models": {
-                str(cls): m.save() for cls, m in self._binary_models.items()
-            },
+            "binary_models": {str(cls): m.save() for cls, m in self._binary_models.items()},
         }
 
     def load(self, data: dict[str, Any]) -> None:

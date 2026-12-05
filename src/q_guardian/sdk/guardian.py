@@ -46,7 +46,9 @@ class PluginError:
     interface: str
     error_type: str
     message: str
-    timestamp: str = field(default_factory=lambda: __import__("datetime").datetime.now().isoformat())
+    timestamp: str = field(
+        default_factory=lambda: __import__("datetime").datetime.now().isoformat()
+    )
 
 
 @dataclass

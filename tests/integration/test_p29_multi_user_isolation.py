@@ -63,9 +63,7 @@ def _mongo_available() -> bool:
         return False
 
 
-async def _register_and_login(
-    client: AsyncClient, tag: str
-) -> tuple[str, str, dict[str, str]]:
+async def _register_and_login(client: AsyncClient, tag: str) -> tuple[str, str, dict[str, str]]:
     """Register a fresh analyst account and return (username, id-tag, headers).
 
     Uses the production Mongo-backed authentication path so the account is a
@@ -98,9 +96,7 @@ def _skip_without_mongo() -> None:
 class TestSharedHistoryAcrossAuthenticatedUsers:
     """History is console-wide: every authenticated operator sees every scan."""
 
-    async def test_two_users_see_identical_shared_history(
-        self, client: AsyncClient
-    ) -> None:
+    async def test_two_users_see_identical_shared_history(self, client: AsyncClient) -> None:
         """User B must see, list and open a scan created by User A."""
         _user_a, tag_a, auth_a = await _register_and_login(client, "a")
         _user_b, _tag_b, auth_b = await _register_and_login(client, "b")
@@ -124,9 +120,7 @@ class TestSharedHistoryAcrossAuthenticatedUsers:
             "shared record must expose the full prompt to every operator"
         )
 
-    async def test_foreign_user_can_fetch_any_record_by_id(
-        self, client: AsyncClient
-    ) -> None:
+    async def test_foreign_user_can_fetch_any_record_by_id(self, client: AsyncClient) -> None:
         """Direct GET /api/v1/analysis/{id} is auth-gated, not owner-scoped."""
         _user_a, tag_a, auth_a = await _register_and_login(client, "a")
         _user_b, _tag_b, auth_b = await _register_and_login(client, "b")
@@ -139,9 +133,7 @@ class TestSharedHistoryAcrossAuthenticatedUsers:
         assert scan.status_code == 200, scan.text
         analysis_id = scan.json()["data"]["analysis_id"]
 
-        detail = await client.get(
-            f"/api/v1/analysis/{analysis_id}", headers=auth_b
-        )
+        detail = await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_b)
         assert detail.status_code == 200, detail.text
         assert detail.json()["data"]["analysis_id"] == analysis_id
 
@@ -158,16 +150,14 @@ class TestSharedHistoryAcrossAuthenticatedUsers:
         assert scan.status_code == 200, scan.text
         analysis_id = scan.json()["data"]["analysis_id"]
 
-        detail = await client.get(
-            f"/api/v1/analysis/{analysis_id}", headers=auth_b
-        )
+        detail = await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_b)
         assert detail.status_code == 200
         raw_payload = detail.json()["data"]["payload"]
         for key in raw_payload:
             lowered = key.lower()
-            assert not any(
-                hint in lowered for hint in OWNERSHIP_HINTS
-            ), f"unexpected ownership-style key on analysis record: {key!r}"
+            assert not any(hint in lowered for hint in OWNERSHIP_HINTS), (
+                f"unexpected ownership-style key on analysis record: {key!r}"
+            )
 
 
 @pytest.mark.asyncio
@@ -186,9 +176,7 @@ class TestAnonymousBoundary:
             assert response.status_code == 401, f"{path}: {response.status_code}"
             assert response.json()["error"]["code"] == "AUTHENTICATION_ERROR"
 
-    async def test_authenticated_users_share_scan_history(
-        self, client: AsyncClient
-    ) -> None:
+    async def test_authenticated_users_share_scan_history(self, client: AsyncClient) -> None:
         """/api/v1/scans returns the same job-runner history for both users."""
         _user_a, _tag_a, auth_a = await _register_and_login(client, "a")
         _user_b, _tag_b, auth_b = await _register_and_login(client, "b")

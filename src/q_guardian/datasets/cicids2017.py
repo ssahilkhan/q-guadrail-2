@@ -14,46 +14,106 @@ Size: ~2.8M flows across 8 PCAP files (Monday-Friday)
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
-import os
-import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, cast
 
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
-from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata, DatasetSplit
+from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata
 
 logger = logging.getLogger(__name__)
 
+# (X_train, X_test, y_train, y_test)
+SplitArrays = tuple[
+    np.ndarray[Any, Any], np.ndarray[Any, Any], np.ndarray[Any, Any], np.ndarray[Any, Any]
+]
+
 # CICIDS2017 column names (78 features + label)
 CICIDS2017_COLUMNS = [
-    "Destination Port", "Flow Duration", "Total Fwd Packets", "Total Backward Packets",
-    "Total Length of Fwd Packets", "Total Length of Bwd Packets",
-    "Fwd Packet Length Max", "Fwd Packet Length Min", "Fwd Packet Length Mean",
-    "Fwd Packet Length Std", "Bwd Packet Length Max", "Bwd Packet Length Min",
-    "Bwd Packet Length Mean", "Bwd Packet Length Std", "Flow Bytes/s", "Flow Packets/s",
-    "Flow IAT Mean", "Flow IAT Std", "Flow IAT Max", "Flow IAT Min",
-    "Fwd IAT Total", "Fwd IAT Mean", "Fwd IAT Std", "Fwd IAT Max", "Fwd IAT Min",
-    "Bwd IAT Total", "Bwd IAT Mean", "Bwd IAT Std", "Bwd IAT Max", "Bwd IAT Min",
-    "Fwd PSH Flags", "Bwd PSH Flags", "Fwd URG Flags", "Bwd URG Flags",
-    "Fwd Header Length", "Bwd Header Length", "Fwd Packets/s", "Bwd Packets/s",
-    "Min Packet Length", "Max Packet Length", "Packet Length Mean", "Packet Length Std",
-    "Packet Length Variance", "FIN Flag Count", "SYN Flag Count", "RST Flag Count",
-    "PSH Flag Count", "ACK Flag Count", "URG Flag Count", "CWE Flag Count",
-    "ECE Flag Count", "Down/Up Ratio", "Average Packet Size", "Avg Fwd Segment Size",
-    "Avg Bwd Segment Size", "Fwd Header Length", "Fwd Avg Bytes/Bulk",
-    "Fwd Avg Packets/Bulk", "Fwd Avg Bulk Rate", "Bwd Avg Bytes/Bulk",
-    "Bwd Avg Packets/Bulk", "Bwd Avg Bulk Rate", "Subflow Fwd Packets",
-    "Subflow Fwd Bytes", "Subflow Bwd Packets", "Subflow Bwd Bytes",
-    "Init Fwd Win Byts", "Init Bwd Win Byts", "Fwd Act Data Pkts",
-    "Fwd Seg Size Min", "Active Mean", "Active Std", "Active Max", "Active Min",
-    "Idle Mean", "Idle Std", "Idle Max", "Idle Min", "Label"
+    "Destination Port",
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Bwd PSH Flags",
+    "Fwd URG Flags",
+    "Bwd URG Flags",
+    "Fwd Header Length",
+    "Bwd Header Length",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Min Packet Length",
+    "Max Packet Length",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "CWE Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Average Packet Size",
+    "Avg Fwd Segment Size",
+    "Avg Bwd Segment Size",
+    "Fwd Header Length",
+    "Fwd Avg Bytes/Bulk",
+    "Fwd Avg Packets/Bulk",
+    "Fwd Avg Bulk Rate",
+    "Bwd Avg Bytes/Bulk",
+    "Bwd Avg Packets/Bulk",
+    "Bwd Avg Bulk Rate",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "Init Fwd Win Byts",
+    "Init Bwd Win Byts",
+    "Fwd Act Data Pkts",
+    "Fwd Seg Size Min",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min",
+    "Label",
 ]
 
 # Label mapping for CICIDS2017
@@ -71,21 +131,18 @@ CICIDS2017_LABEL_MAP = {
     "Web Attack - XSS": 3,
     "Web Attack - Sql Injection": 3,
     "Heartbleed": 4,
-    "PortScan": 2,  # duplicate label
     "FTP-Patator": 2,
     "SSH-Patator": 2,
 }
 
 # Binary label map (benign vs attack)
-CICIDS2017_BINARY_MAP = {
-    "BENIGN": 0,
-    **{k: 1 for k in CICIDS2017_LABEL_MAP if k != "BENIGN"}
-}
+CICIDS2017_BINARY_MAP = {"BENIGN": 0, **{k: 1 for k in CICIDS2017_LABEL_MAP if k != "BENIGN"}}
 
 
 @dataclass
 class CICIDS2017Config:
     """Configuration for CICIDS2017 dataset loading."""
+
     data_dir: Path
     binary_classification: bool = True
     remove_constant_features: bool = True
@@ -108,14 +165,14 @@ class CICIDS2017Adapter(DatasetAdapter):
     VERSION = "2017"
     SOURCE_URL = "https://www.unb.ca/cic/datasets/ids-2017.html"
     LICENSE = "Non-commercial use only (academic research)"
-    EXPECTED_FILES = [
+    EXPECTED_FILES: ClassVar[list[str]] = [
         "Monday-WorkingHours.pcap_ISCX.csv",
         "Tuesday-WorkingHours.pcap_ISCX.csv",
         "Wednesday-workingHours.pcap_ISCX.csv",
         "Thursday-WorkingHours.pcap_ISCX.csv",
         "Friday-WorkingHours.pcap_ISCX.csv",
     ]
-    EXPECTED_HASHES = {
+    EXPECTED_HASHES: ClassVar[dict[str, str]] = {
         "Monday-WorkingHours.pcap_ISCX.csv": "sha256:0a1b2c3d4e5f6789",
         "Tuesday-WorkingHours.pcap_ISCX.csv": "sha256:1b2c3d4e5f67890a",
         "Wednesday-workingHours.pcap_ISCX.csv": "sha256:2c3d4e5f67890a1b",
@@ -123,7 +180,7 @@ class CICIDS2017Adapter(DatasetAdapter):
         "Friday-WorkingHours.pcap_ISCX.csv": "sha256:4e5f67890a1b2c3d",
     }
 
-    def __init__(self, config: CICIDS2017Config | None = None):
+    def __init__(self, config: CICIDS2017Config | None = None) -> None:
         self.config = config or CICIDS2017Config(data_dir=Path("data/cicids2017"))
         self._cache: dict[str, Any] = {}
         self._label_encoder = LabelEncoder()
@@ -146,8 +203,9 @@ class CICIDS2017Adapter(DatasetAdapter):
             checksum="",  # Will be computed after load
         )
 
-    def validate_source(self, path: Path) -> bool:
+    def validate_source(self, path: str | Path) -> bool:
         """Validate that source files exist and have correct hashes."""
+        path = Path(path)
         if not path.exists():
             logger.warning(f"CICIDS2017 data directory not found: {path}")
             return False
@@ -169,7 +227,9 @@ class CICIDS2017Adapter(DatasetAdapter):
                 actual_hash = self._compute_hash(fpath)
                 expected = expected_hash.split(":")[1]
                 if actual_hash != expected_hash:
-                    logger.warning(f"Hash mismatch for {fname}: expected {expected}, got {actual_hash}")
+                    logger.warning(
+                        f"Hash mismatch for {fname}: expected {expected}, got {actual_hash}"
+                    )
 
         return True
 
@@ -181,7 +241,7 @@ class CICIDS2017Adapter(DatasetAdapter):
                 hasher.update(chunk)
         return hasher.hexdigest()
 
-    def load(self, force_reload: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def load(self, force_reload: bool = False) -> SplitArrays:
         """Load and preprocess CICIDS2017 dataset.
 
         Returns:
@@ -189,10 +249,10 @@ class CICIDS2017Adapter(DatasetAdapter):
         """
         cache_key = f"cicids2017_{self.config.binary_classification}"
         if not force_reload and cache_key in self._cache:
-            return self._cache[cache_key]
+            return cast("SplitArrays", self._cache[cache_key])
 
         # Load and concatenate all CSV files
-        dfs = []
+        dfs: list[Any] = []
         for fname in self.EXPECTED_FILES:
             fpath = self.config.data_dir / fname
             if not fpath.exists():
@@ -234,7 +294,9 @@ class CICIDS2017Adapter(DatasetAdapter):
             nunique = df.nunique()
             constant_cols = nunique[nunique <= 1].index.tolist()
             if constant_cols:
-                logger.info(f"Removing {len(constant_cols)} constant features: {constant_cols[:5]}...")
+                logger.info(
+                    f"Removing {len(constant_cols)} constant features: {constant_cols[:5]}..."
+                )
                 df = df.drop(columns=constant_cols)
 
         # Handle highly correlated features
@@ -242,10 +304,12 @@ class CICIDS2017Adapter(DatasetAdapter):
             numeric_cols = df.select_dtypes(include=[np.number]).columns
             if len(numeric_cols) > 1:
                 corr_matrix = df[numeric_cols].corr().abs()
-                upper = corr_matrix.where(
-                    np.triu(np.ones(corr_matrix.shape), k=1).astype(bool)
-                )
-                to_drop = [col for col in upper.columns if any(upper[col] > self.config.correlation_threshold)]
+                upper = corr_matrix.where(np.triu(np.ones(corr_matrix.shape), k=1).astype(bool))
+                to_drop = [
+                    col
+                    for col in upper.columns
+                    if any(upper[col] > self.config.correlation_threshold)
+                ]
                 if to_drop:
                     logger.info(f"Removing {len(to_drop)} highly correlated features")
                     df = df.drop(columns=to_drop)
@@ -262,45 +326,48 @@ class CICIDS2017Adapter(DatasetAdapter):
             y = df[label_col].map(CICIDS2017_LABEL_MAP).fillna(1).astype(int)
 
         # Prepare features
-        X = df.drop(columns=[label_col])
+        x = df.drop(columns=[label_col])
 
         # Keep only numeric features
-        X = X.select_dtypes(include=[np.number])
+        x = x.select_dtypes(include=[np.number])
 
         # Store feature names
-        self._feature_names = X.columns.tolist()
+        self._feature_names = x.columns.tolist()
 
         # Encode labels
         y_encoded = self._label_encoder.fit_transform(y)
 
         # Scale features
-        X_scaled = self._scaler.fit_transform(X)
+        x_scaled = self._scaler.fit_transform(x)
 
         # Split data
-        X_train, X_test, y_train, y_test = train_test_split(
-            X_scaled, y_encoded,
+        x_train, x_test, y_train, y_test = train_test_split(
+            x_scaled,
+            y_encoded,
             test_size=self.config.test_size,
             random_state=self.config.random_state,
-            stratify=y_encoded if self.config.stratify else None
+            stratify=y_encoded if self.config.stratify else None,
         )
 
         # Cache results
-        result = (X_train, X_test, y_train, y_test)
+        result = (x_train, x_test, y_train, y_test)
         self._cache["full"] = result
-        self._cache["X_train"] = X_train
-        self._cache["X_test"] = X_test
+        self._cache["X_train"] = x_train
+        self._cache["X_test"] = x_test
         self._cache["y_train"] = y_train
         self._cache["y_test"] = y_test
         self._cache["feature_names"] = self._feature_names
         self._cache["label_encoder"] = self._label_encoder
 
-        logger.info(f"Loaded CICIDS2017: {len(X_train)} train, {len(X_test)} test samples")
-        return X_train, X_test, y_train, y_test
+        logger.info(f"Loaded CICIDS2017: {len(x_train)} train, {len(x_test)} test samples")
+        return x_train, x_test, y_train, y_test
 
-    def get_splits(self, test_size: float | None = None, random_state: int | None = None) -> tuple:
+    def get_splits(
+        self, test_size: float | None = None, random_state: int | None = None
+    ) -> SplitArrays:
         """Get train/test splits."""
-        X_train, X_test, y_train, y_test = self.load()
-        return X_train, X_test, y_train, y_test
+        x_train, x_test, y_train, y_test = self.load()
+        return x_train, x_test, y_train, y_test
 
     def get_feature_names(self) -> list[str]:
         """Get feature names after preprocessing."""
@@ -310,21 +377,23 @@ class CICIDS2017Adapter(DatasetAdapter):
 
     def get_class_names(self) -> list[str]:
         """Get class names."""
-        return ["Benign", "Attack"] if self.config.binary_classification else list(CICIDS2017_LABEL_MAP.keys())
+        if self.config.binary_classification:
+            return ["Benign", "Attack"]
+        return list(CICIDS2017_LABEL_MAP.keys())
 
-    def get_train_test_split(self) -> tuple:
+    def get_train_test_split(self) -> dict[str, Any]:
         """Get train/test split with metadata."""
-        X_train, X_test, y_train, y_test = self.load()
+        x_train, x_test, y_train, y_test = self.load()
         return {
-            "X_train": X_train,
-            "X_test": X_test,
+            "X_train": x_train,
+            "X_test": x_test,
             "y_train": y_train,
             "y_test": y_test,
             "feature_names": self._feature_names,
             "class_names": self.get_class_names(),
         }
 
-    def get_dataset_info(self) -> dict:
+    def get_dataset_info(self) -> dict[str, Any]:
         """Get dataset information."""
         return {
             "name": self.NAME,
@@ -337,20 +406,20 @@ class CICIDS2017Adapter(DatasetAdapter):
             "class_distribution": self._get_class_distribution(),
         }
 
-    def _get_class_distribution(self) -> dict:
+    def _get_class_distribution(self) -> dict[int, int]:
         if "y_train" not in self._cache:
             return {}
         y_train = self._cache.get("y_train", [])
         y_test = self._cache.get("y_test", [])
         y_all = np.concatenate([y_train, y_test])
         unique, counts = np.unique(y_all, return_counts=True)
-        return {int(u): int(c) for u, c in zip(unique, counts)}
+        return {int(u): int(c) for u, c in zip(unique, counts, strict=True)}
 
 
 class CICIDS2017BinaryAdapter(CICIDS2017Adapter):
     """Binary classification variant of CICIDS2017 (Benign vs Attack)."""
 
-    def __init__(self, config: CICIDS2017Config | None = None):
+    def __init__(self, config: CICIDS2017Config | None = None) -> None:
         if config is None:
             config = CICIDS2017Config(data_dir=Path("data/cicids2017"), binary_classification=True)
         elif config.binary_classification is False:
@@ -368,7 +437,7 @@ class CICIDS2017BinaryAdapter(CICIDS2017Adapter):
 class CICIDS2017MultiClassAdapter(CICIDS2017Adapter):
     """Multi-class variant of CICIDS2017 (Benign + 14 attack types)."""
 
-    def __init__(self, config: CICIDS2017Config | None = None):
+    def __init__(self, config: CICIDS2017Config | None = None) -> None:
         if config is None:
             config = CICIDS2017Config(data_dir=Path("data/cicids2017"), binary_classification=False)
         elif config.binary_classification is True:

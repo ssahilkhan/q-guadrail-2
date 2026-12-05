@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from q_guardian.secret_management.types import Secret
+if TYPE_CHECKING:
+    from q_guardian.secret_management.types import Secret
 
 
 class SecretProvider(Protocol):

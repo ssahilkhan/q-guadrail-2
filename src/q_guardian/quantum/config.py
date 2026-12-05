@@ -39,11 +39,34 @@ class QuantumBackendConfig(BaseModel):
         default_factory=dict, description="Provider-specific options", repr=False
     )
     # Noise configuration (local simulator only)
-    noise_model: str = Field(default="none", description="Noise model: none, depolarizing, bit_flip, phase_flip, amplitude_damping")
-    noise_depolarizing_prob: float = Field(default=0.0, ge=0.0, le=1.0, description="Depolarizing noise probability per gate")
-    noise_bit_flip_prob: float = Field(default=0.0, ge=0.0, le=1.0, description="Bit-flip noise probability per qubit per gate")
-    noise_phase_flip_prob: float = Field(default=0.0, ge=0.0, le=1.0, description="Phase-flip noise probability per qubit per gate")
-    noise_amplitude_damping_prob: float = Field(default=0.0, ge=0.0, le=1.0, description="Amplitude damping noise probability per qubit per gate")
+    noise_model: str = Field(
+        default="none",
+        description="Noise model: none, depolarizing, bit_flip, phase_flip, amplitude_damping",
+    )
+    noise_depolarizing_prob: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Depolarizing noise probability per gate",
+    )
+    noise_bit_flip_prob: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Bit-flip noise probability per qubit per gate",
+    )
+    noise_phase_flip_prob: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Phase-flip noise probability per qubit per gate",
+    )
+    noise_amplitude_damping_prob: float = Field(
+        default=0.0,
+        ge=0.0,
+        le=1.0,
+        description="Amplitude damping noise probability per qubit per gate",
+    )
 
 
 class QuantumFeatureMapConfig(BaseModel):

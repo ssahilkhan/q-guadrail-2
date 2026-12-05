@@ -190,9 +190,7 @@ async def test_api_limit_follows_the_client_behind_a_trusted_proxy(
     async with AsyncClient(transport=transport, base_url="http://test") as client:
 
         async def get(forwarded: str) -> int:
-            response = await client.get(
-                "/api/v1/health", headers={"X-Forwarded-For": forwarded}
-            )
+            response = await client.get("/api/v1/health", headers={"X-Forwarded-For": forwarded})
             return response.status_code
 
         spoofed = [await get(f"192.0.2.{i}, 198.51.100.30") for i in range(4)]

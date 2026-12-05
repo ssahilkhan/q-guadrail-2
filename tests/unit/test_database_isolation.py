@@ -78,7 +78,15 @@ def test_environment_is_set_by_importing_conftest_alone() -> None:
 
 def test_pytest_refuses_a_production_database_configuration() -> None:
     completed = subprocess.run(
-        [sys.executable, "-m", "pytest", "tests/unit/test_config.py", "-q", "-p", "no:cacheprovider"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "tests/unit/test_config.py",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+        ],
         capture_output=True,
         text=True,
         cwd=ROOT,

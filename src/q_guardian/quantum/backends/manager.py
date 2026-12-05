@@ -208,7 +208,11 @@ class BackendManager:
         backend_type = self._config.backend_type
         backend: QuantumBackend
         if backend_type in (QuantumBackendType.SIMULATOR, QuantumBackendType.LOCAL):
-            from q_guardian.quantum.backends.simulator import LocalSimulatorBackend, NoiseConfig, NoiseModel
+            from q_guardian.quantum.backends.simulator import (
+                LocalSimulatorBackend,
+                NoiseConfig,
+                NoiseModel,
+            )
 
             noise_config = NoiseConfig(
                 model=NoiseModel(self._config.noise_model),
@@ -219,7 +223,9 @@ class BackendManager:
             )
 
             backend = LocalSimulatorBackend(
-                num_qubits=self._config.num_qubits, seed=self._config.seed, noise_config=noise_config
+                num_qubits=self._config.num_qubits,
+                seed=self._config.seed,
+                noise_config=noise_config,
             )
         elif backend_type is QuantumBackendType.QISKIT_AER:
             from q_guardian.quantum.backends.qiskit_backend import QiskitAerBackend

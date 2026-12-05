@@ -20,11 +20,11 @@ from q_guardian.database.repositories.api_keys import (
 
 __all__ = [
     "MAX_HISTORY",
+    "APIKeyRepository",
     "AnalysisHistoryRepository",
+    "InMemoryAPIKeyRepository",
     "InMemoryAnalysisHistoryRepository",
     "MongoAnalysisHistoryRepository",
-    "APIKeyRepository",
-    "InMemoryAPIKeyRepository",
     "build_default_api_key_repository",
     "build_test_api_key_repository",
 ]

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
-import numpy as np
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +17,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class DatasetMetadata:
     """Metadata describing a dataset."""
+
     name: str
     version: str
     source_url: str
@@ -40,13 +43,14 @@ class DatasetMetadata:
 @dataclass
 class DatasetSplit:
     """Train/test split container."""
-    X_train: np.ndarray
-    X_test: np.ndarray
-    y_train: np.ndarray
-    y_test: np.ndarray
+
+    X_train: np.ndarray[Any, Any]
+    X_test: np.ndarray[Any, Any]
+    y_train: np.ndarray[Any, Any]
+    y_test: np.ndarray[Any, Any]
     feature_names: list[str]
     class_names: list[str]
-    metadata: dict = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class DatasetAdapter:
@@ -60,16 +64,16 @@ class DatasetAdapter:
     VERSION: str = "1.0"
     SOURCE_URL: str = ""
     LICENSE: str = ""
-    EXPECTED_FILES: list[str] = []
+    EXPECTED_FILES: ClassVar[list[str]] = []
 
-    def __init__(self, config: Any = None):
+    def __init__(self, config: Any = None) -> None:
         self.config = config
-        self._cache: dict[str, any] = {}
+        self._cache: dict[str, Any] = {}
         self._feature_names: list[str] = []
         self._class_names: list[str] = []
 
     @property
-    def metadata(self) -> "DatasetMetadata":
+    def metadata(self) -> DatasetMetadata:
         """Return dataset metadata."""
         raise NotImplementedError
 
@@ -77,7 +81,7 @@ class DatasetAdapter:
         """Validate that source data exists and is valid."""
         raise NotImplementedError
 
-    def load(self, force_reload: bool = False) -> tuple:
+    def load(self, force_reload: bool = False) -> tuple[Any, ...]:
         """Load and preprocess dataset.
 
         Returns:
@@ -85,7 +89,9 @@ class DatasetAdapter:
         """
         raise NotImplementedError
 
-    def get_splits(self, test_size: float | None = None, random_state: int | None = None) -> tuple:
+    def get_splits(
+        self, test_size: float | None = None, random_state: int | None = None
+    ) -> tuple[Any, ...]:
         """Get train/test splits."""
         raise NotImplementedError
 
@@ -100,11 +106,11 @@ class DatasetAdapter:
             self.load()
         return self._class_names
 
-    def get_train_test_split(self) -> dict:
+    def get_train_test_split(self) -> dict[str, Any]:
         """Get train/test split with metadata."""
         raise NotImplementedError
 
-    def get_dataset_info(self) -> dict:
+    def get_dataset_info(self) -> dict[str, Any]:
         """Get dataset information dictionary."""
         return {
             "name": self.__class__.NAME,
@@ -117,14 +123,14 @@ class DatasetAdapter:
             "class_distribution": {},
         }
 
-    def _get_class_distribution(self) -> dict:
+    def _get_class_distribution(self) -> dict[int, int]:
         return {}
 
     def save_processed(self, path: str | Path) -> None:
         """Save preprocessed dataset to disk."""
         raise NotImplementedError
 
-    def load_processed(self, path: str | Path) -> tuple:
+    def load_processed(self, path: str | Path) -> tuple[Any, ...]:
         """Load preprocessed dataset from disk."""
         raise NotImplementedError
 
@@ -133,7 +139,7 @@ class BinaryDatasetAdapterMixin:
     """Mixin for binary classification adapters."""
 
     @property
-    def metadata(self):
+    def metadata(self) -> DatasetMetadata:
         meta = super().metadata
         meta.num_classes = 2
         meta.class_names = ["Normal", "Attack"]
@@ -144,7 +150,7 @@ class MultiClassDatasetAdapterMixin:
     """Mixin for multi-class classification adapters."""
 
     @property
-    def metadata(self):
+    def metadata(self) -> DatasetMetadata:
         meta = super().metadata
         meta.num_classes = len(self.get_class_names())
         meta.class_names = self.get_class_names()

@@ -10,13 +10,16 @@ from __future__ import annotations
 import os
 import threading
 from collections import ChainMap
-from collections.abc import Mapping
+from typing import TYPE_CHECKING, cast
 
 from dotenv import dotenv_values
 
 from q_guardian.config.settings import SecretSettings
 from q_guardian.secret_management.factory import build_secret_provider
 from q_guardian.secret_management.manager import SecretManager
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, MutableMapping
 
 # Deny by default: a consumer reads only what is listed here.
 GRANTS: Mapping[str, frozenset[str]] = {
@@ -39,7 +42,10 @@ def build_secret_manager(
         settings = SecretSettings()
     if environ is None:
         # The process environment wins over .env, as it does for the settings.
-        environ = ChainMap(os.environ, dotenv_values(".env"))
+        # os.environ is only ever read here (ChainMap writes would go to its first map), so
+        # presenting it as a map of optional values, which is what .env entries can be, is sound.
+        process_env = cast("MutableMapping[str, str | None]", os.environ)
+        environ = ChainMap(process_env, dotenv_values(".env"))
     provider = build_secret_provider(settings, environ)
     # An environment read is free, so caching it would only add staleness.
     ttl = 0 if provider.name == "env" else settings.cache_ttl_seconds

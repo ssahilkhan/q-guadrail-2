@@ -367,9 +367,7 @@ class TestTrainingEndpoints:
     async def test_schema_validation(
         self, artifacts_root: Path, authorized_client: AsyncClient
     ) -> None:
-        response = await authorized_client.post(
-            "/api/v1/training", json={"quantum_shots": -5}
-        )
+        response = await authorized_client.post("/api/v1/training", json={"quantum_shots": -5})
         assert response.status_code == 422
 
 
@@ -392,9 +390,7 @@ class TestScanEndpoints:
     async def test_schema_validation(
         self, artifacts_root: Path, authorized_client: AsyncClient
     ) -> None:
-        assert (
-            await authorized_client.post("/api/v1/scans", json={})
-        ).status_code == 422
+        assert (await authorized_client.post("/api/v1/scans", json={})).status_code == 422
         assert (
             await authorized_client.post(
                 "/api/v1/scans", json={"type": "cv", "target": "syn-ds", "k": 1}

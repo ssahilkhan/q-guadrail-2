@@ -60,9 +60,7 @@ def test_custom_role_mapping_is_used() -> None:
 
 
 @pytest.mark.parametrize(("argument", "value"), [("roles", "admin"), ("scopes", "scan:create")])
-def test_a_bare_string_is_rejected(
-    authz: AuthorizationService, argument: str, value: str
-) -> None:
+def test_a_bare_string_is_rejected(authz: AuthorizationService, argument: str, value: str) -> None:
     """``"x:y" in "x:yz"`` is a substring match; never evaluate it."""
     arguments: dict[str, object] = {"roles": ["admin"], "scopes": None, argument: value}
 
