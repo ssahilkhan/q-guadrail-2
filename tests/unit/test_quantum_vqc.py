@@ -145,6 +145,53 @@ class TestVQCPrediction:
             asyncio.run(vqc.predict_quantum([0.1, 0.2]))
 
 
+class TestVQCMulticlassUntrainedSubmodel:
+    """A multiclass model must refuse to predict when a one-vs-rest sub-model has no parameters."""
+
+    def setup_method(self) -> None:
+        self.fm = AngleEncodingMap(num_qubits=2)
+        self.backend = LocalSimulatorBackend(num_qubits=2, shots=512, seed=42)
+        self.x = [
+            [0.0, 0.0],
+            [0.1, 0.1],
+            [math.pi / 2, math.pi / 2],
+            [math.pi / 2 + 0.1, math.pi / 2 + 0.1],
+            [math.pi, math.pi],
+            [math.pi - 0.1, math.pi - 0.1],
+        ]
+        self.y = [0, 0, 1, 1, 2, 2]
+        self.vqc = VQCModel(
+            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=3
+        )
+        self.vqc.train(self.x, self.y)
+
+    def test_trained_multiclass_model_still_predicts(self) -> None:
+        import asyncio
+
+        result = asyncio.run(self.vqc.predict(self.x[0]))
+
+        assert result["predicted_class"] in ("0", "1", "2")
+        assert set(result["probabilities"]) == {"0", "1", "2"}
+
+    def test_submodel_without_parameters_raises_model_not_trained(self) -> None:
+        import asyncio
+
+        state = self.vqc.save()
+        # A persisted sub-model that was never trained. (A sub-model marked trained but
+        # lacking theta would be refitted on load, so it must be marked untrained too.)
+        state["binary_models"]["1"]["theta"] = []
+        state["binary_models"]["1"]["trained"] = False
+        reloaded = VQCModel(
+            feature_map=self.fm, backend=self.backend, num_layers=1, max_iterations=3
+        )
+        reloaded.load(state)
+        assert reloaded.is_trained is True
+        assert reloaded._binary_models[1].theta is None
+
+        with pytest.raises(ModelNotTrainedError, match="class 1"):
+            asyncio.run(reloaded.predict(self.x[0]))
+
+
 class TestVQCSaveLoad:
     def test_save_load_roundtrip(self) -> None:
         fm = AngleEncodingMap(num_qubits=2)
