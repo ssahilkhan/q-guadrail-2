@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from q_guardian.config.settings import SecretSettings, is_production_environment
 from q_guardian.secret_management.env import EnvironmentSecretProvider
 from q_guardian.secret_management.errors import SecretConfigurationError
-from q_guardian.secret_management.provider import SecretProvider
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from q_guardian.secret_management.provider import SecretProvider
 
 PLANNED_PROVIDERS = frozenset(
     {"vault", "aws-secrets-manager", "azure-key-vault", "gcp-secret-manager"}

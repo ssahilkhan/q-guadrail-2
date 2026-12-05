@@ -6,6 +6,7 @@ import threading
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 import structlog
 
@@ -18,8 +19,10 @@ from q_guardian.secret_management.errors import (
     SecretNotFoundError,
     SecretProviderError,
 )
-from q_guardian.secret_management.provider import SecretProvider
 from q_guardian.secret_management.types import Secret, SecretAuditEvent
+
+if TYPE_CHECKING:
+    from q_guardian.secret_management.provider import SecretProvider
 
 AuditSink = Callable[[SecretAuditEvent], None]
 

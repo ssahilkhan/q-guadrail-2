@@ -27,7 +27,6 @@ from q_guardian.quantum.exceptions import (
     BackendNotAvailableError,
     CircuitExecutionError,
     InvalidCircuitError,
-    TranspilationError,
 )
 
 logger = structlog.get_logger("quantum.pennylane_backend")
@@ -40,9 +39,9 @@ _MAX_GATES = 10_000
 
 # gate type -> (number of qubits, number of required parameters)
 _GATES: dict[str, tuple[int, int]] = {
-    **{g: (1, 0) for g in ("h", "x", "y", "z")},
-    **{g: (1, 1) for g in ("rx", "ry", "rz")},
-    **{g: (2, 0) for g in ("cx", "cz", "swap")},
+    **dict.fromkeys(("h", "x", "y", "z"), (1, 0)),
+    **dict.fromkeys(("rx", "ry", "rz"), (1, 1)),
+    **dict.fromkeys(("cx", "cz", "swap"), (2, 0)),
     "cswap": (3, 0),
 }
 
@@ -137,13 +136,12 @@ class PennyLaneBackend(QuantumBackend):
         **kwargs: Any,
     ) -> CircuitResult:
         if not self._available:
-            msg = (
-                "PennyLane backend is not available"
-                + (f" ({self._import_error})" if self._import_error else "")
+            msg = "PennyLane backend is not available" + (
+                f" ({self._import_error})" if self._import_error else ""
             )
             raise BackendNotAvailableError(msg)
 
-        import pennylane as qml  # type: ignore[import-not-found]
+        import pennylane as qml
 
         # Validation errors are the caller's fault: raised as InvalidCircuitError, never wrapped.
         local_circuit = self._from_dict(circuit)
@@ -160,13 +158,13 @@ class PennyLaneBackend(QuantumBackend):
         def _simulate() -> np.ndarray:
             device = qml.device("default.qubit", wires=n, seed=self._config.seed)
 
-            @qml.qnode(device)
             def _circuit() -> Any:
                 for gate in local_circuit.get("gates", []):
                     self._apply_gate(qml, gate)
                 return qml.probs(wires=list(range(n)))
 
-            return np.array(_circuit(), dtype=np.float64)
+            qnode = qml.qnode(device)(_circuit)
+            return np.array(qnode(), dtype=np.float64)
 
         try:
             # Off the event loop so the executor's timeout can actually fire.
@@ -175,9 +173,7 @@ class PennyLaneBackend(QuantumBackend):
             actual_shots = shots
             counts = self._sample_counts(probs, actual_shots, self._config.seed)
             total = sum(counts.values())
-            probabilities = (
-                {k: v / total for k, v in counts.items()} if total > 0 else {}
-            )
+            probabilities = {k: v / total for k, v in counts.items()} if total > 0 else {}
 
             elapsed_ms = (time.monotonic() - start) * 1000
             self._execution_count += 1
@@ -205,9 +201,8 @@ class PennyLaneBackend(QuantumBackend):
 
     def transpile(self, circuit: Any, optimization_level: int = 1, **kwargs: Any) -> Any:
         if not self._available:
-            msg = (
-                "PennyLane backend is not available"
-                + (f" ({self._import_error})" if self._import_error else "")
+            msg = "PennyLane backend is not available" + (
+                f" ({self._import_error})" if self._import_error else ""
             )
             raise BackendNotAvailableError(msg)
         # PennyLane circuits are executed directly; no transpilation step
@@ -261,15 +256,15 @@ class PennyLaneBackend(QuantumBackend):
                 or not all(in_range(q) for q in qubits)
                 or len(set(qubits)) != arity
             ):
-                msg = (
-                    f"Gate '{gate_type}' needs {arity} distinct qubits below {n}, "
-                    f"got {qubits!r}"
-                )
+                msg = f"Gate '{gate_type}' needs {arity} distinct qubits below {n}, got {qubits!r}"
                 raise InvalidCircuitError(msg)
-            if gate_type == "cz" and params:
-                if not isinstance(params, (list, tuple)) or len(params) != 1:
-                    msg = "Gate 'cz' takes at most one phase parameter"
-                    raise InvalidCircuitError(msg)
+            if (
+                gate_type == "cz"
+                and params
+                and (not isinstance(params, (list, tuple)) or len(params) != 1)
+            ):
+                msg = "Gate 'cz' takes at most one phase parameter"
+                raise InvalidCircuitError(msg)
             angles = params[:num_params] if isinstance(params, (list, tuple)) else []
             if len(angles) != num_params or not all(_is_finite_number(a) for a in angles):
                 msg = f"Gate '{gate_type}' needs {num_params} finite numeric parameter(s)"

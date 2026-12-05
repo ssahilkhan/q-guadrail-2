@@ -7,37 +7,75 @@ Source: https://www.unsw.adfa.edu.au/unsw-nb15-dataset/
 License: Academic research use
 
 Features: 49 features (9 nominal, 40 continuous)
-Classes: Normal, Generic, Exploits, Fuzzers, DoS, Reconnaissance, Analysis, Backdoor, Shellcode, Worms
+Classes: Normal, Generic, Exploits, Fuzzers, DoS, Reconnaissance, Analysis, Backdoor,
+Shellcode, Worms
 Size: ~2.5M records (training: 175,341, testing: 175,341)
 """
 
 from __future__ import annotations
 
-import hashlib
 import logging
-import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, cast
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder, StandardScaler
 
-from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata, DatasetSplit
+from q_guardian.datasets.base import DatasetAdapter, DatasetMetadata
 
 logger = logging.getLogger(__name__)
 
+# (X_train, X_test, y_train, y_test): X_* are numpy arrays, y_* are pandas Series
+SplitData = tuple[Any, Any, Any, Any]
+
 # UNSW-NB15 column names (49 features + label)
 UNSW_NB15_COLUMNS = [
-    "srcip", "sport", "dstip", "dsport", "proto", "state", "dur", "sbytes", "dbytes",
-    "sttl", "dttl", "sloss", "dloss", "service", "Sload", "Dload", "Spkts", "Dpkts",
-    "swin", "dwin", "stcpb", "dtcpb", "tcprtt", "synack", "ackdat", "smean", "dmean",
-    "trans_depth", "response_body_len", "ct_srv_src", "ct_state_ttl", "ct_dst_ltm",
-    "ct_src_ltm", "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm",
-    "is_ftp_login", "ct_ftp_cmd", "ct_flw_http_mthd", "ct_src_ltm", "ct_srv_dst",
-    "is_sm_ips_ports", "attack_cat", "label"
+    "srcip",
+    "sport",
+    "dstip",
+    "dsport",
+    "proto",
+    "state",
+    "dur",
+    "sbytes",
+    "dbytes",
+    "sttl",
+    "dttl",
+    "sloss",
+    "dloss",
+    "service",
+    "Sload",
+    "Dload",
+    "Spkts",
+    "Dpkts",
+    "swin",
+    "dwin",
+    "stcpb",
+    "dtcpb",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "smean",
+    "dmean",
+    "trans_depth",
+    "response_body_len",
+    "ct_srv_src",
+    "ct_state_ttl",
+    "ct_dst_ltm",
+    "ct_src_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_flw_http_mthd",
+    "ct_src_ltm",
+    "ct_srv_dst",
+    "is_sm_ips_ports",
+    "attack_cat",
+    "label",
 ]
 
 # Label mapping for UNSW-NB15
@@ -55,15 +93,10 @@ UNSW_NB15_LABEL_MAP = {
 }
 
 # Binary label map
-UNSW_NB15_BINARY_MAP = {
-    "Normal": 0,
-    **{k: 1 for k in UNSW_NB15_LABEL_MAP if k != "Normal"}
-}
+UNSW_NB15_BINARY_MAP = {"Normal": 0, **{k: 1 for k in UNSW_NB15_LABEL_MAP if k != "Normal"}}
 
 # Nominal (categorical) features
-UNSW_NOMINAL_FEATURES = [
-    "srcip", "dstip", "proto", "state", "service", "attack_cat"
-]
+UNSW_NOMINAL_FEATURES = ["srcip", "dstip", "proto", "state", "service", "attack_cat"]
 
 # Features to drop (identifiers, redundant)
 UNSW_DROP_FEATURES = ["srcip", "dstip", "attack_cat"]
@@ -72,6 +105,7 @@ UNSW_DROP_FEATURES = ["srcip", "dstip", "attack_cat"]
 @dataclass
 class UNSWNB15Config:
     """Configuration for UNSW-NB15 dataset loading."""
+
     data_dir: Path
     train_file: str = "UNSW_NB15_training-set.csv"
     test_file: str = "UNSW_NB15_testing-set.csv"
@@ -93,12 +127,12 @@ class UNSWNB15Adapter(DatasetAdapter):
     VERSION = "1.0"
     SOURCE_URL = "https://www.unsw.adfa.edu.au/unsw-nb15-dataset/"
     LICENSE = "Academic research use"
-    EXPECTED_FILES = [
+    EXPECTED_FILES: ClassVar[list[str]] = [
         "UNSW_NB15_training-set.csv",
         "UNSW_NB15_testing-set.csv",
     ]
 
-    def __init__(self, config: UNSWNB15Config | None = None):
+    def __init__(self, config: UNSWNB15Config | None = None) -> None:
         self.config = config or UNSWNB15Config(data_dir=Path("data/unsw_nb15"))
         self._cache: dict[str, Any] = {}
         self._label_encoder = LabelEncoder()
@@ -122,7 +156,7 @@ class UNSWNB15Adapter(DatasetAdapter):
             checksum="",
         )
 
-    def validate_source(self, path: Path) -> bool:
+    def validate_source(self, path: str | Path) -> bool:
         """Validate that source files exist."""
         if not self.config.data_dir.exists():
             logger.warning(f"UNSW-NB15 data directory not found: {self.config.data_dir}")
@@ -140,11 +174,11 @@ class UNSWNB15Adapter(DatasetAdapter):
 
         return True
 
-    def load(self, force_reload: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def load(self, force_reload: bool = False) -> SplitData:
         """Load and preprocess UNSW-NB15 dataset."""
         cache_key = f"unsw_nb15_{self.config.binary_classification}"
         if not force_reload and cache_key in self._cache:
-            return self._cache[cache_key]
+            return cast("SplitData", self._cache[cache_key])
 
         # Load training and test sets
         train_path = self.config.data_dir / self.config.train_file
@@ -166,7 +200,9 @@ class UNSWNB15Adapter(DatasetAdapter):
 
         # Drop identifier columns
         if self.config.remove_identifier_features:
-            df = df.drop(columns=[c for c in UNSW_DROP_FEATURES if c in df.columns], errors="ignore")
+            df = df.drop(
+                columns=[c for c in UNSW_DROP_FEATURES if c in df.columns], errors="ignore"
+            )
 
         # Handle missing values
         if self.config.handle_missing:
@@ -187,11 +223,10 @@ class UNSWNB15Adapter(DatasetAdapter):
                     le = LabelEncoder()
                     df[col] = le.fit_transform(df[col].astype(str))
                     self._categorical_encoders[col] = le
-                elif self.config.encode_categorical == "target":
+                elif self.config.encode_categorical == "target" and "label" in df.columns:
                     # Target encoding (mean of target per category)
-                    if "label" in df.columns:
-                        target_mean = df.groupby(col)["label"].mean()
-                        df[col] = df[col].map(target_mean)
+                    target_mean = df.groupby(col)["label"].mean()
+                    df[col] = df[col].map(target_mean)
 
         # Encode labels
         label_col = "label"
@@ -204,37 +239,40 @@ class UNSWNB15Adapter(DatasetAdapter):
             y = df[label_col].map(UNSW_NB15_LABEL_MAP).fillna(10).astype(int)
 
         # Prepare features
-        X = df.drop(columns=[label_col, "_split"], errors="ignore")
-        X = X.select_dtypes(include=[np.number])  # Only numeric
+        x = df.drop(columns=[label_col, "_split"], errors="ignore")
+        x = x.select_dtypes(include=[np.number])  # Only numeric
 
-        self._feature_names = X.columns.tolist()
+        self._feature_names = x.columns.tolist()
 
-        # Encode labels
-        y_encoded = self._label_encoder.fit_transform(y)
+        # Fit the label encoder (kept on the adapter / cache); the split below uses the
+        # raw integer labels, so the encoded array is not needed.
+        self._label_encoder.fit(y)
 
         # Scale features
-        X_scaled = self._scaler.fit_transform(X)
+        x_scaled = self._scaler.fit_transform(x)
 
         # Split back to train/test
         train_mask = df["_split"] == "train"
         test_mask = df["_split"] == "test"
 
-        X_train = X_scaled[train_mask]
-        X_test = X_scaled[test_mask]
+        x_train = x_scaled[train_mask]
+        x_test = x_scaled[test_mask]
         y_train = y[train_mask]
         y_test = y[test_mask]
 
         # Cache results
-        self._cache["full"] = (X_train, X_test, y_train, y_test)
+        self._cache["full"] = (x_train, x_test, y_train, y_test)
         self._cache["feature_names"] = self._feature_names
         self._cache["label_encoder"] = self._label_encoder
 
-        logger.info(f"Loaded UNSW-NB15: {len(X_train)} train, {len(X_test)} test samples")
-        return X_train, X_test, y_train, y_test
+        logger.info(f"Loaded UNSW-NB15: {len(x_train)} train, {len(x_test)} test samples")
+        return x_train, x_test, y_train, y_test
 
-    def get_splits(self, test_size: float | None = None, random_state: int | None = None) -> tuple:
-        X_train, X_test, y_train, y_test = self.load()
-        return X_train, X_test, y_train, y_test
+    def get_splits(
+        self, test_size: float | None = None, random_state: int | None = None
+    ) -> SplitData:
+        x_train, x_test, y_train, y_test = self.load()
+        return x_train, x_test, y_train, y_test
 
     def get_feature_names(self) -> list[str]:
         if not self._feature_names:
@@ -242,20 +280,22 @@ class UNSWNB15Adapter(DatasetAdapter):
         return self._feature_names
 
     def get_class_names(self) -> list[str]:
-        return ["Normal", "Attack"] if self.config.binary_classification else list(UNSW_NB15_LABEL_MAP.keys())
+        if self.config.binary_classification:
+            return ["Normal", "Attack"]
+        return list(UNSW_NB15_LABEL_MAP.keys())
 
-    def get_train_test_split(self) -> dict:
-        X_train, X_test, y_train, y_test = self.load()
+    def get_train_test_split(self) -> dict[str, Any]:
+        x_train, x_test, y_train, y_test = self.load()
         return {
-            "X_train": X_train,
-            "X_test": X_test,
+            "X_train": x_train,
+            "X_test": x_test,
             "y_train": y_train,
             "y_test": y_test,
             "feature_names": self._feature_names,
             "class_names": self.get_class_names(),
         }
 
-    def get_dataset_info(self) -> dict:
+    def get_dataset_info(self) -> dict[str, Any]:
         return {
             "name": self.NAME,
             "version": self.VERSION,
@@ -267,20 +307,20 @@ class UNSWNB15Adapter(DatasetAdapter):
             "class_distribution": self._get_class_distribution(),
         }
 
-    def _get_class_distribution(self) -> dict:
+    def _get_class_distribution(self) -> dict[int, int]:
         if "y_train" not in self._cache:
             return {}
         y_train = self._cache.get("y_train", [])
         y_test = self._cache.get("y_test", [])
         y_all = np.concatenate([y_train, y_test])
         unique, counts = np.unique(y_all, return_counts=True)
-        return {int(u): int(c) for u, c in zip(unique, counts)}
+        return {int(u): int(c) for u, c in zip(unique, counts, strict=True)}
 
 
 class UNSWNB15BinaryAdapter(UNSWNB15Adapter):
     """Binary classification variant of UNSW-NB15."""
 
-    def __init__(self, config: UNSWNB15Config | None = None):
+    def __init__(self, config: UNSWNB15Config | None = None) -> None:
         if config is None:
             config = UNSWNB15Config(data_dir=Path("data/unsw_nb15"), binary_classification=True)
         elif config.binary_classification is False:
@@ -298,7 +338,7 @@ class UNSWNB15BinaryAdapter(UNSWNB15Adapter):
 class UNSWNB15MultiClassAdapter(UNSWNB15Adapter):
     """Multi-class variant of UNSW-NB15 (10 classes)."""
 
-    def __init__(self, config: UNSWNB15Config | None = None):
+    def __init__(self, config: UNSWNB15Config | None = None) -> None:
         if config is None:
             config = UNSWNB15Config(data_dir=Path("data/unsw_nb15"), binary_classification=False)
         elif config.binary_classification is True:

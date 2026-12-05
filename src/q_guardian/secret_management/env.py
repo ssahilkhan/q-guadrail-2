@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from pydantic import SecretStr
 
 from q_guardian.secret_management.errors import SecretNotFoundError
 from q_guardian.secret_management.types import Secret
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 class EnvironmentSecretProvider:

@@ -133,7 +133,7 @@ class QSVMModel(BaseQuantumModel):
         feature_map: QuantumFeatureMap,
         name: str = "qsvm",
         version: str = "1.0.0",
-        C: float = 1.0,
+        C: float = 1.0,  # noqa: N803 - SVM regularization constant; public keyword argument
         kernel_ridge: float = 1e-10,
         eigen_floor: float = 1e-12,
         psd_validation: bool = True,
@@ -255,7 +255,7 @@ class QSVMModel(BaseQuantumModel):
         return list(self._classes)
 
     @property
-    def C(self) -> float:
+    def C(self) -> float:  # noqa: N802 - SVM regularization constant; public attribute
         return self._C
 
     @property
@@ -339,9 +339,7 @@ class QSVMModel(BaseQuantumModel):
         all_support_mask = np.zeros(len(y), dtype=bool)
 
         for cls in positives:
-            svm = SVC(C=self._C, kernel="precomputed").fit(
-                kernel_matrix, labels == cls
-            )
+            svm = SVC(C=self._C, kernel="precomputed").fit(kernel_matrix, labels == cls)
             row = np.zeros(len(y))
             row[svm.support_] = svm.dual_coef_[0]
             self._dual_coeffs.append(row.tolist())
@@ -382,31 +380,23 @@ class QSVMModel(BaseQuantumModel):
             decisions = [0.0]
 
         # Ensure we have at least 2 classes for binary classification
-        if len(self._classes) < 2:
-            # Fallback: assume binary classification with classes 0 and 1
-            classes = [0, 1]
-        else:
-            classes = self._classes
+        # (fallback: assume binary classification with classes 0 and 1).
+        classes = [0, 1] if len(self._classes) < 2 else self._classes
 
         if len(classes) == 2:
             return {classes[0]: -decisions[0], classes[1]: decisions[0]}
-        return dict(zip(map(str, classes), decisions, strict=True))
+        return dict(zip(classes, decisions, strict=True))
 
     async def predict(self, features: list[float]) -> dict[str, Any]:
         if not self._trained:
-            msg = (
-                f"QSVM model '{self._name}' is not trained; "
-                "call train() before predict()."
-            )
+            msg = f"QSVM model '{self._name}' is not trained; call train() before predict()."
             raise ModelNotTrainedError(msg)
 
         scores = self._decision_scores(features)
         # Softmax of the SVM margins (not calibrated; Platt scaling recommended)
         scores_arr = np.array(list(scores.values()))
         exp = np.exp(scores_arr - np.max(scores_arr))
-        probabilities = dict(
-            zip(map(str, scores), (exp / exp.sum()).tolist(), strict=True)
-        )
+        probabilities = dict(zip(map(str, scores), (exp / exp.sum()).tolist(), strict=True))
 
         best_class = max(scores, key=scores.get)  # type: ignore[arg-type]
         confidence = probabilities[str(best_class)]

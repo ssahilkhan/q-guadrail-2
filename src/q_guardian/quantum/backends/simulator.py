@@ -2,6 +2,7 @@
 
 Supports noise models: depolarizing, bit-flip, phase-flip, amplitude damping.
 """
+
 from __future__ import annotations
 
 import math
@@ -15,7 +16,6 @@ import numpy as np
 import structlog
 
 from q_guardian.quantum.backends.base import QuantumBackend
-from q_guardian.quantum.config import QuantumBackendConfig
 from q_guardian.quantum.data import BackendInfo, CircuitResult
 from q_guardian.quantum.enums import BackendStatus, QuantumBackendType
 from q_guardian.quantum.exceptions import InvalidCircuitError
@@ -29,6 +29,7 @@ MAX_SIMULATOR_GATES = 100_000
 
 class NoiseModel(StrEnum):
     """Supported noise models for noisy simulation."""
+
     NONE = "none"
     DEPOLARIZING = "depolarizing"
     BIT_FLIP = "bit_flip"
@@ -39,6 +40,7 @@ class NoiseModel(StrEnum):
 @dataclass
 class NoiseConfig:
     """Configuration for noise model."""
+
     model: NoiseModel = NoiseModel.NONE
     # Depolarizing: probability of depolarizing error per gate
     depolarizing_prob: float = 0.0
@@ -49,7 +51,7 @@ class NoiseConfig:
     # Amplitude damping: probability of energy loss per qubit per gate
     amplitude_damping_prob: float = 0.0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if isinstance(self.model, str):
             self.model = NoiseModel(self.model)
 
@@ -81,23 +83,6 @@ class _LocalCircuit:
         self.gates: list[tuple[str, list[int], list[float]]] = []
         self.measurements: list[int] = []
         self._depth = 0
-
-    def add_gate(
-        self, gate_type: str, qubits: list[int], params: list[float] | None = None
-    ) -> None:
-        self.gates.append((gate_type, qubits, params or []))
-        self._depth += 1
-
-    def add_measurement(self, qubits: list[int]) -> None:
-        self.measurements.extend(qubits)
-
-    @property
-    def depth(self) -> int:
-        return self._depth
-
-    @property
-    def gate_count(self) -> int:
-        return len(self.gates)
 
     def add_gate(
         self, gate_type: str, qubits: list[int], params: list[float] | None = None
@@ -252,7 +237,6 @@ class LocalSimulatorBackend(QuantumBackend):
     def _apply_noise(self, state: np.ndarray, qubits: list[int]) -> np.ndarray:
         """Apply configured noise model to the state after a gate."""
         nc = self._noise_config
-        n = int(np.log2(state.shape[0]))
 
         if nc.model == NoiseModel.DEPOLARIZING and nc.depolarizing_prob > 0:
             state = self._apply_depolarizing_noise(state, nc.depolarizing_prob)
@@ -297,7 +281,7 @@ class LocalSimulatorBackend(QuantumBackend):
         flipped = rng.random(n) < prob
         out = state.copy()
         for q in np.where(flipped)[0]:
-            out = self._apply_single(out, self._pauli_x(), q, n)
+            out = self._apply_single(out, self._pauli_x(), int(q), n)
         # Renormalize
         norm = np.linalg.norm(out)
         if norm > 0:
@@ -315,7 +299,7 @@ class LocalSimulatorBackend(QuantumBackend):
             return state
         out = state.copy()
         for q in np.where(flipped)[0]:
-            out = self._apply_single(out, self._pauli_z(), q, n)
+            out = self._apply_single(out, self._pauli_z(), int(q), n)
         # Renormalize
         norm = np.linalg.norm(out)
         if norm > 0:
@@ -327,11 +311,8 @@ class LocalSimulatorBackend(QuantumBackend):
         if prob <= 0:
             return state
         n = int(np.log2(state.shape[0]))
-        if prob <= 0:
-            return state
         out = state.copy()
         for q in range(n):
-            bit = n - 1 - q
             mask = 1 << (n - 1 - q)
             indices_1 = np.where((np.arange(state.shape[0]) & mask) != 0)[0]
             if len(indices_1) > 0:
@@ -550,29 +531,26 @@ class LocalSimulatorBackend(QuantumBackend):
             if gate_type == "amplitude_init":
                 # amplitude_init acts on all qubits and takes 2^n amplitudes.
                 if not isinstance(qubits, (list, tuple)) or len(qubits) != n:
-                    msg = (
-                        f"Gate 'amplitude_init' needs all {n} qubits, got {qubits!r}"
-                    )
+                    msg = f"Gate 'amplitude_init' needs all {n} qubits, got {qubits!r}"
                     raise InvalidCircuitError(msg)
                 if sorted(qubits) != list(range(n)):
-                    msg = f"Gate 'amplitude_init' qubits must be 0..{n-1}, got {qubits!r}"
+                    msg = f"Gate 'amplitude_init' qubits must be 0..{n - 1}, got {qubits!r}"
                     raise InvalidCircuitError(msg)
                 if not isinstance(params, (list, tuple)) or len(params) != (1 << n):
+                    got = (
+                        len(params) if isinstance(params, (list, tuple)) else type(params).__name__
+                    )
                     msg = (
-                        f"Gate 'amplitude_init' needs {1 << n} amplitudes for "
-                        f"{n} qubits, got {len(params) if isinstance(params, (list, tuple)) else type(params).__name__}"
+                        f"Gate 'amplitude_init' needs {1 << n} amplitudes for {n} qubits, got {got}"
                     )
                     raise InvalidCircuitError(msg)
-                if not all(
-                    isinstance(a, numbers.Real) and math.isfinite(a) for a in params
-                ):
+                if not all(isinstance(a, numbers.Real) and math.isfinite(a) for a in params):
                     msg = f"Gate 'amplitude_init' needs {1 << n} finite numeric amplitude(s)"
                     raise InvalidCircuitError(msg)
                 norm_sq = sum(float(a) ** 2 for a in params)
                 if not math.isclose(norm_sq, 1.0, rel_tol=1e-9, abs_tol=1e-9):
                     msg = (
-                        f"Gate 'amplitude_init' amplitudes must be unit norm, "
-                        f"got norm^2={norm_sq}"
+                        f"Gate 'amplitude_init' amplitudes must be unit norm, got norm^2={norm_sq}"
                     )
                     raise InvalidCircuitError(msg)
                 continue

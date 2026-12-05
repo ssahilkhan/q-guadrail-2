@@ -103,7 +103,7 @@ class QuantumEvaluator:
         ]
         f1s = [
             2 * pr * rc / (pr + rc) if (pr + rc) > 0 else 0.0
-            for pr, rc in zip(precisions, recalls)
+            for pr, rc in zip(precisions, recalls, strict=True)
         ]
         fprs = [
             pc["fp"] / (pc["fp"] + pc["tn"]) if (pc["fp"] + pc["tn"]) > 0 else 0.0

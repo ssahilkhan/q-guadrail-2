@@ -21,10 +21,7 @@ class ProductionDatabaseBlocked(BaseException):
 
 
 def refusal(name: object) -> str:
-    return (
-        f"test database guard: {name!r} is not an isolated test database; "
-        "refusing to touch it"
-    )
+    return f"test database guard: {name!r} is not an isolated test database; refusing to touch it"
 
 
 def is_isolated(name: str) -> bool:

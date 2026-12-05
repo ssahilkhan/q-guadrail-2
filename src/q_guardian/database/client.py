@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import structlog
 import pymongo
+import structlog
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 from q_guardian.config.settings import get_settings, is_production_environment
@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
 
     from motor.motor_asyncio import AsyncIOMotorCollection
-    from pymongo.collection import Collection
 
     from q_guardian.secret_management.manager import SecretManager
 

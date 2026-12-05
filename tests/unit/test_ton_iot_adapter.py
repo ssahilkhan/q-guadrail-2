@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
 
 from q_guardian.datasets.ton_iot import ToNIoTAdapter, ToNIoTConfig
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _write_network_csv(directory: Path, rows: int = 200) -> None:

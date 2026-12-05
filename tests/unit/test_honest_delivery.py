@@ -48,9 +48,7 @@ def test_siem_integration_without_transport_is_not_delivered(call) -> None:
     assert result.error == "no transport configured"
 
 
-@pytest.mark.parametrize(
-    "handler", [EmailNotifier, SlackNotifier, TeamsNotifier, WebhookNotifier]
-)
+@pytest.mark.parametrize("handler", [EmailNotifier, SlackNotifier, TeamsNotifier, WebhookNotifier])
 def test_notification_channel_without_transport_is_not_delivered(handler) -> None:
     notifier = Notifier()
     notifier.register_handler(NotificationChannel.EMAIL, handler())

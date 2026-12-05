@@ -56,7 +56,7 @@ def test_analytics_module_is_isomorphic_umd() -> None:
     for the dependency-free Node tests, window.QG.analytics in the browser)."""
     text = _read_js("analytics.js")
     assert "module.exports" in text
-    assert 'root.QG.analytics' in text
+    assert "root.QG.analytics" in text
     assert 'require("../../src/q_guardian/ui/static/js/analytics.js")' not in text
 
 
@@ -136,10 +136,10 @@ def test_status_badge_map_covers_service_health_states() -> None:
     text = _read_js("ui.js")
     for key in ("unhealthy", "unavailable", "connected", "not_configured"):
         assert key in text
-    assert "unhealthy: \"block\"" in text
-    assert "unavailable: \"block\"" in text
-    assert "connected: \"success\"" in text
-    assert "not_configured: \"low\"" in text
+    assert 'unhealthy: "block"' in text
+    assert 'unavailable: "block"' in text
+    assert 'connected: "success"' in text
+    assert 'not_configured: "low"' in text
 
 
 # ---- Responsive CSS ----------------------------------------------------------
@@ -187,7 +187,8 @@ def test_the_two_analytics_views_register_different_routes() -> None:
 def test_navigation_has_both_analytics_entries_with_unique_ids() -> None:
     text = _read_js("console.js")
     ids = re.findall(r'\{ id: "([a-z_]+)", label:', text)
-    assert len(ids) == len(set(ids)), f"duplicate navigation ids: {sorted(i for i in ids if ids.count(i) > 1)}"
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    assert not duplicates, f"duplicate navigation ids: {duplicates}"
     assert 'id: "analytics", label: "Analytics"' in text
     assert 'id: "historical", label: "Historical Analytics"' in text
     assert "ICONS.historical" in text

@@ -228,9 +228,7 @@ class TokenBlocklistService:
         if not jti:
             return False
         try:
-            return await asyncio.wait_for(
-                self.repository.is_blocked(jti), _store_timeout_seconds()
-            )
+            return await asyncio.wait_for(self.repository.is_blocked(jti), _store_timeout_seconds())
         except Exception as exc:
             logger.error(
                 "blocklist_check_unavailable", error=str(exc), error_type=type(exc).__name__

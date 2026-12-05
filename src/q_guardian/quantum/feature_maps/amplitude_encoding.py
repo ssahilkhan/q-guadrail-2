@@ -134,9 +134,7 @@ class AmplitudeEncodingMap(QuantumFeatureMap):
             return False
         if len(features) > self.capacity:
             return False
-        if any(f < 0 for f in features):
-            return False
-        return True
+        return not any(f < 0 for f in features)
 
     def health(self) -> dict[str, Any]:
         return {

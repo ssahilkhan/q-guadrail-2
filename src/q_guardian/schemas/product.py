@@ -90,4 +90,3 @@ class GenerateReportRequest(BaseSchema):
         max_length=200,
         description="Source id, e.g. 'scan:<scan_id>' / 'training:<run>' / 'analytics:<name>'",
     )
-
