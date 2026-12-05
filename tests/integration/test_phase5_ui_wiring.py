@@ -92,7 +92,8 @@ class TestThreatsViewWiring:
         view = await _asset(client, "/ui/js/views/threats.js")
         assert "QG.views.threats" in view
         assert "api.endpoints.analysis" in view
-        assert "?limit=200" in view
+        assert "var LIST_LIMIT = 200;" in view
+        assert '"?limit=" + LIST_LIMIT' in view
 
     async def test_filters_and_sorting(self, client: AsyncClient) -> None:
         view = await _asset(client, "/ui/js/views/threats.js")

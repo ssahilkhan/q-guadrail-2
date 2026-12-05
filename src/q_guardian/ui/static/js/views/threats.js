@@ -11,11 +11,14 @@
   var api = QG.api;
   var U = QG.ui;
 
-  var SEVERITY_ORDER = ["info", "low", "medium", "high", "critical"];
+  var SEVERITY_ORDER = ["low", "medium", "high", "critical"];
+  /* Maximum page the analysis-history endpoint serves (its `le=200` bound). */
+  var LIST_LIMIT = 200;
 
   function severityRank(severity) {
     var index = SEVERITY_ORDER.indexOf(String(severity || "").toLowerCase());
-    return index === -1 ? 0 : index;
+    /* -1 for an unrecognised value so it never outranks, or ties with, a real severity. */
+    return index;
   }
 
   function normalizeDecision(value) {
@@ -37,11 +40,12 @@
     var medium = 0;
     var low = 0;
     var info = 0;
-    var max = "unknown";
+    var max = "none";
     var categories = {};
 
     findings.forEach(function (finding) {
-      var severity = String((finding && finding.severity) || "low").toLowerCase();
+      /* A finding without a severity is "unknown", never silently "low". */
+      var severity = String((finding && finding.severity) || "unknown").toLowerCase();
       if (severity === "critical") {
         critical += 1;
       } else if (severity === "high") {
@@ -66,7 +70,9 @@
       risk = 0;
     }
 
-    var maxSeverity = findings.length ? max : String(item.severity || "low").toLowerCase();
+    /* No findings means no severity ("none"); do not invent a "low" for a clean analysis.
+     * Findings that carry no recognised severity report "unknown". */
+    var maxSeverity = findings.length ? (max === "none" ? "unknown" : max) : "none";
 
     return {
       analysis_id: item.analysis_id || "",
@@ -150,7 +156,7 @@
           { value: "high", label: "High" },
           { value: "medium", label: "Medium" },
           { value: "low", label: "Low" },
-          { value: "info", label: "Info" },
+          { value: "none", label: "No findings" },
         ];
         var chips = options
           .map(function (option) {
@@ -227,19 +233,27 @@
       }
 
       async function load() {
-        var payload = await api.get(api.endpoints.analysis + "?limit=200");
-        state.items = api.envelope(payload).items || [];
+        var payload = await api.get(api.endpoints.analysis + "?limit=" + LIST_LIMIT);
+        /* A success response that is not a list is a failure, not an empty history. */
+        if (!payload || !Array.isArray(payload.data)) {
+          throw new Error("The server returned an unexpected response.");
+        }
+        state.items = api.envelope(payload).items;
         state.lastUpdated = new Date().toISOString();
         return state.items;
       }
 
       function renderError(err) {
+        var info = U.classifyError(err);
         el.innerHTML =
           '<div class="page-head">' +
           "<div><h2 class=\"page-title\">Threat Monitoring</h2></div>" +
-          '<button type="button" class="btn ghost" id="retryThreats">Retry</button>' +
+          /* Retry only where trying again can help (not for 401/403). */
+          (info.retryable
+            ? '<button type="button" class="btn ghost" id="retryThreats">Retry</button>'
+            : "") +
           "</div>" +
-          U.errorState(err && err.message ? err.message : "Could not load threats.");
+          U.sectionError(info, null, "Could not load threats");
         var retry = el.querySelector("#retryThreats");
         if (retry) {
           retry.addEventListener("click", refresh);
@@ -262,7 +276,19 @@
         var threats = visibleThreats();
         listSlot.innerHTML = threats.length
           ? renderList()
-          : U.emptyState("No threats matched the current filters.");
+          : U.emptyState(
+              state.items.length
+                ? "No threats matched the current filters."
+                : "No analyses have been persisted yet. Run a scan to create one."
+            );
+        var scope = el.querySelector("#threatScope");
+        if (scope) {
+          scope.textContent =
+            "Showing " + threats.length + " of " + state.items.length + " loaded" +
+            (state.items.length >= LIST_LIMIT
+              ? " (the API returns at most " + LIST_LIMIT + " analyses; older ones are not shown)"
+              : "");
+        }
         var updated = el.querySelector("#threatUpdated");
         if (updated) {
           updated.textContent =
@@ -319,6 +345,7 @@
           '<option value="most_findings"' + (state.sort === "most_findings" ? " selected" : "") + '>Most findings</option>' +
           "</select>" +
           '<span class="text-dim" id="threatUpdated">Updated ' + (state.lastUpdated ? U.fmtDateTime(state.lastUpdated) : "-") + "</span>" +
+          '<span class="text-dim" id="threatScope"></span>' +
           "</div>" +
           '<div id="threatList"></div>' +
           "</div>";
