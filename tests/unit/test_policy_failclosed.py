@@ -36,11 +36,34 @@ def deny_rule(c, **kw):
 EV = PolicyEvaluator()
 
 
+# A value no rule id can contain: rule ids are uuid4 hex plus "-", so the letter "z" never
+# appears in one. The reasoning text embeds the rule id, so a value made of hex letters
+# (such as "abc") collides with a random id now and then and makes the leak check flaky.
+_LEAK_CANARY = "zq9-not-a-number"
+
+
 def test_non_numeric_value_under_gt_denies_not_default_allow():
     p = P(name="p", default_action="allow", rules=[deny_rule(cond("score", Op.GT, 80))])
-    r = EV.evaluate(p, {"score": "abc"})
+    r = EV.evaluate(p, {"score": _LEAK_CANARY})
     assert r.action == "deny" and r.errored_rules and r.matched_rules == []
-    assert "abc" not in " ".join(r.reasoning)  # error text must not echo the value
+    assert _LEAK_CANARY not in " ".join(r.reasoning)  # error text must not echo the value
+
+
+def test_reasoning_check_is_independent_of_the_rule_id():
+    """Deterministic regression: a rule id that contains the old value ("abc") is harmless.
+
+    The reasoning embeds the rule id verbatim, so this id is exactly the collision that made
+    the test above fail intermittently. The decision and the no-echo property must hold for it.
+    """
+    rule = deny_rule(cond("score", Op.GT, 80), rule_id="cfabc683-0000-4000-8000-000000000000")
+    p = P(name="p", default_action="allow", rules=[rule])
+    r = EV.evaluate(p, {"score": _LEAK_CANARY})
+    text = " ".join(r.reasoning)
+    assert rule.rule_id in text  # the id is echoed, which is the source of the old collision
+    assert "abc" in text  # so a hex-letter value cannot be used as a canary
+    assert r.action == "deny" and r.errored_rules == [rule.rule_id]
+    assert _LEAK_CANARY not in text  # the real property: the offending value is never echoed
+    assert "could not convert" not in text  # nor the exception message that quotes it
 
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), "nan", "inf"])
