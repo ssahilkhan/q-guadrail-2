@@ -50,6 +50,8 @@ ml-xgboost = [
 ]
 datasets = [
     "datasets>=2.14.0",
+    # q_guardian.datasets (CICIDS2017, UNSW-NB15, ToN-IoT adapters) imports pandas eagerly.
+    "pandas>=2.0.0",
 ]
 quantum = [
     "qiskit>=1.0.0",
@@ -87,6 +89,9 @@ dev = [
     "numpy>=1.24.0",
     "scikit-learn>=1.3.0",
     "xgboost>=2.0.0",
+    # The dataset adapter tests import q_guardian.datasets, which needs pandas.
+    "pandas>=2.0.0",
+    "pyyaml>=6.0",
     "types-PyYAML>=6.0.12",
 ]
 
