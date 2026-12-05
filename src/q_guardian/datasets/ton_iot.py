@@ -67,8 +67,10 @@ class ToNIoTConfig:
     telemetry_file: str | None = "ToN-IoT_telemetry.csv"
     os_file: str | None = "ToN-IoT_operating_system.csv"
     binary_classification: bool = True
-    merge_telemetry: bool = True
-    merge_os: bool = True
+    # Neither merge is implemented. They default to off, and ``load`` raises
+    # ``NotImplementedError`` if either is requested.
+    merge_telemetry: bool = False
+    merge_os: bool = False
     remove_identifier_features: bool = True
     handle_missing: bool = True
     handle_categorical: bool = True
@@ -135,6 +137,18 @@ class ToNIoTAdapter(DatasetAdapter):
 
     def load(self, force_reload: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """Load and preprocess ToN-IoT dataset."""
+        # Fail loudly instead of loading the network file alone and reporting a merged dataset.
+        if self.config.merge_telemetry:
+            raise NotImplementedError(
+                "ToN-IoT telemetry merging (merge_telemetry=True) is not implemented; "
+                "set merge_telemetry=False to load the network file alone."
+            )
+        if self.config.merge_os:
+            raise NotImplementedError(
+                "ToN-IoT OS-data merging (merge_os=True) is not implemented; "
+                "set merge_os=False to load the network file alone."
+            )
+
         cache_key = f"ton_iot_{self.config.binary_classification}"
         if not force_reload and cache_key in self._cache:
             return self._cache[cache_key]
@@ -147,25 +161,6 @@ class ToNIoTAdapter(DatasetAdapter):
         logger.info(f"Loading ToN-IoT network data from {network_path}")
         df = pd.read_csv(network_path, low_memory=False)
         logger.info(f"Loaded network data: {len(df)} samples")
-
-        # Optionally merge telemetry data
-        if self.config.merge_telemetry and self.config.telemetry_file:
-            telemetry_path = self.config.data_dir / self.config.telemetry_file
-            if telemetry_path.exists():
-                logger.info("Merging telemetry data...")
-                telemetry = pd.read_csv(telemetry_path, low_memory=False)
-                # Merge on common key (e.g., timestamp, src_ip, dst_ip)
-                # This is dataset-specific - adjust merge keys as needed
-                pass
-
-        # Optionally merge OS data
-        if self.config.merge_os and self.config.os_file:
-            os_path = self.config.data_dir / self.config.os_file
-            if os_path.exists():
-                logger.info("Merging OS data...")
-                os_data = pd.read_csv(os_path, low_memory=False)
-                # Merge logic here
-                pass
 
         df = df.copy()
 
