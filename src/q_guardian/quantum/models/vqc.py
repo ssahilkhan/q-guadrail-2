@@ -588,7 +588,11 @@ class VQCModel(BaseQuantumModel):
             # Multiclass one-vs-rest: pick class with highest probability
             class_probs: dict[int, float] = {}
             for cls, sub_model in self._binary_models.items():
-                p = await sub_model._threat_probability(features, sub_model.theta)
+                sub_theta = sub_model.theta
+                if sub_theta is None:
+                    msg = f"VQC sub-model for class {cls} has no trained parameters"
+                    raise ModelNotTrainedError(msg)
+                p = await sub_model._threat_probability(features, sub_theta)
                 class_probs[cls] = p
 
             # Normalize probabilities
