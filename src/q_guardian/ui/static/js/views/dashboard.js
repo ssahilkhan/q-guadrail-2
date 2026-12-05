@@ -12,19 +12,25 @@
   var U = QG.ui;
 
   function renderVerdictDistribution(summary) {
-    var scans = summary.scans || {};
-    var byVerdict = scans.by_verdict || {};
-    var total = scans.total || 0;
-    if (!total) return U.emptyState("No security scans recorded yet. Run a security scan from the Security Scans page.");
+    var history = summary.history || {};
+    var byVerdict = {
+      blocked: history.blocked || 0,
+      review: history.review || 0,
+      warn: history.warn || 0,
+      allowed: history.allowed || 0,
+    };
+    var displayed = history.displayed || 0;
+    var totalStored = history.total_stored || displayed;
+    if (totalStored === 0) return U.emptyState("No security scans recorded yet. Run a security scan from the Scanner page.");
     var rows = [
-      { label: "Low Risk", count: byVerdict.low_risk || 0, cls: "success" },
-      { label: "Review", count: byVerdict.review || 0, cls: "review" },
-      { label: "High Risk", count: byVerdict.high_risk || 0, cls: "block" },
-      { label: "Unknown", count: byVerdict.unknown || 0, cls: "low" },
+      { label: "Allowed", count: byVerdict.allowed, cls: "success" },
+      { label: "Warn", count: byVerdict.warn, cls: "review" },
+      { label: "Review", count: byVerdict.review, cls: "block" },
+      { label: "Blocked", count: byVerdict.blocked, cls: "block" },
     ];
     var bars = rows
       .map(function (row) {
-        var pct = Math.round((row.count / total) * 100);
+        var pct = totalStored ? Math.round((row.count / totalStored) * 100) : 0;
         return (
           '<div class="dist-row">' +
           '<span class="dist-label">' + row.label + "</span>" +
@@ -34,7 +40,13 @@
         );
       })
       .join("");
-    return '<div class="distribution">' + bars + "</div>";
+    var scopeText = displayed === totalStored
+      ? "All " + totalStored + " stored scans"
+      : "Showing newest " + displayed + " of " + totalStored + " stored scans";
+    return (
+      '<div class="distribution">' + bars + "</div>" +
+      '<div class="dist-scope">' + U.esc(scopeText) + " — decision distribution across all persisted security scans</div>"
+    );
   }
 
   function renderTimeline(timeline) {
@@ -271,15 +283,15 @@
           '<div class="grid grid-4">' +
           U.statCard("Prepared Data", datasets.prepared != null ? datasets.prepared : "—", "of " + (datasets.catalog != null ? datasets.catalog : "—") + " catalogued", "success") +
           U.statCard("Trained Models", training.trained_models != null ? training.trained_models : "—", training.runs != null ? training.runs + " training run(s)" : "", "info") +
-          U.statCard("Batch Evaluation Scans", scansStats.total != null ? scansStats.total : "—", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "—") + " with metrics · not live prompts", "") +
+          U.statCard("Batch Evaluation Scans", scansStats.total != null ? scansStats.total : "—", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "—") + " with metrics · separate from live prompt scans", "") +
           U.statCard("Avg Detection Rate", detectionRate(summary), "fusion recall, batch evaluation only", "") +
           "</div>" +
 
           renderLive(live) +
 
           '<div class="grid grid-2">' +
-          '<div class="card"><div class="card-head"><div class="card-title">Scan Verdicts</div>' +
-          '<div class="card-sub">Verdict distribution across all persisted security scans</div></div>' +
+          '<div class="card"><div class="card-head"><div class="card-title">Live Scan Decisions</div>' +
+          '<div class="card-sub">Decision distribution across all persisted live prompt scans (separate from batch evaluation scans below)</div></div>' +
           renderVerdictDistribution(summary) +
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Prepared Data</div>' +
@@ -294,12 +306,12 @@
 
           '<div class="section-title">Recent Batch Evaluation Scans</div>' +
           '<div class="card" style="padding:0;box-shadow:none;border:none;background:transparent;">' +
-          renderRecent(scans) +
+          (scans && scans.length ? renderRecent(scans) : U.emptyState("No batch evaluation scans completed yet. Run a security scan from the Scans page to generate evaluation metrics.")) +
           "</div>" +
 
           '<div class="section-title">Batch Evaluation Activity (14 days)</div>' +
-          '<div class="card"><div class="card-head"><div class="card-title">Batch Scans per Day</div>' +
-          '<div class="card-sub">Generated ' + U.fmtDateTime(summary.generated_at) + "</div></div>" +
+          '<div class="card"><div class="card-head"><div class="card-title">Batch Evaluation Scans per Day</div>' +
+          '<div class="card-sub">Generated ' + U.fmtDateTime(summary.generated_at) + " — separate from live prompt scans</div></div>" +
           renderTimeline(summary.timeline) +
           "</div>";
 

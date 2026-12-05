@@ -98,6 +98,42 @@ class TestInMemoryRetention:
         assert again[0]["decision"] == "ALLOW"
 
 
+@pytest.mark.asyncio
+class TestInMemoryNewMethods:
+    """Tests for new repository methods: count_total and decision_distribution."""
+
+    async def test_count_total(self) -> None:
+        repo = InMemoryAnalysisHistoryRepository()
+        assert await repo.count_total() == 0
+        await repo.add(_record("id-1"))
+        assert await repo.count_total() == 1
+        await repo.add(_record("id-2"))
+        assert await repo.count_total() == 2
+
+    async def test_decision_distribution_empty(self) -> None:
+        repo = InMemoryAnalysisHistoryRepository()
+        dist = await repo.decision_distribution()
+        assert dist == {"blocked": 0, "review": 0, "warn": 0, "allowed": 0}
+
+    async def test_decision_distribution_mixed(self) -> None:
+        repo = InMemoryAnalysisHistoryRepository()
+        await repo.add(_record("id-1", "ALLOW"))
+        await repo.add(_record("id-2", "BLOCK"))
+        await repo.add(_record("id-3", "REVIEW"))
+        await repo.add(_record("id-4", "WARN"))
+        await repo.add(_record("id-5", "ALLOW"))
+        dist = await repo.decision_distribution()
+        assert dist == {"blocked": 1, "review": 1, "warn": 1, "allowed": 2}
+
+    async def test_decision_distribution_case_insensitive(self) -> None:
+        repo = InMemoryAnalysisHistoryRepository()
+        await repo.add(_record("id-1", "allow"))
+        await repo.add(_record("id-2", "Block"))
+        await repo.add(_record("id-3", "ReViEw"))
+        dist = await repo.decision_distribution()
+        assert dist == {"blocked": 1, "review": 1, "warn": 0, "allowed": 1}
+
+
 def test_repository_protocol_conformance() -> None:
     """The in-memory double satisfies the repository Protocol."""
     assert isinstance(InMemoryAnalysisHistoryRepository(), AnalysisHistoryRepository)

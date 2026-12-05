@@ -82,6 +82,23 @@ class _History:
     async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
         return next((r for r in self.records if r.get("analysis_id") == analysis_id), None)
 
+    async def count_total(self) -> int:
+        return len(self.records)
+
+    async def decision_distribution(self) -> dict[str, int]:
+        result = {"blocked": 0, "review": 0, "warn": 0, "allowed": 0}
+        for record in self.records:
+            decision = (record.get("decision") or "unknown").lower()
+            if decision == "block":
+                result["blocked"] += 1
+            elif decision == "review":
+                result["review"] += 1
+            elif decision == "warn":
+                result["warn"] += 1
+            elif decision == "allow":
+                result["allowed"] += 1
+        return result
+
 
 @pytest.fixture(scope="module")
 def model_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:

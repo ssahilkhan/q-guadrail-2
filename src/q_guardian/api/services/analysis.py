@@ -629,7 +629,13 @@ class AnalysisService:
         rules = self.rule_engine.list_rules()
         ml = self.models_status()["ml"]
         history = await self.history()
-        decisions = [result.get("decision", "") for result in history]
+
+        # Get total count from MongoDB (not bounded by MAX_HISTORY)
+        total_stored = await self._history.count_total()
+
+        # Decision distribution from full MongoDB collection (not just displayed history)
+        decision_dist = await self._history.decision_distribution()
+
         return {
             "components": self.components(),
             "rules": {
@@ -640,11 +646,12 @@ class AnalysisService:
             "quantum": self.models_status()["quantum"],
             "inference": inference_summary(history),
             "history": {
-                "total": len(history),
-                "blocked": decisions.count(PromptDecision.BLOCK.value),
-                "review": decisions.count(PromptDecision.REVIEW.value),
-                "warn": decisions.count(PromptDecision.WARN.value),
-                "allowed": decisions.count(PromptDecision.ALLOW.value),
+                "displayed": len(history),
+                "total_stored": total_stored,
+                "blocked": decision_dist.get("blocked", 0),
+                "review": decision_dist.get("review", 0),
+                "warn": decision_dist.get("warn", 0),
+                "allowed": decision_dist.get("allowed", 0),
             },
         }
 

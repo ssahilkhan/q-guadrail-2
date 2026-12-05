@@ -53,6 +53,14 @@ class AnalysisHistoryRepository(Protocol):
         """Return a single record by its analysis ID, or None."""
         ...
 
+    async def count_total(self) -> int:
+        """Return the total number of records in the store (unbounded)."""
+        ...
+
+    async def decision_distribution(self) -> dict[str, int]:
+        """Return decision counts across all stored records."""
+        ...
+
 
 def _as_utc(value: Any) -> Any:
     """Re-attach UTC to the naive datetimes PyMongo returns, at any depth.
@@ -211,6 +219,49 @@ class MongoAnalysisHistoryRepository:
             ) from exc
         return _strip_internal(document) if document is not None else None
 
+    async def count_total(self) -> int:
+        """Return the total number of records in the store (unbounded)."""
+        from pymongo.errors import PyMongoError
+
+        from q_guardian.exceptions.base import DatabaseError
+
+        try:
+            return await self.collection.count_documents({})
+        except PyMongoError as exc:
+            logger.error("history_count_failed", error=str(exc))
+            raise DatabaseError(
+                message="Failed to count analysis history",
+                details={"operation": "count"},
+            ) from exc
+
+    async def decision_distribution(self) -> dict[str, int]:
+        """Return decision counts across all stored records."""
+        from pymongo.errors import PyMongoError
+
+        from q_guardian.exceptions.base import DatabaseError
+
+        try:
+            pipeline = [
+                {"$group": {"_id": "$decision", "count": {"$sum": 1}}},
+            ]
+            cursor = self.collection.aggregate(pipeline)
+            result = {}
+            async for doc in cursor:
+                decision = (doc.get("_id") or "unknown").lower()
+                result[decision] = doc["count"]
+            return {
+                "blocked": result.get("block", 0),
+                "review": result.get("review", 0),
+                "warn": result.get("warn", 0),
+                "allowed": result.get("allow", 0),
+            }
+        except PyMongoError as exc:
+            logger.error("history_decision_dist_failed", error=str(exc))
+            raise DatabaseError(
+                message="Failed to compute decision distribution",
+                details={"operation": "decision_distribution"},
+            ) from exc
+
 
 class InMemoryAnalysisHistoryRepository:
     """Bounded in-memory history — TEST DOUBLE ONLY.
@@ -249,6 +300,25 @@ class InMemoryAnalysisHistoryRepository:
             (dict(r) for r in self._records if r.get("analysis_id") == analysis_id),
             None,
         )
+
+    async def count_total(self) -> int:
+        """Return the total number of records in the store (unbounded)."""
+        return len(self._records)
+
+    async def decision_distribution(self) -> dict[str, int]:
+        """Return decision counts across all stored records."""
+        result = {"blocked": 0, "review": 0, "warn": 0, "allowed": 0}
+        for record in self._records:
+            decision = (record.get("decision") or "unknown").lower()
+            if decision == "block":
+                result["blocked"] += 1
+            elif decision == "review":
+                result["review"] += 1
+            elif decision == "warn":
+                result["warn"] += 1
+            elif decision == "allow":
+                result["allowed"] += 1
+        return result
 
 
 def build_default_history_repository() -> AnalysisHistoryRepository:
