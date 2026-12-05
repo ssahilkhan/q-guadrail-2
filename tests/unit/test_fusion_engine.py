@@ -114,8 +114,8 @@ class TestEngineStrategyRegistration:
     def test_switch_strategy(self):
         e = HybridFusionEngine()
         e.register_strategy(ConfidenceFusionStrategy())
-        e.set_strategy("confidence_fusion")
-        assert e.active_strategy_name == "confidence_fusion"
+        e.set_strategy("confidence_based")
+        assert e.active_strategy_name == "confidence_based"
 
     def test_switch_nonexistent_raises(self):
         e = HybridFusionEngine()
@@ -130,14 +130,14 @@ class TestEngineStrategyRegistration:
     def test_unregister_inactive(self):
         e = HybridFusionEngine()
         e.register_strategy(ConfidenceFusionStrategy())
-        assert e.unregister_strategy("confidence_fusion") is True
+        assert e.unregister_strategy("confidence_based") is True
 
     def test_available_strategies(self):
         e = HybridFusionEngine()
         e.register_strategy(ConfidenceFusionStrategy())
         strategies = e.available_strategies
         assert "stacking" in strategies
-        assert "confidence_fusion" in strategies
+        assert "confidence_based" in strategies
 
 
 class TestEngineFusion:
@@ -258,4 +258,4 @@ class TestEngineHealth:
         e.register_strategy(ConfidenceFusionStrategy())
         h = e.health()
         assert "strategies" in h
-        assert "confidence_fusion" in h["strategies"]
+        assert "confidence_based" in h["strategies"]

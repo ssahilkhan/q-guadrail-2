@@ -31,6 +31,7 @@ from q_guardian.database.repositories.analysis_history import (
     AnalysisHistoryRepository,
     build_default_history_repository,
 )
+from q_guardian.evaluation.pipeline import SCAN_FUSION_STRATEGY
 from q_guardian.evaluation.scan_backends import capabilities as scan_backend_capabilities
 from q_guardian.exceptions.base import DetectionUnavailableError
 from q_guardian.ml.config import MLConfig
@@ -41,6 +42,7 @@ from q_guardian.policy.exceptions import PolicyNotFoundError
 from q_guardian.quantum.fusion.strategies import (
     IMPLEMENTED_STRATEGIES,
     INTERFACE_ONLY_STRATEGIES,
+    describe_strategies,
 )
 from q_guardian.security.config import PromptSecurityConfig
 from q_guardian.security.detection_status import (
@@ -564,8 +566,19 @@ class AnalysisService:
                 "provider_initialized": any(
                     (r.get("quantum") or {}).get("state") == "active" for r in runtime
                 ),
+                # Flat lists are kept for existing clients; ``fusion`` is the honest breakdown.
                 "fusion_strategies": list(IMPLEMENTED_STRATEGIES),
                 "fusion_interface_only": list(INTERFACE_ONLY_STRATEGIES),
+                "fusion": {
+                    "scan_strategy": SCAN_FUSION_STRATEGY,
+                    "selectable_per_scan": False,
+                    "strategies": describe_strategies(SCAN_FUSION_STRATEGY),
+                    "note": (
+                        f"Live scans always fuse with '{SCAN_FUSION_STRATEGY}'; there is no "
+                        "per-scan or configured strategy selection. The other strategies are "
+                        "implemented and tested through the fusion engine API only."
+                    ),
+                },
                 "backends": quantum,
             },
         }

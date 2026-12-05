@@ -139,7 +139,7 @@ class TestWeightedVotingStrategy:
 class TestConfidenceFusionStrategy:
     def test_name(self):
         s = ConfidenceFusionStrategy()
-        assert s.name == "confidence_fusion"
+        assert s.name == "confidence_based"
 
     def test_high_confidence_wins(self):
         s = ConfidenceFusionStrategy()

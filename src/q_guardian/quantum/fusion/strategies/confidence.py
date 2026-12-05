@@ -26,7 +26,7 @@ class ConfidenceFusionStrategy(FusionStrategy):
 
     @property
     def name(self) -> str:
-        return "confidence_fusion"
+        return "confidence_based"
 
     @property
     def display_name(self) -> str:
@@ -82,7 +82,7 @@ class ConfidenceFusionStrategy(FusionStrategy):
             confidence=round(float(confidence), 6),
             probabilities=probabilities,
             risk_score=round(avg_risk, 6),
-            strategy_name="confidence_fusion",
+            strategy_name="confidence_based",
             provider_contributions={k: round(v, 6) for k, v in final_weights.items()},
             source_predictions=valid,
             num_providers=len(valid),
@@ -99,7 +99,7 @@ class ConfidenceFusionStrategy(FusionStrategy):
             confidence=0.0,
             probabilities={},
             risk_score=0.0,
-            strategy_name="confidence_fusion",
+            strategy_name="confidence_based",
             source_predictions=all_predictions,
             num_providers=0,
             num_failed=len(all_predictions),

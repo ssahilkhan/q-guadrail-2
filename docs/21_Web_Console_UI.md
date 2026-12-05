@@ -81,7 +81,7 @@ vanilla HTML/CSS/JS SPA:
 | **Analysis** | Pipeline | Stage inventory with live availability + truthful execution order (quantum is a research layer, not in the default path) | `GET /api/v1/console/components` |
 | **Analysis** | Rules | Read-only catalog of active detection rules | `GET /api/v1/console/rules` |
 | **Analysis** | Models | Read-only classical ML registry and health | `GET /api/v1/console/models` |
-| **Analysis** | Quantum | Research-layer fusion strategies + backend availability | `GET /api/v1/console/models` |
+| **Analysis** | Quantum | Fusion strategy status (implemented / interface only, and which one scans use) + backend availability | `GET /api/v1/console/models` |
 | **Research** | Training | On-disk JSONL datasets + trained model storage (metadata only) | `GET /api/v1/console/research` |
 | **Research** | Evaluation | Cross-validation report from `docs/output/evaluation/report.json` | `GET /api/v1/console/research` |
 | **Research** | Benchmarks | Benchmark suites + load-test results saved by the scripts | `GET /api/v1/console/research` |

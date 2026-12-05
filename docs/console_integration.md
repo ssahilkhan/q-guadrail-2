@@ -101,6 +101,20 @@ Error (401): `{ "error": { "code": "AUTHENTICATION_ERROR", "message": "Invalid u
 
 `GET /console/summary` embeds the same `ml` object. All fields except the semantics of `ml.active` and the `ml` component `status` are additive.
 
+#### Fusion strategies (`quantum.fusion`)
+
+`quantum.fusion_strategies` / `quantum.fusion_interface_only` are the flat lists existing clients read. `quantum.fusion` is the honest breakdown:
+
+| Field | Meaning |
+|---|---|
+| `scan_strategy` | The one strategy live scans use (`evaluation.pipeline.SCAN_FUSION_STRATEGY`, currently `weighted_voting`). |
+| `selectable_per_scan` | Always `false`: there is no per-scan or configured strategy selection. |
+| `strategies[].status` | `implemented` (class builds and fuses through `HybridFusionEngine`), `interface_only` (reserved name, not executable) or `unavailable` (registered but could not be instantiated; see `reason`). |
+| `strategies[].used_by_scans` | `true` only for `scan_strategy`. Every other implemented strategy works through the engine API and is tested there, but no scan runs it. |
+| `note` | Plain-language statement of the above, shown by the Quantum view. |
+
+Behaviour change: the `confidence_based` strategy used to register itself under the name `confidence_fusion`, so selecting it by the advertised key raised `ConfigurationError`, and its `FusedPrediction.strategy_name` read `confidence_fusion`. Its name is now `confidence_based`, the same as its registry key and `FusionStrategyType` value. `confidence_fusion` is not kept as an alias.
+
 ### `/console/components` — Dynamic ML Status
 The `ml` component status is derived from live state: `"active"` (ML enabled and a model is loaded), `"available"` (enabled and registered, model not loaded yet), `"inactive"` (disabled by configuration, or nothing registered). `detail` names the same state.
 

@@ -49,11 +49,27 @@
           ];
         });
 
-        var strategyChips = strategies.length
-          ? strategies.map(function (name) {
-              return '<span class="badge badge-accent">' + U.text(name) + "</span>";
-            }).join(" ")
-          : U.emptyState("No fusion strategies configured.");
+        var fusion = quantum.fusion || null;
+        var fusionRows = ((fusion && fusion.strategies) || []).map(function (s) {
+          var cls = s.status === "implemented" ? "success" : s.status === "interface_only" ? "neutral" : "block";
+          var label = s.status === "interface_only" ? "interface only (not executable)" : s.status;
+          return [
+            { value: s.label || s.id, cls: "cell-strong" },
+            { value: s.id, cls: "cell-mono" },
+            { html: U.badge(label, cls) },
+            s.used_by_scans ? "yes — live scans use this" : "no",
+            s.reason || s.description || "—",
+          ];
+        });
+        var implementedCount = fusion
+          ? (fusion.strategies || []).filter(function (s) { return s.status === "implemented"; }).length
+          : strategies.length;
+        var fusionCard = fusion
+          ? (fusionRows.length
+              ? U.table(["Strategy", "Id", "Status", "Used by scans", "Notes"], fusionRows)
+              : U.emptyState("No fusion strategies reported."))
+          : U.emptyState("Strategy status was not reported by the server.");
+        var fusionNote = fusion && fusion.note ? '<p class="card-sub" id="fusionNote">' + U.text(fusion.note) + "</p>" : "";
 
         var scanBackends = quantum.scan_backends || [];
         var used = (participation && participation.quantum_backend_used) || {};
@@ -113,8 +129,8 @@
 
           '<div class="grid grid-2">' +
           '<div class="card"><div class="card-head"><div class="card-title">Fusion Strategies</div>' +
-          '<div class="card-sub">' + strategies.length + " implemented</div></div>" +
-          '<div class="chips" style="gap:8px;">' + strategyChips + "</div>" +
+          '<div class="card-sub">' + implementedCount + " implemented; scans use " + U.text(fusion ? fusion.scan_strategy : "an unreported strategy") + "</div></div>" +
+          fusionNote + fusionCard +
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Backend Availability</div>' +
           '<div class="card-sub">' + installed + " of " + backends.length + " installed (capability only)</div></div>" +
@@ -124,7 +140,14 @@
           "</div>" +
           "</div>";
       } catch (err) {
-        el.innerHTML = U.errorState(err.message || "Could not load quantum status.");
+        el.innerHTML =
+          '<div class="page-head"><div><h2 class="page-title">Quantum</h2></div></div>' +
+          U.sectionError(U.classifyError(err), "quantum", "Could not load quantum status");
+        el.querySelectorAll("[data-retry]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            QG.views.quantum.render(el);
+          });
+        });
       }
     },
   };

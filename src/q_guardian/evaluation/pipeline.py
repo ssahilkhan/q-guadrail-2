@@ -40,9 +40,7 @@ from q_guardian.quantum.fusion.adapters import (
     RuleEngineProvider,
 )
 from q_guardian.quantum.fusion.engine import HybridFusionEngine
-from q_guardian.quantum.fusion.strategies.weighted_voting import (
-    WeightedVotingStrategy,
-)
+from q_guardian.quantum.fusion.strategies import IMPLEMENTED_STRATEGIES
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.qsvm import QSVMModel
 from q_guardian.security.artifact_integrity import write_sidecar
@@ -61,6 +59,10 @@ if TYPE_CHECKING:
     from q_guardian.quantum.fusion.providers import PredictionProvider
 
 logger = structlog.get_logger("evaluation.pipeline")
+
+# The fusion strategy every scan and evaluation uses. There is no per-scan selection; the
+# Console reports this value, so changing it here changes what is reported there.
+SCAN_FUSION_STRATEGY = "weighted_voting"
 
 QUANTUM_SCAN_TIMEOUT_S = 20.0
 _MAX_ERROR_CHARS = 300
@@ -713,7 +715,7 @@ class HybridEvaluator:
         include_providers: set[str] | None = None,
     ) -> HybridFusionEngine:
         """Build a fusion engine over the requested provider subset."""
-        fusion = HybridFusionEngine(strategy=WeightedVotingStrategy())
+        fusion = HybridFusionEngine(strategy=IMPLEMENTED_STRATEGIES[SCAN_FUSION_STRATEGY]())
         for pid, (provider, weight) in self._providers.items():
             if include_providers is None or pid in include_providers:
                 fusion.register_provider(provider, weight=weight)

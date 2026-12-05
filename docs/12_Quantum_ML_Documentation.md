@@ -475,7 +475,7 @@ confidences across providers. Methods:
   `rule_contribution` by matching provider-id keywords.
 - **`WeightedVotingStrategy`** (`name="weighted_voting"`) — votes weighted by
   `weights.get(pid, 1.0)`; confidence = winning vote share.
-- **`ConfidenceFusionStrategy`** (`name="confidence_fusion"`) — weights by each
+- **`ConfidenceFusionStrategy`** (`name="confidence_based"`) — weights by each
   provider's own confidence (normalized).
 - **`AdaptiveFusionStrategy`** (`name="adaptive"`, `window_size=100`) — rolling
   per-provider accuracy (`update_outcome(provider_id, prediction_label,
@@ -490,6 +490,19 @@ confidences across providers. Methods:
   `reliability_mode="uniform"` (naive Bayes). `predict_with_uncertainty`
   returns posterior + evidence; `update_posterior` is outcome-bookkeeping
   only and never mutates the runtime reliability weights.
+
+**Which strategy runs in production.** Live scans (and the evaluation pipeline) always
+fuse with `weighted_voting` (`evaluation.pipeline.SCAN_FUSION_STRATEGY`); nothing selects a
+strategy per scan. The other five are implemented, executed in
+`tests/integration/test_fusion_strategy_honesty.py` against the real `HybridFusionEngine`,
+and available to library callers, but no scan uses them. `GET /api/v1/console/models`
+reports this under `quantum.fusion` (`scan_strategy`, `selectable_per_scan: false`, and per
+strategy `status` and `used_by_scans`).
+
+**Label vocabulary.** Strategies agree on `risk_score` (0–1), which is what scans consume,
+but not on `predicted_label`: `bayesian` emits `threat` / `benign` while the others
+emit the labels their providers produce. Do not compare `predicted_label` across
+strategies; use `risk_score` and the configured threshold.
 
 ---
 
@@ -542,7 +555,7 @@ confidences across providers. Methods:
 | Quantum persistence | JSON + `versions/` |
 | Quantum kernel | fidelity `\|⟨φ(x1)\|φ(x2)⟩\|²` via Hadamard test, `2n` qubits, `4n` gates |
 | Kernel shots | 4096 (estimator) / 1024 (trainer) |
-| Default fusion strategy | `StackingFusionStrategy` |
+| Default fusion strategy (engine library default) | `StackingFusionStrategy` (live scans use `weighted_voting`, see above) |
 | Default fusion weights | quantum 0.3 / classical 0.5 / rule 0.2 (config) |
 | Fusion history cap | 500 records |
 | Inference history cap | 1000 records |

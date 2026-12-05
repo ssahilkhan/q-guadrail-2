@@ -268,12 +268,12 @@ Module-Specific Configs (all Pydantic BaseModel, extra="allow")
 
 ---
 
-## Fusion Strategies (Default: Stacking)
+## Fusion Strategies (engine default: Stacking; live scans use Weighted Voting)
 
 | Strategy | Name | Weight Source | Notes |
 |----------|------|---------------|-------|
 | Weighted Voting | `weighted_voting` | Config / provider weights | Simple vote |
-| Confidence Fusion | `confidence_fusion` | Provider's own confidence | Self-weighted |
+| Confidence Fusion | `confidence_based` | Provider's own confidence | Self-weighted |
 | Adaptive | `adaptive` | Rolling accuracy (window=100) | Learns per-provider |
 | **Stacking** | `stacking` | **Logistic Regression meta-learner** | **DEFAULT**, needs training |
 | Bayesian | `bayesian` | — | Interface only, raises `FusionError` |

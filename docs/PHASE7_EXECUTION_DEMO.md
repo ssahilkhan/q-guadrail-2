@@ -260,7 +260,7 @@ POST /api/v1/training {"dataset_ids":["deepset-prompt-injections","dolly-benign"
 `fusion_verify.py` calls each strategy's public `fuse()` with hand-built `ThreatPrediction` sets and compares
 the output with reference values computed independently from the documented formulas.
 
-The six strategies are weighted_voting, confidence_fusion, max_confidence, bayesian, adaptive and stacking.
+The six strategies are weighted_voting, confidence_based, max_confidence, bayesian, adaptive and stacking.
 
 **Result: 46 checks, 44 passed.**
 
