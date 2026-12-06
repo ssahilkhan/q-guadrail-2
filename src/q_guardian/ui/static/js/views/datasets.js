@@ -55,6 +55,25 @@
     return '<span class="badge badge-' + tone + '">' + U.text(accessType) + "</span>";
   }
 
+  function maxSamplesBadge(entry) {
+    var maxSamples = entry.max_samples;
+    var requiresToken = entry.requires_token || false;
+    var access = entry.access || {};
+    var accessType = access.access_type || "";
+
+    if (maxSamples != null) {
+      return U.fmtNum(maxSamples);
+    }
+
+    // Gated dataset: size unknown until HF token provided
+    if (requiresToken || accessType === "gated") {
+      return '<span class="muted">— (gated: size unknown until token provided)</span>';
+    }
+
+    // No configured limit: download all available samples
+    return '<span class="muted">— (no limit)</span>';
+  }
+
   function tokenStatus(auth) {
     if (!auth) return U.statusBadge("unknown");
     if (auth.token_configured) {
@@ -103,7 +122,7 @@
           entry.source_type || "—",
           { html: accessBadge(access) },
           entry.requires_token ? "yes" : "no",
-          { value: entry.max_samples != null ? U.fmtNum(entry.max_samples) : "—", cls: "cell-mono" },
+          { html: maxSamplesBadge(entry), cls: "cell-mono" },
           U.text((entry.groups || []).join(", ")),
           {
             html:

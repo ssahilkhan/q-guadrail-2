@@ -215,11 +215,12 @@
 
         '<div class="card">' +
         '<div class="card-head"><div><div class="card-title">Run Analysis</div>' +
-        '<div class="card-sub">Enter report JSON paths relative to the artifact root, one per line (e.g. training/&lt;run&gt;/benchmark/*.json or reports/*/*.json). Expand wildcards by listing explicit files.</div></div></div>' +
+        '<div class="card-sub">Enter report JSON paths relative to the artifact root. <span class="muted">(The paths below are examples only; enter your own paths or use the browser to locate report files.)</span></div>' +
         '<form id="analyticsForm">' +
+        '<input type="hidden" id="examplePathsNote" value="example-paths" />' +
         '<div class="field">' +
         '<label for="filesInput">Report JSON files</label>' +
-        '<textarea id="filesInput" rows="5" placeholder="training/my-run/benchmark/cross_validation.json&#10;reports/analytics/my-name/report.json"></textarea>' +
+        '<textarea id="filesInput" rows="5" placeholder="<report-path-1> [<em>example: training/my-run/benchmark/cross_validation.json</em>]&#10;<report-path-2> [<em>example: reports/analytics/my-name/report.json</em>]"></textarea>' +
         "</div>" +
         '<div class="row grid grid-3">' +
         '<div class="field"><label for="modeSelect">Aggregation mode</label>' +
