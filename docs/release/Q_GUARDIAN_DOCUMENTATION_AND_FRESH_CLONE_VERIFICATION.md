@@ -132,14 +132,14 @@ Command: `PYTHONPATH=src SECRET_KEY=<test value> python -m pytest tests -o addop
 * **Failures (2, both pre-existing; both fail identically on the base commit `bd00869`; a test double lacks `count_total`):** `tests/integration/test_scan_backend_selection.py::TestApi::test_models_endpoint_lists_selectable_backends_and_summary_counts_runs` and `tests/integration/test_unified_inference_modes.py::TestApiContract::test_summary_counts_come_from_the_stored_scans`. **New failures: none.**
 * **Skips (24):** 14 skip because they probe for a MongoDB that is not reachable where they look (12 "MongoDB is unavailable", 1 "MongoDB not reachable", 1 "requires a running MongoDB server"; the throwaway database ran on 27018 only); 6 "No API client exists in SDK yet"; 3 are Windows or symlink limits; 1 needs the absent `quantum_model_v1`. The five xfails are marked `xfail` in the suite.
 * This equals the result of the earlier fresh-clone run at `58a5a8b` (5,901 passed, 2 failed, 24 skipped, 5 xfailed); the changes since are documentation moves and text-only edits. The Qiskit-only environment A was not re-run in full for this task (earlier result at `58a5a8b`: 5,866 passed, 2 failed, 59 skipped, 5 xfailed); in this task environment A was checked by the runtime workflows above.
-* **Lint and types (documented commands):** `ruff check src tests` reports 218 findings (183 on the base commit); `mypy src/q_guardian` reports 155 errors in 12 files (153 in 10 files on the base commit; the added ones are import diagnostics for PennyLane, which has no type stubs, when PennyLane is installed). Neither tool is clean on the base commit or on the release. 32 undefined-name findings and 92 mypy errors are in `src/q_guardian/datasets/experiments.py`, which is unchanged since the base commit and imported by nothing in the repository. Not fixed (not a release blocker, not part of this task).
+* **Lint and types (documented commands):** `ruff check src tests` reports 218 findings (183 on the base commit); `mypy src/q_guardian` reports 155 errors in 12 files (153 in 10 files on the base commit; **correction (section 15):** the two added errors were not PennyLane diagnostics, as first written here, but an untyped `scipy.stats` import in `quantum/preprocessing.py` and a `str | None` assignment in `security/pipeline.py`; both are fixed in section 15). Neither tool is clean on the base commit or on the release. 32 undefined-name findings and 92 mypy errors are in `src/q_guardian/datasets/experiments.py`, which is unchanged since the base commit and imported by nothing in the repository. Not fixed (not a release blocker, not part of this task).
 
 ## 12. Known failures and limitations
 
 * The 2 pre-existing test failures (section 11).
 * No visual browser session was run; there is no frontend build to run.
 * `docker compose up` and an image build were not run; `docker compose config` only.
-* Python 3.12 and 3.14 were not re-tested here; the full suite was run on 3.13.17 only. Environment A (Qiskit only) ran the runtime workflows but not the full suite in this task.
+* **Superseded by section 15:** this verification ran on Windows only and the suite on Python 3.13.17 only; it therefore missed a Linux-only model checksum failure (section 15). Python 3.12 and 3.14 were not re-tested in this section; section 15 adds Linux runs on 3.12 and 3.13. Environment A (Qiskit only) ran the runtime workflows but not the full suite in this task.
 * Integration tests need a MongoDB on port 27018 (documented in the README); without it, scan tests that persist history fail with 503, and 14 tests skip.
 * The Quantum page's "Backend capability" line is built from the older backend registry and omits PennyLane (the scan-backend list is correct).
 * 28 Markdown links were already broken before this task (mostly in the archived v2.0.0 README) and were left as they were.
@@ -158,4 +158,59 @@ No release blocker was found in the build and runtime verification, so **no sour
 
 ## 14. Verdict
 
-**PASS WITH LIMITATIONS.** The fresh clone from GitHub at `0e9c5b5` installs, passes `pip check`, starts with the documented command, serves `/docs` and `/ui/` with every referenced asset, connects to MongoDB, verifies and loads both model bundles against their pinned digests, runs ML, QML and HYD correctly on the default and opt-in models (with honest unavailable-backend reporting and no substitution, simulator only), and passes the whole test suite except the two known pre-existing failures. The limitations are listed in section 12; none of them was found to block a new developer from cloning, installing and running Q-Guardian.
+**PASS WITH LIMITATIONS.** The fresh clone from GitHub at `0e9c5b5` installs, passes `pip check`, starts with the documented command, serves `/docs` and `/ui/` with every referenced asset, connects to MongoDB, verifies and loads both model bundles against their pinned digests, runs ML, QML and HYD correctly on the default and opt-in models (with honest unavailable-backend reporting and no substitution, simulator only), and passes the whole test suite except the two known pre-existing failures. The limitations are listed in section 12; none of them was found to block a new developer from cloning, installing and running Q-Guardian. **Update (section 15):** the Windows-only verification above missed a Linux-only model checksum failure and two new lint/type findings that CI found on pull request #13; they are fixed in `b022f6e` and `278a181` and re-verified on Linux, so the verdict stays PASS WITH LIMITATIONS only for the fixed commits, not for `4e2c953`.
+
+
+## 15. Corrections and remediation after CI review of PR #13
+
+GitHub Actions on pull request #13 (`4e2c953`) found three problems that this report's Windows-only verification had not. They are fixed on the same branch in two commits, `b022f6e` (model bytes) and `278a181` (lint and types). Nothing was merged and `main` is unchanged (`bd00869`).
+
+### 15.1 Linux model checksum failure (`b022f6e`)
+
+* **Cause.** The repository had no `.gitattributes`. On Windows `core.autocrlf=true` checks the JSON files out with CRLF line endings, and the pinned SHA-256 digests (`scripts/ops/provision_model_bundle.py`, `ARTIFACT_CHECKSUMS.sha256`) were computed over those CRLF bytes, but Git stored the files as LF blobs. A Linux checkout therefore hashed differently (campaign `params.json`: `2ac71c96…` instead of the pinned `eabca7c5…`), so `provision_model_bundle --check` and `test_pinned_digests_match_the_files_and_the_sidecar` failed. The same applied to four JSON files of the quantum bundle.
+* **Canonical bytes (decision).** The original, digest-verified bytes are canonical, so **no digest or sidecar was changed**. `.gitattributes` marks `artifacts/campaign_model_v2/**` and `artifacts/quantum_model_v2_phase3/**` as `-text` (no conversion on any platform) and the five affected JSON files were committed with their original CRLF bytes. The parsed JSON is identical to before; no model parameter was changed and nothing was retrained. The `.joblib` files were never converted.
+* **Guard.** `tests/unit/test_bundle_byte_integrity.py` (3 tests) fails if the `-text` rule is lost, if a quantum bundle file stops matching `ARTIFACT_CHECKSUMS.sha256`, or if the index and the work tree differ in line endings for any bundle file.
+* **Evidence (fresh checkouts, `core.autocrlf` unset on Linux).**
+
+| Check | Linux, `4e2c953` (before) | Linux, fix branch (Python 3.12 and 3.13) | Windows, fresh clone of fix branch |
+|---|---|---|---|
+| campaign `params.json` SHA-256 | `2ac71c96…` (wrong) | `eabca7c583682ed6d5adfeef35d1b89af12a4dcaff9e2f37340bebe3b6e2ecb3` | same |
+| `provision_model_bundle --check` | exit 1 ("does not match the pinned …") | exit 0, "verified" | exit 0 |
+| `sha256sum -c ARTIFACT_CHECKSUMS.sha256` (quantum bundle) | exit 1, 4 files FAILED | exit 0, 6 of 6 OK | 6 of 6 match |
+| `.joblib` against its sidecar | match | match (`88b17155…296f`, `a7b28a6f…a7f2`) | match |
+| `git ls-files --eol` | not applicable | all bundle files `attr/-text`, index = work tree | same |
+
+Linux runs used Debian 13 containers with `python:3.12` and `python:3.13`, a fresh `git clone` of the branch, and the CI environment variables. Logs are kept in `D:\QGuardianData\fix_work\evidence\`.
+
+### 15.2 Lint and type errors introduced by the release (`278a181`)
+
+Compared as (file, rule, message) multisets with the base commit, Ruff and mypy as CI runs them (unpinned; version 0.17.6 reproduced the CI counts exactly).
+
+| Tool | `main` (`bd00869`) | PR #13 before (`4e2c953`) | After (`278a181`), Linux | New findings |
+|---|---:|---:|---:|---:|
+| `ruff check src/ tests/` | 183 | 218 | **183** | 0 |
+| `mypy src/q_guardian/` | 151 | 153 | **151** | 0 |
+
+No rule was suppressed and no suppression was added; two unused entries in existing `noqa` comments (`PT011`, `BLE001`) were removed. No configuration or baseline was changed. Mypy: the two new errors were an untyped `scipy.stats` import in `quantum/preprocessing.py` (replaced by a NumPy `_rankdata` with the same tie and NaN behaviour as `scipy.stats.rankdata`, covered by a new test that compares it with scipy) and a `str | None` value assigned to a `str` variable in `security/pipeline.py` (variable renamed). This corrects section 11, which attributed the two mypy errors to PennyLane.
+`ruff format --check` lists 22 files on the fix branch (17 on `main`); the formatter is not a CI gate and was not changed.
+
+### 15.3 Tests
+
+| Environment | Result |
+|---|---|
+| Windows, Python 3.13, fix branch, full suite | 5,919 passed, 2 failed, 10 skipped, 5 xfailed |
+| **Linux, Python 3.12**, fix branch, CI command (`pytest tests/ -c pytest-ci.ini --cov=q_guardian --cov-fail-under=80`), MongoDB on 27018 | 5,581 passed, **2 failed**, 346 skipped, 5 xfailed; coverage 86.25% (limit 80%) |
+| **Linux, Python 3.13**, same command | 5,580 passed, **3 failed**, 346 skipped, 5 xfailed; coverage 86.25% |
+
+* The skip count is high on Linux because only the `dev` extras were installed there (Qiskit and PennyLane tests skip); the Windows environment had both quantum extras.
+* **Remaining failures, all inherited (fail identically on `bd00869`):** `test_models_endpoint_lists_selectable_backends_and_summary_counts_runs` and `test_summary_counts_come_from_the_stored_scans` (a test double without `count_total`; Python 3.12 and 3.13, Windows and Linux), and on Linux with Python 3.13 only `tests/unit/test_evaluation_pipeline.py::TestPickleCompatShim::test_pickle_compat_replaces_windows_path_on_posix` (Python 3.13's `pathlib` refuses to instantiate `WindowsPath` on POSIX; reproduced on `bd00869`). The checksum test now passes. No new failure was introduced.
+
+### 15.4 The 68 failures CI reported on Python 3.12
+
+CI run 47655316361 reported 68 failures. One was the checksum test above (new, fixed). The other 67 were the CI job's MongoDB service (port 27017) not matching the port the tests pin (27018): scan tests that persist history received 503 and the dependent tests failed with `KeyError` and assertion errors, including the seven that had not been traced. These are infrastructure failures, not regressions: the same 67 test IDs, run on `bd00869` with a reachable database, give 2 failures (the inherited pair above) and 65 passes, and on the fix branch the same tests pass. The CI repair is a separate pull request (#14: MongoDB port, `fail-fast: false` so one Python version no longer cancels the other, and `pull-requests: read` for the Gitleaks action); its own CI run executed the secret scan, reached the database and completed both Python versions.
+
+### 15.5 Limits of this verification
+
+* Linux evidence is from Docker containers (Debian 13, Python 3.12.16 and 3.13.18) with the `dev` extras; macOS was not tested. Python 3.14 was not tested.
+* The Secret Scan on PR #13 itself remains inconclusive until pull request #14 is merged (its workflow change is what lets the Gitleaks action run on pull requests); this report does not claim PR #13 has passed secret scanning.
+* UI changes edited in the shared working directory by another tool (`analytics.js`, `datasets.js`, `security.js`, an audit report) are uncommitted and are not part of these fixes.
