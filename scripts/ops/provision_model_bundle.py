@@ -29,6 +29,9 @@ from pathlib import Path
 BUNDLE_LABEL = Path("artifacts") / "campaign_model_v2" / "model"
 
 # Digests of the bundle verified in docs/release/26_P0.3_Runtime_ML_Integration_Report.md and Phase 7.
+# They are SHA-256 over the exact committed bytes. .gitattributes marks the bundle directories
+# "-text", so no platform converts line endings (params.json is committed with CRLF, as it was
+# originally written); a Windows and a Linux checkout therefore verify identically.
 PINNED_SHA256 = {
     "hybrid_evaluator.joblib": "88b17155ba4ea2b74f79b0a1e4f2ee0cf344d227ed38ea14969cb87cfd0e296f",
     "params.json": "eabca7c583682ed6d5adfeef35d1b89af12a4dcaff9e2f37340bebe3b6e2ecb3",

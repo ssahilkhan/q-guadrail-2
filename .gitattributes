@@ -1,0 +1,8 @@
+# Model bundles are verified with SHA-256 over their exact bytes: the pinned digests in
+# scripts/ops/provision_model_bundle.py, each bundle's checksum file and the model cards.
+# Git must therefore never convert line endings in them. Without this, core.autocrlf on
+# Windows and the default on Linux/macOS give different bytes (and different digests) for the
+# same commit, and the verification fails on one of them. The bytes committed here are the
+# original, digest-verified bytes of each file; "-text" keeps them identical on every platform.
+artifacts/campaign_model_v2/** -text
+artifacts/quantum_model_v2_phase3/** -text
