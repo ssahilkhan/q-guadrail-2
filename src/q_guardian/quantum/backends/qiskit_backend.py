@@ -319,6 +319,14 @@ class QiskitAerBackend(QuantumBackend):
     def is_available(self) -> bool:
         return self._available
 
+    def _runs_natively(self, qiskit_circuit: Any) -> bool:
+        """True when every operation is one the Aer simulator executes without transpiling."""
+        try:
+            native = set(self._backend.configuration().basis_gates) | {"measure", "barrier"}
+            return all(inst.operation.name in native for inst in qiskit_circuit.data)
+        except Exception:  # noqa: BLE001 - any doubt means "transpile as before"
+            return False
+
     async def execute_circuit(
         self,
         circuit: Any,
@@ -347,11 +355,17 @@ class QiskitAerBackend(QuantumBackend):
                 msg = "Circuit dict has no measurements; Aer execution requires at least one"
                 raise InvalidCircuitError(msg)
 
-            transpiled = qiskit_transpile(
-                qiskit_circuit,
-                self._backend,
-                optimization_level=self._config.optimization_level,
-            )
+            # Transpiling dominated the cost of a SWAP-test kernel call (about 140 ms against
+            # about 12 ms to simulate). A circuit made only of gates Aer runs natively gains
+            # nothing from it, so it is submitted as is; anything else is still transpiled.
+            if self._runs_natively(qiskit_circuit):
+                transpiled = qiskit_circuit
+            else:
+                transpiled = qiskit_transpile(
+                    qiskit_circuit,
+                    self._backend,
+                    optimization_level=self._config.optimization_level,
+                )
             run_options: dict[str, Any] = {"shots": shots}
             if self._config.seed is not None:
                 run_options["seed_simulator"] = self._config.seed

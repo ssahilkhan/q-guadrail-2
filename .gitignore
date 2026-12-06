@@ -29,6 +29,15 @@ ENV/
 .env.local
 .env.production
 
+# Environment backups, and local database files and backups (narrow, reviewed 2026-12-06).
+# .env.backup held a password hash; the Mongo folders are local data that may hold real records.
+# Deliberately NOT blanket rules: no *.png and no research/ exclusions.
+.env.backup
+.env.*.backup
+mongodb_data_*/
+test_mongodb_data/
+mongodb_backups/
+
 # Logs
 logs/
 *.log
@@ -67,6 +76,8 @@ examples/qg_memory.jsonl
 docs/output/
 artifacts/*
 !artifacts/training_xgboost_fix/
+!artifacts/campaign_model_v2/
+!artifacts/quantum_model_v2_phase3/
 !artifacts/test_model_quantum/
 !artifacts/audit/
 !artifacts/experiments/

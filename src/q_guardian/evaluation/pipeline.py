@@ -33,6 +33,7 @@ from q_guardian.ml.models.classifier import (
     XGBoostThreatClassifier,
 )
 from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
+from q_guardian.quantum.config import QuantumFeatureMapConfig
 from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
 from q_guardian.quantum.fusion.adapters import (
     ClassicalModelProvider,
@@ -43,6 +44,7 @@ from q_guardian.quantum.fusion.engine import HybridFusionEngine
 from q_guardian.quantum.fusion.strategies import IMPLEMENTED_STRATEGIES
 from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.qsvm import QSVMModel
+from q_guardian.quantum.preprocessing import QuantumFeaturePreprocessor
 from q_guardian.security.artifact_integrity import write_sidecar
 from q_guardian.security.inference_contract import (
     QUANTUM_BACKEND_AUTO,
@@ -154,7 +156,14 @@ class ScanQuantumProvider(QuantumModelProvider):
             return await self._predict_bounded(prompt, features)
 
     async def _predict_bounded(self, prompt: str, features: dict[str, Any] | None) -> Any:
-        vector = list((features or {}).get("feature_vector", []))[: self._n_features]
+        # A model with a fitted quantum preprocessor is scored on its own angle vector; legacy
+        # models take the leading standardised features exactly as before.
+        source = features or {}
+        vector = list(
+            source["quantum_feature_vector"]
+            if "quantum_feature_vector" in source
+            else source.get("feature_vector", [])
+        )[: self._n_features]
         sliced = {**(features or {}), "feature_vector": vector}
         try:
             # Read here: the worker thread does not inherit this request's context variables.
@@ -332,6 +341,8 @@ class HybridEvaluator:
         embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
         rf_n_estimators: int | None = None,
         xgb_n_estimators: int | None = None,
+        quantum_preprocessing: dict[str, Any] | None = None,
+        quantum_c: float = 1.0,
     ) -> None:
         self.quantum = quantum
         self.quantum_shots = quantum_shots
@@ -352,6 +363,17 @@ class HybridEvaluator:
         # so training and inference share one identical representation.
         self.use_semantic_embedding = use_semantic_embedding
         self.embedding_model_name = embedding_model_name
+        # Quantum branch preprocessing. ``None`` keeps the legacy path (StandardScaler, leading
+        # columns, fixed (-3, 3) encoder window). A dict selects the train-only per-feature
+        # ``QuantumFeaturePreprocessor``; its fitted state is saved with the checkpoint and is the
+        # one transformation used for training, validation, inference and reload.
+        self.quantum_preprocessing = (
+            None
+            if quantum_preprocessing is None
+            else {**quantum_preprocessing, "n_features": quantum_feature_count}
+        )
+        self.quantum_c = quantum_c
+        self.quantum_preprocessor: QuantumFeaturePreprocessor | None = None
 
         self.normalizer = PromptNormalizer()
         self.feature_extractor = PromptFeatureExtractor()
@@ -416,8 +438,21 @@ class HybridEvaluator:
 
     # ── Training ───────────────────────────────────────────────────────
 
-    def fit(self, texts: list[str], labels: list[int]) -> None:
-        """Fit scaler, classical models, optional QSVM, and fusion engine."""
+    def fit(
+        self,
+        texts: list[str],
+        labels: list[int],
+        quantum_rows: list[int] | None = None,
+    ) -> None:
+        """Fit scaler, classical models, optional QSVM, and fusion engine.
+
+        Args:
+            texts: Training prompts.
+            labels: 0 = benign, 1 = attack.
+            quantum_rows: Row indices the quantum branch (preprocessing, feature selection and
+                QSVM) may use. The classical models always use every row. ``None`` keeps the
+                legacy behaviour (all rows, truncated to ``quantum_cap`` from the front).
+        """
         if len(texts) != len(labels):
             msg = f"texts ({len(texts)}) and labels ({len(labels)}) length mismatch"
             raise ValueError(msg)
@@ -451,24 +486,43 @@ class HybridEvaluator:
             logger.warning("xgboost_provider_skipped_unavailable")
 
         if self.quantum:
-            q_x = np.array(x_scaled, dtype=np.float64)
-            q_x = q_x[:, : self.quantum_feature_count].tolist()
-            q_y = y
-            if self.quantum_cap is not None and len(q_x) > self.quantum_cap:
-                q_x = q_x[: self.quantum_cap]
-                q_y = y[: self.quantum_cap]
+            rows = (
+                list(range(len(y))) if quantum_rows is None else [int(i) for i in quantum_rows]
+            )
+            if self.quantum_preprocessing is not None:
+                # Train-only per-feature preprocessing: fitted on the quantum rows ONLY, from the
+                # raw (unscaled) features, then reused unchanged at inference and after reload.
+                names = list(self.ml_features.feature_names)
+                names += [f"embedding_{i}" for i in range(x.shape[1] - len(names))]
+                self.quantum_preprocessor = QuantumFeaturePreprocessor(
+                    **self.quantum_preprocessing
+                ).fit(x[rows], np.asarray(y)[rows], names[: x.shape[1]])
+                q_x = self.quantum_preprocessor.transform(x[rows]).tolist()
+                q_y = [y[i] for i in rows]
+                # Angles are already in [0, pi]: the encoder passes them through unchanged.
+                feature_map = AngleEncodingMap(
+                    num_qubits=self.quantum_feature_count,
+                    config=QuantumFeatureMapConfig(normalize_features=False),
+                )
+            else:
+                q_x = np.array(x_scaled, dtype=np.float64)[rows]
+                q_x = q_x[:, : self.quantum_feature_count].tolist()
+                q_y = [y[i] for i in rows]
+                if self.quantum_cap is not None and len(q_x) > self.quantum_cap:
+                    q_x = q_x[: self.quantum_cap]
+                    q_y = q_y[: self.quantum_cap]
+                feature_map = AngleEncodingMap(num_qubits=self.quantum_feature_count)
             backend = LocalSimulatorBackend(
                 num_qubits=self.quantum_feature_count,
                 shots=self.quantum_shots,
                 seed=self.random_state,
             )
-            feature_map = AngleEncodingMap(num_qubits=self.quantum_feature_count)
             kernel = QuantumKernelEstimator(
                 feature_map=feature_map,
                 backend=backend,
                 shots=self.quantum_shots,
             )
-            self.qsvm = QSVMModel(kernel=kernel, feature_map=feature_map)
+            self.qsvm = QSVMModel(kernel=kernel, feature_map=feature_map, C=self.quantum_c)
             self.qsvm.train(q_x, q_y)
 
         self._setup_providers()
@@ -508,6 +562,18 @@ class HybridEvaluator:
             )
         self.quantum_status: dict[str, str] = {"state": "absent", "reason": ""}
         problem = None if self.qsvm is None else _quantum_checkpoint_problem(self.qsvm)
+        if (
+            problem is None
+            and self.qsvm is not None
+            and self.quantum_preprocessing is not None
+            and getattr(self, "quantum_preprocessor", None) is None
+        ):
+            # The QSVM was fitted on preprocessed angles; without the fitted preprocessor it would
+            # be fed a different representation. Refuse visibly instead of guessing.
+            problem = (
+                "incompatible quantum checkpoint: it declares quantum preprocessing but the "
+                "fitted preprocessor is missing; retrain the model to use quantum scoring"
+            )
         if problem is not None:
             # Visible and auditable, never a silent downgrade to a classical-only model: every
             # scan and evaluation reports the QSVM as excluded with this reason.
@@ -553,12 +619,18 @@ class HybridEvaluator:
                 "random_state": self.random_state,
                 "use_semantic_embedding": self.use_semantic_embedding,
                 "embedding_model_name": self.embedding_model_name,
+                "quantum_preprocessing": self.quantum_preprocessing,
+                "quantum_c": self.quantum_c,
             },
             "scaler": self.scaler,
             "anomaly": self.anomaly,
             "rf": self.rf,
             "xgb": self.xgb,
             "qsvm": self.qsvm,
+            # Stored as plain data (not a pickled object) so reload does not depend on the class.
+            "quantum_preprocessor": (
+                None if self.quantum_preprocessor is None else self.quantum_preprocessor.to_dict()
+            ),
         }
         artifact = path / CHECKPOINT_FILE
         joblib.dump(state, artifact)
@@ -567,6 +639,10 @@ class HybridEvaluator:
         write_sidecar(artifact)
         with open(path / "params.json", "w", encoding="utf-8") as f:
             json.dump(state["params"], f, indent=2)
+        if state["quantum_preprocessor"] is not None:
+            # Human-readable copy for audit; the joblib state above is what load_state reads.
+            with open(path / "quantum_preprocessing.json", "w", encoding="utf-8") as f:
+                json.dump(state["quantum_preprocessor"], f, indent=2)
         return path
 
     @staticmethod
@@ -645,6 +721,9 @@ class HybridEvaluator:
         evaluator.rf = state.get("rf")
         evaluator.xgb = state.get("xgb")
         evaluator.qsvm = state.get("qsvm")
+        description = state.get("quantum_preprocessor")
+        if description is not None:
+            evaluator.quantum_preprocessor = QuantumFeaturePreprocessor.from_dict(description)
         evaluator._setup_providers()
         return evaluator
 
@@ -756,7 +835,18 @@ class HybridEvaluator:
             raise RuntimeError(msg)
         raw = np.array([self.vector(text)], dtype=np.float64)
         scaled = self.scaler.transform(raw)[0]
-        features = {"feature_vector": scaled.tolist()}
+        features: dict[str, Any] = {"feature_vector": scaled.tolist()}
+        if self.quantum_preprocessor is not None:
+            # The same fitted transform used at training time, applied to the raw vector. If it
+            # cannot be applied (e.g. a non-finite feature) the quantum provider is handed an
+            # empty vector, which the encoder refuses, so it is excluded rather than guessing.
+            try:
+                features["quantum_feature_vector"] = (
+                    self.quantum_preprocessor.transform(raw)[0].tolist()
+                )
+            except ValueError as exc:
+                logger.warning("quantum_preprocessing_failed", error=str(exc))
+                features["quantum_feature_vector"] = []
 
         fused = await fusion.fuse(text, features=features, calibrate=False)
         result: dict[str, float] = {

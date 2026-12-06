@@ -43,7 +43,7 @@ experiments behind it are reproducible, and a FastAPI service with a web console
 |---|---|
 | Rule-based prompt security (injection, jailbreak, leakage rules) | Working |
 | Classical ML: Isolation Forest, Random Forest, XGBoost, fused soft vote | Working (production artifact) |
-| QSVM quantum kernel on simulators (local, Qiskit Aer, PennyLane) | Working on a test bundle; **no production quantum model** |
+| QSVM quantum kernel on simulators (local, Qiskit Aer, PennyLane) | Working; verified opt-in model `quantum_model_v2_phase3` (simulator only, no quantum advantage); classical `campaign_model_v2` stays the default |
 | ML / QML / HYD / Auto inference modes with a canonical report | Working |
 | Web console (scanner, detection history, models, quantum, dashboard, training, datasets) | Working |
 | Dataset preparation, leakage checks, training and evaluation pipeline, `q-guardian` CLI | Working |
@@ -105,12 +105,31 @@ dictionaries estimates the same quantity. A scan can choose its backend (`quantu
 |---|---|---|
 | `local-simulator` | nothing (pure Python) | default; the backend QSVM models are trained on |
 | `qiskit-aer` | `qiskit`, `qiskit-aer` (`requirements-quantum.txt`) | uses the dict-to-`QuantumCircuit` adapter in `QiskitAerBackend` |
-| `pennylane` | `pennylane`, `pennylane-lightning` | |
+| `pennylane` | `pennylane`, `pennylane-lightning` (extra `quantum-pennylane`) | optional; not installed by default |
 
 An explicit backend is **used or reported unavailable** (`quantum_backend_unavailable`); it is never
 replaced by another. The backend that actually ran is recorded per scan. All three are simulators;
 scores differ slightly between them (finite-shot noise). `QiskitRuntimeBackend` (IBM hardware)
 exists in the code and is not selectable for scans.
+
+### Optional quantum dependencies and verification status
+
+PennyLane is an **optional** dependency. It is not needed for the default classical model, for the
+`local-simulator` backend, or for the opt-in quantum model's default backend.
+
+| Install command | Installs | PennyLane? |
+|---|---|---|
+| `pip install -e .` | core only | no |
+| `pip install -e ".[quantum]"` | Qiskit, Qiskit Machine Learning, Qiskit Aer | **no** |
+| `pip install -e ".[quantum-pennylane]"` | PennyLane, PennyLane-Lightning | yes |
+| `pip install -e ".[quantum-all]"` | everything above | yes |
+
+Verified on 2026-12-06 (Python 3.13.17, a fresh virtual environment installed from the release tree
+with `.[dev,quantum-all]`): PennyLane 0.45.1 and PennyLane-Lightning 0.45.0 install, `import pennylane`
+succeeds and `pip check` is clean. Without PennyLane installed, an explicit `pennylane` scan reports
+`quantum_backend_unavailable` and is not substituted. **Not verified for this release:** PennyLane on
+Python 3.12 or 3.14 (see the support table below, which records an earlier run), and PennyLane
+against any hardware. A clean install that uses only `.[quantum]` does not have PennyLane.
 
 ## 8. Prerequisites
 
@@ -184,9 +203,28 @@ need a running database for most tests; see `tests/conftest.py`.
 
 ## 14. Models and artifacts
 
-The default scan loads the trained bundle in `artifacts/training_xgboost_fix/model/`
-(`hybrid_evaluator.joblib` + `.sha256` sidecar), which **is included in this repository**: four
-providers, `quantum: false`. Set `QGUARDIAN_ARTIFACTS_DIR` to point at a different project root.
+The default scan loads the classical bundle in `artifacts/campaign_model_v2/model/`
+(`hybrid_evaluator.joblib` + `.sha256` sidecar + `params.json`, 2.3 MB), which **is included in this
+repository**: four providers, `quantum: false`. Its provenance, digests and the gaps in its
+documentation are in `artifacts/campaign_model_v2/MODEL_CARD.md` and
+`artifacts/campaign_model_v2/PROVENANCE_AND_VERIFICATION.md`. If it is ever missing or damaged,
+`python -m scripts.ops.provision_model_bundle --check` verifies it and `--source <trusted dir>` restores
+it against pinned SHA-256 digests; `tests/unit/test_default_model_bundle.py` fails if it is absent.
+The earlier `artifacts/training_xgboost_fix/model` bundle is kept and selectable. Set
+`QGUARDIAN_ARTIFACTS_DIR` to point at a different project root.
+
+**Optional quantum model (opt-in, simulator only).** `artifacts/quantum_model_v2_phase3/model/`
+(41.9 MB) adds a QSVM provider. It is *available* in the repository but *not used* unless selected:
+set `QGUARDIAN_MODEL_LABEL=quantum_model_v2_phase3/model` in the application's process environment
+and restart the application (the model is loaded at start-up). To roll back, unset the variable (or
+set `campaign_model_v2/model`) and restart. Quantum execution is always a classical **simulator**; no
+quantum hardware has been used. On the independent 520-prompt holdout (AUROC, not accuracy): classical
+0.923, QSVM alone 0.725, hybrid 0.921, so the quantum model does not improve detection and no quantum
+advantage is claimed. QSVM scores come from a 2048-shot simulation; a fixed seed makes a repeated scan
+give the same score, but it does not make a single score accurate, and a different seed can move it a
+lot (see `FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). Explicit `qiskit-aer` and `pennylane` scan backends need
+those packages (`pip install -e ".[quantum-all]"`); without them they are reported unavailable, never
+replaced by another backend.
 
 What else is published and what is not: see
 [`docs/release/REPOSITORY_FILE_INVENTORY.md`](docs/release/REPOSITORY_FILE_INVENTORY.md). In short:
@@ -320,9 +358,12 @@ Per-directory detail: [`docs/01_Project_Structure.md`](docs/01_Project_Structure
 
 These are measured and not hidden; none was changed by the integration work.
 
-* **No production quantum model.** The production artifact is classical; QML is unavailable on it and
-  HYD runs as ML. Only a 24-sample test bundle was ever quantum-trained, and the runtime rejects it
-  as incompatible. See the audit linked above.
+* **The default model is classical.** On it, QML is unavailable and HYD runs as ML (reported as
+  degraded). A verified quantum model, `quantum_model_v2_phase3`, ships with the release but is
+  **opt-in** (`QGUARDIAN_MODEL_LABEL`, restart; section 14). On the 520-prompt holdout it is weaker
+  than the classical baseline (AUROC 0.725 against 0.923) and the hybrid does not improve on the
+  baseline; no quantum advantage is claimed. The other `quantum_model_v2` in a development tree is
+  held out of the release and has no evaluation record (`docs/release/DEFERRED_AND_HELD_WORK.md`).
 * **Simulators only.** No quantum hardware run; no advantage claim. Published QSVM results show it
   ahead of RF/XGB on internal-test F1 but at chance level on the external JailbreakBench set.
 * **Detection quality:** roughly 30% recall on unseen attack prompts, indirect prompt injection is
@@ -332,7 +373,16 @@ These are measured and not hidden; none was changed by the integration work.
   agree, including when they are wrong.
 * **Finite-shot kernel:** at 64-128 shots the QSVM Gram matrix is not positive semidefinite and is
   conditioned by eigenvalue clipping.
-* Aer/PennyLane scans are slower on first use and differ slightly in score from the local simulator.
+* **Seed-dependent sampling variability.** QSVM kernel values are estimated from 2048 shots. A fixed
+  seed makes a score reproducible; it does **not** make it accurate: one prompt scored between 0.072
+  and 0.579 across six seeds, and the published confidence intervals cover prompt sampling only, not
+  seed variance. Aer, PennyLane and the local simulator use different random streams, so their scores
+  for the same prompt differ by sampling noise.
+* Aer and PennyLane scans are slower than the local simulator (about 5 to 7 s and 2 to 5 s per new prompt).
+  A scan that really times out (20 s) leaves its job on a shared loop that can delay later quantum scans.
+* **Deferred security work.** Uncommitted Phase 2 security and architecture changes (SDK
+  authorization, response notifiers, log redaction, JWT rotation) are **not** part of this release;
+  see `docs/release/DEFERRED_AND_HELD_WORK.md` for what independent verification they still need.
 * The degraded-detection policy is code-configured, and a model load failure is cached until restart.
 
 ## Research and reproducibility
@@ -346,6 +396,12 @@ These are measured and not hidden; none was changed by the integration work.
 * Training data sources for the production artifact: deepset-prompt-injections, dolly-benign and
   jbb-behaviors (public); see [`docs/release/THIRD_PARTY_DATA_NOTICE.md`](docs/release/THIRD_PARTY_DATA_NOTICE.md).
 * Release audit: [`docs/release/`](docs/release).
+* Phase 3 quantum integration evidence (holdout scores, comparative evaluation, coverage matrix,
+  publication inventory): [`research/experiments/quantum_integration_phase3/`](research/experiments/quantum_integration_phase3).
+* Curated research study (paper draft, E1 to E7 runs, audits, framework scripts; different code
+  snapshot, do not combine numbers with the release evidence):
+  [`research/q_guardian_research_study/`](research/q_guardian_research_study). Third-party datasets are
+  **not** redistributed; see its `EXTERNAL_DATA.md` for locations and retrieval requirements.
 
 ## Contributing
 
@@ -466,7 +522,12 @@ The demo walks through 10 stages: user input → preprocessing (per-step before/
 
 ## Documentation index
 
-Full documentation index (technical documentation set in [`docs/`](docs/)):
+**Current architecture, defaults and operations:** [`docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md`](docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md).
+**Historical, not for operations:** [`docs/historical/`](docs/historical) (older master documentation,
+quantum backend architecture and UI audit, each with a banner listing statements known to be out of date).
+
+Full documentation index (technical documentation set in [`docs/`](docs/); entries written before the
+integrated release may be out of date, so prefer the current architecture document above):
 
 | Doc | File | Topic |
 |-----|------|-------|

@@ -127,6 +127,10 @@ class QSVMModel(BaseQuantumModel):
       4. save(path) / load(path) — persistence
     """
 
+    # Class-level default: checkpoints pickled before calibration existed are unpickled without
+    # running __init__, and must keep the original (uncalibrated) behaviour.
+    _platt: tuple[float, float] | None = None
+
     def __init__(
         self,
         kernel: QuantumKernel,
@@ -161,8 +165,42 @@ class QSVMModel(BaseQuantumModel):
         self._kernel_time_s: float = 0.0
         self._kernel_matrix: list[list[float]] = []
         self._conditioning_diagnostics: dict[str, Any] = {}
+        # Optional Platt scaling (a, b) of the binary SVM margin: P(class 1) = sigmoid(a*d + b).
+        # None keeps the original behaviour (softmax of the raw margin, uncalibrated).
+        self._platt: tuple[float, float] | None = None
 
     # ── Properties ──────────────────────────────────────────────
+
+    @property
+    def calibration(self) -> dict[str, float] | None:
+        """Fitted Platt-scaling parameters, or None when the margins are uncalibrated."""
+        return None if self._platt is None else {"a": self._platt[0], "b": self._platt[1]}
+
+    def set_calibration(self, a: float, b: float) -> None:
+        """Install Platt scaling parameters (they must have been fitted on held-out rows)."""
+        if len(self._classes) != 2:
+            msg = "Platt calibration is only defined for a binary QSVM"
+            raise TrainingError(msg)
+        if not (np.isfinite(a) and np.isfinite(b)) or a <= 0:
+            msg = f"invalid Platt parameters a={a}, b={b} (a must be positive and finite)"
+            raise TrainingError(msg)
+        self._platt = (float(a), float(b))
+
+    def fit_calibration(self, x: list[list[float]], y: list[int]) -> dict[str, float]:
+        """Fit Platt scaling on rows that were NOT used to train the SVM, and install it."""
+        from sklearn.linear_model import LogisticRegression
+
+        if not self._trained or len(self._classes) != 2:
+            msg = "calibration needs a trained binary QSVM"
+            raise TrainingError(msg)
+        if len(x) != len(y) or len(set(y)) < 2:
+            msg = "calibration rows must pair with labels and contain both classes"
+            raise TrainingError(msg)
+        positive = self._classes[1]
+        margins = np.array([[self._decision_scores(row)[positive]] for row in x])
+        fit = LogisticRegression(C=1e3).fit(margins, (np.array(y) == positive).astype(int))
+        self.set_calibration(float(fit.coef_[0][0]), float(fit.intercept_[0]))
+        return {"a": self._platt[0], "b": self._platt[1]}  # type: ignore[index]
 
     @property
     def name(self) -> str:
@@ -393,12 +431,19 @@ class QSVMModel(BaseQuantumModel):
             raise ModelNotTrainedError(msg)
 
         scores = self._decision_scores(features)
-        # Softmax of the SVM margins (not calibrated; Platt scaling recommended)
-        scores_arr = np.array(list(scores.values()))
-        exp = np.exp(scores_arr - np.max(scores_arr))
-        probabilities = dict(zip(map(str, scores), (exp / exp.sum()).tolist(), strict=True))
-
-        best_class = max(scores, key=scores.get)  # type: ignore[arg-type]
+        if self._platt is not None and len(self._classes) == 2:
+            # Calibrated: P(positive class) = sigmoid(a * margin + b), fitted on held-out rows.
+            negative, positive = self._classes
+            z = self._platt[0] * scores[positive] + self._platt[1]
+            p_pos = 1.0 / (1.0 + float(np.exp(-z))) if z > -700 else 0.0
+            probabilities = {str(negative): 1.0 - p_pos, str(positive): p_pos}
+            best_class = positive if p_pos >= 0.5 else negative
+        else:
+            # Softmax of the SVM margins (not calibrated; Platt scaling recommended)
+            scores_arr = np.array(list(scores.values()))
+            exp = np.exp(scores_arr - np.max(scores_arr))
+            probabilities = dict(zip(map(str, scores), (exp / exp.sum()).tolist(), strict=True))
+            best_class = max(scores, key=scores.get)  # type: ignore[arg-type]
         confidence = probabilities[str(best_class)]
 
         return {
@@ -528,6 +573,7 @@ class QSVMModel(BaseQuantumModel):
             "kernel_name": self._kernel.name,
             "feature_map_name": self._feature_map.name,
             "conditioning_diagnostics": self._conditioning_diagnostics,
+            "platt": None if self._platt is None else list(self._platt),
         }
 
     def load(self, data: dict[str, Any]) -> None:
@@ -549,6 +595,8 @@ class QSVMModel(BaseQuantumModel):
         self._training_time_s = data.get("training_time_s", 0.0)
         self._kernel_time_s = data.get("kernel_time_s", 0.0)
         self._conditioning_diagnostics = data.get("conditioning_diagnostics", {})
+        platt = data.get("platt")
+        self._platt = (float(platt[0]), float(platt[1])) if platt else None
 
         if self._trained and not self._support_vectors:
             # Legacy state with trained=True but no support vectors: refit.

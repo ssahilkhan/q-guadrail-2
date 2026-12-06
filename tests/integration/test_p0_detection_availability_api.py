@@ -73,7 +73,7 @@ def corrupt_bundle(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     source = default_model_dir()
     if not (source / "hybrid_evaluator.joblib").is_file():
         pytest.skip("runtime ML bundle not provisioned")
-    target = tmp_path / "artifacts" / "training_xgboost_fix" / "model"
+    target = tmp_path / "artifacts" / "campaign_model_v2" / "model"
     shutil.copytree(source, target)
     blob = target / "hybrid_evaluator.joblib"
     data = bytearray(blob.read_bytes())

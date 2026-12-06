@@ -21,6 +21,8 @@ Truthfulness contract
 from __future__ import annotations
 
 import asyncio
+import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -59,7 +61,27 @@ logger = structlog.get_logger("ml.detectors.hybrid_evaluator")
 
 # Default location of the trusted trained bundle, honoured by the product
 # workflow (QGUARDIAN_ARTIFACTS_DIR override shared by all artifact consumers).
-ARTIFACT_LABEL = "training_xgboost_fix/model"
+# ``campaign_model_v2`` is the classical bundle retrained on the wider prompt-injection pool described in
+# artifacts/campaign_model_v2/MODEL_CARD.md; the earlier ``training_xgboost_fix/model`` bundle stays in
+# the repository and can be selected with QGUARDIAN_MODEL_LABEL to reproduce the "before" measurements.
+ARTIFACT_LABEL = "campaign_model_v2/model"
+MODEL_LABEL_ENV = "QGUARDIAN_MODEL_LABEL"
+_LABEL_PATTERN = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*")
+
+
+def artifact_label() -> str:
+    """The bundle label under ``artifacts/``: the default, or ``QGUARDIAN_MODEL_LABEL`` if valid.
+
+    The override is restricted to plain relative path segments (no ``..``, no absolute path); the
+    loader additionally confines the resolved file to the artifact root and verifies its sha256.
+    """
+    override = os.environ.get(MODEL_LABEL_ENV, "").strip()
+    if not override:
+        return ARTIFACT_LABEL
+    if not _LABEL_PATTERN.fullmatch(override) or ".." in override.split("/"):
+        logger.warning("model_label_override_rejected")
+        return ARTIFACT_LABEL
+    return override
 
 # Client-visible wording for each failure code. The full exception (which can name filesystem
 # paths) is logged server-side only.
@@ -84,7 +106,7 @@ def default_model_dir() -> Path:
     """
     from q_guardian.api.services.artifacts import artifacts_root
 
-    return artifacts_root() / "artifacts" / ARTIFACT_LABEL
+    return artifacts_root() / "artifacts" / artifact_label()
 
 
 def _missing_quantum_entry(state: str, reason: str) -> dict[str, Any]:
@@ -297,7 +319,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
                     "reason": _PUBLIC_REASONS[code],
                     "reason_code": code,
                     "inference_valid": False,
-                    "model": ARTIFACT_LABEL,
+                    "model": artifact_label(),
                     "requested_mode": mode.value if mode else None,
                     "registered_providers": [],
                 },
@@ -306,7 +328,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         registered = evaluator.provider_ids()
         quantum_state = str((self.quantum_status() or {}).get("state", "absent"))
         base_meta: dict[str, Any] = {
-            "model": ARTIFACT_LABEL,
+            "model": artifact_label(),
             "requested_mode": mode.value if mode else None,
             "requested_quantum_backend": requested_quantum_backend.get(),
             "registered_providers": list(registered),
@@ -395,7 +417,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             "confidence": round(confidence, 4),
             "confidence_kind": "ensemble_agreement_uncalibrated",
             "inference_valid": True,
-            "model": ARTIFACT_LABEL,
+            "model": artifact_label(),
             "fused_score": risk_score,
             "threshold": self._threshold,
             "provider_ids": list(active_ids),
@@ -491,7 +513,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             weights = dict(evaluator.provider_weights)
             return {
                 "name": self.name,
-                "artifact": ARTIFACT_LABEL,
+                "artifact": artifact_label(),
                 "state": "loaded",
                 "reason_code": "",
                 "threshold": self._threshold,
@@ -512,7 +534,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
         failed = self._load_error is not None
         return {
             "name": self.name,
-            "artifact": ARTIFACT_LABEL,
+            "artifact": artifact_label(),
             "state": "unavailable" if failed else "not_loaded",
             "reason_code": classify_load_error(self._load_error) if failed else "",
             "threshold": self._threshold,

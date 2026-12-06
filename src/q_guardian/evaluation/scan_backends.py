@@ -64,10 +64,10 @@ class BackendCapability:
 
 
 _lock = threading.Lock()
-_instances: dict[tuple[str, int, int], Any] = {}
+_instances: dict[tuple[str, int, int, int | None], Any] = {}
 
 
-def _build(backend_id: str, n_qubits: int, shots: int) -> Any:
+def _build(backend_id: str, n_qubits: int, shots: int, seed: int | None = None) -> Any:
     """Construct one backend; raises ``ScanBackendError`` if it cannot run."""
     if backend_id not in QUANTUM_BACKEND_IDS:
         msg = f"unknown quantum backend '{backend_id}'"
@@ -81,11 +81,11 @@ def _build(backend_id: str, n_qubits: int, shots: int) -> Any:
         if backend_id == "local-simulator":
             from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
 
-            backend = LocalSimulatorBackend(num_qubits=n_qubits, shots=shots)
+            backend = LocalSimulatorBackend(num_qubits=n_qubits, shots=shots, seed=seed)
         else:
             from q_guardian.quantum.config import QuantumBackendConfig
 
-            config = QuantumBackendConfig(num_qubits=n_qubits, shots=shots)
+            config = QuantumBackendConfig(num_qubits=n_qubits, shots=shots, seed=seed)
             if backend_id == "qiskit-aer":
                 from q_guardian.quantum.backends.qiskit_backend import QiskitAerBackend
 
@@ -106,14 +106,19 @@ def _build(backend_id: str, n_qubits: int, shots: int) -> Any:
     return backend
 
 
-def resolve_backend(backend_id: str, n_qubits: int, shots: int) -> Any:
-    """Return a cached backend instance for the id, or raise ``ScanBackendError``."""
-    key = (backend_id, n_qubits, shots)
+def resolve_backend(
+    backend_id: str, n_qubits: int, shots: int, seed: int | None = None
+) -> Any:
+    """Return a cached backend instance for the id, or raise ``ScanBackendError``.
+
+    ``seed`` fixes the sampling noise: the same circuit, shots and seed give the same counts.
+    """
+    key = (backend_id, n_qubits, shots, seed)
     with _lock:
         cached = _instances.get(key)
     if cached is not None:
         return cached
-    backend = _build(backend_id, n_qubits, shots)
+    backend = _build(backend_id, n_qubits, shots, seed)
     with _lock:
         return _instances.setdefault(key, backend)
 
@@ -133,7 +138,12 @@ def with_backend(model: Any, backend_id: str) -> Any:
         raise ScanBackendError(REASON_UNSUPPORTED, msg)
     shots = int(getattr(kernel, "_shots", 128))
     n_qubits = 2 * kernel.feature_map.num_qubits + 1  # SWAP test: ancilla + two registers
-    backend = resolve_backend(backend_id, n_qubits, shots)
+    # The model's own backend was seeded at training time; the explicit backend uses the same
+    # seed so a repeated scan gives the same score in every process (None only if the model's
+    # backend was never seeded, in which case the variant is stochastic like its source).
+    seed = getattr(kernel.backend, "_seed", None)
+    seed = seed if isinstance(seed, int) and not isinstance(seed, bool) else None
+    backend = resolve_backend(backend_id, n_qubits, shots, seed)
     clone = copy.copy(model)
     clone._kernel = QuantumKernelEstimator(
         feature_map=kernel.feature_map, backend=backend, shots=shots

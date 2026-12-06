@@ -1,10 +1,12 @@
 """Provision the runtime ML bundle into a fresh checkout and verify it.
 
-The trained HybridEvaluator bundle (``artifacts/training_xgboost_fix/model``) is git-ignored: it
-is a 1.5 MB generated artifact and is not rebuilt offline (training needs the Hugging Face
-datasets). A fresh clone therefore has no runtime ML model. This script copies the bundle from
-a trusted source directory (another checkout, a release download, a backup) and refuses any copy
-whose files do not match the pinned SHA-256 digests of the verified bundle.
+The default scan model, the classical HybridEvaluator bundle ``artifacts/campaign_model_v2/model``
+(2.3 MB; see artifacts/campaign_model_v2/MODEL_CARD.md and PROVENANCE_AND_VERIFICATION.md), is
+committed to the repository, so a clean clone already has it. This script is the recovery path
+for a checkout where it is missing or damaged: it is not rebuilt offline (training needs the
+Hugging Face datasets), so it copies the bundle from a trusted source directory (another checkout,
+a release download, a backup) and refuses any copy whose files do not match the pinned SHA-256
+digests of the verified bundle.
 
 Usage:
     python -m scripts.ops.provision_model_bundle --source <dir containing hybrid_evaluator.joblib>
@@ -24,12 +26,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-BUNDLE_LABEL = Path("artifacts") / "training_xgboost_fix" / "model"
+BUNDLE_LABEL = Path("artifacts") / "campaign_model_v2" / "model"
 
 # Digests of the bundle verified in docs/26_P0.3_Runtime_ML_Integration_Report.md and Phase 7.
 PINNED_SHA256 = {
-    "hybrid_evaluator.joblib": "5c1cc2dfbc97dc82640ddf58dd343611300c4730dada2d8ab32d63a0fea2c709",
-    "params.json": "9f2b671ebdcb2f1a0627ce109ced36cfb898ed09138e45109039509bc6285f3f",
+    "hybrid_evaluator.joblib": "88b17155ba4ea2b74f79b0a1e4f2ee0cf344d227ed38ea14969cb87cfd0e296f",
+    "params.json": "eabca7c583682ed6d5adfeef35d1b89af12a4dcaff9e2f37340bebe3b6e2ecb3",
 }
 SIDECAR = "hybrid_evaluator.joblib.sha256"
 

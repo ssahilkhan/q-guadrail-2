@@ -56,5 +56,5 @@ def test_check_reports_a_missing_bundle(tmp_path: Path) -> None:
 
 
 def test_pinned_digests_match_the_documented_verified_bundle() -> None:
-    assert pmb.PINNED_SHA256["hybrid_evaluator.joblib"].startswith("5c1cc2df")
-    assert Path("artifacts", "training_xgboost_fix", "model") == pmb.BUNDLE_LABEL
+    assert pmb.PINNED_SHA256["hybrid_evaluator.joblib"].startswith("88b17155")
+    assert Path("artifacts", "campaign_model_v2", "model") == pmb.BUNDLE_LABEL
