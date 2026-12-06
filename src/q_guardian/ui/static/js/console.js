@@ -29,6 +29,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>',
     quantum:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(120 12 12)"/></svg>',
+    quantum_intelligence:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v20M2 12h20"/><path d="M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14"/></svg>',
     training:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
     evaluation:
@@ -68,18 +70,19 @@
         { id: "security", label: "Security", icon: ICONS.security },
       ],
     },
-    {
-      group: "Analysis",
-      items: [
-        { id: "threats", label: "Threats", icon: ICONS.threats },
-        { id: "detection", label: "Detection", icon: ICONS.detection },
-        { id: "historical", label: "Historical Analytics", icon: ICONS.historical },
-        { id: "pipeline", label: "Pipeline", icon: ICONS.pipeline },
-        { id: "rules", label: "Rules", icon: ICONS.rules },
-        { id: "models", label: "Models", icon: ICONS.models },
-        { id: "quantum", label: "Quantum", icon: ICONS.quantum },
-      ],
-    },
+      {
+        group: "Analysis",
+        items: [
+          { id: "threats", label: "Threats", icon: ICONS.threats },
+          { id: "detection", label: "Detection", icon: ICONS.detection },
+          { id: "historical", label: "Historical Analytics", icon: ICONS.historical },
+          { id: "pipeline", label: "Pipeline", icon: ICONS.pipeline },
+          { id: "rules", label: "Rules", icon: ICONS.rules },
+          { id: "models", label: "Models", icon: ICONS.models },
+          { id: "quantum", label: "Quantum", icon: ICONS.quantum },
+          { id: "quantum_intelligence", label: "Quantum Intelligence", icon: ICONS.quantum_intelligence },
+        ],
+      },
     {
       group: "Research",
       items: [

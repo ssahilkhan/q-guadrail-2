@@ -11,26 +11,59 @@
   var api = QG.api;
   var U = QG.ui;
 
-  function renderVerdictDistribution(summary) {
-    var history = summary.history || {};
-    var byVerdict = {
-      blocked: history.blocked || 0,
-      review: history.review || 0,
-      warn: history.warn || 0,
-      allowed: history.allowed || 0,
-    };
-    var displayed = history.displayed || 0;
-    var totalStored = history.total_stored || displayed;
+  /* A count is a finite, non-negative integer. Anything else is not a count. */
+  function toCount(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0 && Math.floor(value) === value ? value : null;
+  }
+
+  /* Normalise the `history` object of GET /api/v1/console/summary (NOT of
+   * /analytics/summary, which carries batch-evaluation data and no history).
+   * Returns null when it is missing or malformed so callers can say
+   * "unavailable" instead of showing a wrong figure or a false "no scans". */
+  function normalizeHistory(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var out = {};
+    var fields = ["blocked", "review", "warn", "allowed"];
+    for (var i = 0; i < fields.length; i++) {
+      var v = raw[fields[i]];
+      if (v === undefined || v === null) {
+        out[fields[i]] = 0;
+      } else if (toCount(v) === null) {
+        return null;
+      } else {
+        out[fields[i]] = v;
+      }
+    }
+    var displayed = raw.displayed === undefined || raw.displayed === null ? null : toCount(raw.displayed);
+    var stored = raw.total_stored === undefined || raw.total_stored === null ? null : toCount(raw.total_stored);
+    if ((raw.displayed != null && displayed === null) || (raw.total_stored != null && stored === null)) return null;
+    if (stored === null) stored = displayed;
+    if (stored === null) return null;
+    out.total_stored = stored;
+    out.displayed = displayed === null ? stored : displayed;
+    return out;
+  }
+
+  function renderVerdictDistribution(rawHistory) {
+    var history = normalizeHistory(rawHistory);
+    if (!history) return U.emptyState("Live scan decision counts are unavailable (the history summary was missing or malformed).");
+    var totalStored = history.total_stored;
+    /* Empty state only when the stored count is genuinely zero. */
     if (totalStored === 0) return U.emptyState("No security scans recorded yet. Run a security scan from the Scanner page.");
     var rows = [
-      { label: "Allowed", count: byVerdict.allowed, cls: "success" },
-      { label: "Warn", count: byVerdict.warn, cls: "review" },
-      { label: "Review", count: byVerdict.review, cls: "block" },
-      { label: "Blocked", count: byVerdict.blocked, cls: "block" },
+      { label: "Allowed", count: history.allowed, cls: "success" },
+      { label: "Warn", count: history.warn, cls: "review" },
+      { label: "Review", count: history.review, cls: "block" },
+      { label: "Blocked", count: history.blocked, cls: "block" },
     ];
+    var counted = history.allowed + history.warn + history.review + history.blocked;
+    /* Scans whose decision is not one of the four verdicts (or counts taken at slightly
+     * different moments) are shown, never hidden, so the rows always add up to the total. */
+    if (totalStored > counted) rows.push({ label: "Other / unrecorded", count: totalStored - counted, cls: "low" });
+    var denominator = Math.max(totalStored, counted);
     var bars = rows
       .map(function (row) {
-        var pct = totalStored ? Math.round((row.count / totalStored) * 100) : 0;
+        var pct = denominator ? Math.round((row.count / denominator) * 100) : 0;
         return (
           '<div class="dist-row">' +
           '<span class="dist-label">' + row.label + "</span>" +
@@ -40,12 +73,12 @@
         );
       })
       .join("");
-    var scopeText = displayed === totalStored
-      ? "All " + totalStored + " stored scans"
-      : "Showing newest " + displayed + " of " + totalStored + " stored scans";
+    var scopeText = history.displayed >= totalStored
+      ? "All " + totalStored + " stored live scans"
+      : totalStored + " stored live scans (newest " + history.displayed + " loaded for the per-scan breakdowns)";
     return (
       '<div class="distribution">' + bars + "</div>" +
-      '<div class="dist-scope">' + U.esc(scopeText) + " — decision distribution across all persisted security scans</div>"
+      '<div class="dist-scope">' + U.esc(scopeText) + " — decision counts cover every persisted live scan</div>"
     );
   }
 
@@ -191,16 +224,42 @@
 
   // Live prompt scans (POST /analysis/scan), kept apart from batch evaluation jobs. Every number
   // is aggregated from stored scan records; nothing is a static indicator.
-  function renderLive(live) {
+  /* Honest quantum status from the backend's own capability report. Every selectable scan
+   * backend is a simulator; this text is derived from `is_hardware` and never asserted. */
+  function quantumStatusText(quantum) {
+    var backends = quantum && Array.isArray(quantum.scan_backends) ? quantum.scan_backends : null;
+    if (!backends) return "not reported by the server";
+    var hardware = backends.filter(function (b) { return b && b.is_hardware === true; });
+    var available = backends.filter(function (b) { return b && b.available; });
+    var names = available.map(function (b) { return b.label || b.id || "unknown"; });
+    if (hardware.length) {
+      return "hardware backend reported: " + hardware.map(function (b) { return b.label || b.id; }).join(", ");
+    }
+    return "simulator only — no quantum hardware. " +
+      (names.length ? names.length + " of " + backends.length + " simulator backends available (" + names.join(", ") + ")" : "no simulator backend available");
+  }
+
+  function renderLive(live, history, quantum) {
     if (!live) {
       return '<div class="card"><div class="card-head"><div class="card-title">Live Prompt Scans</div></div>' +
         U.emptyState("Live scan statistics are unavailable.") + "</div>";
     }
+    /* "Live scans" is the persisted total, not the length of the bounded newest-N window. */
+    var totalStored = history ? history.total_stored : null;
+    var windowSize = history ? history.displayed : live.scans;
+    var liveScansValue = totalStored !== null ? totalStored : live.scans;
+    var liveScansSub = totalStored === null
+      ? "in the loaded history window"
+      : (windowSize < totalStored ? "stored · breakdowns cover the newest " + windowSize : "stored");
     return (
       '<div class="card"><div class="card-head"><div><div class="card-title">Live Prompt Scans</div>' +
-      '<div class="card-sub">From the persisted scan history (bounded). Separate from the batch evaluation scans below.</div></div></div>' +
+      '<div class="card-sub">' +
+      (totalStored !== null && windowSize < totalStored
+        ? "Total counts every persisted scan; the statistics below cover the newest " + windowSize + " of " + totalStored + "."
+        : "From the persisted scan history.") +
+      " Separate from the batch evaluation scans below.</div></div></div>" +
       '<div class="grid grid-4">' +
-      U.statCard("Live scans", live.scans, "in history", "") +
+      U.statCard("Live scans", liveScansValue, liveScansSub, "") +
       U.statCard("Quantum contributed", live.quantum_contributed, "scans with a quantum result in the score", live.quantum_contributed ? "success" : "") +
       U.statCard("Mode not honoured", live.mode_not_fulfilled, "requested mode could not run", live.mode_not_fulfilled ? "warning" : "") +
       U.statCard("No inference report", live.unrecorded, "older records", "") +
@@ -210,6 +269,7 @@
         { label: "Requested mode", value: countList(live.requested_mode) },
         { label: "ML availability", value: countList(live.ml_status) },
         { label: "Quantum backend that ran", value: countList(live.quantum_backend_used) },
+        { label: "Quantum execution", value: quantumStatusText(quantum) },
       ]) +
       "</div>"
     );
@@ -236,6 +296,8 @@
         var data = summary.data || {};
         var scansStats = summary.scans || {};
         var live = null;
+        var liveHistory = null; /* history counts come from /console/summary, not /analytics/summary */
+        var liveQuantum = null;
 
         /* Service-health probes are database-independent and must always render:
          * they never break (or are held back by) the rest of the dashboard. */
@@ -252,9 +314,14 @@
           /* system status unavailable: same */
         }
         try {
-          live = (api.data(await api.get(api.endpoints.summary)) || {}).inference || null;
+          var consoleSummary = api.data(await api.get(api.endpoints.summary)) || {};
+          live = consoleSummary.inference || null;
+          liveHistory = normalizeHistory(consoleSummary.history);
+          liveQuantum = consoleSummary.quantum || null;
         } catch (ignored) {
           live = null;
+          liveHistory = null;
+          liveQuantum = null;
         }
 
         el.innerHTML =
@@ -287,12 +354,12 @@
           U.statCard("Avg Detection Rate", detectionRate(summary), "fusion recall, batch evaluation only", "") +
           "</div>" +
 
-          renderLive(live) +
+          renderLive(live, liveHistory, liveQuantum) +
 
           '<div class="grid grid-2">' +
           '<div class="card"><div class="card-head"><div class="card-title">Live Scan Decisions</div>' +
           '<div class="card-sub">Decision distribution across all persisted live prompt scans (separate from batch evaluation scans below)</div></div>' +
-          renderVerdictDistribution(summary) +
+          renderVerdictDistribution(liveHistory) +
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Prepared Data</div>' +
           '<div class="card-sub">Total samples staged by the dataset preparation pipeline</div></div>' +

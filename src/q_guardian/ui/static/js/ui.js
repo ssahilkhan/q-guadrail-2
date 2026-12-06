@@ -569,41 +569,138 @@
     return String(Math.round(num) === num ? num : num.toFixed(2));
   }
 
+  /* Charts are laid out in a fixed, landscape logical coordinate space so the
+   * SVG never stretches into a portrait box (which previously ballooned the
+   * rendered height to ~2x the width) and so axis text stays proportionate to
+   * the plot instead of exploding relative to a 100-unit-wide viewBox. */
+  var CHART_W = 720;
+  var CHART_PAD = { left: 60, right: 16, top: 16, bottom: 46 };
+
+  function chartNum(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return "";
+    var abs = Math.abs(n);
+    if (abs >= 10) return U.fmtNum(Math.round(n));
+    if (abs === 0) return "0";
+    return U.fmtNum(Math.round(n * 10) / 10);
+  }
+
+  function chartLabelStep(n, plotWidth, maxLabelWidth) {
+    if (n <= 1) return 1;
+    var fits = Math.max(1, Math.floor(plotWidth / maxLabelWidth));
+    return Math.max(1, Math.ceil(n / fits));
+  }
+
+  /* For count axes (scans / records) pick a rounded-up maximum and integer
+   * step so ticks read 0, 20, 40, 60, 80 instead of 18.75 / 56.25. */
+  function niceCountMax(max) {
+    max = Number(max) || 0;
+    if (max <= 4) return Math.max(1, Math.ceil(max));
+    var rough = Math.ceil(max / 4);
+    var mag = Math.pow(10, Math.floor(Math.log10(rough)));
+    var norm = rough / mag;
+    var niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return niceNorm * mag * 4;
+  }
+
+  function chartPlotBox(pad, plotW, plotH) {
+    return '<rect x="' + pad.left + '" y="' + pad.top + '" width="' + plotW +
+      '" height="' + plotH + '" class="chart-plot" />';
+  }
+
+  function chartYAxis(min, max, pad, plotW, plotH, prefix, tickSuffix) {
+    var span = (max - min) || 1;
+    var ticks = 4;
+    var out = "";
+    for (var i = 0; i <= ticks; i++) {
+      var v = min + (span * i) / ticks;
+      var y = pad.top + plotH - ((v - min) / span) * plotH;
+      out += '<text x="' + (pad.left - 8) + '" y="' + (y + 3.5).toFixed(2) +
+        '" class="chart-axis-tick" text-anchor="end" dominant-baseline="middle">' +
+        esc(prefix + chartNum(v) + (tickSuffix || "")) + "</text>";
+      if (i > 0) {
+        out += '<line x1="' + pad.left + '" y1="' + y.toFixed(2) + '" x2="' +
+          (pad.left + plotW) + '" y2="' + y.toFixed(2) + '" class="chart-grid" />';
+      }
+    }
+    return out;
+  }
+
+  function chartXAxis(coords, pad, plotW, plotH, maxLabelWidth) {
+    var n = coords.length;
+    var step = chartLabelStep(n, plotW, maxLabelWidth);
+    return coords.map(function (c, i) {
+      if (i % step !== 0) return "";
+      return '<text x="' + c.x.toFixed(2) + '" y="' + (pad.top + plotH + 16).toFixed(2) +
+        '" class="chart-axis-tick" text-anchor="middle" dominant-baseline="hanging">' +
+        esc(c.label) + "</text>";
+    }).join("");
+  }
+
+  function chartAxisTitles(opts, pad, plotW, plotH, H) {
+    var x = opts.xAxisLabel
+      ? '<text x="' + (pad.left + plotW / 2) + '" y="' + (H - 4) +
+        '" class="chart-axis-title" text-anchor="middle">' + esc(opts.xAxisLabel) + "</text>"
+      : "";
+    var y = opts.yAxisLabel
+      ? '<text x="14" y="' + (pad.top + plotH / 2) +
+        '" class="chart-axis-title" text-anchor="middle" transform="rotate(-90,14,' +
+        (pad.top + plotH / 2) + ')">' + esc(opts.yAxisLabel) + "</text>"
+      : "";
+    return x + y;
+  }
+
   /* Vertical bar chart. data: [{label, value, cls, title}] */
   function barChart(opts) {
     var data = (opts && opts.data) || [];
     var empty = (opts && opts.empty) || "No data to display.";
     if (!data.length) return U.emptyState(empty);
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 200;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
     var values = data.map(function (d) { return Number(d.value) || 0; });
     var max = Math.max.apply(null, values) || 1;
-    var height = (opts && opts.height) || 150;
-    var plotH = height - 8;
+    var scaleMax = niceCountMax(max);
     var n = data.length;
-    var gap = Math.min(4, Math.max(1, 100 / n - 2));
+    var slot = plotW / n;
+    var gap = Math.min(8, Math.max(1, slot * 0.22));
+    var barW = Math.max(1, slot - gap);
+
     var bars = data.map(function (d, i) {
-      var h = Math.max(0, Math.round((Number(d.value) || 0) / max * plotH));
-      var x = (i / n) * 100 + gap / 2;
-      var w = Math.max(2, 100 / n - gap);
-      var title = (d.title || (d.label + ": " + U.fmtNum(d.value)));
+      var v = Number(d.value) || 0;
+      var h = Math.max(0, (v / scaleMax) * plotH);
+      var x = pad.left + i * slot + gap / 2;
+      var y = pad.top + plotH - h;
+      var title = d.title || (d.label + ": " + U.fmtNum(v));
       var cls = "chart-bar " + (d.cls || chartCls(d.clsKey || "accent"));
       return (
-        '<rect class="' + cls.trim() + '" x="' + x.toFixed(4) + '" y="' +
-        (plotH - h) + '" width="' + w.toFixed(4) + '" height="' + h + '" rx="2">' +
+        '<rect class="' + cls.trim() + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) +
+        '" width="' + barW.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="2">' +
         "<title>" + esc(title) + "</title></rect>"
       );
-    });
-    var ticks = data.map(function (d) {
-      return '<span class="chart-tick" title="' + esc(d.label) + '">' + text(d.label) + "</span>";
     }).join("");
+
+    var yLabels = chartYAxis(0, scaleMax, pad, plotW, plotH, "", "");
+    var coords = data.map(function (d, i) {
+      return { x: pad.left + i * slot + slot / 2, label: d.label };
+    });
+    var xLabels = chartXAxis(coords, pad, plotW, plotH, 46);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
+
     var aria = (opts && opts.ariaLabel) ||
       ("Bar chart: " + data.map(function (d) { return d.label + " = " + U.fmtNum(d.value); }).join(", "));
+
     return (
       '<figure class="chart-figure">' +
       '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
-      '<svg viewBox="0 0 100 ' + height + '" preserveAspectRatio="none" aria-hidden="true">' +
-      bars.join("") +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      yLabels + bars +
+      '<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (pad.left + plotW) +
+      '" y2="' + (pad.top + plotH) + '" class="chart-axis-line" />' +
+      xLabels + titles +
       "</svg></div>" +
-      '<figcaption class="chart-ticks">' + ticks + "</figcaption>" +
       "</figure>"
     );
   }
@@ -614,51 +711,113 @@
     var empty = (opts && opts.empty) || "No data to display.";
     var notEnough = (opts && opts.notEnough) || "Not enough scan records to plot a trend.";
     if (!data.length) return U.emptyState(empty);
-    var height = (opts && opts.height) || 150;
-    var plotH = height - 8;
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 200;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
     var series = data
-      .map(function (d) { return { label: d.label, value: Number(d.value) }; })
+      .map(function (d) { return { label: d.label, value: Number(d.value), title: d.title }; })
       .filter(function (d) { return !isNaN(d.value); });
     if (series.length < 2) {
       return U.note(notEnough);
     }
     var min = Math.min.apply(null, series.map(function (d) { return d.value; }));
     var max = Math.max.apply(null, series.map(function (d) { return d.value; }));
+    if (min === max) { min -= 1; max += 1; }
     var span = max - min || 1;
     var n = series.length;
-    var coords = series.map(function (d, i) {
-      var x = n === 1 ? 50 : (i / (n - 1)) * 100;
-      var y = plotH - ((d.value - min) / span) * plotH;
-      return { x: x, y: y, label: d.label, value: d.value };
-    });
-    var linePoints = coords.map(function (p) {
-      return p.x.toFixed(4) + "," + p.y.toFixed(4);
-    }).join(" ");
-    var dots = coords.map(function (p) {
-      return (
-        '<circle class="chart-dot" cx="' + p.x.toFixed(4) + '" cy="' + p.y.toFixed(4) + '" r="2.5">' +
-        "<title>" + esc(p.label + ": " + U.fmtNum(p.value)) + "</title></circle>"
-      );
-    }).join("");
+    var xStep = n === 1 ? 0 : plotW / (n - 1);
     var prefix = opts.valuePrefix != null ? opts.valuePrefix : "";
     var suffix = opts.valueSuffix != null ? opts.valueSuffix : "";
-    var ticks = coords.map(function (p) {
+    var colorCls = chartCls(opts.clsKey || "accent");
+
+    var coords = series.map(function (d, i) {
+      var x = pad.left + (n === 1 ? plotW / 2 : i * xStep);
+      var y = pad.top + plotH - ((d.value - min) / span) * plotH;
+      return { x: x, y: y, label: d.label, value: d.value, title: d.title };
+    });
+    var points = coords.map(function (p) {
+      return p.x.toFixed(2) + "," + p.y.toFixed(2);
+    }).join(" ");
+    var dots = coords.map(function (p) {
+      var title = p.title || (p.label + ": " + prefix + U.fmtNum(p.value) + suffix);
       return (
-        '<span class="chart-tick" title="' + esc(p.label + " = " + prefix + U.fmtNum(p.value) + suffix) + '">' +
-        text(p.label) + "</span>"
+        '<circle class="chart-dot ' + colorCls + '" cx="' + p.x.toFixed(2) + '" cy="' +
+        p.y.toFixed(2) + '" r="2.5"><title>' + esc(title) + "</title></circle>"
       );
     }).join("");
+
+    var yLabels = chartYAxis(min, max, pad, plotW, plotH, prefix, opts.yTickSuffix != null ? opts.yTickSuffix : suffix);
+    var xLabels = chartXAxis(coords, pad, plotW, plotH, 54);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
     var aria = (opts && opts.ariaLabel) ||
       ("Line chart: " + coords.map(function (p) { return p.label + " = " + prefix + U.fmtNum(p.value) + suffix; }).join(", "));
+
     return (
       '<figure class="chart-figure">' +
       '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
-      '<svg viewBox="0 0 100 ' + height + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<polyline class="chart-line ' + (opts.clsKey ? chartCls(opts.clsKey) : "") + '" points="' + linePoints +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      chartPlotBox(pad, plotW, plotH) +
+      yLabels + xLabels +
+      '<polyline class="chart-line ' + colorCls + '" points="' + points +
       '" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
-      dots +
+      dots + titles +
       "</svg></div>" +
-      '<figcaption class="chart-ticks">' + ticks + "</figcaption>" +
+      "</figure>"
+    );
+  }
+
+  /* True histogram: vertical bars over labeled bins, counts on Y. */
+  /* data: [{label, value, title}], axis labels optional. */
+  function histogramChart(opts) {
+    var data = (opts && opts.data) || [];
+    var empty = (opts && opts.empty) || "No data to display.";
+    if (!data.length) return U.emptyState(empty);
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 240;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+    var values = data.map(function (d) { return Number(d.value) || 0; });
+    var max = Math.max.apply(null, values) || 1;
+    var scaleMax = niceCountMax(max);
+    var n = data.length;
+    var slot = plotW / n;
+    var gap = Math.min(10, Math.max(2, slot * 0.18));
+    var barW = Math.max(1, slot - gap);
+
+    var bars = data.map(function (d, i) {
+      var v = Number(d.value) || 0;
+      var h = v === 0 ? 0 : Math.max(1, (v / scaleMax) * plotH);
+      var x = pad.left + i * slot + gap / 2;
+      var y = pad.top + plotH - h;
+      var title = d.title || (d.label + ": " + U.fmtNum(v) + " scans");
+      return (
+        '<rect class="chart-bar ' + chartCls(d.clsKey || "accent") + '" x="' + x.toFixed(2) +
+        '" y="' + y.toFixed(2) + '" width="' + barW.toFixed(2) + '" height="' + h.toFixed(2) +
+        '" rx="2"><title>' + esc(title) + "</title></rect>"
+      );
+    }).join("");
+
+    var yLabels = chartYAxis(0, scaleMax, pad, plotW, plotH, "", "");
+    var coords = data.map(function (d, i) {
+      return { x: pad.left + i * slot + slot / 2, label: d.label };
+    });
+    var xLabels = chartXAxis(coords, pad, plotW, plotH, 40);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
+    var aria = (opts && opts.ariaLabel) ||
+      ("Histogram: " + data.map(function (d) { return d.label + " = " + U.fmtNum(d.value); }).join(", "));
+
+    return (
+      '<figure class="chart-figure">' +
+      '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      yLabels + bars +
+      '<line x1="' + pad.left + '" y1="' + (pad.top + plotH) + '" x2="' + (pad.left + plotW) +
+      '" y2="' + (pad.top + plotH) + '" class="chart-axis-line" />' +
+      xLabels + titles +
+      "</svg></div>" +
       "</figure>"
     );
   }
@@ -684,9 +843,247 @@
     return '<div class="distribution">' + rows + "</div>";
   }
 
+  /* Multi-series line chart with legend. series: [{key, label, color, data: [{label, value}]}] */
+  function lineChartMulti(opts) {
+    var series = (opts && opts.series) || [];
+    var empty = (opts && opts.empty) || "No data to display.";
+    var notEnough = (opts && opts.notEnough) || "Not enough data to plot a trend.";
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 220;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var validSeries = series.filter(function (s) {
+      return s.data && s.data.some(function (p) { return p.value != null && !isNaN(Number(p.value)); });
+    });
+    if (!validSeries.length) return U.emptyState(empty);
+
+    var allValues = validSeries.reduce(function (acc, s) {
+      return acc.concat(s.data.map(function (p) { return Number(p.value); }).filter(function (v) { return !isNaN(v); }));
+    }, []);
+    if (allValues.length < 2) return U.note(notEnough);
+
+    var min = Math.min.apply(null, allValues);
+    var max = Math.max.apply(null, allValues);
+    if (opts.countAxis) {
+      min = 0;
+      max = niceCountMax(max);
+    } else if (min === max) {
+      min -= 1;
+      max += 1;
+    }
+    var span = max - min || 1;
+    var n = validSeries[0].data.length;
+    var xStep = n === 1 ? 0 : plotW / (n - 1);
+    var prefix = opts.valuePrefix != null ? opts.valuePrefix : "";
+    var suffix = opts.valueSuffix != null ? opts.valueSuffix : "";
+
+    var lines = validSeries.map(function (s) {
+      var colorCls = chartCls(s.color || s.key || "accent");
+      var coords = s.data.map(function (p, i) {
+        var value = Number(p.value);
+        var x = pad.left + (n === 1 ? plotW / 2 : i * xStep);
+        var y = pad.top + plotH - (isNaN(value) ? 0 : ((value - min) / span) * plotH);
+        return { x: x, y: y, label: p.label, value: value };
+      }).filter(function (c) { return !isNaN(c.value); });
+      if (coords.length < 2) return "";
+      var points = coords.map(function (c) { return c.x.toFixed(2) + "," + c.y.toFixed(2); }).join(" ");
+      var dots = coords.map(function (c) {
+        return (
+          '<circle class="chart-dot ' + colorCls + '" cx="' + c.x.toFixed(2) + '" cy="' +
+          c.y.toFixed(2) + '" r="2.5"><title>' + esc(s.label + ": " + c.label + " = " +
+          prefix + U.fmtNum(c.value) + suffix) + "</title></circle>"
+        );
+      }).join("");
+      return (
+        '<polyline class="chart-line ' + colorCls + '" points="' + points +
+        '" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' + dots
+      );
+    }).join("");
+
+    var legend = validSeries.map(function (s) {
+      var colorCls = chartCls(s.color || s.key || "accent");
+      return '<span class="chart-legend-item"><span class="chart-legend-color ' + colorCls + '"></span>' + text(s.label) + "</span>";
+    }).join("");
+
+    var yLabels = chartYAxis(min, max, pad, plotW, plotH, prefix, opts.yTickSuffix != null ? opts.yTickSuffix : suffix);
+    var coords = validSeries[0].data.map(function (p, i) {
+      return { x: pad.left + (n === 1 ? plotW / 2 : i * xStep), label: p.label };
+    });
+    var xLabels = chartXAxis(coords, pad, plotW, plotH, 54);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
+
+    var aria = "Multi-series line chart: " + validSeries.map(function (s) {
+      return s.label + ": " + s.data.map(function (p) { return p.label + "=" + prefix + U.fmtNum(p.value) + suffix; }).join(", ");
+    }).join("; ");
+
+    return (
+      '<figure class="chart-figure">' +
+      '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      chartPlotBox(pad, plotW, plotH) +
+      yLabels + xLabels + lines + titles +
+      "</svg></div>" +
+      '<figcaption class="chart-legend">' + legend + "</figcaption>" +
+      "</figure>"
+    );
+  }
+
+  /* Line chart with band (median + P95). data: [{label, value, p95, title}] */
+  function lineChartWithBand(opts) {
+    var data = (opts && opts.data) || [];
+    var empty = (opts && opts.empty) || "No data to display.";
+    var notEnough = (opts && opts.notEnough) || "Not enough data to plot a trend.";
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 220;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var series = data
+      .map(function (d) { return { label: d.label, value: Number(d.value), p95: d.p95 != null ? Number(d.p95) : null }; })
+      .filter(function (d) { return !isNaN(d.value); });
+    if (series.length < 2) {
+      if (!data.length) return U.emptyState(empty);
+      return U.note(notEnough);
+    }
+
+    var allValues = series.reduce(function (acc, d) {
+      var arr = [d.value];
+      if (d.p95 != null && !isNaN(d.p95)) arr.push(d.p95);
+      return acc.concat(arr);
+    }, []);
+    var min = Math.min.apply(null, allValues);
+    var max = Math.max.apply(null, allValues);
+    if (min === max) { min -= 1; max += 1; }
+    var span = max - min || 1;
+
+    var n = series.length;
+    var xStep = n === 1 ? 0 : plotW / (n - 1);
+    var prefix = opts.valuePrefix != null ? opts.valuePrefix : "";
+    var suffix = opts.valueSuffix != null ? opts.valueSuffix : "";
+    var colorCls = chartCls(opts.clsKey || "accent");
+
+    var medianCoords = series.map(function (d, i) {
+      var x = pad.left + (n === 1 ? plotW / 2 : i * xStep);
+      var y = pad.top + plotH - ((d.value - min) / span) * plotH;
+      return { x: x, y: y, label: d.label, value: d.value };
+    });
+    var p95Coords = series.map(function (d, i) {
+      var x = pad.left + (n === 1 ? plotW / 2 : i * xStep);
+      var y = pad.top + plotH - ((d.p95 != null && !isNaN(d.p95) ? d.p95 : d.value) - min) / span * plotH;
+      return { x: x, y: y, label: d.label, value: d.p95 };
+    }).filter(function (c) { return c.value != null && !isNaN(c.value); });
+
+    var medianPoints = medianCoords.map(function (c) { return c.x.toFixed(2) + "," + c.y.toFixed(2); }).join(" ");
+    var p95PointsUpper = p95Coords.map(function (c) { return c.x.toFixed(2) + "," + c.y.toFixed(2); }).join(" ");
+    var p95PointsLower = medianCoords.map(function (c) { return c.x.toFixed(2) + "," + c.y.toFixed(2); }).reverse().join(" ");
+    var bandPoints = p95PointsUpper + " " + p95PointsLower;
+
+    var medianDots = medianCoords.map(function (c) {
+      return (
+        '<circle class="chart-dot ' + colorCls + '" cx="' + c.x.toFixed(2) + '" cy="' + c.y.toFixed(2) +
+        '" r="2.5"><title>' + esc(c.label + ": median " + prefix + U.fmtNum(c.value) + suffix) + "</title></circle>"
+      );
+    }).join("");
+    var p95Dots = p95Coords.map(function (c) {
+      return (
+        '<circle class="chart-dot ' + colorCls + '" cx="' + c.x.toFixed(2) + '" cy="' + c.y.toFixed(2) +
+        '" r="2" fill-opacity="0.5"><title>' + esc(c.label + ": P95 " + prefix + U.fmtNum(c.value) + suffix) + "</title></circle>"
+      );
+    }).join("");
+
+    var yLabels = chartYAxis(min, max, pad, plotW, plotH, prefix, opts.yTickSuffix != null ? opts.yTickSuffix : suffix);
+    var xLabels = chartXAxis(medianCoords, pad, plotW, plotH, 54);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
+
+    var aria = "Line chart with P95 band: " + series.map(function (d) {
+      return d.label + " = median " + prefix + U.fmtNum(d.value) + suffix + (d.p95 ? ", P95 " + prefix + U.fmtNum(d.p95) + suffix : "");
+    }).join(", ");
+
+    return (
+      '<figure class="chart-figure">' +
+      '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      chartPlotBox(pad, plotW, plotH) +
+      '<polygon class="chart-band ' + colorCls + '" points="' + bandPoints + '" fill-opacity="0.15"/>' +
+      yLabels + xLabels +
+      '<polyline class="chart-line ' + colorCls + '" points="' + medianPoints + '" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      medianDots + p95Dots + titles +
+      "</svg></div>" +
+      '<figcaption class="chart-legend"><span class="chart-legend-item"><span class="chart-legend-color ' + colorCls + '"></span>Median</span><span class="chart-legend-item"><span class="chart-legend-color ' + colorCls + '" style="opacity:0.3"></span>P95</span></figcaption>' +
+      "</figure>"
+    );
+  }
+
+  /* Enhanced single-series line chart with axis labels */
+  function lineChartEnhanced(opts) {
+    var data = (opts && opts.data) || [];
+    var empty = (opts && opts.empty) || "No data to display.";
+    var notEnough = (opts && opts.notEnough) || "Not enough scan records to plot a trend.";
+    var W = (opts && opts.width) || CHART_W;
+    var H = (opts && opts.height) || 200;
+    var pad = CHART_PAD;
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+
+    var series = data
+      .map(function (d) { return { label: d.label, value: Number(d.value), title: d.title }; })
+      .filter(function (d) { return !isNaN(d.value); });
+    if (!data.length) return U.emptyState(empty);
+    if (series.length < 2) return U.note(notEnough);
+
+    var min = Math.min.apply(null, series.map(function (d) { return d.value; }));
+    var max = Math.max.apply(null, series.map(function (d) { return d.value; }));
+    if (min === max) { min -= 1; max += 1; }
+    var span = max - min || 1;
+
+    var n = series.length;
+    var xStep = n === 1 ? 0 : plotW / (n - 1);
+    var prefix = opts.valuePrefix != null ? opts.valuePrefix : "";
+    var suffix = opts.valueSuffix != null ? opts.valueSuffix : "";
+    var colorCls = chartCls(opts.clsKey || "accent");
+
+    var coords = series.map(function (d, i) {
+      var x = pad.left + (n === 1 ? plotW / 2 : i * xStep);
+      var y = pad.top + plotH - ((d.value - min) / span) * plotH;
+      return { x: x, y: y, label: d.label, value: d.value, title: d.title };
+    });
+
+    var points = coords.map(function (c) { return c.x.toFixed(2) + "," + c.y.toFixed(2); }).join(" ");
+    var dots = coords.map(function (c) {
+      var title = c.title || (c.label + ": " + prefix + U.fmtNum(c.value) + suffix);
+      return (
+        '<circle class="chart-dot ' + colorCls + '" cx="' + c.x.toFixed(2) + '" cy="' +
+        c.y.toFixed(2) + '" r="2.5"><title>' + esc(title) + "</title></circle>"
+      );
+    }).join("");
+
+    var yLabels = chartYAxis(min, max, pad, plotW, plotH, prefix, opts.yTickSuffix != null ? opts.yTickSuffix : suffix);
+    var xLabels = chartXAxis(coords, pad, plotW, plotH, 54);
+    var titles = chartAxisTitles(opts, pad, plotW, plotH, H);
+    var aria = "Line chart: " + coords.map(function (c) { return c.label + " = " + prefix + U.fmtNum(c.value) + suffix; }).join(", ");
+
+    return (
+      '<figure class="chart-figure">' +
+      '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      chartPlotBox(pad, plotW, plotH) +
+      yLabels + xLabels +
+      '<polyline class="chart-line ' + colorCls + '" points="' + points + '" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots + titles +
+      "</svg></div>" +
+      "</figure>"
+    );
+  }
+
   U.chart = {
     bars: barChart,
-    line: lineChart,
+    line: lineChartEnhanced,
+    lineMulti: lineChartMulti,
+    lineWithBand: lineChartWithBand,
+    histogram: histogramChart,
     horizBars: horizBars,
     color: chartCls,
   };

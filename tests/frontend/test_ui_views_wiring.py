@@ -61,7 +61,7 @@ def test_analytics_module_is_isomorphic_umd() -> None:
 
 
 def test_analytics_view_consumes_bounded_history_endpoint() -> None:
-    text = _read_js("views/historical_analytics.js")
+    text = _read_js("views/historical.js")
     assert "api.endpoints.analysis" in text
     assert "limit=200" in text  # bounded session history from the backend
     assert "GET /api/v1/analysis" in text  # honestly labels the data source
@@ -162,19 +162,19 @@ def test_responsive_breakpoints_and_chart_styles_present() -> None:
 # ---- Two Analytics views on separate routes ---------------------------------
 # The console has two different analytics features: the cross-dataset Analytics view
 # (`#/analytics`, js/views/analytics.js) and the Historical Analytics view built from the live
-# scan history (`#/historical`, js/views/historical_analytics.js). They must stay distinct.
+# scan history (`#/historical`, js/views/historical.js). They must stay distinct.
 
 
 def test_historical_analytics_view_is_loaded_in_order() -> None:
     srcs = _srcs(_read("index.html"))
-    assert srcs.count("js/views/historical_analytics.js") == 1
+    assert srcs.count("js/views/historical.js") == 1
     assert srcs.count("js/views/analytics.js") == 1
-    assert srcs.index("js/analytics.js") < srcs.index("js/views/historical_analytics.js")
-    assert srcs.index("js/views/historical_analytics.js") < srcs.index("js/console.js")
+    assert srcs.index("js/analytics.js") < srcs.index("js/views/historical.js")
+    assert srcs.index("js/views/historical.js") < srcs.index("js/console.js")
 
 
 def test_the_two_analytics_views_register_different_routes() -> None:
-    historical = _read_js("views/historical_analytics.js")
+    historical = _read_js("views/historical.js")
     cross = _read_js("views/analytics.js")
     assert "QG.views.historical = {" in historical
     assert "QG.views.analytics" not in historical

@@ -480,6 +480,10 @@ button.menu-btn {
   gap: 16px;
 }
 
+.grid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .grid-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -490,6 +494,10 @@ button.menu-btn {
 
 .grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .grid-wide {
@@ -528,6 +536,29 @@ button.menu-btn {
 .stat-card .stat-foot {
   font-size: 11.5px;
   color: var(--text-faint);
+}
+
+.stat-delta {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stat-delta.delta-up {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stat-delta.delta-down {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.stat-delta.delta-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
 }
 
 /* -------------------------------- Badges -------------------------------- */
@@ -1086,6 +1117,25 @@ table.data-table {
   margin-top: 1px;
 }
 
+/* ------------------------------ Findings list --------------------------- */
+
+.findings-list {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.findings-list li {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.findings-list li strong {
+  color: var(--text-strong);
+}
+
 /* ------------------------------ Code block ------------------------------ */
 
 .code-block {
@@ -1618,12 +1668,30 @@ table.data-table {
 
 .chart svg {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
+  overflow: visible;
+}
+
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 0.5;
+  opacity: 0.55;
+}
+
+.chart-axis-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart-plot {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 0.5;
 }
 
 .chart-ticks {
-  display: flex;
+  display: none; /* SVG axis labels are used instead */
   gap: 6px;
   margin-top: 6px;
 }
@@ -1639,6 +1707,41 @@ table.data-table {
   color: var(--text-faint);
 }
 
+.chart-axis-tick {
+  pointer-events: none;
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.chart-axis-title {
+  pointer-events: none;
+  font-size: 12px;
+  fill: var(--text-muted);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.chart-legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex: none;
+}
+
 .chart-bar {
   fill: var(--accent);
 }
@@ -1650,6 +1753,18 @@ table.data-table {
 
 .chart-dot {
   fill: var(--accent);
+}
+
+.chart-band {
+  fill: var(--accent);
+}
+
+/* Charts render at the card's real pixel width (viewBox width == container
+ * width), so axis text is ~1:1 and does not need shrinking on small screens. */
+@media (max-width: 480px) {
+  .chart-legend-item {
+    font-size: 11px;
+  }
 }
 
 .chart-cls-allow,
@@ -1796,6 +1911,11 @@ table.data-table {
     padding: 0 14px;
   }
 
+  .grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -1857,6 +1977,7 @@ table.data-table {
     font-size: 11.5px;
   }
 
+  .grid-6,
   .grid-4,
   .grid-3,
   .grid-2 {

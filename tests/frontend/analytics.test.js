@@ -157,4 +157,161 @@ function scan(overrides) {
   console.log("ok — groupByDay");
 })();
 
+(function testPercentile() {
+  var values = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  assert.strictEqual(A.percentile(values, 50), 55); // linear interpolation: (50+60)/2
+  assert.ok(A.percentile(values, 95) >= 95 && A.percentile(values, 95) <= 100);
+  assert.strictEqual(A.percentile([5], 50), 5);
+  assert.strictEqual(A.percentile([], 50), null);
+  // Two elements: median should be average
+  assert.strictEqual(A.percentile([10, 20], 50), 15);
+  assert.strictEqual(A.percentile([10, 20, 30], 50), 20);
+  console.log("ok — percentile");
+})();
+
+(function testSummarizeWithNewFields() {
+  var items = [
+    scan({ risk_score: 0.0, processing_time_ms: 10, is_valid: true, high_severity_count: 0, decision: "allow" }),
+    scan({ risk_score: 0.8, processing_time_ms: 30, is_valid: false, high_severity_count: 2, decision: "block" }),
+    scan({ risk_score: 0.5, processing_time_ms: 20, is_valid: true, high_severity_count: 1, decision: "review" }),
+    scan({ risk_score: 0.2, processing_time_ms: 15, is_valid: true, high_severity_count: 0, decision: "warn" }),
+  ];
+  var summary = A.summarize(items);
+  assert.strictEqual(summary.total, 4);
+  assert.strictEqual(summary.malicious_count, 2); // block + review
+  assert.strictEqual(summary.benign_count, 2);    // allow + warn
+  assert.strictEqual(summary.detection_rate, 0.5);
+  assert.ok(summary.median_processing_ms != null);
+  assert.ok(summary.p95_processing_ms != null);
+  console.log("ok — summarize with new fields");
+})();
+
+(function testScanVolumeWithZeroFill() {
+  var items = [
+    scan({ timestamp: "2026-08-29T10:00:00Z" }),
+    scan({ timestamp: "2026-08-29T11:00:00Z" }),
+    scan({ timestamp: "2026-08-31T10:00:00Z" }), // skip 30th
+  ];
+  var start = new Date("2026-08-29T00:00:00Z").getTime();
+  var end = new Date("2026-08-31T23:59:59Z").getTime();
+  var volume = A.scanVolumeWithZeroFill(items, A.DAY_MS, start, end);
+  assert.strictEqual(volume.length, 3); // 29, 30, 31
+  assert.strictEqual(volume[0].count, 2);
+  assert.strictEqual(volume[1].count, 0); // zero-filled
+  assert.strictEqual(volume[2].count, 1);
+  console.log("ok — scanVolumeWithZeroFill");
+})();
+
+(function testDetectionTrendByDecision() {
+  var items = [
+    scan({ timestamp: "2026-08-29T10:00:00Z", decision: "allow" }),
+    scan({ timestamp: "2026-08-29T11:00:00Z", decision: "block" }),
+    scan({ timestamp: "2026-08-30T10:00:00Z", decision: "review" }),
+    scan({ timestamp: "2026-08-30T11:00:00Z", decision: "warn" }),
+  ];
+  var trend = A.detectionTrendByDecision(items, A.DAY_MS);
+  assert.strictEqual(trend.length, 2);
+  assert.strictEqual(trend[0].allow, 1);
+  assert.strictEqual(trend[0].block, 1);
+  assert.strictEqual(trend[1].review, 1);
+  assert.strictEqual(trend[1].warn, 1);
+  console.log("ok — detectionTrendByDecision");
+})();
+
+(function testProcessingTimeTrend() {
+  var items = [
+    scan({ timestamp: "2026-08-29T10:00:00Z", processing_time_ms: 10 }),
+    scan({ timestamp: "2026-08-29T11:00:00Z", processing_time_ms: 20 }),
+    scan({ timestamp: "2026-08-30T10:00:00Z", processing_time_ms: 30 }),
+    scan({ timestamp: "2026-08-30T11:00:00Z", processing_time_ms: 40 }),
+  ];
+  var trend = A.processingTimeTrend(items, A.DAY_MS);
+  assert.strictEqual(trend.length, 2);
+  assert.strictEqual(trend[0].median, 15);
+  assert.strictEqual(trend[1].median, 35);
+  console.log("ok — processingTimeTrend");
+})();
+
+(function testComparePeriods() {
+  var now = Date.now();
+  var current = [
+    scan({ timestamp: new Date(now - 1 * 3600000).toISOString(), decision: "block" }),
+    scan({ timestamp: new Date(now - 2 * 3600000).toISOString(), decision: "allow" }),
+  ];
+  var previous = [
+    scan({ timestamp: new Date(now - 25 * 3600000).toISOString(), decision: "block" }),
+    scan({ timestamp: new Date(now - 26 * 3600000).toISOString(), decision: "allow" }),
+  ];
+  var cmp = A.comparePeriods(current, previous, A.summarize);
+  assert.ok(cmp.deltas.total != null);
+  assert.ok(cmp.deltas.malicious_count != null);
+  console.log("ok — comparePeriods");
+})();
+
+(function testSplitPeriods() {
+  var now = Date.now();
+  var items = [
+    scan({ timestamp: new Date(now - 1 * 3600000).toISOString() }),      // current
+    scan({ timestamp: new Date(now - 12 * 3600000).toISOString() }),     // current
+    scan({ timestamp: new Date(now - 25 * 3600000).toISOString() }),     // previous
+    scan({ timestamp: new Date(now - 36 * 3600000).toISOString() }),     // previous
+    scan({ timestamp: new Date(now - 50 * 3600000).toISOString() }),     // older
+  ];
+  var periods = A.splitPeriods(items, 24);
+  assert.strictEqual(periods.current.length, 2);
+  assert.strictEqual(periods.previous.length, 2);
+  console.log("ok — splitPeriods");
+})();
+
+(function testFindingsSummary() {
+  var items = [
+    scan({ timestamp: "2026-08-29T10:00:00Z", decision: "block", payload: { findings: [{ category: "prompt_injection", severity: "high" }] } }),
+    scan({ timestamp: "2026-08-29T11:00:00Z", decision: "allow", payload: { findings: [{ category: "prompt_injection", severity: "medium" }] } }),
+    scan({ timestamp: "2026-08-29T12:00:00Z", decision: "block", payload: { findings: [{ category: "prompt_injection", severity: "high" }] } }),
+  ];
+  var insights = A.findingsSummary(items, null);
+  assert.ok(insights.length > 0);
+  assert.ok(insights[0].includes("prompt injection"));
+  console.log("ok — findingsSummary");
+})();
+
+(function testRangeToWindow() {
+  var window24h = A.rangeToWindow("24h");
+  assert.ok(window24h.start > 0);
+  assert.ok(window24h.end > window24h.start);
+  assert.strictEqual(window24h.bucketMs, A.HOUR_MS);
+
+  var window7d = A.rangeToWindow("7d");
+  assert.strictEqual(window7d.bucketMs, A.DAY_MS);
+
+  var windowAll = A.rangeToWindow("all");
+  assert.strictEqual(windowAll.start, 0);
+  console.log("ok — rangeToWindow");
+})();
+
+(function testRiskHistogram() {
+  var items = [
+    { risk_score: 0.0 },
+    { risk_score: 0.05 },
+    { risk_score: 0.42 },
+    { risk_score: 0.888 },
+    { risk_score: null },
+    { risk_score: "not-a-number" },
+  ];
+  var h = A.riskHistogram(items, 10);
+  assert.strictEqual(h.total, 6);
+  assert.strictEqual(h.valid, 4);
+  assert.strictEqual(h.invalid, 2);
+  assert.strictEqual(h.bins.length, 10);
+  assert.strictEqual(h.bins[0].value, 2);   // 0% and 5% -> [0,10)
+  assert.strictEqual(h.bins[4].value, 1);   // 42% -> [40,50)
+  assert.strictEqual(h.bins[8].value, 1);   // 88.8% -> [80,90)
+  var total = h.bins.reduce(function (s, b) { return s + b.value; }, 0);
+  assert.strictEqual(total, 4);
+  // Bin labels are explicit ranges.
+  assert.strictEqual(h.bins[0].label, "0\u201310");
+  assert.strictEqual(h.bins[9].label, "90\u2013100");
+  console.log("ok — riskHistogram");
+})();
+
 console.log("\nAll analytics frontend tests passed.");

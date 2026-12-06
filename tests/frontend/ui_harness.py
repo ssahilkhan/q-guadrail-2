@@ -85,7 +85,17 @@ global.window = {
 };
 global.document = { getElementById: (id) => (id === 'toast' ? toastEl : null) };
 
-for (const file of scenario.files) require(file);
+// Load all files, and ensure analytics module is attached to window.QG for browser-like access
+var analyticsModule = null;
+for (const file of scenario.files) {
+  const mod = require(file);
+  if (file.indexOf('analytics.js') !== -1 && file.indexOf('views') === -1) {
+    analyticsModule = mod;
+  }
+}
+if (analyticsModule && window.QG) {
+  window.QG.analytics = analyticsModule;
+}
 const QG = window.QG;
 
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'")
