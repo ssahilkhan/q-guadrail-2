@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from .ui_harness import ok, requires_node, run_view
+from .ui_harness import requires_node
 
 pytestmark = requires_node
 
@@ -39,8 +39,8 @@ def scan_record(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
 def history_payload(count: int = 10, **overrides) -> dict[str, Any]:
     """Generate a list of scan records for the history endpoint with recent timestamps."""
     # Use timestamps from the last 7 days relative to a fixed "now" (2026-12-06)
-    from datetime import datetime, timedelta, timezone
-    base_time = datetime(2026, 12, 6, 0, 0, 0, tzinfo=timezone.utc)
+    from datetime import UTC, datetime, timedelta
+    base_time = datetime(2026, 12, 6, 0, 0, 0, tzinfo=UTC)
     records = []
     for i in range(count):
         # Spread timestamps over the last 7 days
@@ -61,10 +61,14 @@ def history_payload(count: int = 10, **overrides) -> dict[str, Any]:
                     {"category": "prompt_injection", "severity": "high"},
                     {"category": "jailbreak", "severity": "critical"},
                 ] if i % 2 == 0 else [],
-                "metadata": {"ml_findings_count": 1 if i % 3 == 0 else 0, "ml_risk_score": 0.7 if i % 3 == 0 else None},
+                "metadata": {
+                    "ml_findings_count": 1 if i % 3 == 0 else 0,
+                    "ml_risk_score": 0.7 if i % 3 == 0 else None,
+                },
             },
         }))
-    # Return in the format expected by api.envelope: {data: [...], total, page, page_size, total_pages}
+    # Return in the format expected by api.envelope: {data: [...], total, page, page_size,
+    # total_pages}
     return {"data": records, "total": count, "page": 1, "page_size": count, "total_pages": 1}
 
 
@@ -96,7 +100,9 @@ def _render(history: dict[str, Any] | None = None, params: dict[str, str] | None
         "routes": routes,
         "params": params or {},
     }
-    import subprocess, json
+    import json
+    import subprocess
+
     from tests.frontend.ui_harness import RUNNER
     result = subprocess.run(
         ["node", "-e", RUNNER],
@@ -109,7 +115,8 @@ def _render(history: dict[str, Any] | None = None, params: dict[str, str] | None
     )
     assert result.returncode == 0, result.stderr
     outcome = json.loads(result.stdout.strip().splitlines()[-1])
-    assert outcome["unrouted"] == [], f"view requested an unscripted endpoint: {outcome['unrouted']}"
+    unrouted = outcome["unrouted"]
+    assert unrouted == [], f"view requested an unscripted endpoint: {unrouted}"
     html: str = outcome["frames"][-1]["html"]
     return html
 
@@ -126,7 +133,9 @@ def _stat(html: str, label: str) -> tuple[str, str]:
 
 def _has_chart(html: str, title: str) -> bool:
     # Charts may have empty titles, check for the section title instead
-    return f'<div class="section-title">{title}</div>' in html or f'<div class="card-title">{title}</div>' in html
+    section = f'<div class="section-title">{title}</div>'
+    card = f'<div class="card-title">{title}</div>'
+    return section in html or card in html
 
 
 def _distribution(html: str, card_title: str) -> dict[str, int]:
@@ -160,17 +169,17 @@ def test_summary_cards_present() -> None:
     html = _render()
     # 6 summary cards in the grid-6
     assert 'class="stat-card"' in html
-    value, foot = _stat(html, "Total Scans")
+    value, _ = _stat(html, "Total Scans")
     assert value.isdigit()
-    value, foot = _stat(html, "Malicious / Review")
+    value, _ = _stat(html, "Malicious / Review")
     assert value.isdigit()
-    value, foot = _stat(html, "Benign / Allowed")
+    value, _ = _stat(html, "Benign / Allowed")
     assert value.isdigit()
-    value, foot = _stat(html, "Detection Rate")
+    value, _ = _stat(html, "Detection Rate")
     assert "%" in value or value == "—"
-    value, foot = _stat(html, "Median Latency")
+    value, _ = _stat(html, "Median Latency")
     assert "ms" in value or "s" in value or value == "—"
-    value, foot = _stat(html, "Invalid Inputs")
+    value, _ = _stat(html, "Invalid Inputs")
     assert value.isdigit()
 
 
@@ -227,7 +236,7 @@ def test_risk_score_distribution_histogram() -> None:
     assert _has_chart(html, "Risk Score Distribution")
     # Must be a real histogram: labeled 0-100% bins rendered as bars, not a
     # per-scan line of overlapping points.
-    assert "\u2013" in html  # en-dash used in bin labels like 0–10
+    assert "\u2013" in html  # en-dash used in bin labels like 0-10 with an en dash (U+2013)
     assert 'class="chart-bar' in html
     assert 'viewBox="0 0 720 ' in html
 

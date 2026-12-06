@@ -324,7 +324,7 @@ class QiskitAerBackend(QuantumBackend):
         try:
             native = set(self._backend.configuration().basis_gates) | {"measure", "barrier"}
             return all(inst.operation.name in native for inst in qiskit_circuit.data)
-        except Exception:  # noqa: BLE001 - any doubt means "transpile as before"
+        except Exception:  # any doubt means "transpile as before"
             return False
 
     async def execute_circuit(

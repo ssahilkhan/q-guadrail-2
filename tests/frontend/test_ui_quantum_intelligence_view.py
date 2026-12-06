@@ -18,8 +18,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from .ui_harness import failure, ok, requires_node, run_view
 
 pytestmark = requires_node
