@@ -109,10 +109,10 @@ async def test_malformed_circuits_rejected_without_execution(circuit) -> None:
 
 
 async def test_configured_qubit_count_does_not_cap_circuit_width() -> None:
-    # The rule-engine hardening release changed the contract: the SWAP-test kernel circuits (11 qubits for
-    # 5 features) are wider than the default configuration, so only `max_circuit_qubits` caps the width.
-    # Circuits above that maximum are still rejected: see test_circuit_above_max_qubits_rejected in
-    # test_pennylane_backend.py.
+    # The rule-engine hardening release changed the contract: the SWAP-test kernel circuits (11
+    # qubits for 5 features) are wider than the default configuration, so only `max_circuit_qubits`
+    # caps the width. Circuits above that maximum are still rejected: see
+    # test_circuit_above_max_qubits_rejected in test_pennylane_backend.py.
     b = PennyLaneBackend(QuantumBackendConfig(num_qubits=2))
     r = await b.execute_circuit(_c(3, ("h", [0], [])), shots=8)
     assert sum(r.counts.values()) == 8

@@ -62,7 +62,7 @@ def test_angles_stay_inside_zero_to_pi() -> None:
 
 def test_outliers_stay_distinct_where_the_old_hard_clip_collapsed_them() -> None:
     """The v1 path clipped standardised features to (-3, 3): every outlier became the same angle."""
-    pre, x, y = _fit(feature_indices=[0, 1, 2])
+    pre, x, _ = _fit(feature_indices=[0, 1, 2])
     probe = np.tile(x.mean(axis=0), (3, 1))
     probe[:, 0] = [2_000.0, 20_000.0, 200_000.0]  # three very different, very large lengths
     new = pre.transform(probe)[:, 0]
@@ -88,7 +88,7 @@ def test_bulk_of_the_data_uses_most_of_the_angle_range() -> None:
 
 
 def test_features_are_scaled_independently() -> None:
-    pre, x, _ = _fit(feature_indices=[0, 1, 2])
+    pre, _, _ = _fit(feature_indices=[0, 1, 2])
     params = [pre.columns[j] for j in (0, 1, 2)]
     assert len({round(p["scale"], 6) for p in params}) == 3
 
@@ -248,3 +248,22 @@ def test_encoder_passes_angles_through_unchanged_when_normalisation_is_off() -> 
     fmap = AngleEncodingMap(num_qubits=3, config=QuantumFeatureMapConfig(normalize_features=False))
     gates = fmap.encode([0.1, 1.5, 3.0]).circuit["gates"]
     assert [g["params"][0] for g in gates] == [0.1, 1.5, 3.0]
+
+
+def test_rankdata_matches_scipy_including_ties_and_nan() -> None:
+    from q_guardian.quantum.preprocessing import _rankdata
+
+    stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(0)
+    cases = [
+        rng.normal(size=50),
+        rng.integers(0, 4, size=40).astype(float),
+        np.array([2.0, 2.0, 2.0]),
+        np.array([5.0]),
+        np.array([], dtype=float),
+    ]
+    for values in cases:
+        assert np.array_equal(_rankdata(values), stats.rankdata(values))
+    with_nan = np.array([1.0, np.nan, 2.0])
+    assert np.isnan(_rankdata(with_nan)).all()
+    assert np.isnan(stats.rankdata(with_nan)).all()

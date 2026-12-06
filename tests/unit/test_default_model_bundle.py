@@ -13,6 +13,7 @@ import asyncio
 import hashlib
 
 import pytest
+from scripts.ops import provision_model_bundle as pmb
 
 from q_guardian.evaluation.pipeline import HybridEvaluator
 from q_guardian.ml.detectors.hybrid_evaluator import (
@@ -21,7 +22,6 @@ from q_guardian.ml.detectors.hybrid_evaluator import (
     artifact_label,
     default_model_dir,
 )
-from scripts.ops import provision_model_bundle as pmb
 
 CLASSICAL = ["rule-engine", "isolation-forest", "random-forest", "xgboost"]
 
@@ -79,5 +79,5 @@ def test_a_modified_bundle_is_refused(tmp_path, bundle) -> None:
     with (copy / "hybrid_evaluator.joblib").open("ab") as handle:
         handle.write(b"\x00tamper")
     assert pmb.verify(copy) != []
-    with pytest.raises(Exception):  # noqa: B017, PT011 - any refusal is the contract
+    with pytest.raises(Exception):  # noqa: B017 - any refusal is the contract
         HybridEvaluator.load_state(copy, require_integrity=True)

@@ -61,9 +61,10 @@ logger = structlog.get_logger("ml.detectors.hybrid_evaluator")
 
 # Default location of the trusted trained bundle, honoured by the product
 # workflow (QGUARDIAN_ARTIFACTS_DIR override shared by all artifact consumers).
-# ``campaign_model_v2`` is the classical bundle retrained on the wider prompt-injection pool described in
-# artifacts/campaign_model_v2/MODEL_CARD.md; the earlier ``training_xgboost_fix/model`` bundle stays in
-# the repository and can be selected with QGUARDIAN_MODEL_LABEL to reproduce the "before" measurements.
+# ``campaign_model_v2`` is the classical bundle retrained on the wider prompt-injection pool
+# described in artifacts/campaign_model_v2/MODEL_CARD.md; the earlier
+# ``training_xgboost_fix/model`` bundle stays in the repository and can be selected with
+# QGUARDIAN_MODEL_LABEL to reproduce the "before" measurements.
 ARTIFACT_LABEL = "campaign_model_v2/model"
 MODEL_LABEL_ENV = "QGUARDIAN_MODEL_LABEL"
 _LABEL_PATTERN = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*")

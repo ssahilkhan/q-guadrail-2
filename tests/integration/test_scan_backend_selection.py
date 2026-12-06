@@ -87,7 +87,8 @@ class TestExplicitBackendIsNeverSubstituted:
         assert "quantum_backend_unavailable" in report["mode"]["reason_codes"]
         assert report["risk"]["model_score"] is None and report["confidence"]["value"] is None
         # P0: no valid inference is never ALLOW. The rule engine alone now matches INJECTION, so the
-        # decision is "block" (it was "review" before the rule-engine hardening); either is acceptable here.
+        # decision is "block" (it was "review" before the rule-engine hardening); either is
+        # acceptable here.
         assert report["decision"] in {"review", "block"}
         assert report["detection"]["ml_status"] == "unavailable"
         _assert_valid_numbers(report)
@@ -280,7 +281,8 @@ class TestApi:
                 SCAN, json={"prompt": INJECTION, "mode": "qml", "quantum_backend": "pennylane"}
             )
         ).json()["data"]
-        assert data["decision"] in {"review", "block"}  # never "allow"; rules alone now block INJECTION
+        # never "allow"; rules alone now block INJECTION
+        assert data["decision"] in {"review", "block"}
         assert data["ml_status"] == "unavailable"
         assert data["inference"]["mode"]["reason_codes"] == ["quantum_backend_unavailable"]
 

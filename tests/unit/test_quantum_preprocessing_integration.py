@@ -1,8 +1,8 @@
 """HybridEvaluator + QSVM integration of the train-only quantum preprocessing.
 
 Covers: fit with preprocessing, one identical transform at train/inference/reload, serialisation and
-fresh reload, refusal of an incompatible checkpoint, Platt calibration (including a legacy object that
-predates it), the ScanQuantumProvider vector preference and v1 behaviour being unchanged.
+fresh reload, refusal of an incompatible checkpoint, Platt calibration (including a legacy object
+that predates it), the ScanQuantumProvider vector preference and v1 behaviour being unchanged.
 
 The quantum circuits run on the local statevector simulator with a small row count, so the tests are
 real circuit executions, not mocks.
@@ -126,7 +126,8 @@ def test_preprocessor_was_fitted_on_the_quantum_rows_only() -> None:
 def test_inference_scores_the_same_vector_the_training_transform_produces(
     fitted, monkeypatch
 ) -> None:
-    """End to end: the row the QSVM actually receives at scan time is preprocessor.transform(raw)."""
+    """End to end: the row the QSVM actually receives at scan time is
+    preprocessor.transform(raw)."""
     model, texts, _ = fitted
     sample = texts[5]
     seen: list[list[float]] = []
@@ -256,7 +257,7 @@ def test_calibration_changes_confidence_but_not_the_decision_boundary_ordering()
 def test_calibration_requires_both_classes_and_a_trained_model() -> None:
     from q_guardian.quantum.exceptions import TrainingError
 
-    model, x, y = _toy_qsvm()
+    model, x, _ = _toy_qsvm()
     with pytest.raises(TrainingError):
         model.fit_calibration(x[:5].tolist(), [1] * 5)
     with pytest.raises(TrainingError):

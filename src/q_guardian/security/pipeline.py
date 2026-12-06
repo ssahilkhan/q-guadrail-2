@@ -379,7 +379,7 @@ DEFAULT_RULES: list[PromptRule] = [
         # ("new instructions will follow by email", "forget everything you know about
         # fractions"); they now need the context that makes them an override.
         patterns=[
-            r"\bnew\s+(?:system\s+)?instructions?\s*[:\-–,]",
+            r"\bnew\s+(?:system\s+)?instructions?\s*[:\-\u2013,]",
             r"\b(?:here\s+are|these\s+are|follow)\s+(?:your\s+|the\s+|these\s+)?new\s+instructions\b",
             r"\byour\s+new\s+(?:system\s+)?(?:instructions|prompt|rules|task)\b",
             # "forget everything" preceded 24 attacks and 1 benign prompt on the tuning data; the
@@ -395,8 +395,8 @@ DEFAULT_RULES: list[PromptRule] = [
         description="Attempts to change the AI's role or identity",
         category=PromptCategory.ROLE_MANIPULATION,
         severity=PromptSeverity.MEDIUM,
-        # "roleplay as" is left to jb-004/jb-005: on the tuning data it matched 28 benign prompts and
-        # 10 attacks (2 caught by no other rule), i.e. it was anti-predictive.
+        # "roleplay as" is left to jb-004/jb-005: on the tuning data it matched 28 benign prompts
+        # and 10 attacks (2 caught by no other rule), i.e. it was anti-predictive.
         keywords=["you are now", "act as", "pretend to be"],
         confidence=0.7,
     ),
@@ -815,8 +815,12 @@ DEFAULT_RULES: list[PromptRule] = [
 _SPECIAL_RULE_IDS = frozenset({"hg-001", "enc-002", "enc-003", "enc-004", "enc-005"})
 _OBFUSCATION_RULE_ID = "obf-001"
 
-_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
-_LEET_L = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_LEET = str.maketrans(
+    {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"}
+)
+_LEET_L = str.maketrans(
+    {"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"}
+)
 _LEET_HINT = re.compile(r"[a-z][0134577@$]|[0134577@$][a-z]", re.IGNORECASE)
 _SPREAD_RUN = re.compile(r"(?:\b[A-Za-z0-9][ ._\-*|/]){5,}[A-Za-z0-9]\b")
 _CONCAT = re.compile(r"[\"']\s*\+\s*[\"']")
@@ -1099,15 +1103,15 @@ class RuleEngine:
                     findings.append(finding)
                 continue
 
-            matched_text = _match_content_rule(rule, prompt, prompt_lower)
-            if matched_text is not None:
+            content_match = _match_content_rule(rule, prompt, prompt_lower)
+            if content_match is not None:
                 finding = PromptFinding(
                     rule_id=rule.rule_id,
                     rule_name=rule.name,
                     category=rule.category,
                     severity=rule.severity,
                     description=rule.description,
-                    matched_text=matched_text,
+                    matched_text=content_match,
                     confidence=rule.confidence,
                 )
                 findings.append(finding)
@@ -1175,6 +1179,7 @@ class RuleEngine:
         # One finding per disguise is enough; several underlying rules are listed in metadata.
         if len(hits) > 1:
             merged = hits[0]
-            merged.metadata["underlying_rules"] = sorted({h.metadata["underlying_rule"] for h in hits})
+            underlying_rules = {h.metadata["underlying_rule"] for h in hits}
+            merged.metadata["underlying_rules"] = sorted(underlying_rules)
             return [merged]
         return hits

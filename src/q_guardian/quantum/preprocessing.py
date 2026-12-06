@@ -60,11 +60,31 @@ def _skewness(values: np.ndarray) -> float:
     return float(np.mean(((values - values.mean()) / std) ** 3))
 
 
+def _rankdata(values: np.ndarray) -> np.ndarray:
+    """Average ranks (tied values share the mean rank); same result as ``scipy.stats.rankdata``.
+
+    Implemented with NumPy so the module needs no untyped third-party import. A NaN anywhere
+    gives all-NaN ranks, as scipy's default ``nan_policy="propagate"`` does.
+    """
+    arr = np.asarray(values, dtype=float).ravel()
+    if arr.size == 0:
+        return arr.copy()
+    if np.isnan(arr).any():
+        return np.full(arr.shape, np.nan)
+    order = np.argsort(arr, kind="mergesort")
+    sorted_values = arr[order]
+    new_group = np.concatenate(([True], sorted_values[1:] != sorted_values[:-1]))
+    group_of = np.cumsum(new_group) - 1
+    starts = np.nonzero(new_group)[0]
+    ends = np.append(starts[1:], arr.size)
+    ranks = np.empty(arr.size, dtype=float)
+    ranks[order] = ((starts + ends + 1) / 2.0)[group_of]
+    return ranks
+
+
 def _auc(y: np.ndarray, values: np.ndarray) -> float:
     """ROC-AUC of ``values`` as a score for class 1 (Mann-Whitney U, ties averaged)."""
-    from scipy.stats import rankdata
-
-    ranks = rankdata(values)
+    ranks = _rankdata(values)
     pos = y == 1
     n_pos, n_neg = int(pos.sum()), int((~pos).sum())
     if n_pos == 0 or n_neg == 0:
@@ -73,9 +93,7 @@ def _auc(y: np.ndarray, values: np.ndarray) -> float:
 
 
 def _spearman(a: np.ndarray, b: np.ndarray) -> float:
-    from scipy.stats import rankdata
-
-    ra, rb = rankdata(a), rankdata(b)
+    ra, rb = _rankdata(a), _rankdata(b)
     if ra.std() < _EPS or rb.std() < _EPS:
         return 0.0
     return float(np.corrcoef(ra, rb)[0, 1])
