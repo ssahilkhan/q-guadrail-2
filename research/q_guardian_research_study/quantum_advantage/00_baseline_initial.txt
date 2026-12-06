@@ -1,0 +1,7 @@
+worktree=/d/Projects/Quantum/Q_Gaudrail_phase7
+branch=integration/phase7
+worktree_HEAD=e56cb6dc401fb155fb9f81154fd59a0acfc6135f
+baseline_used=2f5ae897c5cde96550098e644a63a8de2dd9e90a (git archive snapshot; HEAD is its child e56cb6d which adds N5)
+initial_git_status_lines=0
+stashes=3
+## integration/phase7

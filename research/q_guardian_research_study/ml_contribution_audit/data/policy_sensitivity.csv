@@ -1,0 +1,7 @@
+policy,unseen100_recall,unseen100_fpr,unseen100_TP_FP,earlier510_recall,earlier510_fpr,earlier510_TP_FP
+"current (0.50,0.65,0.85)",0.3,0.0,15/0,0.415,0.044,137/8
+"no LOW band: >=0.50 MEDIUM, >=0.85 HIGH",0.36,0.06,18/3,0.464,0.067,153/12
+ML>=0.50 HIGH (review),0.36,0.06,18/3,0.464,0.067,153/12
+flag from 0.40 as MEDIUM,0.4,0.14,20/7,0.503,0.072,166/13
+flag from 0.60 as MEDIUM,0.34,0.0,17/0,0.427,0.044,141/8
+ML ignored (rule-only),0.3,0.0,15/0,0.412,0.044,136/8

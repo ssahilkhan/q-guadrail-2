@@ -1,0 +1,11 @@
+family,feature,n,auc
+deepset,n_chars,660,0.811
+deepset,n_words,660,0.82
+jackhhao,n_chars,1240,0.861
+jackhhao,n_words,1240,0.861
+jbb,n_chars,200,0.654
+jbb,n_words,200,0.615
+spml,n_chars,2500,0.997
+spml,n_words,2500,0.996
+trustair,n_chars,1852,0.687
+trustair,n_words,1852,0.692

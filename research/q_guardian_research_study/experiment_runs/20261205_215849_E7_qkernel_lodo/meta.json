@@ -1,0 +1,73 @@
+{
+ "experiment_id": "20261205_215849_E7_qkernel_lodo",
+ "name": "E7_qkernel_lodo",
+ "source_revision": "914dec07259d5acc716721b706301300611fea3d",
+ "dataset": "data/benchmark_v1.parquet",
+ "dataset_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+ "config": {
+  "scheme": "lodo",
+  "n_seeds": 10,
+  "families": [
+   "deepset",
+   "jackhhao",
+   "spml",
+   "jbb",
+   "trustair"
+  ],
+  "n_qubits": [
+   3,
+   5,
+   8
+  ],
+  "cap_per_class": 400,
+  "cap_train_lodo": 200,
+  "grids": {
+   "gq": [
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "C": [
+    0.1,
+    1.0,
+    10.0,
+    100.0
+   ],
+   "gp": [
+    0.1,
+    0.5,
+    2.0
+   ]
+  },
+  "embeddings": {
+   "model": "sentence-transformers/all-MiniLM-L6-v2",
+   "max_seq_length": 256,
+   "n": 6452,
+   "dim": 384,
+   "seconds": 136.7,
+   "sha256": "3404800eb2ab1ccf5fea9c184c31444805a4e695a4ae04822a333337746ad383",
+   "sentence_transformers": "6.3.0",
+   "torch": "2.15.0+cpu",
+   "benchmark_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+   "frac_truncated": 0.262
+  },
+  "qkernels_sha256": "40bbf2971cfc75f79a1020e9cbfe33c014bf41c0378b9a61cb93e5cd66180d41",
+  "smoke": false
+ },
+ "seed": 0,
+ "model_version": "qkernels.py (validated vs PennyLane 0.45.1)",
+ "backend": "numpy exact statevector (noiseless) + binomial shot noise at n=5",
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.1",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.0",
+  "lockfile_sha256": "dca3d79a7165247e3109b32247f0e6eddce3cb0801cc40bb53b7e4d686bfd195"
+ },
+ "status": "ok",
+ "metrics_file": "metrics.json",
+ "runtime_s": 1442.66,
+ "error": null
+}

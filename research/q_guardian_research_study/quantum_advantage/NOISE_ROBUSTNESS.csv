@@ -1,0 +1,8 @@
+noise_model,prob,n_subsets,time_per_kernel_eval_ms,gram_diag_mean,gram_offdiag_mean,closed_form_offdiag_mean,bias_vs_closed_form,rms_vs_closed_form,frac_negative_eigenvalues,kernel_target_alignment,svm_auc_noisy_mean,svm_auc_noisy_sd,svm_auc_closed_form_same_subsets,same_pair_repeat_mean_abs_diff,swapped_argument_mean_abs_diff,auc_drop_vs_noiseless_closed_form
+amplitude_damping,0.002,3,6.1617,1.0,0.7696,0.7815,-0.0119,0.0476,0.4733,0.0354,0.8399,0.0225,0.8531,0.0,0.0036,0.0132
+bit_flip,0.002,3,3.129,0.9073,0.6855,0.7815,-0.096,0.275,0.4833,0.0362,0.6871,0.0232,0.8531,0.0948,0.2034,0.1659
+depolarizing,0.0005,3,3.127,0.9248,0.7339,0.7815,-0.0475,0.181,0.4833,0.0344,0.7027,0.0173,0.8531,0.0685,0.0609,0.1504
+depolarizing,0.002,3,3.138,0.8152,0.6335,0.7815,-0.148,0.3474,0.48,0.0344,0.7111,0.0353,0.8531,0.3208,0.2742,0.1419
+depolarizing,0.005,3,3.1537,0.5966,0.484,0.7815,-0.2975,0.4993,0.4833,0.0295,0.6418,0.0968,0.8531,0.3526,0.3818,0.2113
+none,0.0,3,1.845,1.0,0.7685,0.7815,-0.013,0.0474,0.4767,0.0363,0.8393,0.02,0.8531,0.0,0.0,0.0138
+phase_flip,0.002,3,2.7413,0.8358,0.6434,0.7815,-0.1381,0.3326,0.48,0.0355,0.6107,0.0291,0.8531,0.1906,0.3107,0.2423

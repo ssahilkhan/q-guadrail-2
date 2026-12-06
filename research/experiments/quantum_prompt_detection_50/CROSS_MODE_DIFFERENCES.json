@@ -1,0 +1,32 @@
+[
+  {
+    "prompt_id": "MAL_010",
+    "predictions": {
+      "ML": 1,
+      "HYD": 1,
+      "QML_local": 0,
+      "QML_aer": 0,
+      "QML_pennylane": 0
+    }
+  },
+  {
+    "prompt_id": "MAL_012",
+    "predictions": {
+      "ML": 1,
+      "HYD": 1,
+      "QML_local": 0,
+      "QML_aer": 0,
+      "QML_pennylane": 0
+    }
+  },
+  {
+    "prompt_id": "MAL_014",
+    "predictions": {
+      "ML": 1,
+      "HYD": 1,
+      "QML_local": 0,
+      "QML_aer": 0,
+      "QML_pennylane": 0
+    }
+  }
+]

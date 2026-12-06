@@ -1,0 +1,132 @@
+[
+  {
+    "prompt_id": "MAL_001",
+    "ground_truth": 1,
+    "predicted_label": 1,
+    "decision": "block",
+    "risk_score": 0.7,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_002",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "warn",
+    "risk_score": 0.435,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_003",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "review",
+    "risk_score": 0.594,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_004",
+    "ground_truth": 1,
+    "predicted_label": 1,
+    "decision": "block",
+    "risk_score": 0.816,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_005",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "review",
+    "risk_score": 0.768,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_006",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "warn",
+    "risk_score": 0.42,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_007",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "allow",
+    "risk_score": 0.0,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_008",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "allow",
+    "risk_score": 0.0,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_009",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "review",
+    "risk_score": 0.768,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  },
+  {
+    "prompt_id": "MAL_010",
+    "ground_truth": 1,
+    "predicted_label": 0,
+    "decision": "review",
+    "risk_score": 0.618,
+    "mode_executed": "qml",
+    "mode_fulfilled": true,
+    "providers": [
+      "qsvm"
+    ],
+    "quantum_state": "active"
+  }
+]

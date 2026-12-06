@@ -1,0 +1,1 @@
+E7 within-family run (python exp07_qkernel.py infam 20 14) started 2026-12-05 19:12 and was stopped by the user before completion at about 19:40. No results were written (results.parquet/meta.json are written only at the end). Relaunch required; see memory note / RESEARCH_PROGRESS_REPORT.

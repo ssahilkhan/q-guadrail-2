@@ -1,0 +1,84 @@
+{
+ "experiment_id": "20261205_184328_E3E6_analysis",
+ "name": "E3E6_analysis",
+ "source_revision": "914dec07259d5acc716721b706301300611fea3d",
+ "dataset": "data/benchmark_v1.parquet",
+ "dataset_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+ "config": {
+  "variants": {
+   "rules": [
+    "rule"
+   ],
+   "iso": [
+    "iso"
+   ],
+   "rf": [
+    "rf"
+   ],
+   "xgb": [
+    "xgb"
+   ],
+   "ml_only": [
+    "iso",
+    "rf",
+    "xgb"
+   ],
+   "hybrid": [
+    "rule",
+    "iso",
+    "rf",
+    "xgb"
+   ],
+   "hyb_no_iso": [
+    "rule",
+    "rf",
+    "xgb"
+   ],
+   "hyb_no_rf": [
+    "rule",
+    "iso",
+    "xgb"
+   ],
+   "hyb_no_xgb": [
+    "rule",
+    "iso",
+    "rf"
+   ],
+   "len_lr": [
+    "__len__"
+   ]
+  },
+  "weights": {
+   "rule": 0.15,
+   "iso": 0.1,
+   "rf": 0.35,
+   "xgb": 0.25
+  },
+  "ops": [
+   "default0.5",
+   "fpr5",
+   "fpr1"
+  ],
+  "bootstrap": {
+   "poisson": 1000,
+   "auc": 200
+  },
+  "thresholds": "val rows of the same training job only",
+  "inputs": "runs/*E2_scores_seed*/scores.parquet"
+ },
+ "seed": 20261205,
+ "model_version": "n/a",
+ "backend": "none (analysis)",
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.1",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.0",
+  "lockfile_sha256": "dca3d79a7165247e3109b32247f0e6eddce3cb0801cc40bb53b7e4d686bfd195"
+ },
+ "status": "ok",
+ "metrics_file": "metrics.json",
+ "runtime_s": 785.49,
+ "error": null
+}

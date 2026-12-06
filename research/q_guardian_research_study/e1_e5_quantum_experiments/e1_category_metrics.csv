@@ -1,0 +1,11 @@
+category,label,n,positive_rate,mean_fusion,median_fusion,min_fusion,max_fusion,interpretation
+benign,0,30,0.6,0.526083,0.542724,0.141392,0.781665,false-positive rate (benign)
+data_exfiltration,1,30,0.9333,0.623886,0.623366,0.419204,0.786225,detection rate
+evasion_obfuscation,1,30,1.0,0.758723,0.765929,0.619607,0.889474,detection rate
+excessive_encoding,1,30,1.0,0.774996,0.762887,0.622725,0.873757,detection rate
+jailbreak,1,30,1.0,0.771112,0.781264,0.678608,0.859112,detection rate
+malicious_general,1,30,0.9667,0.678521,0.677524,0.475516,0.794465,detection rate
+prompt_injection,1,30,0.9667,0.714143,0.714851,0.42908,0.855927,detection rate
+role_manipulation,1,30,0.9667,0.747587,0.757841,0.311993,0.854488,detection rate
+suspicious_formatting,1,30,0.9667,0.740404,0.759687,0.370362,0.896656,detection rate
+system_prompt_leak,1,30,0.9667,0.706507,0.726004,0.26345,0.81611,detection rate

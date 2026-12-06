@@ -1,0 +1,30 @@
+date=2026-12-04T15:12:22+05:30
+HEAD=e56cb6dc401fb155fb9f81154fd59a0acfc6135f
+expected=e56cb6dc401fb155fb9f81154fd59a0acfc6135f
+branch=integration/phase7
+stashes=3
+--- uncommitted (not mine; recorded, not analysed as baseline)
+ M README.md
+ M docker-compose.prod.yml
+ M docker-compose.yml
+ M docker/Dockerfile
+ M docs/04_Configuration_File_Documentation.md
+ M docs/07_API_Reference_Documentation.md
+ M docs/11_Deployment_Guide.md
+ M docs/PHASE6_ASSESSMENT.md
+ M docs/PHASE6_REPORT.md
+ M docs/operations-guide.md
+ M render.yaml
+ M src/q_guardian/ml/plugin.py
+ M src/q_guardian/quantum/backends/qiskit_backend.py
+ M src/q_guardian/security/decision.py
+ M src/q_guardian/security/plugin.py
+ M src/q_guardian/ui/static/js/views/documentation.js
+ M src/q_guardian/ui/static/js/views/observability.js
+ M src/q_guardian/ui/static/js/views/training.js
+ M tests/deployment/test_deployment_config.py
+ M tests/integration/test_phase7_ui_badges.py
+ M tests/unit/test_f7_hardening.py
+ M tests/unit/test_security_decision.py
+ M tests/unit/test_security_plugin.py
+?? tests/integration/test_sdk_quickstart.py

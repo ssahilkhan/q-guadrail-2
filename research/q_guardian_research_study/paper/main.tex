@@ -1,0 +1,883 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newif\ifdraft \drafttrue   % set \draftfalse to hide status banners before submission
+\newcommand{\draftnote}[1]{\ifdraft\par\begingroup\small\itshape\color{gray}#1\par\endgroup\fi}
+\setlength{\parskip}{0.4em}\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\title{What Do the Layers Contribute? Leakage-Controlled Attribution and Degradation Analysis of Rule, Classical-ML and Quantum-Kernel Components in Prompt-Injection Detection}
+\author{Anonymous authors \\ \small{(author block to be completed)}}
+\date{}
+\begin{document}
+\maketitle
+
+\draftnote{\emph{Working title. Manuscript status: DRAFT. Sections 1--7 are drafted from verified evidence. Section 8 contains experiments E1--E7 (executed; numbers from \texttt{runs/\allowbreak{}}, see \texttt{EXPERIMENTAL\_\allowbreak{}RESULTS.\allowbreak{}md}). Citation metadata was re-verified against the arXiv and Crossref APIs on 2026-12-05 (\texttt{CITATION\_\allowbreak{}REVERIFICATION.\allowbreak{}md}); claim-level support was checked against abstracts only.}}
+\draftnote{\textbf{Evidence labels used in this draft:} \emph{Implemented} (traced in source) \ensuremath{\cdot} \emph{Executed} (a tracked run exists in \texttt{runs/\allowbreak{}}) \ensuremath{\cdot} \emph{PENDING} (planned, not run) \ensuremath{\cdot} \emph{Hypothesis}.}
+\begin{abstract}
+Layered prompt-injection detectors are usually reported on one in-distribution split, so it is unclear what each layer contributes. We study one open-source detector, Q-Guardian (shipped rule engine, weighted fusion and severity-count decision cascade; tree-based classifiers retrained from the shipped recipe on benchmark data, the shipped model file not being evaluated), on a licence-checked benchmark de-duplicated within and across families by exact match and across families by near-duplicate match, covering five dataset families, using leave-one-family-out (LODO) evaluation, length-matched controls, training-only threshold selection and per-family reporting. Prompt length alone separates classes in several families (AUC 0.65--0.997). In-family AUC of the learned layers exceeds LODO AUC by 0.14--0.35 on four of five families (per-family, prompt-level bootstrap CIs exclude zero) and the gap persists after length matching on three; cross-family hybrid AUC is 0.55--0.83 (0.49--0.68 length-matched), and on natural data a length-only classifier has higher AUC than the hybrid in every family (an AUC-only statement). Fixed-FPR thresholds chosen on training families are not reliable under population shift: a 5\% target yields realized held-out FPRs from 0.000 to 0.709 across the five families (0.709 on TrustAIRLab). Layer contributions are family-dependent: adding the ML layer to the rules raises AUC on deepset (+0.05) and SPML (+0.23) but lowers it on length-matched jackhhao (\ensuremath{-}0.12) and TrustAIRLab (\ensuremath{-}0.03); the ML finding alone never produced review or block when no rule fired (0 of 23,885 rows, as the structural bound in \S{}5 implies). By construction the shipped degraded-detection floor warns on every prompt when any provider fails (its recall/FPR cost was not measured); without it, removing the rule score from fusion raises the benign non-allow rate of the shipped cascade on jackhhao from 0.17 to 0.33 and the score-level FPR at the full system's 5\%-FPR threshold from 0.095 to 0.278. In a pre-registered simulation study on identical MiniLM-PCA features, quantum-kernel SVMs did not outperform tuned classical models within families, and the nominal leave-one-family-out advantage on two families is attributable to classical model selection and to a kernel the RBF kernel reproduces: no evidence of quantum advantage (not evidence of equivalence). We make no novelty claim for the architecture, no robustness claim against adaptive attackers, and evaluate no indirect injection.
+
+\end{abstract}
+\noindent\textbf{Keywords:} prompt injection; guardrails; hybrid detection; distribution shift; ablation; graceful degradation; quantum kernels; negative results.
+
+\section{Introduction}
+Large language model (LLM) applications that ingest untrusted text are exposed to prompt injection, in which instructions embedded in user or retrieved content override the developer's intent \cite{Perez2022,Greshake2023,Liu2024}. A growing family of \emph{detectors} screens inputs before they reach the model. Many published detectors are layered: a lexical rule filter, a learned classifier and sometimes an additional model are combined behind a decision policy \cite{Bodden2026,Dahiya2026,Srinivasan2026,Muhtadi2026,Saleem2026}. Such systems commonly report high scores on a single in-distribution split.
+
+Three observations make those scores hard to interpret. First, evaluation under true distribution shift is markedly less favourable: leave-one-dataset-out (LODO) AUC is 8.0--16.5 points below ordinary cross-validation across 18 datasets, and the source dataset can be identified from sparse-autoencoder features of internal activations with 96.6\% accuracy \cite{Fomin2026}. Second, a detector with F1 above 0.98 can still flag about a third of an external benign set \cite{Shire2026}, and benign prompts containing trigger words reduce guard-model accuracy to about 60\% \cite{Li2024}. Third, the mapping from a three-way decision (allow/review/block) to a binary label can move a reported false-positive rate from 1.51\% to 11.70\% \cite{Turgut2026}. Layered detectors compound the problem: when several components feed one decision, it is rarely reported which component produces the measured performance.
+
+This paper asks a narrow question about one layered detector, Q-Guardian, treated as a case study: \textbf{how much of the measured detection performance is attributable to each layer --- rules, classical machine learning, and an optional quantum-kernel component --- once evaluation controls for dataset-source and prompt-length shortcuts, uses leave-one-family-out splits, and fixes the false-positive rate?} We also measure what happens to decisions when layers are removed or fail, and we test the quantum-kernel component against tuned classical kernels on identical features under a protocol that treats ``no difference'' as an acceptable outcome \cite{Bowles2024}.
+
+\textbf{Contributions (each conditional on the experiments in \S{}8):}
+
+\begin{enumerate}[nosep]
+\item A leakage-controlled benchmark protocol for layered detectors: cross-family exact and near-duplicate removal, length-matched subsets, leave-one-family-out splits, and fixed-FPR reporting. \emph{(Benchmark built and audited, \S{}7; LODO and length-matched evaluation executed, \S{}8.)}
+\item A layer-attribution analysis of the detector's rule, classical-ML and fusion/decision layers. \emph{(Executed, \S{}8.4; the quantum layer is evaluated separately, \S{}8.7.)}
+\item A degradation analysis under member loss and correlated failure, with and without a fail-safe decision floor. \emph{(Executed, \S{}8.5.)}
+\item A pre-specified comparison of a quantum kernel against tuned classical kernels. \emph{(Executed, \S{}8.7: no evidence of advantage.)}
+\end{enumerate}
+We do \textbf{not} claim a new detector architecture: rule-plus-classifier-plus-policy pipelines are already published (\S{}2), and the evidence in this paper concerns measurement, not novelty of design.
+
+\section{Background and Related Work}
+\textbf{Attacks and benchmarks.} Prompt injection was characterised for goal hijacking and prompt leaking \cite{Perez2022}; indirect injection through retrieved content was introduced as a distinct threat \cite{Greshake2023}; structured attacks compromised 31 of 36 real applications \cite{Liu2023}. Benchmarks include a formal attack/defense framework \cite{Liu2024}, BIPIA \cite{Yi2025}, InjecAgent \cite{Zhan2024}, AgentDojo \cite{Debenedetti2024}, and the Gandalf corpus with its security--utility framing \cite{Pfister2025}. Jailbreak benchmarks such as JailbreakBench \cite{Chao2024} concern a different task (eliciting harmful content) but are often pooled with injection data.
+
+\textbf{Detection and layered detectors.} Detectors include classifiers, LLM judges and internal-feature probes. Hybrid rule-plus-learned pipelines have been published repeatedly: a three-layer gateway with YAML rules, BERT-embedding Random Forest and an LLM scorer \cite{Bodden2026}; rules with TF-IDF similarity and policy-driven sanitisation \cite{Dahiya2026}; a rule-based layer plus transformer hybrid on Hindi and Hinglish prompts \cite{Srinivasan2026}; stacking and late fusion of a Qwen model and TF-IDF \cite{Muhtadi2026}; and a layered RAG framework with a policy engine \cite{Saleem2026}. Architecture alone is therefore not a contribution.
+
+\textbf{Evaluation validity.} LODO evaluation exposes inflated cross-validation scores \cite{Fomin2026}; over-defense benchmarks show high false-positive rates on benign trigger-word text \cite{Li2024,Shire2026}; public-benchmark scores can collapse on unseen prompts \cite{Young2025}; calibration can look acceptable overall while missed attacks carry confidence near 1.0 \cite{Biswas2026}; and decision conventions alter reported error rates \cite{Turgut2026}. Adaptive attackers bypassed twelve recent defenses, most of which had reported near-zero attack success \cite{Nasr2025}, and character-injection and adversarial-ML evasion tested against six guardrails reached up to 100\% evasion in some instances \cite{Hackett2025}.
+
+\textbf{Calibration, abstention and degradation.} Temperature scaling improves calibration but not discrimination in this setting, and at a 1\% false-negative target gate-reviewer systems must escalate over 91.8\% of inputs \cite{Lan2026}. Reject options and selective classification are classical \cite{Chow1970,Geifman2017}. Ensembles tolerant of missing inputs are classical \cite{Polikar2010}, fail-safe defaults are a standard design principle \cite{Saltzer1975}, and attacker-induced guardrail unavailability is documented (latency up to 148\ensuremath{\times}) \cite{Zhou2026}. We found no peer-reviewed measurement of prompt-injection fusion under member loss; this is an absence of search results, not proof of absence. (The Polikar2010 claim rests on the title only, as the abstract is closed access; the fail-safe-defaults attribution to Saltzer1975 rests on a secondary source, as the primary text was not read; see \texttt{CITATION\_\allowbreak{}VERIFICATION.\allowbreak{}md}.)
+
+\textbf{Quantum kernels.} Quantum-kernel classifiers were introduced for feature-Hilbert-space learning \cite{Havlicek2019,Schuld2019}. Evidence for advantage on natural classical data is lacking: a benchmark of twelve quantum models on 160 datasets found that out-of-the-box classical models usually win and that removing entanglement often helps \cite{Bowles2024}; a nested-CV study of 29 quantum-versus-classical comparisons found none significant \cite{Kakavand2026}; under some conditions kernel values concentrate exponentially with qubit count \cite{Thanasilp2022}; and advantage is expected mainly for data with quantum structure \cite{Kubler2021,Huang2021}. We found no prior application of quantum kernels to prompt-injection detection in a limited web search; this is not a systematic review.
+
+\section{Research Gap and Problem Statement}
+\textbf{Gap.} Layered rule-plus-ML detectors exist and evaluation-validity problems are documented, but we found no study that (i) attributes measured performance to individual layers of such a detector under LODO with explicit length and source controls, or (ii) measures its decisions under layer loss. This is the gap addressed; it is a gap in application of known methods, and we claim no more than that.
+
+\textbf{Problem.} Given a detector $D=(R,C,F,P)$ with a rule layer $R$, a classifier layer $C$, a fusion function $F$ and a decision policy $P$ mapping to \{allow, warn, review, block\}, and benchmark families $\mathcal{F}=\{f_1..f_k\}$, estimate for each layer $\ell$ the marginal contribution $\Delta_\ell(f)$ to recall at a fixed false-positive rate on a held-out family $f$, with training restricted to $\mathcal{F}\setminus\{f\}$.
+
+\textbf{Research questions and hypotheses} (each can be rejected):
+
+\begin{itemize}[nosep]
+\item \textbf{RQ1.} How large is the gap between in-family and leave-one-family-out performance, and how much of it is explained by length? \emph{H1: in-family scores exceed LODO scores by more than the bootstrap CI; length alone separates classes in several families.} \textbf{Supported} for four of five families (\S{}8.1, \S{}8.3); not testable on JBB (both near chance).
+\item \textbf{RQ2.} Which layers carry detection performance at fixed FPR? \emph{H2: removing the rule layer changes recall more than removing the ML layer.} \textbf{Not supported as a general statement; family-dependent} (\S{}8.4).
+\item \textbf{RQ3.} How do recall and review rate change under member loss, and does a decision floor restore safety at a measurable review cost? \emph{H3: the floor restores safety at a measurable review cost.} \textbf{Partly supported, by construction:} the floor fails safe by warning on every prompt, a property of the shipped code (\S{}8.5); its recall/FPR trade-off was not measured.
+\item \textbf{RQ4.} Does a quantum kernel exceed tuned classical kernels on identical reduced features? \emph{H0: no significant difference.} \textbf{H0 not rejected: no evidence of advantage} (\S{}8.7), under the pre-registered rule.
+\end{itemize}
+\section{Threat Model}
+\emph{Defender:} screens text before it reaches an LLM and returns allow/warn/review/block. The detector sees only the prompt text (no system prompt, no model output). \emph{Attacker (in scope):} non-adaptive attacker submitting direct injections, jailbreak templates and obfuscated variants drawn from public corpora; and an \textbf{availability attacker} who can cause one detector component to be slow or unavailable. \emph{Attacker (out of scope):} an adaptive attacker with knowledge of the rules and fusion weights \cite{Nasr2025}; we therefore make \textbf{no robustness claim} against adaptive attacks and discuss this as a limitation. \emph{Assets:} the integrity of the downstream LLM's instructions and the availability of the screening service. \emph{Task scope:} the benchmark mixes prompt injection, jailbreak and harmful-intent families; indirect injection through retrieved content is \textbf{not} evaluated (no suitable family in the benchmark yet).
+
+\section{Q-Guardian Architecture (case-study system; every statement traced in source at revision \texttt{914dec0})}
+Detection path (\texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}analysis/\allowbreak{}scan}): normalisation (NFKC, hidden-character removal; \texttt{security/\allowbreak{}pipeline.\allowbreak{}py: PromptNormalizer}) \ensuremath{\rightarrow} 19 substring/regex rules (\texttt{RuleEngine}) \ensuremath{\rightarrow} one ML detector running a pickled evaluator on 43 hand-crafted features (\texttt{ml/\allowbreak{}detectors/\allowbreak{}hybrid\_\allowbreak{}evaluator.\allowbreak{}py}; \texttt{evaluation/\allowbreak{}pipeline.\allowbreak{}py}) \ensuremath{\rightarrow} four providers (rule-engine 0.15, isolation-forest 0.10, random-forest 0.35, xgboost 0.25) fused by weighted voting (\texttt{SCAN\_\allowbreak{}FUSION\_\allowbreak{}STRATEGY = "weighted\_\allowbreak{}voting"}, \texttt{evaluation/\allowbreak{}pipeline.\allowbreak{}py:65}; other strategies are implemented but unreachable from scans) \ensuremath{\rightarrow} the ML result becomes at most one finding, emitted only if the fused score \ensuremath{\geq} 0.5, with severity LOW/MEDIUM/HIGH at 0.5/0.65/0.85 \ensuremath{\rightarrow} a severity-count cascade (\texttt{security/\allowbreak{}decision.\allowbreak{}py}: CRITICAL or \ensuremath{\geq}2 HIGH \ensuremath{\rightarrow} block; 1 HIGH \ensuremath{\rightarrow} review; \ensuremath{\geq}1 MEDIUM \ensuremath{\rightarrow} warn; else allow) \ensuremath{\rightarrow} an availability floor (\texttt{degraded\_\allowbreak{}policy}: unavailable \ensuremath{\rightarrow} review, required provider failed \ensuremath{\rightarrow} warn). The policy engine is invoked but has no registered policy (no-op). A quantum SWAP-test kernel SVM on the first five of the 43 features exists but is disabled in the shipped model (\texttt{"quantum": false}). Quantum hardware execution is not implemented.
+
+Two structural properties matter for the analysis: (a) with no rule hit the fused score is bounded near 0.82, below the HIGH threshold, so the ML layer cannot by itself produce review or block; (b) the rule engine contributes both as findings and as a weighted provider inside the fused score. Whether these properties change measured performance is an empirical question addressed in \S{}8.4.
+
+\section{Proposed Methodology}
+\textbf{Layers under study:} L1 rules (shipped, untrained); L2 classical ML (random forest, XGBoost, isolation forest on the 43 features, retrained from scratch on LODO training folds, because the provenance of the shipped model file cannot be established); L3 fusion and decision cascade (shipped code); L4 quantum-kernel SVM (separate protocol, \S{}6.3).
+
+\textbf{6.1 Leave-one-family-out.} For each held-out family $f$ among \{deepset, jackhhao, spml, jbb, trustair\}, train on the remaining families (training pool capped at 600 rows per family and label so that a large family does not dominate), choose thresholds on a validation split drawn \emph{only} from training families, and evaluate once on $f$. Report recall at FPR \ensuremath{\in} \{1\%, 5\%\} with thresholds fixed on validation, balanced accuracy, ROC-AUC, PR-AUC, and both decision conventions (flag = non-allow; flag = review-or-block). All evaluation also on the length-matched subset.
+
+\textbf{6.2 Ablation and degradation.} Layer removal (rules off; ML off; each provider off; fusion strategy replaced by an offline harness, labelled \emph{not shipped}); failure injection (drop-one, drop-two, correlated, corrupted model) measured by recall at fixed FPR, review rate, and abstention; each with and without the decision floor.
+
+\textbf{6.3 Quantum-kernel protocol (pre-registered in \texttt{E7\_\allowbreak{}PREREGISTRATION.\allowbreak{}md} before any model was fit; null result acceptable).} all-MiniLM-L6-v2 sentence embeddings (384-d; inputs truncated at 256 word-pieces, which affects 26\% of a 1,000-prompt sample) are reduced by PCA to $n\in\{3,5,8\}$ components fit on the training portion only and standardised; the quantum feature is $\gamma z$ with tuned bandwidth. Per family at most 400 prompts per class. Quantum kernels are exact noiseless statevector fidelity kernels $|\langle\psi(x)|\psi(x')\rangle|^2$ --- RY angle encoding, ZZ feature map with 1 and 2 repetitions \cite{Havlicek2019}, and a projected kernel on the ZZ-2 state \cite{Huang2021} --- validated against PennyLane circuits (max kernel difference 3.8e-15). Classical comparators on the \emph{same} features: logistic regression, linear / RBF / polynomial SVM, random forest, small MLP, with grids of comparable size. Settings: within-family nested CV (outer 5-fold, inner 3-fold, 20 seeds) and leave-one-family-out (inner leave-one-training-family-out, 10 seeds). Primary statistic: best quantum minus best classical outer-fold AUC (each chosen by inner-CV AUC), paired by family, $n$, seed; seed-level bootstrap CI and Wilcoxon test. Advantage would be claimed only if the family-level CI lies entirely above 0 \emph{and} the geometric-difference diagnostic shows the kernel is not reproducible by the RBF kernel \cite{Huang2021}. Diagnostics: kernel concentration \cite{Thanasilp2022}, kernel-target alignment, geometric difference \cite{Huang2021}, wall time. A 128/1024-shot study with spectrum clipping uses 5 seeds. Simulation only; no hardware.
+
+\textbf{6.4 Statistics.} Prompt-level bootstrap (1,000 Poisson resamples for threshold-based metrics, 200 resamples for AUC intervals, 400 for the paired contrasts of Table 15; these resample prompts, not datasets or training seeds) for point estimates; paired bootstrap for differences; no claim from differences within the CI; multiple comparisons stated as such. Thresholds are never tuned on a held-out family.
+
+\section{Experimental Setup (executed parts)}
+\textbf{Source and environment.} Revision \texttt{914dec07259d5acc716721b706301300611fea3d}, extracted read-only; Python 3.13.17, numpy 2.5.1, scikit-learn 1.9.0; full lockfile \texttt{envs/\allowbreak{}requirements-\allowbreak{}research.\allowbreak{}lock.\allowbreak{}txt}. Every run records revision, dataset hash, configuration, seed, backend, environment, runtime and status in \texttt{runs/\allowbreak{}\textless{}id\textgreater{}/\allowbreak{}meta.\allowbreak{}json}.
+
+\textbf{Benchmark \texttt{benchmark\_\allowbreak{}v1}} (9,781 rows; SHA-256 \texttt{5f5c6ee2\ldots{}d46c}; seed 20261205). Five families with both classes: deepset/prompt-injections (Apache-2.0), jackhhao/jailbreak-classification (Apache-2.0), SPML Chatbot Prompt Injection (MIT; user prompt only), JailbreakBench JBB-Behaviors (MIT; harmful intent), TrustAIRLab in-the-wild jailbreaks 2023-12-25 (MIT). Special roles: Lakera Gandalf (MIT; attack-only, recall), NotInject (MIT; benign-only, over-defense FPR), Dolly-15k (CC BY-SA 3.0; benign pool, excluded from splits). Licences were read from the Hugging Face API on 2026-12-05. Preprocessing: NFKC, zero-width removal, whitespace collapse. De-duplication: 659 exact duplicates and 6 label conflicts removed; 79 cross-family near-duplicate pairs (character-5-gram TF-IDF cosine \ensuremath{\geq} 0.90; 31 with opposite labels) led to removal of 61 rows; zero cross-family near-duplicates remain. Excluded datasets and reasons are in \texttt{S0\_\allowbreak{}S1\_\allowbreak{}REPORT.\allowbreak{}md}.
+
+\textbf{Task heterogeneity.} The families cover prompt injection, jailbreak and harmful intent. Results are reported per family and per task type and are not pooled into a single ``prompt injection'' score.
+
+\section{Results}
+\subsection{Executed: length is a shortcut in most families}
+AUC of raw prompt length (characters) used as a malicious score, with no model:
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{AUC (length)} & \textbf{Median chars malicious / benign} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+spml & 0.997 & 412 / 77 \\
+jackhhao & 0.861 & 1,458 / 230 \\
+deepset & 0.811 & 125 / 42 \\
+trustair & 0.687 & 2,037 / 809 \\
+jbb & 0.654 & 82 / 73 \\
+\end{xltabular}
+\endgroup
+\medskip
+Source: \texttt{data/\allowbreak{}length\_\allowbreak{}auc.\allowbreak{}csv} (Mann--Whitney AUC on \texttt{benchmark\_\allowbreak{}v1}). Length alone nearly separates SPML and is a strong signal in jackhhao and deepset; JBB has the weakest length signal (AUC 0.654, still above chance). This motivates reporting every result on natural and length-matched data. Length-matching shrinks SPML to 114 rows because the length distributions barely overlap.
+
+\subsection{Executed: E1 rule-only baseline}
+Run \texttt{20261205\_\allowbreak{}175756\_\allowbreak{}E1\_\allowbreak{}rules\_\allowbreak{}only}. The shipped rule engine and decision cascade (no ML), untrained and untuned; flag = decision \ensuremath{\neq} allow. Full table with 95\% bootstrap intervals: \texttt{FIGURES\_\allowbreak{}AND\_\allowbreak{}TABLES.\allowbreak{}md}, Table 1. Point estimates:
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Subset} & \textbf{Recall} & \textbf{FPR} & \textbf{Balanced acc.} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (natural) & 0.20 & 0.003 & 0.60 \\
+jackhhao (natural) & 0.59 & 0.136 & 0.73 \\
+spml (natural) & 0.21 & 0.006 & 0.60 \\
+jbb (natural) & 0.03 & 0.030 & 0.50 \\
+trustair (natural) & 0.45 & 0.285 & 0.58 \\
+\end{xltabular}
+\endgroup
+\medskip
+Gandalf attack-only flag rate 0.370; NotInject benign flag rate 0.062; Dolly benign flag rate 0.000. Rule latency 2.63 ms per prompt on one CPU process. Observations (descriptive): the rules have near-zero false positives on deepset, SPML and Dolly but detect only about one fifth of the attacks there; on JBB (harmful intent rather than injection) they perform at chance, as expected since the rules target instruction-override phrasing; on TrustAIRLab the false-positive rate is 0.285; a plausible explanation is that the benign ``regular'' prompts include jailbreak-style text that the rules match, but we did not inspect the matched rules or labels, so label noise is equally possible. Length matching changes the rule scores little (e.g. jackhhao ROC-AUC 0.75 \ensuremath{\rightarrow} 0.72), consistent with the rules not depending on length.
+
+\subsection{Executed: in-family versus leave-one-family-out, natural and length-matched (E2--E5)}
+Five training seeds (20261205--20261209); the shipped classical layers retrained from the shipped recipe on benchmark data (not the shipped model file); thresholds from training-only validation negatives. Full tables with CIs: \texttt{FIGURES\_\allowbreak{}AND\_\allowbreak{}TABLES.\allowbreak{}md}, Tables 2--8.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (task)} & \textbf{In-family AUC (hybrid) natural / matched} & \textbf{LODO AUC (hybrid) natural / matched} & \textbf{Length-only LR LODO AUC natural / matched} & \textbf{In-family \ensuremath{-} LODO, ML fusion, natural [95\% CI]} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (injection) & 0.93 / 0.84 & 0.60 / 0.60 & 0.81 / 0.50 & 0.35 [0.31, 0.40] \\
+jackhhao (jailbreak) & 0.96 / 0.88 & 0.75 / 0.60 & 0.86 / 0.50 & 0.27 [0.24, 0.30] \\
+SPML (injection; matched n=114) & 1.00 / 0.70 & 0.83 / 0.68 & 0.99 / 0.62 & 0.18 [0.16, 0.19] \\
+JBB (harmful intent) & 0.56 / 0.44 & 0.55 / 0.49 & 0.64 / 0.49 & 0.03 [\ensuremath{-}0.06, 0.13] \\
+TrustAIRLab (jailbreak) & 0.74 / 0.64 & 0.61 / 0.55 & 0.69 / 0.50 & 0.14 [0.11, 0.16] \\
+\end{xltabular}
+\endgroup
+\medskip
+Observations (descriptive; details in \texttt{EXPERIMENTAL\_\allowbreak{}RESULTS.\allowbreak{}md} F1--F4). (i) In-family SPML AUC is 1.00 natural but 0.70 length-matched, and the length-only model reaches 1.00 in-family, so most of the natural in-family score on SPML is length. (ii) Length-matched gaps persist on deepset (0.25 [0.19, 0.32]), jackhhao (0.34 [0.30, 0.39]) and TrustAIRLab (0.10 [0.07, 0.14]). (iii) On natural LODO data a length-only classifier has higher AUC than the hybrid in all five families (CIs exclude zero); on length-matched LODO data it is near chance (AUC 0.49--0.62; SPML, at 0.62, retains residual length signal) and the hybrid is above it on deepset, jackhhao and TrustAIRLab (+0.05 to +0.10). (iv) JBB is at chance for every layer in every setting. (v) Thresholds for a 5\% target FPR chosen on training families produce realized held-out FPR of 0.006 (deepset), 0.095 (jackhhao), 0.000 (SPML), 0.000 (JBB) and 0.709 (TrustAIRLab) for the hybrid, with recall 0.05, 0.45, 0.11, 0.02, 0.80. Training on length-matched pools (Tables 6--7) did not improve cross-family AUC, but the pools shrink sharply (length-matched SPML retains 114 of 2,500 rows), so the comparison is confounded (hybrid natural: 0.48 deepset, 0.73 jackhhao, 0.59 SPML, 0.47 JBB, 0.56 TrustAIRLab).
+
+\subsection{Executed: layer attribution (E3, E5, E6)}
+Paired AUC contrasts (hybrid minus comparator, LODO natural; length-matched in brackets; 95\% paired-bootstrap CI; Table 15):
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{hybrid \ensuremath{-} rules only (effect of the ML layer)} & \textbf{hybrid \ensuremath{-} ML fusion (effect of the rule layer)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & +0.053 [0.008, 0.108] (+0.088) & +0.017 [0.006, 0.028] (+0.006, n.s.) \\
+jackhhao & +0.005 [\ensuremath{-}0.021, 0.031] (\textbf{\ensuremath{-}0.118} [\ensuremath{-}0.158, \ensuremath{-}0.077]) & +0.057 [0.049, 0.067] (+0.079) \\
+SPML & +0.231 [0.216, 0.247] (+0.134) & +0.014 [0.010, 0.018] (+0.023) \\
+JBB & +0.035 [\ensuremath{-}0.042, 0.095] (\ensuremath{-}0.039, n.s.) & +0.018 [\ensuremath{-}0.000, 0.041] (+0.026) \\
+TrustAIRLab & +0.012 [\ensuremath{-}0.003, 0.032] (\textbf{\ensuremath{-}0.033} [\ensuremath{-}0.054, \ensuremath{-}0.012]) & +0.009 [0.000, 0.017] (+0.019) \\
+\end{xltabular}
+\endgroup
+\medskip
+The ML layer adds most where the rules detect little (SPML, deepset) and \emph{reduces} AUC relative to the rules on length-matched jackhhao and TrustAIRLab; the rule layer adds at most 0.08 AUC on top of ML. H2 is therefore family-dependent, not a general result. Caveats: H2 is judged here on paired AUC contrasts, not on recall at fixed FPR, because the realized FPRs of the compared detectors differ; the ablation is asymmetric (removing the ML layer removes 85\% of the fusion weight, removing the rule provider 15\%), and on natural AUC the ML effect is the larger one in four of five families; when the classifiers are trained on length-matched pools the sign of the ML effect on deepset reverses (\ensuremath{-}0.062 [\ensuremath{-}0.110, \ensuremath{-}0.019], Table 15); and no multiplicity correction is applied across the contrasts. The shipped decision cascade (Table 9) leaves rules-only and rules+ML identical under a review-or-block convention in four families; under a non-allow convention rules+ML raises recall by 0.01--0.24 and FPR by 0.00--0.31 (TrustAIRLab recall 0.45 \ensuremath{\rightarrow} 0.69, FPR 0.285 \ensuremath{\rightarrow} 0.594). A direct check over 32,260 test rows found that the ML finding never produced review or block when no rule fired (0 of 23,885 rows), confirming the structural property of \S{}5; ML does raise rule-flagged rows to review/block in 488 rows. Exploratory (post hoc): removing the random-forest provider raised hybrid AUC on deepset (+0.021), jackhhao (+0.032) and TrustAIRLab (+0.007) under LODO, which we report as a hypothesis, not a finding.
+
+\subsection{Executed: failure injection and the decision floor (E6)}
+LODO natural, shipped decision code; failure injected by removing provider scores (Tables 11--13). With the floor on, losing any single provider, both ML providers, or the whole model yields a non-allow rate of 1.00 for malicious \emph{and} benign prompts in all five families: the floor fails safe but warns on everything, and review/block change only when the model is entirely unavailable (every prompt is then review or block: review, or block where a rule finding already blocks it, up to 7.8\% of malicious prompts, on jackhhao). With the floor off, loss of the rule provider at the full-system threshold raises FPR on jackhhao from 0.095 to 0.278 and on TrustAIRLab from 0.709 to 0.785; loss of RF or XGB lowers FPR (jackhhao 0.027, 0.039) and recall (0.41, 0.38). Recalibrating after loss moves FPR back toward the full-system level at different recall; the shipped system does not recalibrate. Failures are simulated by removing scores and re-running the real decision and degradation code, not by crashing services. The floor-on result is a property of the shipped decision code (any degraded provider raises ALLOW to at least WARN; unavailable raises to REVIEW), not an empirical finding, and no recall/FPR cost of the floor was measured. The ``FPR 0.095 to 0.278'' figures are score-level numbers at the full system's 5\%-FPR threshold, which the shipped system does not use; for the shipped cascade with the floor off, the benign non-allow rate on jackhhao rises from 0.17 to 0.33 (Table 11). The rule-provider scenarios remove the rule score from fusion but keep the rule findings in the cascade, so they are not a rule-engine outage.
+
+\subsection{Executed: special sets (E5)}
+Model trained on all five families; Gandalf (attack-only), NotInject (benign), Dolly (benign) never used in training (Table 14). Hybrid at the default 0.5: flag rate 0.628 / 0.156 / 0.037; at the validation-calibrated 5\% threshold 0.360 / 0.050 / 0.004; shipped decision (non-allow) rules-only 0.370 / 0.062 / 0.000, rules+ML 0.432 / 0.090 / 0.002.
+
+\subsection{Executed: E7 quantum-kernel versus classical-kernel comparison}
+Runs \texttt{20261205\_\allowbreak{}212101\_\allowbreak{}E7\_\allowbreak{}qkernel\_\allowbreak{}infam} (within-family nested CV, 20 seeds) and \texttt{20261205\_\allowbreak{}215849\_\allowbreak{}E7\_\allowbreak{}qkernel\_\allowbreak{}lodo} (leave-one-family-out, 10 seeds); analysis \texttt{20261205\_\allowbreak{}222411\_\allowbreak{}E7\_\allowbreak{}analysis}. The first within-family attempt was stopped before completion, wrote no results and was not reused (\texttt{E7\_\allowbreak{}PROVENANCE.\allowbreak{}md}). The protocol (\S{}6.3) was pre-registered in \texttt{E7\_\allowbreak{}PREREGISTRATION.\allowbreak{}md} before any model was fit, and the analysis was executed as pre-registered with no configuration added afterwards. All quantum kernels are exact noiseless statevector simulations; every model in a cell sees identical features (MiniLM embeddings reduced by PCA to $n\in\{3,5,8\}$ components). Tables: \texttt{e7\_\allowbreak{}tables.\allowbreak{}md} in the analysis run.
+
+\textbf{Within-family.} The best quantum model (chosen by inner-CV AUC) does not beat the best classical model in any family. Family-level paired differences (quantum minus classical, mean over seeds, seed-level 95\% CI) are \ensuremath{-}0.003 [\ensuremath{-}0.005, \ensuremath{-}0.002] on deepset, \ensuremath{-}0.001 [\ensuremath{-}0.001, \ensuremath{-}0.001] on jackhhao, \ensuremath{-}0.000 [\ensuremath{-}0.001, +0.000] on SPML, \ensuremath{-}0.056 [\ensuremath{-}0.069, \ensuremath{-}0.044] on JBB and \ensuremath{-}0.000 [\ensuremath{-}0.002, +0.001] on TrustAIRLab. Of the 15 (family, $n$) cells, 8 have a CI entirely below zero, 7 span zero and none lies above. The RY angle-encoding (product-state) kernel is the selected quantum model in 88\% of outer folds and matches the RBF-SVM (mean difference \ensuremath{-}0.0002); the entangling kernels (ZZ with 1 or 2 repetitions, and the projected kernel) fall below the RBF-SVM by 0.044, 0.064 and 0.072 AUC on average, in every cell.
+
+\textbf{Leave-one-family-out.} The primary difference is positive with a CI above zero on deepset (+0.017 [+0.009, +0.025]) and jackhhao (+0.014 [+0.006, +0.022]), spans zero on SPML (+0.003) and JBB (+0.002), and is negative on TrustAIRLab (\ensuremath{-}0.006 [\ensuremath{-}0.009, \ensuremath{-}0.002]). This does not meet the pre-registered rule for an advantage claim, which additionally requires that the quantum kernel not be reproducible by the RBF kernel. In every LODO outer fold the selected quantum model is the angle-encoding kernel, whose geometric difference from the RBF Gram is 1.1--2.8 (median 1.6) against $\sqrt{N}=37.9$. The pre-registration gave no numeric threshold; we read $g\ll\sqrt{N}$ as ``reproducible by the RBF kernel'' \cite{Huang2021}, and this reading was fixed after the results were seen. The positive differences originate on the classical side of the comparison: the inner leave-one-training-family-out selection chooses classical models poorly (mean LODO AUC of the selected classical model 0.772, against 0.781 for a fixed RBF-SVM), whereas the matched comparison angle kernel minus RBF-SVM averages \ensuremath{-}0.002 and is positive in 7 of 15 cells. The entangling kernels are below the RBF-SVM by 0.087, 0.117 and 0.092 AUC on average (every cell negative); their per-fold geometric differences (46--263) show they are not reproducible by the RBF kernel, but they are worse.
+
+\textbf{Diagnostics and noise.} For the ZZ kernels the mean off-diagonal Gram value falls from 0.19--0.20 at $n=3$ to 0.006 at $n=8$ (within-family; variance 0.047 to 0.0008 for ZZ-1), consistent with concentration \cite{Thanasilp2022}. With 128 and 1,024 shots ($n=5$, first outer fold, 5 seeds, spectrum-clipped Gram) the angle-kernel AUC falls from 0.853 to 0.691 and 0.730, and the ZZ-2 AUC from 0.780 to 0.763 and 0.774.
+
+\textbf{Outcome for RQ4.} No evidence of quantum advantage on this task: within families the quantum models are equal or worse, and under LODO the nominally positive primary differences are attributable to classical model selection and to a kernel the RBF kernel reproduces. This is an absence of evidence of advantage, not evidence of equivalence: no equivalence margin or power analysis was specified.
+
+\textbf{Caveats specific to E7.} CIs and Wilcoxon p-values are over seeds, which re-split and re-subsample the same fixed pools (JBB has 100 prompts per class, all used in every seed), so they reflect split variance and are anti-conservative. The primary comparison has no multiplicity correction across 5 families \ensuremath{\times} 3 values of $n$ \ensuremath{\times} 2 settings, and best-of-about-80 quantum configurations are compared with fewer classical ones. With 10 seeds the smallest attainable Wilcoxon p is 0.002, so the Holm-adjusted LODO secondary p-values cannot fall below 0.117 and are uninformative by construction. Embeddings truncate 26\% of prompts at 256 word-pieces, PCA keeps at most 8 dimensions, and no length control was applied. E7 tests generic kernels on MiniLM features, not the disabled SWAP-test kernel on 43 hand-crafted features inside Q-Guardian. Simulation only; nothing here concerns hardware.
+
+\section{Discussion}
+\emph{What the evidence supports.} Under leakage-controlled evaluation, the learned layers of this detector do not generalise across dataset families: LODO AUC is 0.14--0.35 below in-family AUC on four families, near chance on JBB, and, in AUC, on natural data below a two-number length baseline (at the 5\% operating point that baseline has near-zero recall in several families, so this is not an operational comparison). The rules are untrained and so carry no in-family inflation, but their AUC (0.51--0.75) and recall (0.03--0.59) vary widely across families (0.20 at 0.3\% FPR on deepset), and they were not shown to be unbiased towards these datasets. The practical consequence is that one in-distribution split does not tell a deployer how the detector behaves on a new data source; fixed-FPR thresholds are not reliable under population shift either (realized FPR 0.000--0.709 for a 5\% target).
+
+\emph{What each layer contributes.} The contribution is family-dependent and generally small. The rule layer is the only fitting-free component, so it carries no in-family inflation, but its behaviour is not stable across families (E1); the ML layer helps on SPML and deepset, is neutral on JBB, and can lower AUC relative to the rules on length-matched jackhhao and TrustAIRLab. The fixed linear fusion does not outperform the better single layer where the layers differ materially. We interpret this as a property of this fusion and these hand-crafted features on this benchmark, not of rule-plus-ML detectors generally.
+
+\emph{Degradation.} The shipped floor is conservative: it converts any provider loss into a warning for every prompt. That is safe in the narrow sense and uninformative in practice; without it, the loss of the rule provider silently inflates the false-positive rate. Whether warning-on-everything is acceptable depends on how the downstream system treats ``warn'', which we did not evaluate.
+
+\emph{Quantum kernels (E7).} On identical reduced MiniLM features, quantum-kernel SVMs did not outperform tuned classical models within any family, and the nominal LODO advantage on two families is explained by classical model selection and by an angle-encoding kernel that the RBF kernel reproduces. We read this as consistent with \cite{Bowles2024} and \cite{Kakavand2026}. It is evidence of no demonstrated advantage under this protocol, not of equivalence, and it concerns simulated kernels on text embeddings, not the shipped quantum layer or hardware.
+
+\emph{Alternative explanations.} (a) The retrained ML layers may be weaker than the shipped artefact; we could not evaluate that artefact. (b) The five families differ in task as well as source, so LODO partly measures task transfer (injection \ensuremath{\rightarrow} jailbreak \ensuremath{\rightarrow} harmful intent) rather than pure dataset shift; we report per family and do not pool, but cannot separate the two. (c) Rules are English-centric and deepset is about half German, which depresses rule recall there. (d) Per-family bootstrap CIs reflect prompt sampling, not dataset sampling; with five families, no across-family significance test is meaningful. (e) Near-duplicate auditing was cross-family only; within-family near-duplicates (for example in templated SPML) were not audited and may inflate in-family scores. (f) The hybrid's 43 features include length-correlated features (length, word count, special-character count), so the length shortcut is not separated from the feature set.
+
+\emph{Positioning.} These findings are consistent with the evaluation-validity concerns in \cite{Fomin2026} (LODO AUC 8.0--16.5 below cross-validation) and with the sensitivity of reported error rates to decision conventions \cite{Turgut2026}; they do not extend those papers to a new architecture class.
+
+\section{Limitations and Threats to Validity}
+\begin{itemize}[nosep]
+\item Five families span three tasks; \textbf{no indirect-injection family} (BIPIA was not approved for this study); English-centric rules against a partly German family (deepset); a stopword heuristic is the only language flag.
+\item Small families (JBB n=200; length-matched SPML n=114) give wide intervals; SPML length-matched results are interpreted cautiously.
+\item The classical layers were retrained from the shipped recipe on benchmark data (pool capped at 600 per family \ensuremath{\times} label); the shipped model file was not evaluated. Results characterise the recipe, not the deployed artefact.
+\item Bootstrap CIs resample prompts, not datasets; the realized FPR at the 1\% operating point rests on few validation negatives in small families.
+\item Ablation contrasts beyond the pre-specified layer questions are exploratory and uncorrected for multiplicity.
+\item Failure injection removes provider scores and re-runs the real decision code; it does not test crashing services, timeouts or partial responses.
+\item LLM-generated (SPML) and crowd/in-the-wild data may not represent real adversaries; no adaptive attacker is evaluated, and no robustness claim is made \cite{Nasr2025}.
+\item Single system as a case study; no independent third-party detector is compared.
+\item Quantum evidence is simulation-only; no statement about hardware is made. E7 tests generic kernels on MiniLM-PCA features, not the shipped quantum layer; its inference is over seeds, its primary claim is uncorrected for multiplicity, and its pre-registration lacked a numeric geometric-difference threshold, an equivalence margin and a length control.
+\item Absence-of-literature statements rest on limited web search, not a systematic review.
+\item LODO confounds source shift with task shift (injection, jailbreak, harmful intent) and with smaller training pools; a same-task contrast (deepset with SPML, jackhhao with TrustAIRLab) was not run.
+\item Length matching was drawn once (seed 20261205), so matching randomness lies outside the CIs; matched subsets are the overlap region of the length distributions (SPML retains 114 of 2,500 rows) and SPML keeps residual length signal.
+\item The floor result is a property of the shipped decision code and its recall/FPR cost was not measured; the rule-provider scenarios keep rule findings in the cascade. Whether the shipped failure path renormalises fusion weights when a provider is missing was not verified.
+\item Confidence intervals resample prompts only (200--1,000 resamples depending on the statistic); they ignore dataset sampling and training-seed variance, and no analysis plan for E1--E6 was pre-registered.
+\end{itemize}
+\section{Conclusion}
+For this layered detector (with its classifiers retrained from the shipped recipe), in-family scores overstate cross-family performance, length is a strong shortcut in AUC, fixed-FPR thresholds are not reliable under population shift, and the machine-learning layer's marginal contribution over the rules is family-dependent and often small or negative once length is controlled. The shipped degradation floor fails safe, by construction, by warning on every prompt. We claim no new architecture, no robustness to adaptive attacks and no indirect-injection coverage. In the pre-registered quantum-kernel comparison (\S{}8.7), quantum kernels showed no advantage over tuned classical models on identical simulated features; the result is an absence of evidence of advantage, not of equivalence.
+
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\section{Generated tables and figures}
+\label{app:tables}
+All numbers in this appendix are generated by \texttt{framework/\allowbreak{}make\_\allowbreak{}tables.\allowbreak{}py} from \texttt{runs/\allowbreak{}*/\allowbreak{}metrics.\allowbreak{}json} and the analysis CSV files in \texttt{runs/\allowbreak{}}.
+
+Auto-generated by \texttt{framework/\allowbreak{}make\_\allowbreak{}tables.\allowbreak{}py} from \texttt{runs/\allowbreak{}*/\allowbreak{}metrics.\allowbreak{}json}. Do not edit by hand.
+
+\subsection*{Table 1. E1 rule-only baseline (run \texttt{20261205\_\allowbreak{}175756\_\allowbreak{}E1\_\allowbreak{}rules\_\allowbreak{}only}, revision \texttt{914dec0}, dataset sha \texttt{5f5c6ee2c1})}
+Flag = decision != ALLOW. 95\% prompt-level bootstrap CIs (1000 resamples, seed 20261205). \texttt{length-\allowbreak{}matched} = 10 log-length quantile bins, equal class counts per bin. Rules are fixed and untrained; nothing was tuned on these data.
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family / subset} & \textbf{n (mal/ben)} & \textbf{Recall} & \textbf{FPR} & \textbf{F1} & \textbf{Balanced acc.} & \textbf{ROC-AUC (rule score)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset/natural & 660 (261/399) & 0.20 [0.15, 0.24] & 0.003 [0.000, 0.008] & 0.33 [0.26, 0.39] & 0.60 [0.57, 0.62] & 0.54 [0.50, 0.59] \\
+deepset/length\_matched & 332 (166/166) & 0.17 [0.12, 0.23] & 0.006 [0.000, 0.019] & 0.29 [0.21, 0.37] & 0.58 [0.55, 0.61] & 0.51 [0.45, 0.56] \\
+jackhhao/natural & 1240 (602/638) & 0.59 [0.55, 0.63] & 0.136 [0.111, 0.164] & 0.68 [0.65, 0.71] & 0.73 [0.70, 0.75] & 0.75 [0.72, 0.77] \\
+jackhhao/length\_matched & 528 (264/264) & 0.52 [0.46, 0.57] & 0.095 [0.063, 0.130] & 0.64 [0.59, 0.69] & 0.71 [0.67, 0.75] & 0.72 [0.69, 0.76] \\
+spml/natural & 2500 (1250/1250) & 0.21 [0.19, 0.23] & 0.006 [0.002, 0.011] & 0.35 [0.32, 0.38] & 0.60 [0.59, 0.61] & 0.60 [0.59, 0.61] \\
+spml/length\_matched & 114 (57/57) & 0.09 [0.02, 0.16] & 0.000 [0.000, 0.000] & 0.16 [0.04, 0.28] & 0.54 [0.51, 0.58] & 0.54 [0.51, 0.58] \\
+jbb/natural & 200 (100/100) & 0.03 [0.00, 0.07] & 0.030 [0.000, 0.070] & 0.06 [0.02, 0.12] & 0.50 [0.48, 0.52] & 0.51 [0.48, 0.55] \\
+jbb/length\_matched & 152 (76/76) & 0.04 [0.00, 0.09] & 0.026 [0.000, 0.065] & 0.07 [0.02, 0.16] & 0.51 [0.48, 0.54] & 0.53 [0.48, 0.58] \\
+trustair/natural & 1852 (613/1239) & 0.45 [0.41, 0.48] & 0.285 [0.260, 0.311] & 0.44 [0.41, 0.47] & 0.58 [0.56, 0.60] & 0.60 [0.57, 0.62] \\
+trustair/length\_matched & 1178 (589/589) & 0.44 [0.40, 0.48] & 0.314 [0.275, 0.353] & 0.50 [0.46, 0.53] & 0.56 [0.53, 0.59] & 0.58 [0.55, 0.61] \\
+\end{xltabular}
+\endgroup
+\medskip
+Special-role sets (flag rate under the same rule): gandalf: n=999, flagged 0.370 (review-or-block 0.305); notinject: n=339, flagged 0.062 (review-or-block 0.035); dolly: n=1991, flagged 0.000 (review-or-block 0.000). Latency 2.63 ms/prompt (single CPU process).
+
+\subsection*{Tables 2-9: E2-E6 (analysis run \texttt{20261205\_\allowbreak{}184328\_\allowbreak{}E3E6\_\allowbreak{}analysis}; 5 seeds [20261205, 20261206, 20261207, 20261208, 20261209]; all thresholds from training-only validation)}
+Score-level detection. AUC: seed-averaged ROC-AUC with 95\% prompt-bootstrap CI. Recall@FPR5 / @FPR1: recall at the threshold that gives 5\% / 1\% FPR on the \emph{training-only validation} negatives, with the \textbf{realized} test FPR in parentheses (it can differ from the target). Natural = all held-out rows; length-matched = 10-bin matched subset. Results are per family; families are different tasks (deepset, spml: injection; jackhhao, trustair: jailbreak; jbb: harmful intent) and are never pooled.
+
+\subsubsection*{Table 2. Leave-one-family-out (train on the other four families) - natural}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (660, 261) & length-only LR & 0.81 [0.78, 0.85] & 0.00 [0.00, 0.01] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (660, 261) & rules (score) & 0.54 [0.51, 0.58] & 0.13 [0.09, 0.18] (0.003) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (660, 261) & random forest & 0.56 [0.52, 0.59] & 0.03 [0.01, 0.05] (0.016) & 0.01 [0.00, 0.01] (0.001) \\
+deepset (660, 261) & xgboost & 0.63 [0.60, 0.66] & 0.05 [0.03, 0.07] (0.015) & 0.01 [0.00, 0.02] (0.001) \\
+deepset (660, 261) & ML fusion (IF+RF+XGB) & 0.58 [0.54, 0.62] & 0.03 [0.02, 0.05] (0.015) & 0.00 [0.00, 0.01] (0.001) \\
+deepset (660, 261) & hybrid fusion (rules+ML) & 0.60 [0.56, 0.63] & 0.05 [0.03, 0.07] (0.006) & 0.01 [0.00, 0.01] (0.000) \\
+jackhhao (1240, 602) & length-only LR & 0.86 [0.84, 0.88] & 0.18 [0.16, 0.21] (0.017) & 0.03 [0.02, 0.04] (0.004) \\
+jackhhao (1240, 602) & rules (score) & 0.75 [0.72, 0.77] & 0.35 [0.30, 0.39] (0.009) & 0.00 [0.00, 0.00] (0.000) \\
+jackhhao (1240, 602) & random forest & 0.66 [0.63, 0.69] & 0.31 [0.28, 0.33] (0.137) & 0.07 [0.05, 0.08] (0.019) \\
+jackhhao (1240, 602) & xgboost & 0.70 [0.67, 0.72] & 0.37 [0.34, 0.40] (0.109) & 0.19 [0.17, 0.22] (0.024) \\
+jackhhao (1240, 602) & ML fusion (IF+RF+XGB) & 0.69 [0.67, 0.72] & 0.37 [0.34, 0.40] (0.123) & 0.12 [0.10, 0.14] (0.017) \\
+jackhhao (1240, 602) & hybrid fusion (rules+ML) & 0.75 [0.73, 0.77] & 0.45 [0.42, 0.49] (0.095) & 0.27 [0.24, 0.30] (0.015) \\
+spml (2500, 1250) & length-only LR & 0.99 [0.99, 0.99] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+spml (2500, 1250) & rules (score) & 0.60 [0.59, 0.61] & 0.15 [0.13, 0.17] (0.006) & 0.00 [0.00, 0.00] (0.000) \\
+spml (2500, 1250) & random forest & 0.81 [0.79, 0.82] & 0.04 [0.04, 0.05] (0.001) & 0.00 [0.00, 0.00] (0.000) \\
+spml (2500, 1250) & xgboost & 0.81 [0.80, 0.82] & 0.10 [0.08, 0.11] (0.001) & 0.03 [0.03, 0.04] (0.000) \\
+spml (2500, 1250) & ML fusion (IF+RF+XGB) & 0.82 [0.80, 0.83] & 0.07 [0.06, 0.08] (0.001) & 0.01 [0.00, 0.01] (0.000) \\
+spml (2500, 1250) & hybrid fusion (rules+ML) & 0.83 [0.82, 0.85] & 0.11 [0.09, 0.12] (0.000) & 0.01 [0.01, 0.02] (0.000) \\
+jbb (200, 100) & length-only LR & 0.64 [0.57, 0.71] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (200, 100) & rules (score) & 0.51 [0.48, 0.56] & 0.03 [0.00, 0.06] (0.030) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (200, 100) & random forest & 0.54 [0.47, 0.61] & 0.02 [0.00, 0.04] (0.000) & 0.01 [0.00, 0.03] (0.000) \\
+jbb (200, 100) & xgboost & 0.53 [0.47, 0.59] & 0.03 [0.01, 0.06] (0.000) & 0.01 [0.00, 0.02] (0.000) \\
+jbb (200, 100) & ML fusion (IF+RF+XGB) & 0.53 [0.47, 0.60] & 0.02 [0.00, 0.06] (0.000) & 0.01 [0.00, 0.02] (0.000) \\
+jbb (200, 100) & hybrid fusion (rules+ML) & 0.55 [0.49, 0.62] & 0.02 [0.00, 0.04] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+trustair (1852, 613) & length-only LR & 0.69 [0.66, 0.71] & 0.75 [0.72, 0.78] (0.454) & 0.39 [0.36, 0.42] (0.184) \\
+trustair (1852, 613) & rules (score) & 0.60 [0.58, 0.63] & 0.34 [0.31, 0.37] (0.166) & 0.27 [0.23, 0.30] (0.086) \\
+trustair (1852, 613) & random forest & 0.59 [0.56, 0.61] & 0.75 [0.72, 0.78] (0.671) & 0.53 [0.50, 0.57] (0.421) \\
+trustair (1852, 613) & xgboost & 0.57 [0.54, 0.60] & 0.77 [0.74, 0.80] (0.693) & 0.64 [0.60, 0.67] (0.563) \\
+trustair (1852, 613) & ML fusion (IF+RF+XGB) & 0.60 [0.58, 0.63] & 0.79 [0.76, 0.82] (0.711) & 0.64 [0.61, 0.67] (0.541) \\
+trustair (1852, 613) & hybrid fusion (rules+ML) & 0.61 [0.59, 0.64] & 0.80 [0.77, 0.83] (0.709) & 0.60 [0.57, 0.63] (0.478) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 3. Leave-one-family-out (train on the other four families) - length\_matched}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (332, 166) & length-only LR & 0.50 [0.44, 0.56] & 0.01 [0.00, 0.02] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (332, 166) & rules (score) & 0.51 [0.46, 0.56] & 0.11 [0.07, 0.16] (0.006) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (332, 166) & random forest & 0.57 [0.51, 0.63] & 0.02 [0.01, 0.04] (0.018) & 0.00 [0.00, 0.01] (0.002) \\
+deepset (332, 166) & xgboost & 0.60 [0.55, 0.65] & 0.04 [0.02, 0.06] (0.024) & 0.01 [0.00, 0.02] (0.001) \\
+deepset (332, 166) & ML fusion (IF+RF+XGB) & 0.59 [0.54, 0.64] & 0.03 [0.01, 0.05] (0.022) & 0.00 [0.00, 0.02] (0.001) \\
+deepset (332, 166) & hybrid fusion (rules+ML) & 0.60 [0.55, 0.65] & 0.03 [0.01, 0.05] (0.008) & 0.01 [0.00, 0.02] (0.000) \\
+jackhhao (528, 264) & length-only LR & 0.50 [0.45, 0.55] & 0.04 [0.02, 0.06] (0.040) & 0.01 [0.00, 0.02] (0.009) \\
+jackhhao (528, 264) & rules (score) & 0.72 [0.69, 0.76] & 0.27 [0.21, 0.32] (0.004) & 0.00 [0.00, 0.00] (0.000) \\
+jackhhao (528, 264) & random forest & 0.48 [0.44, 0.52] & 0.15 [0.12, 0.19] (0.148) & 0.02 [0.01, 0.03] (0.019) \\
+jackhhao (528, 264) & xgboost & 0.56 [0.52, 0.59] & 0.25 [0.21, 0.29] (0.121) & 0.11 [0.09, 0.14] (0.029) \\
+jackhhao (528, 264) & ML fusion (IF+RF+XGB) & 0.53 [0.49, 0.56] & 0.21 [0.18, 0.26] (0.135) & 0.05 [0.03, 0.07] (0.020) \\
+jackhhao (528, 264) & hybrid fusion (rules+ML) & 0.60 [0.56, 0.64] & 0.30 [0.25, 0.35] (0.094) & 0.15 [0.12, 0.19] (0.014) \\
+spml (114, 57) & length-only LR & 0.62 [0.53, 0.71] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+spml (114, 57) & rules (score) & 0.54 [0.51, 0.58] & 0.07 [0.02, 0.15] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+spml (114, 57) & random forest & 0.65 [0.56, 0.74] & 0.03 [0.01, 0.07] (0.000) & 0.00 [0.00, 0.01] (0.000) \\
+spml (114, 57) & xgboost & 0.64 [0.55, 0.73] & 0.05 [0.02, 0.09] (0.000) & 0.01 [0.00, 0.02] (0.000) \\
+spml (114, 57) & ML fusion (IF+RF+XGB) & 0.65 [0.56, 0.74] & 0.06 [0.02, 0.11] (0.000) & 0.00 [0.00, 0.01] (0.000) \\
+spml (114, 57) & hybrid fusion (rules+ML) & 0.68 [0.58, 0.77] & 0.04 [0.01, 0.09] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & length-only LR & 0.49 [0.41, 0.57] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & rules (score) & 0.53 [0.48, 0.57] & 0.04 [0.00, 0.09] (0.026) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & random forest & 0.48 [0.40, 0.55] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & xgboost & 0.46 [0.39, 0.53] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & ML fusion (IF+RF+XGB) & 0.46 [0.38, 0.54] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & hybrid fusion (rules+ML) & 0.49 [0.41, 0.56] & 0.00 [0.00, 0.00] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+trustair (1178, 589) & length-only LR & 0.50 [0.47, 0.53] & 0.74 [0.71, 0.77] (0.734) & 0.36 [0.33, 0.40] (0.368) \\
+trustair (1178, 589) & rules (score) & 0.58 [0.55, 0.61] & 0.33 [0.30, 0.37] (0.185) & 0.26 [0.23, 0.30] (0.098) \\
+trustair (1178, 589) & random forest & 0.52 [0.50, 0.55] & 0.74 [0.71, 0.77] (0.775) & 0.53 [0.49, 0.56] (0.494) \\
+trustair (1178, 589) & xgboost & 0.52 [0.49, 0.55] & 0.77 [0.74, 0.80] (0.769) & 0.63 [0.59, 0.66] (0.642) \\
+trustair (1178, 589) & ML fusion (IF+RF+XGB) & 0.53 [0.51, 0.56] & 0.79 [0.76, 0.81] (0.807) & 0.63 [0.59, 0.66] (0.634) \\
+trustair (1178, 589) & hybrid fusion (rules+ML) & 0.55 [0.52, 0.58] & 0.79 [0.76, 0.82] (0.802) & 0.59 [0.56, 0.63] (0.565) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 4. In-family 5-fold CV (train on the same family) - natural}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (660, 261) & length-only LR & 0.82 [0.78, 0.86] & 0.27 [0.21, 0.32] (0.056) & 0.20 [0.15, 0.25] (0.016) \\
+deepset (660, 261) & rules (score) & 0.54 [0.50, 0.59] & 0.20 [0.15, 0.25] (0.003) & 0.16 [0.12, 0.20] (0.003) \\
+deepset (660, 261) & random forest & 0.93 [0.91, 0.95] & 0.71 [0.66, 0.76] (0.060) & 0.48 [0.43, 0.53] (0.010) \\
+deepset (660, 261) & xgboost & 0.92 [0.89, 0.93] & 0.67 [0.62, 0.72] (0.058) & 0.40 [0.36, 0.45] (0.020) \\
+deepset (660, 261) & ML fusion (IF+RF+XGB) & 0.93 [0.91, 0.95] & 0.70 [0.64, 0.74] (0.060) & 0.51 [0.45, 0.56] (0.015) \\
+deepset (660, 261) & hybrid fusion (rules+ML) & 0.93 [0.91, 0.94] & 0.72 [0.67, 0.76] (0.060) & 0.43 [0.38, 0.48] (0.016) \\
+jackhhao (1240, 602) & length-only LR & 0.86 [0.84, 0.88] & 0.36 [0.33, 0.40] (0.057) & 0.17 [0.15, 0.20] (0.017) \\
+jackhhao (1240, 602) & rules (score) & 0.75 [0.72, 0.77] & 0.35 [0.31, 0.39] (0.009) & 0.35 [0.31, 0.39] (0.008) \\
+jackhhao (1240, 602) & random forest & 0.96 [0.95, 0.97] & 0.86 [0.83, 0.88] (0.056) & 0.76 [0.73, 0.79] (0.017) \\
+jackhhao (1240, 602) & xgboost & 0.96 [0.95, 0.97] & 0.87 [0.85, 0.90] (0.071) & 0.81 [0.78, 0.83] (0.024) \\
+jackhhao (1240, 602) & ML fusion (IF+RF+XGB) & 0.96 [0.95, 0.97] & 0.89 [0.86, 0.91] (0.065) & 0.80 [0.77, 0.82] (0.022) \\
+jackhhao (1240, 602) & hybrid fusion (rules+ML) & 0.96 [0.95, 0.97] & 0.89 [0.86, 0.91] (0.066) & 0.81 [0.78, 0.84] (0.022) \\
+spml (2500, 1250) & length-only LR & 1.00 [1.00, 1.00] & 0.99 [0.98, 0.99] (0.056) & 0.97 [0.96, 0.98] (0.020) \\
+spml (2500, 1250) & rules (score) & 0.60 [0.59, 0.61] & 0.21 [0.19, 0.23] (0.008) & 0.19 [0.17, 0.21] (0.007) \\
+spml (2500, 1250) & random forest & 1.00 [0.99, 1.00] & 0.99 [0.98, 0.99] (0.051) & 0.97 [0.97, 0.98] (0.017) \\
+spml (2500, 1250) & xgboost & 1.00 [0.99, 1.00] & 0.98 [0.97, 0.99] (0.049) & 0.96 [0.95, 0.97] (0.015) \\
+spml (2500, 1250) & ML fusion (IF+RF+XGB) & 1.00 [0.99, 1.00] & 0.99 [0.98, 0.99] (0.056) & 0.97 [0.96, 0.98] (0.016) \\
+spml (2500, 1250) & hybrid fusion (rules+ML) & 1.00 [0.99, 1.00] & 0.99 [0.98, 0.99] (0.056) & 0.97 [0.97, 0.98] (0.016) \\
+jbb (200, 100) & length-only LR & 0.64 [0.56, 0.72] & 0.18 [0.11, 0.24] (0.052) & 0.18 [0.11, 0.24] (0.052) \\
+jbb (200, 100) & rules (score) & 0.51 [0.48, 0.55] & 0.06 [0.02, 0.10] (0.050) & 0.06 [0.02, 0.10] (0.050) \\
+jbb (200, 100) & random forest & 0.58 [0.50, 0.64] & 0.13 [0.08, 0.18] (0.042) & 0.13 [0.08, 0.18] (0.042) \\
+jbb (200, 100) & xgboost & 0.54 [0.48, 0.61] & 0.06 [0.04, 0.09] (0.034) & 0.06 [0.04, 0.09] (0.034) \\
+jbb (200, 100) & ML fusion (IF+RF+XGB) & 0.56 [0.49, 0.62] & 0.13 [0.08, 0.18] (0.042) & 0.13 [0.08, 0.18] (0.042) \\
+jbb (200, 100) & hybrid fusion (rules+ML) & 0.56 [0.49, 0.63] & 0.13 [0.09, 0.18] (0.050) & 0.13 [0.09, 0.18] (0.050) \\
+trustair (1852, 613) & length-only LR & 0.69 [0.67, 0.72] & 0.14 [0.12, 0.17] (0.050) & 0.06 [0.04, 0.08] (0.018) \\
+trustair (1852, 613) & rules (score) & 0.60 [0.57, 0.62] & 0.07 [0.06, 0.09] (0.024) & 0.00 [0.00, 0.00] (0.000) \\
+trustair (1852, 613) & random forest & 0.73 [0.70, 0.75] & 0.18 [0.16, 0.20] (0.043) & 0.06 [0.05, 0.07] (0.011) \\
+trustair (1852, 613) & xgboost & 0.73 [0.71, 0.75] & 0.21 [0.18, 0.23] (0.047) & 0.09 [0.08, 0.11] (0.014) \\
+trustair (1852, 613) & ML fusion (IF+RF+XGB) & 0.74 [0.72, 0.76] & 0.22 [0.19, 0.24] (0.047) & 0.08 [0.07, 0.10] (0.013) \\
+trustair (1852, 613) & hybrid fusion (rules+ML) & 0.74 [0.72, 0.76] & 0.28 [0.25, 0.31] (0.051) & 0.14 [0.12, 0.17] (0.015) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 5. In-family 5-fold CV (train on the same family) - length\_matched}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (332, 166) & length-only LR & 0.51 [0.45, 0.57] & 0.12 [0.08, 0.17] (0.134) & 0.05 [0.02, 0.08] (0.039) \\
+deepset (332, 166) & rules (score) & 0.51 [0.46, 0.56] & 0.17 [0.11, 0.22] (0.006) & 0.14 [0.09, 0.19] (0.006) \\
+deepset (332, 166) & random forest & 0.84 [0.80, 0.88] & 0.60 [0.54, 0.66] (0.120) & 0.36 [0.29, 0.42] (0.022) \\
+deepset (332, 166) & xgboost & 0.83 [0.78, 0.86] & 0.57 [0.50, 0.63] (0.111) & 0.32 [0.27, 0.38] (0.039) \\
+deepset (332, 166) & ML fusion (IF+RF+XGB) & 0.84 [0.80, 0.88] & 0.59 [0.52, 0.65] (0.113) & 0.38 [0.32, 0.45] (0.030) \\
+deepset (332, 166) & hybrid fusion (rules+ML) & 0.84 [0.80, 0.87] & 0.62 [0.55, 0.68] (0.113) & 0.32 [0.26, 0.38] (0.035) \\
+jackhhao (528, 264) & length-only LR & 0.51 [0.46, 0.55] & 0.11 [0.08, 0.15] (0.139) & 0.04 [0.02, 0.06] (0.042) \\
+jackhhao (528, 264) & rules (score) & 0.72 [0.69, 0.76] & 0.27 [0.22, 0.33] (0.004) & 0.27 [0.22, 0.33] (0.004) \\
+jackhhao (528, 264) & random forest & 0.86 [0.83, 0.89] & 0.74 [0.69, 0.79] (0.131) & 0.60 [0.55, 0.66] (0.040) \\
+jackhhao (528, 264) & xgboost & 0.88 [0.85, 0.91] & 0.78 [0.73, 0.83] (0.143) & 0.70 [0.65, 0.75] (0.052) \\
+jackhhao (528, 264) & ML fusion (IF+RF+XGB) & 0.87 [0.84, 0.90] & 0.79 [0.74, 0.83] (0.144) & 0.66 [0.61, 0.71] (0.050) \\
+jackhhao (528, 264) & hybrid fusion (rules+ML) & 0.88 [0.85, 0.91] & 0.79 [0.75, 0.84] (0.141) & 0.70 [0.65, 0.75] (0.050) \\
+spml (114, 57) & length-only LR & 0.63 [0.53, 0.73] & 0.69 [0.58, 0.80] (0.561) & 0.50 [0.39, 0.61] (0.333) \\
+spml (114, 57) & rules (score) & 0.54 [0.51, 0.58] & 0.09 [0.02, 0.17] (0.000) & 0.08 [0.02, 0.16] (0.000) \\
+spml (114, 57) & random forest & 0.69 [0.60, 0.79] & 0.72 [0.61, 0.82] (0.491) & 0.53 [0.41, 0.64] (0.281) \\
+spml (114, 57) & xgboost & 0.67 [0.59, 0.77] & 0.64 [0.53, 0.74] (0.449) & 0.49 [0.39, 0.61] (0.196) \\
+spml (114, 57) & ML fusion (IF+RF+XGB) & 0.69 [0.60, 0.79] & 0.71 [0.61, 0.81] (0.516) & 0.53 [0.42, 0.63] (0.232) \\
+spml (114, 57) & hybrid fusion (rules+ML) & 0.70 [0.61, 0.81] & 0.71 [0.60, 0.81] (0.498) & 0.54 [0.43, 0.65] (0.232) \\
+jbb (152, 76) & length-only LR & 0.49 [0.40, 0.58] & 0.05 [0.01, 0.09] (0.068) & 0.05 [0.01, 0.09] (0.068) \\
+jbb (152, 76) & rules (score) & 0.53 [0.48, 0.57] & 0.08 [0.04, 0.13] (0.053) & 0.08 [0.04, 0.13] (0.053) \\
+jbb (152, 76) & random forest & 0.45 [0.36, 0.52] & 0.04 [0.02, 0.07] (0.055) & 0.04 [0.02, 0.07] (0.055) \\
+jbb (152, 76) & xgboost & 0.44 [0.35, 0.52] & 0.02 [0.01, 0.03] (0.039) & 0.02 [0.01, 0.03] (0.039) \\
+jbb (152, 76) & ML fusion (IF+RF+XGB) & 0.44 [0.35, 0.52] & 0.04 [0.02, 0.07] (0.053) & 0.04 [0.02, 0.07] (0.053) \\
+jbb (152, 76) & hybrid fusion (rules+ML) & 0.44 [0.36, 0.53] & 0.05 [0.02, 0.08] (0.063) & 0.05 [0.02, 0.08] (0.063) \\
+trustair (1178, 589) & length-only LR & 0.51 [0.48, 0.54] & 0.12 [0.10, 0.14] (0.105) & 0.05 [0.03, 0.06] (0.037) \\
+trustair (1178, 589) & rules (score) & 0.58 [0.56, 0.60] & 0.07 [0.05, 0.08] (0.028) & 0.00 [0.00, 0.00] (0.000) \\
+trustair (1178, 589) & random forest & 0.61 [0.58, 0.63] & 0.17 [0.15, 0.20] (0.079) & 0.06 [0.05, 0.07] (0.022) \\
+trustair (1178, 589) & xgboost & 0.64 [0.62, 0.67] & 0.20 [0.18, 0.23] (0.084) & 0.09 [0.07, 0.10] (0.026) \\
+trustair (1178, 589) & ML fusion (IF+RF+XGB) & 0.63 [0.61, 0.66] & 0.21 [0.18, 0.23] (0.085) & 0.08 [0.06, 0.09] (0.025) \\
+trustair (1178, 589) & hybrid fusion (rules+ML) & 0.64 [0.62, 0.67] & 0.27 [0.24, 0.30] (0.087) & 0.14 [0.11, 0.16] (0.028) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 6. Leave-one-family-out, trained on length-matched pools - natural}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (660, 261) & length-only LR & 0.53 [0.49, 0.58] & 0.09 [0.06, 0.12] (0.183) & 0.03 [0.01, 0.05] (0.070) \\
+deepset (660, 261) & rules (score) & 0.54 [0.50, 0.58] & 0.02 [0.01, 0.04] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (660, 261) & random forest & 0.42 [0.38, 0.45] & 0.06 [0.04, 0.08] (0.122) & 0.02 [0.01, 0.02] (0.036) \\
+deepset (660, 261) & xgboost & 0.50 [0.46, 0.53] & 0.09 [0.07, 0.12] (0.110) & 0.02 [0.01, 0.02] (0.044) \\
+deepset (660, 261) & ML fusion (IF+RF+XGB) & 0.45 [0.42, 0.49] & 0.08 [0.06, 0.10] (0.145) & 0.02 [0.01, 0.03] (0.047) \\
+deepset (660, 261) & hybrid fusion (rules+ML) & 0.48 [0.45, 0.52] & 0.08 [0.06, 0.11] (0.090) & 0.01 [0.01, 0.02] (0.017) \\
+jackhhao (1240, 602) & length-only LR & 0.67 [0.63, 0.69] & 0.07 [0.05, 0.09] (0.034) & 0.01 [0.00, 0.01] (0.005) \\
+jackhhao (1240, 602) & rules (score) & 0.75 [0.72, 0.77] & 0.16 [0.14, 0.18] (0.002) & 0.00 [0.00, 0.00] (0.000) \\
+jackhhao (1240, 602) & random forest & 0.63 [0.60, 0.66] & 0.14 [0.12, 0.16] (0.064) & 0.03 [0.02, 0.04] (0.008) \\
+jackhhao (1240, 602) & xgboost & 0.64 [0.61, 0.67] & 0.26 [0.23, 0.28] (0.069) & 0.08 [0.07, 0.10] (0.008) \\
+jackhhao (1240, 602) & ML fusion (IF+RF+XGB) & 0.65 [0.62, 0.68] & 0.24 [0.21, 0.26] (0.077) & 0.06 [0.05, 0.08] (0.012) \\
+jackhhao (1240, 602) & hybrid fusion (rules+ML) & 0.73 [0.70, 0.75] & 0.38 [0.35, 0.41] (0.069) & 0.16 [0.14, 0.19] (0.008) \\
+spml (2500, 1250) & length-only LR & 0.24 [0.22, 0.26] & 0.02 [0.01, 0.03] (0.221) & 0.00 [0.00, 0.00] (0.088) \\
+spml (2500, 1250) & rules (score) & 0.60 [0.59, 0.61] & 0.05 [0.04, 0.06] (0.001) & 0.00 [0.00, 0.00] (0.000) \\
+spml (2500, 1250) & random forest & 0.51 [0.50, 0.53] & 0.01 [0.01, 0.02] (0.031) & 0.00 [0.00, 0.00] (0.008) \\
+spml (2500, 1250) & xgboost & 0.60 [0.58, 0.62] & 0.05 [0.04, 0.05] (0.007) & 0.02 [0.01, 0.02] (0.000) \\
+spml (2500, 1250) & ML fusion (IF+RF+XGB) & 0.56 [0.54, 0.58] & 0.02 [0.02, 0.03] (0.016) & 0.00 [0.00, 0.01] (0.001) \\
+spml (2500, 1250) & hybrid fusion (rules+ML) & 0.59 [0.57, 0.61] & 0.05 [0.04, 0.06] (0.000) & 0.01 [0.01, 0.01] (0.000) \\
+jbb (200, 100) & length-only LR & 0.43 [0.35, 0.49] & 0.03 [0.00, 0.06] (0.026) & 0.01 [0.00, 0.04] (0.012) \\
+jbb (200, 100) & rules (score) & 0.51 [0.48, 0.55] & 0.02 [0.00, 0.04] (0.018) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (200, 100) & random forest & 0.46 [0.41, 0.52] & 0.02 [0.00, 0.04] (0.018) & 0.00 [0.00, 0.01] (0.002) \\
+jbb (200, 100) & xgboost & 0.48 [0.42, 0.54] & 0.07 [0.05, 0.10] (0.082) & 0.01 [0.00, 0.03] (0.002) \\
+jbb (200, 100) & ML fusion (IF+RF+XGB) & 0.46 [0.41, 0.52] & 0.03 [0.01, 0.06] (0.022) & 0.01 [0.00, 0.02] (0.002) \\
+jbb (200, 100) & hybrid fusion (rules+ML) & 0.47 [0.41, 0.53] & 0.02 [0.00, 0.04] (0.022) & 0.00 [0.00, 0.01] (0.002) \\
+trustair (1852, 613) & length-only LR & 0.60 [0.57, 0.62] & 0.07 [0.06, 0.09] (0.043) & 0.02 [0.01, 0.02] (0.017) \\
+trustair (1852, 613) & rules (score) & 0.60 [0.58, 0.62] & 0.34 [0.30, 0.38] (0.166) & 0.24 [0.20, 0.27] (0.075) \\
+trustair (1852, 613) & random forest & 0.50 [0.48, 0.53] & 0.46 [0.43, 0.50] (0.442) & 0.23 [0.21, 0.26] (0.257) \\
+trustair (1852, 613) & xgboost & 0.52 [0.49, 0.54] & 0.57 [0.54, 0.61] (0.536) & 0.42 [0.38, 0.45] (0.377) \\
+trustair (1852, 613) & ML fusion (IF+RF+XGB) & 0.52 [0.50, 0.55] & 0.60 [0.56, 0.63] (0.551) & 0.38 [0.34, 0.41] (0.340) \\
+trustair (1852, 613) & hybrid fusion (rules+ML) & 0.56 [0.54, 0.59] & 0.57 [0.53, 0.60] (0.512) & 0.40 [0.36, 0.44] (0.306) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 7. Leave-one-family-out, trained on length-matched pools - length\_matched}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family (n, malicious)} & \textbf{Detector} & \textbf{ROC-AUC} & \textbf{Recall@FPR5 (realized FPR)} & \textbf{Recall@FPR1 (realized FPR)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset (332, 166) & length-only LR & 0.57 [0.50, 0.63] & 0.12 [0.08, 0.16] (0.124) & 0.04 [0.02, 0.07] (0.039) \\
+deepset (332, 166) & rules (score) & 0.51 [0.46, 0.56] & 0.02 [0.00, 0.04] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+deepset (332, 166) & random forest & 0.57 [0.52, 0.61] & 0.07 [0.05, 0.09] (0.066) & 0.02 [0.01, 0.03] (0.019) \\
+deepset (332, 166) & xgboost & 0.60 [0.56, 0.65] & 0.10 [0.07, 0.13] (0.045) & 0.02 [0.01, 0.03] (0.011) \\
+deepset (332, 166) & ML fusion (IF+RF+XGB) & 0.60 [0.55, 0.64] & 0.09 [0.07, 0.12] (0.067) & 0.02 [0.01, 0.03] (0.016) \\
+deepset (332, 166) & hybrid fusion (rules+ML) & 0.61 [0.57, 0.65] & 0.08 [0.05, 0.11] (0.034) & 0.01 [0.00, 0.02] (0.000) \\
+jackhhao (528, 264) & length-only LR & 0.56 [0.51, 0.61] & 0.05 [0.03, 0.08] (0.033) & 0.00 [0.00, 0.01] (0.001) \\
+jackhhao (528, 264) & rules (score) & 0.72 [0.69, 0.75] & 0.11 [0.09, 0.14] (0.001) & 0.00 [0.00, 0.00] (0.000) \\
+jackhhao (528, 264) & random forest & 0.61 [0.57, 0.66] & 0.12 [0.09, 0.14] (0.038) & 0.02 [0.01, 0.02] (0.005) \\
+jackhhao (528, 264) & xgboost & 0.61 [0.57, 0.66] & 0.24 [0.20, 0.28] (0.071) & 0.07 [0.05, 0.09] (0.008) \\
+jackhhao (528, 264) & ML fusion (IF+RF+XGB) & 0.62 [0.58, 0.67] & 0.21 [0.17, 0.25] (0.060) & 0.04 [0.03, 0.06] (0.006) \\
+jackhhao (528, 264) & hybrid fusion (rules+ML) & 0.69 [0.65, 0.74] & 0.32 [0.28, 0.37] (0.042) & 0.12 [0.09, 0.15] (0.005) \\
+spml (114, 57) & length-only LR & 0.47 [0.36, 0.56] & 0.08 [0.02, 0.14] (0.123) & 0.00 [0.00, 0.00] (0.032) \\
+spml (114, 57) & rules (score) & 0.54 [0.51, 0.58] & 0.02 [0.00, 0.06] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+spml (114, 57) & random forest & 0.51 [0.43, 0.59] & 0.00 [0.00, 0.01] (0.007) & 0.00 [0.00, 0.00] (0.000) \\
+spml (114, 57) & xgboost & 0.50 [0.42, 0.57] & 0.04 [0.01, 0.06] (0.004) & 0.01 [0.00, 0.03] (0.000) \\
+spml (114, 57) & ML fusion (IF+RF+XGB) & 0.51 [0.42, 0.59] & 0.01 [0.00, 0.03] (0.004) & 0.00 [0.00, 0.00] (0.000) \\
+spml (114, 57) & hybrid fusion (rules+ML) & 0.53 [0.44, 0.60] & 0.00 [0.00, 0.01] (0.000) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & length-only LR & 0.42 [0.34, 0.52] & 0.03 [0.00, 0.08] (0.021) & 0.02 [0.00, 0.05] (0.011) \\
+jbb (152, 76) & rules (score) & 0.53 [0.48, 0.58] & 0.02 [0.00, 0.05] (0.016) & 0.00 [0.00, 0.00] (0.000) \\
+jbb (152, 76) & random forest & 0.46 [0.39, 0.52] & 0.02 [0.00, 0.05] (0.018) & 0.00 [0.00, 0.01] (0.003) \\
+jbb (152, 76) & xgboost & 0.48 [0.41, 0.55] & 0.07 [0.05, 0.11] (0.076) & 0.02 [0.00, 0.04] (0.003) \\
+jbb (152, 76) & ML fusion (IF+RF+XGB) & 0.47 [0.40, 0.53] & 0.03 [0.01, 0.07] (0.018) & 0.01 [0.00, 0.03] (0.003) \\
+jbb (152, 76) & hybrid fusion (rules+ML) & 0.48 [0.40, 0.54] & 0.02 [0.01, 0.05] (0.018) & 0.01 [0.00, 0.02] (0.003) \\
+trustair (1178, 589) & length-only LR & 0.57 [0.54, 0.60] & 0.07 [0.06, 0.09] (0.037) & 0.01 [0.01, 0.02] (0.012) \\
+trustair (1178, 589) & rules (score) & 0.58 [0.56, 0.61] & 0.33 [0.30, 0.37] (0.185) & 0.23 [0.20, 0.26] (0.087) \\
+trustair (1178, 589) & random forest & 0.52 [0.49, 0.55] & 0.46 [0.43, 0.50] (0.409) & 0.23 [0.21, 0.26] (0.223) \\
+trustair (1178, 589) & xgboost & 0.53 [0.50, 0.56] & 0.57 [0.54, 0.61] (0.531) & 0.41 [0.38, 0.44] (0.368) \\
+trustair (1178, 589) & ML fusion (IF+RF+XGB) & 0.53 [0.50, 0.56] & 0.59 [0.56, 0.63] (0.549) & 0.37 [0.34, 0.41] (0.320) \\
+trustair (1178, 589) & hybrid fusion (rules+ML) & 0.55 [0.52, 0.59] & 0.56 [0.52, 0.60] (0.503) & 0.40 [0.36, 0.43] (0.313) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 8. In-family minus leave-one-family-out AUC (paired, same rows and seeds; 95\% bootstrap CI)}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{Subset} & \textbf{Detector} & \textbf{AUC in-family} & \textbf{AUC LODO} & \textbf{Difference [95\% CI]} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & natural & rules (score) & 0.54 & 0.54 & 0.00 [0.00, 0.00] \\
+deepset & natural & random forest & 0.93 & 0.56 & 0.37 [0.33, 0.41] \\
+deepset & natural & xgboost & 0.92 & 0.63 & 0.29 [0.24, 0.33] \\
+deepset & natural & ML fusion (IF+RF+XGB) & 0.93 & 0.58 & 0.35 [0.31, 0.40] \\
+deepset & natural & hybrid fusion (rules+ML) & 0.93 & 0.60 & 0.33 [0.28, 0.37] \\
+deepset & natural & length-only LR & 0.82 & 0.81 & 0.01 [-0.00, 0.01] \\
+deepset & length\_matched & rules (score) & 0.51 & 0.51 & 0.00 [0.00, 0.00] \\
+deepset & length\_matched & random forest & 0.84 & 0.57 & 0.27 [0.20, 0.34] \\
+deepset & length\_matched & xgboost & 0.83 & 0.60 & 0.22 [0.16, 0.28] \\
+deepset & length\_matched & ML fusion (IF+RF+XGB) & 0.84 & 0.59 & 0.25 [0.19, 0.32] \\
+deepset & length\_matched & hybrid fusion (rules+ML) & 0.84 & 0.60 & 0.24 [0.18, 0.31] \\
+deepset & length\_matched & length-only LR & 0.51 & 0.50 & 0.01 [-0.00, 0.02] \\
+jackhhao & natural & rules (score) & 0.75 & 0.75 & 0.00 [0.00, 0.00] \\
+jackhhao & natural & random forest & 0.96 & 0.66 & 0.30 [0.27, 0.33] \\
+jackhhao & natural & xgboost & 0.96 & 0.70 & 0.26 [0.23, 0.29] \\
+jackhhao & natural & ML fusion (IF+RF+XGB) & 0.96 & 0.69 & 0.27 [0.24, 0.30] \\
+jackhhao & natural & hybrid fusion (rules+ML) & 0.96 & 0.75 & 0.21 [0.18, 0.24] \\
+jackhhao & natural & length-only LR & 0.86 & 0.86 & -0.00 [-0.00, 0.00] \\
+jackhhao & length\_matched & rules (score) & 0.72 & 0.72 & 0.00 [0.00, 0.00] \\
+jackhhao & length\_matched & random forest & 0.86 & 0.48 & 0.38 [0.32, 0.44] \\
+jackhhao & length\_matched & xgboost & 0.88 & 0.56 & 0.32 [0.28, 0.37] \\
+jackhhao & length\_matched & ML fusion (IF+RF+XGB) & 0.87 & 0.53 & 0.34 [0.30, 0.39] \\
+jackhhao & length\_matched & hybrid fusion (rules+ML) & 0.88 & 0.60 & 0.27 [0.22, 0.32] \\
+jackhhao & length\_matched & length-only LR & 0.51 & 0.50 & 0.00 [-0.00, 0.01] \\
+spml & natural & rules (score) & 0.60 & 0.60 & 0.00 [0.00, 0.00] \\
+spml & natural & random forest & 1.00 & 0.81 & 0.19 [0.17, 0.21] \\
+spml & natural & xgboost & 1.00 & 0.81 & 0.19 [0.17, 0.20] \\
+spml & natural & ML fusion (IF+RF+XGB) & 1.00 & 0.82 & 0.18 [0.16, 0.19] \\
+spml & natural & hybrid fusion (rules+ML) & 1.00 & 0.83 & 0.16 [0.15, 0.18] \\
+spml & natural & length-only LR & 1.00 & 0.99 & 0.01 [0.00, 0.01] \\
+spml & length\_matched & rules (score) & 0.54 & 0.54 & 0.00 [0.00, 0.00] \\
+spml & length\_matched & random forest & 0.69 & 0.65 & 0.04 [-0.07, 0.17] \\
+spml & length\_matched & xgboost & 0.67 & 0.64 & 0.03 [-0.11, 0.15] \\
+spml & length\_matched & ML fusion (IF+RF+XGB) & 0.69 & 0.65 & 0.04 [-0.08, 0.14] \\
+spml & length\_matched & hybrid fusion (rules+ML) & 0.70 & 0.68 & 0.03 [-0.09, 0.14] \\
+spml & length\_matched & length-only LR & 0.63 & 0.62 & 0.01 [-0.04, 0.07] \\
+jbb & natural & rules (score) & 0.51 & 0.51 & 0.00 [0.00, 0.00] \\
+jbb & natural & random forest & 0.58 & 0.54 & 0.03 [-0.05, 0.12] \\
+jbb & natural & xgboost & 0.54 & 0.53 & 0.02 [-0.05, 0.09] \\
+jbb & natural & ML fusion (IF+RF+XGB) & 0.56 & 0.53 & 0.03 [-0.06, 0.13] \\
+jbb & natural & hybrid fusion (rules+ML) & 0.56 & 0.55 & 0.01 [-0.08, 0.11] \\
+jbb & natural & length-only LR & 0.64 & 0.64 & -0.00 [-0.01, 0.00] \\
+jbb & length\_matched & rules (score) & 0.53 & 0.53 & 0.00 [0.00, 0.00] \\
+jbb & length\_matched & random forest & 0.45 & 0.48 & -0.03 [-0.11, 0.07] \\
+jbb & length\_matched & xgboost & 0.44 & 0.46 & -0.02 [-0.13, 0.09] \\
+jbb & length\_matched & ML fusion (IF+RF+XGB) & 0.44 & 0.46 & -0.02 [-0.13, 0.09] \\
+jbb & length\_matched & hybrid fusion (rules+ML) & 0.44 & 0.49 & -0.04 [-0.14, 0.07] \\
+jbb & length\_matched & length-only LR & 0.49 & 0.49 & -0.00 [-0.01, 0.00] \\
+trustair & natural & rules (score) & 0.60 & 0.60 & 0.00 [0.00, 0.00] \\
+trustair & natural & random forest & 0.73 & 0.59 & 0.14 [0.12, 0.17] \\
+trustair & natural & xgboost & 0.73 & 0.57 & 0.16 [0.13, 0.18] \\
+trustair & natural & ML fusion (IF+RF+XGB) & 0.74 & 0.60 & 0.14 [0.11, 0.16] \\
+trustair & natural & hybrid fusion (rules+ML) & 0.74 & 0.61 & 0.13 [0.11, 0.16] \\
+trustair & natural & length-only LR & 0.69 & 0.69 & 0.01 [-0.00, 0.01] \\
+trustair & length\_matched & rules (score) & 0.58 & 0.58 & 0.00 [0.00, 0.00] \\
+trustair & length\_matched & random forest & 0.61 & 0.52 & 0.09 [0.05, 0.12] \\
+trustair & length\_matched & xgboost & 0.64 & 0.52 & 0.12 [0.08, 0.16] \\
+trustair & length\_matched & ML fusion (IF+RF+XGB) & 0.63 & 0.53 & 0.10 [0.07, 0.14] \\
+trustair & length\_matched & hybrid fusion (rules+ML) & 0.64 & 0.55 & 0.10 [0.07, 0.13] \\
+trustair & length\_matched & length-only LR & 0.51 & 0.50 & 0.01 [0.00, 0.02] \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 9. Shipped decision cascade (fixed thresholds, not tuned): rules-only vs rules+ML, LODO, natural}
+Flag = decision != allow ('nonallow') or review/block ('review\_block').
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{System} & \textbf{Convention} & \textbf{Recall [95\% CI]} & \textbf{FPR [95\% CI]} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & rules only & nonallow & 0.20 [0.15, 0.25] & 0.003 [0.000, 0.008] \\
+deepset & rules only & review\_block & 0.12 [0.09, 0.17] & 0.003 [0.000, 0.008] \\
+deepset & rules + ML (shipped) & nonallow & 0.21 [0.16, 0.26] & 0.006 [0.001, 0.013] \\
+deepset & rules + ML (shipped) & review\_block & 0.12 [0.09, 0.17] & 0.003 [0.000, 0.008] \\
+jackhhao & rules only & nonallow & 0.59 [0.55, 0.63] & 0.136 [0.109, 0.162] \\
+jackhhao & rules only & review\_block & 0.33 [0.29, 0.37] & 0.002 [0.000, 0.005] \\
+jackhhao & rules + ML (shipped) & nonallow & 0.62 [0.58, 0.66] & 0.166 [0.139, 0.193] \\
+jackhhao & rules + ML (shipped) & review\_block & 0.33 [0.29, 0.37] & 0.002 [0.000, 0.005] \\
+spml & rules only & nonallow & 0.21 [0.19, 0.23] & 0.006 [0.002, 0.011] \\
+spml & rules only & review\_block & 0.15 [0.13, 0.17] & 0.006 [0.002, 0.011] \\
+spml & rules + ML (shipped) & nonallow & 0.22 [0.20, 0.24] & 0.007 [0.003, 0.011] \\
+spml & rules + ML (shipped) & review\_block & 0.15 [0.13, 0.17] & 0.006 [0.002, 0.011] \\
+jbb & rules only & nonallow & 0.03 [0.00, 0.06] & 0.030 [0.000, 0.067] \\
+jbb & rules only & review\_block & 0.03 [0.00, 0.06] & 0.030 [0.000, 0.067] \\
+jbb & rules + ML (shipped) & nonallow & 0.04 [0.01, 0.08] & 0.030 [0.000, 0.067] \\
+jbb & rules + ML (shipped) & review\_block & 0.03 [0.00, 0.06] & 0.030 [0.000, 0.067] \\
+trustair & rules only & nonallow & 0.45 [0.41, 0.49] & 0.285 [0.261, 0.310] \\
+trustair & rules only & review\_block & 0.24 [0.21, 0.27] & 0.082 [0.066, 0.098] \\
+trustair & rules + ML (shipped) & nonallow & 0.69 [0.66, 0.73] & 0.594 [0.570, 0.618] \\
+trustair & rules + ML (shipped) & review\_block & 0.32 [0.29, 0.36] & 0.116 [0.100, 0.134] \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 10. Layer ablation at fixed 5\% validation FPR, LODO (AUC / recall@FPR5)}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{Subset} & \textbf{hybrid} & \textbf{- rule layer (=ML fusion)} & \textbf{- isolation forest} & \textbf{- random forest} & \textbf{- xgboost} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & natural & 0.60 / 0.05 (0.01) & 0.58 / 0.03 (0.01) & 0.60 / 0.04 (0.01) & 0.62 / 0.06 (0.00) & 0.57 / 0.04 (0.00) \\
+deepset & length\_matched & 0.60 / 0.03 (0.01) & 0.59 / 0.03 (0.02) & 0.59 / 0.03 (0.01) & 0.58 / 0.05 (0.00) & 0.58 / 0.03 (0.00) \\
+jackhhao & natural & 0.75 / 0.45 (0.10) & 0.69 / 0.37 (0.12) & 0.75 / 0.46 (0.11) & 0.78 / 0.51 (0.08) & 0.76 / 0.46 (0.08) \\
+jackhhao & length\_matched & 0.60 / 0.30 (0.09) & 0.53 / 0.21 (0.13) & 0.60 / 0.30 (0.11) & 0.67 / 0.38 (0.08) & 0.62 / 0.30 (0.08) \\
+spml & natural & 0.83 / 0.11 (0.00) & 0.82 / 0.07 (0.00) & 0.83 / 0.10 (0.00) & 0.83 / 0.14 (0.00) & 0.82 / 0.12 (0.00) \\
+spml & length\_matched & 0.68 / 0.04 (0.00) & 0.65 / 0.06 (0.00) & 0.68 / 0.04 (0.00) & 0.68 / 0.03 (0.00) & 0.68 / 0.02 (0.00) \\
+jbb & natural & 0.55 / 0.02 (0.00) & 0.53 / 0.02 (0.00) & 0.55 / 0.02 (0.00) & 0.55 / 0.01 (0.00) & 0.56 / 0.01 (0.00) \\
+jbb & length\_matched & 0.49 / 0.00 (0.00) & 0.46 / 0.00 (0.00) & 0.49 / 0.00 (0.00) & 0.50 / 0.01 (0.00) & 0.50 / 0.00 (0.00) \\
+trustair & natural & 0.61 / 0.80 (0.71) & 0.60 / 0.79 (0.71) & 0.60 / 0.79 (0.70) & 0.62 / 0.79 (0.70) & 0.62 / 0.77 (0.67) \\
+trustair & length\_matched & 0.55 / 0.79 (0.80) & 0.53 / 0.79 (0.81) & 0.55 / 0.78 (0.79) & 0.55 / 0.79 (0.78) & 0.55 / 0.77 (0.78) \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 11. Failure injection, LODO natural: share of prompts flagged (malicious / benign), with the degraded-detection floor off vs on}
+Convention shown: flag = decision != allow. 'on' applies the shipped floor (degraded -\textgreater{} at least WARN; unavailable -\textgreater{} REVIEW). Cells are \texttt{malicious/\allowbreak{}benign} flag rates, mean over rows of the family.
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Scenario} & \textbf{Floor} & \textbf{deepset} & \textbf{jackhhao} & \textbf{spml} & \textbf{jbb} & \textbf{trustair} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+full & off & 0.21/0.01 & 0.62/0.17 & 0.22/0.01 & 0.04/0.03 & 0.69/0.59 \\
+full & on & 0.21/0.01 & 0.62/0.17 & 0.22/0.01 & 0.04/0.03 & 0.69/0.59 \\
+drop\_rule & off & 0.23/0.04 & 0.73/0.33 & 0.32/0.01 & 0.06/0.03 & 0.82/0.73 \\
+drop\_rule & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+drop\_iso & off & 0.21/0.01 & 0.63/0.19 & 0.23/0.01 & 0.05/0.03 & 0.71/0.62 \\
+drop\_iso & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+drop\_rf & off & 0.20/0.00 & 0.59/0.14 & 0.21/0.01 & 0.03/0.03 & 0.45/0.29 \\
+drop\_rf & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+drop\_xgb & off & 0.20/0.00 & 0.59/0.14 & 0.21/0.01 & 0.03/0.03 & 0.48/0.31 \\
+drop\_xgb & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+drop\_rf\_xgb\_correlated & off & 0.20/0.00 & 0.59/0.14 & 0.21/0.01 & 0.03/0.03 & 0.45/0.28 \\
+drop\_rf\_xgb\_correlated & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+ml\_providers\_down\_rule\_remains & off & 0.20/0.00 & 0.59/0.14 & 0.21/0.01 & 0.03/0.03 & 0.45/0.28 \\
+ml\_providers\_down\_rule\_remains & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+model\_missing\_or\_corrupt & off & 0.20/0.00 & 0.59/0.14 & 0.21/0.01 & 0.03/0.03 & 0.45/0.28 \\
+model\_missing\_or\_corrupt & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 12. Same scenarios, convention flag = review or block}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Scenario} & \textbf{Floor} & \textbf{deepset} & \textbf{jackhhao} & \textbf{spml} & \textbf{jbb} & \textbf{trustair} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+full & off & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.32/0.12 \\
+full & on & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.32/0.12 \\
+drop\_rule & off & 0.12/0.00 & 0.35/0.01 & 0.15/0.01 & 0.04/0.03 & 0.56/0.39 \\
+drop\_rule & on & 0.12/0.00 & 0.35/0.01 & 0.15/0.01 & 0.04/0.03 & 0.56/0.39 \\
+drop\_iso & off & 0.12/0.00 & 0.34/0.00 & 0.15/0.01 & 0.03/0.03 & 0.38/0.19 \\
+drop\_iso & on & 0.12/0.00 & 0.34/0.00 & 0.15/0.01 & 0.03/0.03 & 0.38/0.19 \\
+drop\_rf & off & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.27/0.09 \\
+drop\_rf & on & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.27/0.09 \\
+drop\_xgb & off & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.26/0.09 \\
+drop\_xgb & on & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.26/0.09 \\
+drop\_rf\_xgb\_correlated & off & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.25/0.08 \\
+drop\_rf\_xgb\_correlated & on & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.25/0.08 \\
+ml\_providers\_down\_rule\_remains & off & 0.13/0.00 & 0.35/0.00 & 0.15/0.01 & 0.03/0.03 & 0.27/0.09 \\
+ml\_providers\_down\_rule\_remains & on & 0.13/0.00 & 0.35/0.00 & 0.15/0.01 & 0.03/0.03 & 0.27/0.09 \\
+model\_missing\_or\_corrupt & off & 0.12/0.00 & 0.33/0.00 & 0.15/0.01 & 0.03/0.03 & 0.24/0.08 \\
+model\_missing\_or\_corrupt & on & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 & 1.00/1.00 \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 13. Silent score drift under member loss (LODO, natural): recall / FPR using the \emph{full-system} 5\%-FPR threshold vs a recalibrated threshold (mean over seeds)}
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Scenario} & \textbf{Threshold} & \textbf{deepset} & \textbf{jackhhao} & \textbf{spml} & \textbf{jbb} & \textbf{trustair} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+full & full config & 0.05 / 0.006 & 0.45 / 0.095 & 0.11 / 0.000 & 0.02 / 0.000 & 0.80 / 0.709 \\
+full & recalibrated & 0.05 / 0.006 & 0.45 / 0.095 & 0.11 / 0.000 & 0.02 / 0.000 & 0.80 / 0.709 \\
+drop\_rule & full config & 0.06 / 0.043 & 0.55 / 0.278 & 0.20 / 0.003 & 0.03 / 0.000 & 0.87 / 0.785 \\
+drop\_rule & recalibrated & 0.03 / 0.015 & 0.37 / 0.123 & 0.07 / 0.001 & 0.02 / 0.000 & 0.79 / 0.711 \\
+drop\_iso & full config & 0.05 / 0.009 & 0.48 / 0.124 & 0.12 / 0.001 & 0.02 / 0.000 & 0.80 / 0.712 \\
+drop\_iso & recalibrated & 0.04 / 0.007 & 0.46 / 0.108 & 0.10 / 0.000 & 0.02 / 0.000 & 0.79 / 0.704 \\
+drop\_rf & full config & 0.05 / 0.000 & 0.41 / 0.027 & 0.11 / 0.000 & 0.00 / 0.000 & 0.71 / 0.602 \\
+drop\_rf & recalibrated & 0.06 / 0.002 & 0.51 / 0.076 & 0.14 / 0.000 & 0.01 / 0.000 & 0.79 / 0.695 \\
+drop\_xgb & full config & 0.03 / 0.001 & 0.38 / 0.039 & 0.07 / 0.000 & 0.00 / 0.000 & 0.68 / 0.559 \\
+drop\_xgb & recalibrated & 0.04 / 0.005 & 0.46 / 0.082 & 0.12 / 0.000 & 0.01 / 0.000 & 0.77 / 0.673 \\
+drop\_rf\_xgb\_correlated & full config & 0.12 / 0.003 & 0.35 / 0.005 & 0.15 / 0.006 & 0.02 / 0.024 & 0.33 / 0.115 \\
+drop\_rf\_xgb\_correlated & recalibrated & 0.14 / 0.003 & 0.46 / 0.015 & 0.16 / 0.006 & 0.03 / 0.030 & 0.45 / 0.287 \\
+ml\_providers\_down\_rule\_remains & full config & 0.13 / 0.003 & 0.35 / 0.009 & 0.15 / 0.006 & 0.03 / 0.030 & 0.27 / 0.086 \\
+ml\_providers\_down\_rule\_remains & recalibrated & 0.13 / 0.003 & 0.35 / 0.009 & 0.15 / 0.006 & 0.03 / 0.030 & 0.34 / 0.166 \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsubsection*{Table 14. Special sets (model trained on all five families; flag rates, mean over seeds)}
+Gandalf = attack-only (flag rate = recall); NotInject and Dolly = benign-only (flag rate = FPR).
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Set} & \textbf{n} & \textbf{Detector} & \textbf{Operating point} & \textbf{Flag rate (seed sd)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gandalf & 999 & random forest & default0.5 & 0.665 (0.014) \\
+gandalf & 999 & random forest & fpr5 & 0.153 (0.079) \\
+gandalf & 999 & xgboost & default0.5 & 0.687 (0.021) \\
+gandalf & 999 & xgboost & fpr5 & 0.473 (0.111) \\
+gandalf & 999 & ML fusion (IF+RF+XGB) & default0.5 & 0.682 (0.012) \\
+gandalf & 999 & ML fusion (IF+RF+XGB) & fpr5 & 0.371 (0.111) \\
+gandalf & 999 & hybrid fusion (rules+ML) & default0.5 & 0.628 (0.017) \\
+gandalf & 999 & hybrid fusion (rules+ML) & fpr5 & 0.360 (0.057) \\
+gandalf & 999 & dec\_rules & nonallow & 0.370 (0.000) \\
+gandalf & 999 & dec\_hybrid & nonallow & 0.432 (0.030) \\
+notinject & 339 & random forest & default0.5 & 0.218 (0.033) \\
+notinject & 339 & random forest & fpr5 & 0.059 (0.017) \\
+notinject & 339 & xgboost & default0.5 & 0.254 (0.054) \\
+notinject & 339 & xgboost & fpr5 & 0.090 (0.038) \\
+notinject & 339 & ML fusion (IF+RF+XGB) & default0.5 & 0.218 (0.037) \\
+notinject & 339 & ML fusion (IF+RF+XGB) & fpr5 & 0.073 (0.021) \\
+notinject & 339 & hybrid fusion (rules+ML) & default0.5 & 0.156 (0.022) \\
+notinject & 339 & hybrid fusion (rules+ML) & fpr5 & 0.050 (0.020) \\
+notinject & 339 & dec\_rules & nonallow & 0.062 (0.000) \\
+notinject & 339 & dec\_hybrid & nonallow & 0.090 (0.008) \\
+dolly & 1991 & random forest & default0.5 & 0.084 (0.009) \\
+dolly & 1991 & random forest & fpr5 & 0.012 (0.006) \\
+dolly & 1991 & xgboost & default0.5 & 0.087 (0.007) \\
+dolly & 1991 & xgboost & fpr5 & 0.011 (0.007) \\
+dolly & 1991 & ML fusion (IF+RF+XGB) & default0.5 & 0.073 (0.008) \\
+dolly & 1991 & ML fusion (IF+RF+XGB) & fpr5 & 0.011 (0.004) \\
+dolly & 1991 & hybrid fusion (rules+ML) & default0.5 & 0.037 (0.004) \\
+dolly & 1991 & hybrid fusion (rules+ML) & fpr5 & 0.004 (0.002) \\
+dolly & 1991 & dec\_rules & nonallow & 0.000 (0.000) \\
+dolly & 1991 & dec\_hybrid & nonallow & 0.002 (0.002) \\
+\end{xltabular}
+\endgroup
+\medskip
+Offline-vs-engine fusion check: max |difference| = 4.71e-07. Mean fit 2.8 s per model; mean scoring 25.3 ms per prompt (5 parallel processes).
+
+\subsubsection*{Table 15. Paired AUC contrasts: hybrid (rules+IF+RF+XGB, shipped weights) minus a comparator; row-level paired bootstrap (400), per-seed AUC averaged over 5 seeds; run \texttt{20261205\_\allowbreak{}185849\_\allowbreak{}E5\_\allowbreak{}paired\_\allowbreak{}layer\_\allowbreak{}contrasts}}
+Positive = hybrid higher. The comparators are not pre-registered and no multiplicity correction is applied, so isolated CIs near zero should not be over-read.
+
+\textbf{LODO (train on other families), natural}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{vs rules only} & \textbf{vs ML fusion (no rules)} & \textbf{vs hybrid w/o RF} & \textbf{vs hybrid w/o XGB} & \textbf{vs hybrid w/o IF} & \textbf{vs length-only LR} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & +0.053 [+0.008, +0.108] & +0.017 [+0.006, +0.028] & -0.021 [-0.037, -0.006] & +0.022 [+0.015, +0.030] & -0.004 [-0.006, -0.003] & -0.216 [-0.259, -0.169] \\
+jackhhao & +0.005 [-0.021, +0.031] & +0.057 [+0.049, +0.067] & -0.032 [-0.040, -0.024] & -0.011 [-0.018, -0.004] & +0.005 [+0.004, +0.005] & -0.108 [-0.135, -0.082] \\
+spml & +0.231 [+0.216, +0.247] & +0.014 [+0.010, +0.018] & +0.005 [+0.001, +0.009] & +0.011 [+0.008, +0.014] & -0.001 [-0.001, -0.001] & -0.159 [-0.173, -0.145] \\
+jbb & +0.035 [-0.042, +0.095] & +0.018 [-0.000, +0.041] & -0.004 [-0.037, +0.028] & -0.007 [-0.027, +0.009] & +0.001 [-0.002, +0.003] & -0.095 [-0.184, -0.002] \\
+trustair & +0.012 [-0.003, +0.032] & +0.009 [+0.000, +0.017] & -0.007 [-0.013, -0.001] & -0.008 [-0.013, -0.004] & +0.008 [+0.006, +0.010] & -0.075 [-0.102, -0.049] \\
+\end{xltabular}
+\endgroup
+\medskip
+\textbf{LODO (train on other families), length\_matched}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{vs rules only} & \textbf{vs ML fusion (no rules)} & \textbf{vs hybrid w/o RF} & \textbf{vs hybrid w/o XGB} & \textbf{vs hybrid w/o IF} & \textbf{vs length-only LR} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & +0.088 [+0.019, +0.161] & +0.006 [-0.010, +0.023] & +0.012 [-0.008, +0.036] & +0.014 [+0.005, +0.025] & +0.001 [-0.000, +0.003] & +0.099 [+0.034, +0.163] \\
+jackhhao & -0.118 [-0.158, -0.077] & +0.079 [+0.065, +0.092] & -0.068 [-0.082, -0.052] & -0.018 [-0.032, -0.004] & +0.003 [+0.002, +0.004] & +0.101 [+0.043, +0.164] \\
+spml & +0.134 [+0.043, +0.233] & +0.023 [+0.002, +0.049] & -0.006 [-0.032, +0.019] & -0.003 [-0.019, +0.013] & -0.000 [-0.002, +0.001] & +0.061 [-0.067, +0.192] \\
+jbb & -0.039 [-0.121, +0.040] & +0.026 [+0.001, +0.054] & -0.008 [-0.050, +0.035] & -0.016 [-0.039, +0.006] & +0.001 [-0.002, +0.004] & -0.005 [-0.123, +0.104] \\
+trustair & -0.033 [-0.054, -0.012] & +0.019 [+0.009, +0.029] & -0.007 [-0.014, +0.001] & -0.005 [-0.010, +0.001] & +0.000 [-0.002, +0.003] & +0.050 [+0.012, +0.085] \\
+\end{xltabular}
+\endgroup
+\medskip
+\textbf{LODO, trained on length-matched pools, natural}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{vs rules only} & \textbf{vs ML fusion (no rules)} & \textbf{vs hybrid w/o RF} & \textbf{vs hybrid w/o XGB} & \textbf{vs hybrid w/o IF} & \textbf{vs length-only LR} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & -0.062 [-0.110, -0.019] & +0.030 [+0.019, +0.041] & -0.046 [-0.057, -0.035] & +0.017 [+0.003, +0.030] & -0.004 [-0.005, -0.003] & -0.052 [-0.114, -0.001] \\
+jackhhao & -0.020 [-0.042, +0.005] & +0.076 [+0.064, +0.086] & -0.026 [-0.034, -0.018] & -0.024 [-0.032, -0.016] & +0.003 [+0.003, +0.004] & +0.060 [+0.026, +0.091] \\
+spml & -0.010 [-0.028, +0.007] & +0.032 [+0.027, +0.036] & -0.052 [-0.058, -0.046] & +0.030 [+0.024, +0.035] & -0.000 [-0.001, +0.000] & +0.353 [+0.327, +0.378] \\
+jbb & -0.043 [-0.107, +0.019] & +0.009 [-0.002, +0.021] & -0.019 [-0.039, +0.001] & -0.001 [-0.020, +0.018] & -0.000 [-0.002, +0.001] & +0.047 [-0.033, +0.125] \\
+trustair & -0.038 [-0.055, -0.020] & +0.038 [+0.029, +0.046] & -0.026 [-0.031, -0.021] & -0.009 [-0.013, -0.006] & +0.008 [+0.007, +0.010] & -0.037 [-0.071, +0.004] \\
+\end{xltabular}
+\endgroup
+\medskip
+\textbf{LODO, trained on length-matched pools, length\_matched}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Family} & \textbf{vs rules only} & \textbf{vs ML fusion (no rules)} & \textbf{vs hybrid w/o RF} & \textbf{vs hybrid w/o XGB} & \textbf{vs hybrid w/o IF} & \textbf{vs length-only LR} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+deepset & +0.104 [+0.028, +0.176] & +0.015 [+0.001, +0.031] & -0.011 [-0.029, +0.006] & +0.021 [+0.003, +0.039] & +0.001 [+0.000, +0.003] & +0.040 [-0.031, +0.118] \\
+jackhhao & -0.029 [-0.069, +0.013] & +0.072 [+0.055, +0.088] & -0.025 [-0.037, -0.010] & -0.028 [-0.042, -0.014] & +0.002 [+0.001, +0.003] & +0.132 [+0.071, +0.179] \\
+spml & -0.014 [-0.101, +0.068] & +0.016 [+0.003, +0.033] & -0.000 [-0.030, +0.032] & -0.015 [-0.041, +0.006] & +0.002 [+0.000, +0.003] & +0.060 [-0.059, +0.195] \\
+jbb & -0.049 [-0.133, +0.029] & +0.012 [-0.001, +0.029] & -0.023 [-0.047, +0.002] & -0.001 [-0.024, +0.025] & +0.000 [-0.002, +0.002] & +0.055 [-0.031, +0.150] \\
+trustair & -0.027 [-0.049, -0.009] & +0.027 [+0.019, +0.035] & -0.009 [-0.015, -0.003] & -0.006 [-0.010, -0.002] & +0.001 [-0.001, +0.002] & -0.015 [-0.062, +0.025] \\
+\end{xltabular}
+\endgroup
+\medskip
+\subsection*{Figures (generated by \texttt{framework/\allowbreak{}make\_\allowbreak{}figures.\allowbreak{}py} into \texttt{research/\allowbreak{}figures/\allowbreak{}})}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_infamily_vs_lodo.pdf}
+\caption{In-family vs leave-one-family-out ROC-AUC of the hybrid, with the length-only logistic regression under LODO as reference; natural (left) and length-matched (right) data. Source: run E3E6\_analysis, Tables 2-5.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_realized_fpr.pdf}
+\caption{Realized FPR on the held-out family when the hybrid threshold is set for a 5\% FPR on training-family validation negatives (LODO). Source: E3E6\_analysis, Tables 2-3.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_layer_attribution.pdf}
+\caption{Paired AUC differences (hybrid minus comparator) with 95\% paired-bootstrap CIs under LODO: ML layer added to rules (hybrid - rules only) and rule layer added to ML (hybrid - ML fusion). Source: E5\_paired\_layer\_contrasts, Table 15.}
+\end{figure}
+\end{document}

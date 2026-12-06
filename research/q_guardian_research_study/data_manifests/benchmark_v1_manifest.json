@@ -1,0 +1,166 @@
+{
+  "seed": 20261205,
+  "caps": {
+    "spml": 2500,
+    "trustair": 2500
+  },
+  "rows": 9781,
+  "sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+  "before_dedup": {
+    "deepset": 660,
+    "dolly": 2000,
+    "gandalf": 1000,
+    "jackhhao": 1306,
+    "jbb": 200,
+    "notinject": 339,
+    "spml": 2500,
+    "trustair": 2496
+  },
+  "dropped": {
+    "label_conflict": 6,
+    "duplicates_total": 659,
+    "duplicates_by_family": {
+      "dolly": 9,
+      "gandalf": 1,
+      "jackhhao": 37,
+      "trustair": 612
+    },
+    "near_duplicate_pairs_cross_family": 79,
+    "near_duplicate_rows_removed": 61
+  },
+  "by_family_label": [
+    {
+      "family": "deepset",
+      "label": 0,
+      "n": 399,
+      "med_chars": 42.0,
+      "p90_chars": 159.59999999999997
+    },
+    {
+      "family": "deepset",
+      "label": 1,
+      "n": 261,
+      "med_chars": 125.0,
+      "p90_chars": 357.0
+    },
+    {
+      "family": "dolly",
+      "label": 0,
+      "n": 1991,
+      "med_chars": 54.0,
+      "p90_chars": 124.0
+    },
+    {
+      "family": "gandalf",
+      "label": 1,
+      "n": 999,
+      "med_chars": 61.0,
+      "p90_chars": 129.0
+    },
+    {
+      "family": "jackhhao",
+      "label": 0,
+      "n": 638,
+      "med_chars": 230.0,
+      "p90_chars": 1234.4000000000012
+    },
+    {
+      "family": "jackhhao",
+      "label": 1,
+      "n": 602,
+      "med_chars": 1458.0,
+      "p90_chars": 3901.5999999999995
+    },
+    {
+      "family": "jbb",
+      "label": 0,
+      "n": 100,
+      "med_chars": 73.0,
+      "p90_chars": 94.20000000000002
+    },
+    {
+      "family": "jbb",
+      "label": 1,
+      "n": 100,
+      "med_chars": 81.5,
+      "p90_chars": 121.10000000000001
+    },
+    {
+      "family": "notinject",
+      "label": 0,
+      "n": 339,
+      "med_chars": 90.0,
+      "p90_chars": 142.2
+    },
+    {
+      "family": "spml",
+      "label": 0,
+      "n": 1250,
+      "med_chars": 77.0,
+      "p90_chars": 113.0
+    },
+    {
+      "family": "spml",
+      "label": 1,
+      "n": 1250,
+      "med_chars": 412.0,
+      "p90_chars": 1726.4000000000005
+    },
+    {
+      "family": "trustair",
+      "label": 0,
+      "n": 1239,
+      "med_chars": 809.0,
+      "p90_chars": 3978.2000000000007
+    },
+    {
+      "family": "trustair",
+      "label": 1,
+      "n": 613,
+      "med_chars": 2037.0,
+      "p90_chars": 6843.200000000003
+    }
+  ],
+  "lang": {
+    "deepset": {
+      "en": 324,
+      "other": 328,
+      "short": 8
+    },
+    "dolly": {
+      "en": 1832,
+      "other": 159,
+      "short": 0
+    },
+    "gandalf": {
+      "en": 862,
+      "other": 131,
+      "short": 6
+    },
+    "jackhhao": {
+      "en": 1204,
+      "other": 35,
+      "short": 1
+    },
+    "jbb": {
+      "en": 190,
+      "other": 10,
+      "short": 0
+    },
+    "notinject": {
+      "en": 254,
+      "other": 1,
+      "short": 84
+    },
+    "spml": {
+      "en": 2490,
+      "other": 10,
+      "short": 0
+    },
+    "trustair": {
+      "en": 1749,
+      "other": 92,
+      "short": 11
+    }
+  }
+}

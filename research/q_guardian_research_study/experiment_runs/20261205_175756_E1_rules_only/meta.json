@@ -1,0 +1,31 @@
+{
+ "experiment_id": "20261205_175756_E1_rules_only",
+ "name": "E1_rules_only",
+ "source_revision": "914dec07259d5acc716721b706301300611fea3d",
+ "dataset": "data/benchmark_v1.parquet",
+ "dataset_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+ "config": {
+  "rules": 19,
+  "decision_conventions": [
+   "!=allow",
+   ">=review",
+   "block"
+  ],
+  "length_matched_bins": 10
+ },
+ "seed": 20261205,
+ "model_version": "RuleEngine@914dec0",
+ "backend": "none (deterministic rules)",
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.1",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.0",
+  "lockfile_sha256": "dca3d79a7165247e3109b32247f0e6eddce3cb0801cc40bb53b7e4d686bfd195"
+ },
+ "status": "ok",
+ "metrics_file": "metrics.json",
+ "runtime_s": 156.72,
+ "error": null
+}

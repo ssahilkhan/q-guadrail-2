@@ -1,0 +1,47 @@
+{
+ "experiment_id": "20261205_181803_E2_scores_seed20261209",
+ "name": "E2_scores_seed20261209",
+ "source_revision": "914dec07259d5acc716721b706301300611fea3d",
+ "dataset": "data/benchmark_v1.parquet",
+ "dataset_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+ "config": {
+  "cap_per_family_label": 600,
+  "val_frac": 0.2,
+  "families": [
+   "deepset",
+   "jackhhao",
+   "spml",
+   "jbb",
+   "trustair"
+  ],
+  "schemes": [
+   "lodo",
+   "infam",
+   "lodo_lm",
+   "all"
+  ],
+  "evaluator": "HybridEvaluator(quantum=False, n_estimators=50, contamination=0.2)",
+  "fusion": "weighted_voting (shipped weights)",
+  "providers": [
+   "rule-engine",
+   "isolation-forest",
+   "random-forest",
+   "xgboost"
+  ]
+ },
+ "seed": 20261209,
+ "model_version": "HybridEvaluator@914dec0",
+ "backend": "classical-cpu",
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.1",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.0",
+  "lockfile_sha256": "dca3d79a7165247e3109b32247f0e6eddce3cb0801cc40bb53b7e4d686bfd195"
+ },
+ "status": "ok",
+ "metrics_file": "metrics.json",
+ "runtime_s": 966.5,
+ "error": null
+}

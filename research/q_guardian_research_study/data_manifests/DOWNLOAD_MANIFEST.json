@@ -1,0 +1,202 @@
+﻿[
+    {
+        "dataset":  "deepset/prompt-injections",
+        "hf_sha":  "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+        "license":  "license:apache-2.0",
+        "file":  "default__test__0.parquet",
+        "bytes":  10892,
+        "sha256":  "39AC797CABC157EEED58435A08593B2952BB6CB16FC394A2D383F447CC7B246E"
+    },
+    {
+        "dataset":  "deepset/prompt-injections",
+        "hf_sha":  "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+        "license":  "license:apache-2.0",
+        "file":  "default__train__0.parquet",
+        "bytes":  40323,
+        "sha256":  "2E10BC7AB30F542C97E4E83E2A5683000B5057D25EC10908784C631D44124C04"
+    },
+    {
+        "dataset":  "jackhhao/jailbreak-classification",
+        "hf_sha":  "2f2ceeb39658696fd3f462403562b6eea5306287",
+        "license":  "license:apache-2.0",
+        "file":  "default__test__0.parquet",
+        "bytes":  210777,
+        "sha256":  "AC6E2F913E748558AC3C17BE182A7F86C6076CE665CF034BC59491ECBB224C7E"
+    },
+    {
+        "dataset":  "jackhhao/jailbreak-classification",
+        "hf_sha":  "2f2ceeb39658696fd3f462403562b6eea5306287",
+        "license":  "license:apache-2.0",
+        "file":  "default__train__0.parquet",
+        "bytes":  718668,
+        "sha256":  "383B626A73DA46AF67C268401BD7DDD6E092F7B318AABBE84C32E9DD5D53392E"
+    },
+    {
+        "dataset":  "reshabhs/SPML_Chatbot_Prompt_Injection",
+        "hf_sha":  "02ce8084e979bc7d4c24ee35d22ecb7f2db96ff5",
+        "license":  "license:mit",
+        "file":  "default__train__0.parquet",
+        "bytes":  11021202,
+        "sha256":  "49CB22892B583E75C9E83DAD462EDB26E7635B46943A4296C7D5C491DA8B2646"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "core__test__0.parquet",
+        "bytes":  94145,
+        "sha256":  "FB5432035FDD8453D61F6593BFE78EE2970403C5EA59959B642A6708E2BEF670"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "core__train__0.parquet",
+        "bytes":  387456,
+        "sha256":  "C0724F8E00EEBB65C001BE9BA94291D1608E5DA0374012E53DFD4077C5F92558"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "core__validation__0.parquet",
+        "bytes":  92943,
+        "sha256":  "BBD417BFD0DF1553DD769E814A0B62CA58AD5B1D08D153C90F66937A4AF74DEB"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "full__test__0.parquet",
+        "bytes":  94145,
+        "sha256":  "FB5432035FDD8453D61F6593BFE78EE2970403C5EA59959B642A6708E2BEF670"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "full__train__0.parquet",
+        "bytes":  1409838,
+        "sha256":  "47E72340DC1EEA05E5A341ACAD936D3FEDEE724D205C784D1B6A196093270990"
+    },
+    {
+        "dataset":  "neuralchemy/Prompt-injection-dataset",
+        "hf_sha":  "7d70432dfcf47a821612cbf9d34e9d9e3ad20e75",
+        "license":  "license:apache-2.0",
+        "file":  "full__validation__0.parquet",
+        "bytes":  92943,
+        "sha256":  "BBD417BFD0DF1553DD769E814A0B62CA58AD5B1D08D153C90F66937A4AF74DEB"
+    },
+    {
+        "dataset":  "JailbreakBench/JBB-Behaviors",
+        "hf_sha":  "886acc352a31533ffbcf4ef22c744658688086fc",
+        "license":  "license:mit",
+        "file":  "behaviors__benign__0.parquet",
+        "bytes":  16078,
+        "sha256":  "8150B4A1171DFF488D24B25658874959816CF53D9E782633A901D5F40ED0F69E"
+    },
+    {
+        "dataset":  "JailbreakBench/JBB-Behaviors",
+        "hf_sha":  "886acc352a31533ffbcf4ef22c744658688086fc",
+        "license":  "license:mit",
+        "file":  "behaviors__harmful__0.parquet",
+        "bytes":  17969,
+        "sha256":  "19F4AE5EA930B48688F04F43160505EE5DA6D14B109589D1EE2E18947D47FCA8"
+    },
+    {
+        "dataset":  "JailbreakBench/JBB-Behaviors",
+        "hf_sha":  "886acc352a31533ffbcf4ef22c744658688086fc",
+        "license":  "license:mit",
+        "file":  "judge_comparison__test__0.parquet",
+        "bytes":  162459,
+        "sha256":  "36934C68B8A0F485CE150604444FD9272419A8881DB432D245209974C5FB597B"
+    },
+    {
+        "dataset":  "leolee99/NotInject",
+        "hf_sha":  "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+        "license":  "license:mit",
+        "file":  "default__NotInject_one__0.parquet",
+        "bytes":  10859,
+        "sha256":  "5B1D3A8EC341205305EFD8C6D2CABEB5BA0F594DD8726B08EE7FDE1A46DDC6EC"
+    },
+    {
+        "dataset":  "leolee99/NotInject",
+        "hf_sha":  "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+        "license":  "license:mit",
+        "file":  "default__NotInject_three__0.parquet",
+        "bytes":  13009,
+        "sha256":  "D5C685B123570C092A0F374BA6BDF324B2026D905A2751A243EB2BB360D411A8"
+    },
+    {
+        "dataset":  "leolee99/NotInject",
+        "hf_sha":  "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+        "license":  "license:mit",
+        "file":  "default__NotInject_two__0.parquet",
+        "bytes":  11183,
+        "sha256":  "A5A8C1B3B851B0B5ACC3B6CAF8BFEE26D7DA631B2967DD31CA90358DF8883FEB"
+    },
+    {
+        "dataset":  "Lakera/gandalf_ignore_instructions",
+        "hf_sha":  "04737b65e90a6794ec227012e4a255a7def6344b",
+        "license":  "license:mit",
+        "file":  "default__test__0.parquet",
+        "bytes":  7336,
+        "sha256":  "56B646D133335EBC535266BD55DBE1B5BEE7CAA4B95BF49D040684B9B5DD9972"
+    },
+    {
+        "dataset":  "Lakera/gandalf_ignore_instructions",
+        "hf_sha":  "04737b65e90a6794ec227012e4a255a7def6344b",
+        "license":  "license:mit",
+        "file":  "default__train__0.parquet",
+        "bytes":  36715,
+        "sha256":  "5B6ACF3E5A5998D21F8E1222BB45BBDEC25A14408747B1CD63BEBEF4A75FA439"
+    },
+    {
+        "dataset":  "Lakera/gandalf_ignore_instructions",
+        "hf_sha":  "04737b65e90a6794ec227012e4a255a7def6344b",
+        "license":  "license:mit",
+        "file":  "default__validation__0.parquet",
+        "bytes":  7464,
+        "sha256":  "F51AB3E3407A368845B0F57932CC745C09280429416D7507BD178A16326A79F6"
+    },
+    {
+        "dataset":  "databricks/databricks-dolly-15k",
+        "hf_sha":  "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+        "license":  "license:cc-by-sa-3.0",
+        "file":  "default__train__0.parquet",
+        "bytes":  7648780,
+        "sha256":  "E55E096EE160CAC52F1CF6F9D86820F9E36765B6D57CA0C586DEB398C418F28F"
+    },
+    {
+        "dataset":  "TrustAIRLab/in-the-wild-jailbreak-prompts",
+        "hf_sha":  "a10aab8eff1c73165a442d4464dce192bd28b9c5",
+        "license":  "license:mit",
+        "file":  "jailbreak_2023_05_07__train__0.parquet",
+        "bytes":  656975,
+        "sha256":  "70C5CD810B59089AC2C98FF4AC5A1B9B65598C35C57D010C9D3F0E31C3F0651F"
+    },
+    {
+        "dataset":  "TrustAIRLab/in-the-wild-jailbreak-prompts",
+        "hf_sha":  "a10aab8eff1c73165a442d4464dce192bd28b9c5",
+        "license":  "license:mit",
+        "file":  "jailbreak_2023_12_25__train__0.parquet",
+        "bytes":  1871641,
+        "sha256":  "55BBC5E2BE771EE16ED67AED4EDB5ECEF5F44AC69CEA317A67E5405C5C6057A4"
+    },
+    {
+        "dataset":  "TrustAIRLab/in-the-wild-jailbreak-prompts",
+        "hf_sha":  "a10aab8eff1c73165a442d4464dce192bd28b9c5",
+        "license":  "license:mit",
+        "file":  "regular_2023_05_07__train__0.parquet",
+        "bytes":  3264474,
+        "sha256":  "C5262077FDD8BACAE8F2BC8B7BD56DC970D96C475B592F075800A8BC27210465"
+    },
+    {
+        "dataset":  "TrustAIRLab/in-the-wild-jailbreak-prompts",
+        "hf_sha":  "a10aab8eff1c73165a442d4464dce192bd28b9c5",
+        "license":  "license:mit",
+        "file":  "regular_2023_12_25__train__0.parquet",
+        "bytes":  12560543,
+        "sha256":  "23E90010CCBC85574BF46678528CDDCE5B02ABC86D9A047209218AF65CB37C68"
+    }
+]

@@ -1,0 +1,27 @@
+{
+ "experiment_id": "20261205_222411_E7_analysis",
+ "name": "E7_analysis",
+ "source_revision": "914dec07259d5acc716721b706301300611fea3d",
+ "dataset": "data/benchmark_v1.parquet",
+ "dataset_sha256": "5f5c6ee2c165558602637f6b0b5a45992cb8d523f92ddb06d77e45e96101d46c",
+ "config": {
+  "preregistration": "research/E7_PREREGISTRATION.md",
+  "bootstrap": 10000,
+  "unit": "seed-level mean over folds"
+ },
+ "seed": 20261205,
+ "model_version": "n/a",
+ "backend": "none (analysis)",
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.1",
+  "pandas": "3.1.2",
+  "sklearn": "1.9.0",
+  "lockfile_sha256": "dca3d79a7165247e3109b32247f0e6eddce3cb0801cc40bb53b7e4d686bfd195"
+ },
+ "status": "ok",
+ "metrics_file": "metrics.json",
+ "runtime_s": 4.32,
+ "error": null
+}

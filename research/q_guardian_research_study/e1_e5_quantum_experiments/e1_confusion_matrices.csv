@@ -1,0 +1,8 @@
+config,tp,fp,fn,tn,scored,total
+hybrid_full,263,18,7,12,300,300
+hybrid_without_qsvm,265,22,5,8,300,300
+rule-engine,158,0,112,30,300,300
+isolation-forest,61,0,209,30,300,300
+random-forest,268,27,2,3,300,300
+xgboost,265,23,5,7,300,300
+qsvm,49,5,221,25,300,300

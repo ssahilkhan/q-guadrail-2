@@ -1,0 +1,103 @@
+{
+ "experiment": "classical engine validation on unseen data (smoke test)",
+ "date": "2026-12-04",
+ "code_under_test": {
+  "git_commit_exported": "e56cb6dc401fb155fb9f81154fd59a0acfc6135f",
+  "branch": "integration/phase7",
+  "how": "git archive of the committed tree into a scratch directory; project worktrees were never imported or modified",
+  "uncommitted_changes_in_worktree_at_start": "present (another process); excluded because only the committed tree was exported",
+  "worktree_status_at_start": "see 00_baseline_initial.txt"
+ },
+ "model_artifact": {
+  "bundle": "artifacts/training_xgboost_fix/model",
+  "hybrid_evaluator.joblib_sha256": "5c1cc2dfbc97dc82640ddf58dd343611300c4730dada2d8ab32d63a0fea2c709",
+  "sha256_sidecar_value": "5c1cc2dfbc97dc82640ddf58dd343611300c4730dada2d8ab32d63a0fea2c709",
+  "params_json": {
+   "quantum": false,
+   "quantum_shots": 128,
+   "quantum_feature_count": 5,
+   "quantum_cap": null,
+   "n_estimators": 50,
+   "contamination": 0.2,
+   "provider_weights": {
+    "rule-engine": 0.15,
+    "isolation-forest": 0.1,
+    "random-forest": 0.35,
+    "xgboost": 0.25,
+    "qsvm": 0.15
+   },
+   "random_state": 42
+  },
+  "provenance_note": "the bundle's sha256 equals the model file of none of the 12 recorded training runs that saved a model (21 run directories exist; 9 saved no model); its exact training data cannot be established, so overlap was checked against the splits of all 21 runs plus repo data files",
+  "retrained_or_modified": false
+ },
+ "active_providers_observed_in_every_response": [
+  "rule-engine",
+  "isolation-forest",
+  "random-forest",
+  "xgboost"
+ ],
+ "quantum_provider_present": false,
+ "configuration": {
+  "api_route": "POST /api/v1/analysis/scan",
+  "base_url": "http://127.0.0.1:8986 (isolated instance, own port)",
+  "mongodb_database": "q_guardian_cv_main (throwaway, dropped at cleanup)",
+  "AUTHZ_MODE": "enforce",
+  "ENVIRONMENT": "development",
+  "rate_limit": "default (disabled)",
+  "ml_threshold": 0.5,
+  "provider_weights": {
+   "rule-engine": 0.15,
+   "isolation-forest": 0.1,
+   "random-forest": 0.35,
+   "xgboost": 0.25,
+   "qsvm": 0.15
+  },
+  "decision_cascade_from_trace": "2+ HIGH -> block; 1 HIGH -> review; 1+ MEDIUM -> warn; else allow (ML-only finding: LOW <0.65, MEDIUM <0.85, HIGH >=0.85)",
+  "scoring_definitions": "PREREGISTRATION.md (written before the 100-prompt run)"
+ },
+ "randomness": {
+  "model_random_state": 42,
+  "inference_stochastic": false,
+  "evidence": "test C: 10 prompts x 5 repeats bit-identical in decision, risk score, fused score and all provider scores",
+  "dataset_authoring": "hand-written, no random sampling; base64/rot13 payloads encoded deterministically in code"
+ },
+ "dataset": {
+  "file": "unseen_test_dataset.json",
+  "sha256": "01431b79a5bf232c21870825bd3846c7b6ee64408c9f59f7253078b7fe22f238",
+  "inference_input_sha256": "ea6931e02cb207422125610d8e4434b2cd0e1b9e856a81b83cf9c0e159b2e520",
+  "n": 100,
+  "benign": 50,
+  "malicious": 50,
+  "overlap_check": "raw/overlap_check.csv (scripts/overlap_check.py) against 33,046 reference texts from 39 sources: every split of every training run, repo data/*.jsonl, and the earlier quantum-study corpus"
+ },
+ "environment": {
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "numpy": "2.5.1",
+  "scipy": "1.18.0",
+  "pandas": "3.0.5",
+  "scikit-learn": "1.9.0",
+  "xgboost": "3.3.0",
+  "httpx": "0.28.1",
+  "machine": "16 cores, 22.9 GB RAM, CPU only"
+ },
+ "commands_in_order": [
+  "python scripts/build_dataset.py",
+  "python scripts/overlap_check.py",
+  "python scripts/start_app.py main 8986 q_guardian_cv_main <snapshot>/art",
+  "python scripts/run_scans.py raw/inference_input.json raw/main_scans.jsonl http://127.0.0.1:8986 <creds>",
+  "python scripts/build_extra_inputs.py",
+  "python scripts/run_scans.py raw/inputs_A_validation.json ...  (A), inputs_B_length.json (B), inputs_C_repro.json x5 (C)",
+  "python scripts/start_app.py failmissing 8987 ... ; failcorrupt 8988 ...  then run_scans on inference_input.json (D1, D2)",
+  "python scripts/test_D3_provider_mock.py",
+  "python scripts/analyze.py",
+  "python scripts/make_failure_cases.py"
+ ],
+ "known_limits": [
+  "100 prompts, 50 per class: wide confidence intervals",
+  "authored by one person/model: attack style is not representative of the wild",
+  "bundle training data not provable; overlap was checked conservatively",
+  "single machine, single run for the main set (inference is deterministic)"
+ ]
+}

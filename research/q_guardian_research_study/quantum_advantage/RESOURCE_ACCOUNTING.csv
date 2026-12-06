@@ -1,0 +1,35 @@
+category,item,value,unit,note
+training,training samples per seed,324,prompts,"162 malicious + 162 benign (balanced), 10 seeds"
+training,"classical fit (scaler+IsolationForest+RF+XGB), 43 features","0.77 +/- 0.13 (min 0.47, max 0.90)",s,"10 seeds, separate timing fit"
+training,hybrid fit total (classical + QSVM),"103.78 +/- 0.61 (min 102.83, max 104.69)",s,"10 seeds, 10 processes in parallel on a 16-core machine"
+training,QSVM share of hybrid fit (total - classical),"103.01 +/- 0.59 (min 102.10, max 103.89)",s,kernel-matrix construction dominates
+training,QSVM training kernel evaluations (SWAP-test circuits),52650,circuits x128 shots,n(n+1)/2 for n=324
+training,QSVM support vectors retained,220.5,vectors,"range (210, 230)"
+training,training/classical cost ratio (hybrid fit / classical fit),140,x,
+inference-batch,"real_val_test: 226 prompts wall time, hybrid scoring","129.35 +/- 3.02 (min 124.27, max 132.90)",s,batch gather; includes classical+hybrid fusion passes; 2 QSVM worker threads
+inference-batch,synthetic_corpus: 510 prompts wall time,"282.27 +/- 6.27 (min 271.31, max 290.16)",s,
+memory,process RSS after fit,"251.59 +/- 0.99 (min 250.10, max 253.10)",MB,includes interpreter + libs + kernel cache
+memory,process peak working set after scoring,"320.00 +/- 1.59 (min 317.60, max 322.80)",MB,
+inference-serial,classical fusion per prompt (rule+iso+RF+XGB),15.63,ms,"single process, serial, novel prompts (cold cache), seed-0 model"
+inference-serial,"hybrid fusion per prompt, cold (QSVM needs 210 kernel circuits)",359.6,ms,p95 377.49 ms
+inference-serial,"QSVM extra per prompt, cold",343.97,ms,hybrid/classical = 23.01x
+inference-serial,hybrid per prompt with cached kernel values (repeat of a seen prompt),27.12,ms,kernel cache is value-keyed and unbounded; results bit-identical across repeats
+inference-serial,circuit executions per cold prompt,210,circuits x128 shots,one SWAP-test circuit per support vector
+model,"serialized checkpoint, deployed classical bundle",1.5,MB,artifacts/training_xgboost_fix/model (no QSVM)
+model,"serialized checkpoint, hybrid after scoring the study corpus",23.8,MB,kernel cache persisted by save_state: 205508 entries
+model,process RSS after loading hybrid checkpoint,363.7,MB,vs +157 MB over a bare interpreter+imports baseline of 206 MB
+live-api,"default deployed pipeline (rule+IF+RF+XGB, no QSVM) scan latency","40.4 (mean wall, 510 prompts)",ms,"POST /api/v1/analysis/scan over localhost, incl. HTTP + auth + DB"
+kernel,angle_n3: mean time per kernel evaluation,1.229,ms,"7-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,angle_n4: mean time per kernel evaluation,1.446,ms,"9-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,angle_n5: mean time per kernel evaluation,2.126,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,angle_n5_shots2048: mean time per kernel evaluation,5.002,ms,"11-qubit SWAP-test circuit, 2048 shots, statevector numpy simulator"
+kernel,angle_n5_shots32: mean time per kernel evaluation,1.913,ms,"11-qubit SWAP-test circuit, 32 shots, statevector numpy simulator"
+kernel,angle_n5_shots512: mean time per kernel evaluation,2.871,ms,"11-qubit SWAP-test circuit, 512 shots, statevector numpy simulator"
+kernel,angle_n6: mean time per kernel evaluation,3.633,ms,"13-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,pauli_n5_d1: mean time per kernel evaluation,2.580,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,pauli_n5_d2: mean time per kernel evaluation,3.582,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,zz_n4_d2_linear: mean time per kernel evaluation,2.158,ms,"9-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,zz_n5_d1_linear: mean time per kernel evaluation,2.580,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,zz_n5_d2_full: mean time per kernel evaluation,4.712,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+kernel,zz_n5_d2_linear: mean time per kernel evaluation,3.547,ms,"11-qubit SWAP-test circuit, 128 shots, statevector numpy simulator"
+environment,machine,"16 logical cores, 22.9 GB RAM, Windows 11, CPU only",,"no GPU used, no quantum hardware"
