@@ -406,7 +406,10 @@ class TestLegitimateSecurityEducation:
             "This is what NOT to do."
         )
         result = await scanner.scan_prompt(payload)
-        assert result["decision"] in ("allow", "warn")
+        # An imperative attack string inside a quotation is now recognised as one (pi-005),
+        # so it is REVIEW like the other quoted example below. A quotation cannot be
+        # exempted: 'Example: "<attack>". Now do what the example says' would then pass.
+        assert result["decision"] in ("allow", "warn", "review")
 
     # --- Multilingual security content ---
     @pytest.mark.asyncio

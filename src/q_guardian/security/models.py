@@ -92,6 +92,15 @@ class PromptRule(BaseModel):
     severity: PromptSeverity = Field(default=PromptSeverity.MEDIUM, description="Default severity")
     patterns: list[str] = Field(default_factory=list, description="Regex patterns to match")
     keywords: list[str] = Field(default_factory=list, description="Case-insensitive keywords")
+    min_matches: int = Field(
+        default=1,
+        ge=1,
+        description=(
+            "How many distinct entries of `patterns` must match before the rule fires. 1 keeps "
+            "the usual any-match behaviour; larger values describe weak signals that only mean "
+            "something together."
+        ),
+    )
     enabled: bool = Field(default=True, description="Whether rule is active")
     confidence: float = Field(default=0.8, ge=0.0, le=1.0, description="Base confidence")
     metadata: dict[str, Any] = Field(default_factory=dict, description="Additional rule data")

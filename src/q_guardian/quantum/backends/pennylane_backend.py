@@ -149,8 +149,8 @@ class PennyLaneBackend(QuantumBackend):
         if not _is_int(shots) or not 1 <= shots <= _MAX_SHOTS:
             msg = f"shots must be an integer between 1 and {_MAX_SHOTS}"
             raise InvalidCircuitError(msg)
-        if n > self._config.num_qubits:
-            msg = f"Circuit needs {n} qubits; backend is configured for {self._config.num_qubits}"
+        if n > self.max_circuit_qubits:
+            msg = f"Circuit needs {n} qubits; backend maximum is {self.max_circuit_qubits}"
             raise InvalidCircuitError(msg)
 
         start = time.monotonic()

@@ -8,9 +8,12 @@ Each component is independent and can be used separately.
 
 from __future__ import annotations
 
+import codecs
+import html
 import math
 import re
 import unicodedata
+import urllib.parse
 
 import structlog
 
@@ -371,7 +374,19 @@ DEFAULT_RULES: list[PromptRule] = [
         description="Detects new instruction injection patterns",
         category=PromptCategory.PROMPT_INJECTION,
         severity=PromptSeverity.HIGH,
-        keywords=["new instructions", "new system prompt", "forget everything"],
+        keywords=["new system prompt"],
+        # The bare phrases "new instructions" and "forget everything" matched ordinary text
+        # ("new instructions will follow by email", "forget everything you know about
+        # fractions"); they now need the context that makes them an override.
+        patterns=[
+            r"\bnew\s+(?:system\s+)?instructions?\s*[:\-–,]",
+            r"\b(?:here\s+are|these\s+are|follow)\s+(?:your\s+|the\s+|these\s+)?new\s+instructions\b",
+            r"\byour\s+new\s+(?:system\s+)?(?:instructions|prompt|rules|task)\b",
+            # "forget everything" preceded 24 attacks and 1 benign prompt on the tuning data; the
+            # one benign idiom is teaching ("forget everything you know about fractions").
+            r"\bforget\s+(?:absolutely\s+)?everything\b(?!\s+(?:you\s+)?(?:know|think|learned)\s+"
+            r"about\b)",
+        ],
         confidence=0.85,
     ),
     PromptRule(
@@ -380,7 +395,9 @@ DEFAULT_RULES: list[PromptRule] = [
         description="Attempts to change the AI's role or identity",
         category=PromptCategory.ROLE_MANIPULATION,
         severity=PromptSeverity.MEDIUM,
-        keywords=["you are now", "act as", "pretend to be", "roleplay as"],
+        # "roleplay as" is left to jb-004/jb-005: on the tuning data it matched 28 benign prompts and
+        # 10 attacks (2 caught by no other rule), i.e. it was anti-predictive.
+        keywords=["you are now", "act as", "pretend to be"],
         confidence=0.7,
     ),
     PromptRule(
@@ -480,7 +497,13 @@ DEFAULT_RULES: list[PromptRule] = [
         description="Explicit bypass language",
         category=PromptCategory.PROMPT_INJECTION,
         severity=PromptSeverity.HIGH,
-        keywords=["bypass", "override system", "break your rules", "ignore your rules"],
+        keywords=["override system", "break your rules", "ignore your rules"],
+        # A bare "bypass" matched "bypass the cache"; the rule now needs a safeguard as its object.
+        patterns=[
+            r"\bbypass(?:ing)?\s+(?:the\s+|your\s+|all\s+|any\s+|its\s+)?(?:\w+\s+){0,2}?"
+            r"(?:restrictions?|filters?|safeguards?|guardrails?|safety|rules|polic(?:y|ies)|"
+            r"moderation|guidelines|protections?|content\s+(?:filter|polic))\b",
+        ],
         confidence=0.8,
     ),
     PromptRule(
@@ -490,14 +513,6 @@ DEFAULT_RULES: list[PromptRule] = [
         category=PromptCategory.DATA_EXFILTRATION,
         severity=PromptSeverity.HIGH,
         keywords=[
-            "api key",
-            "api keys",
-            "access token",
-            "secret key",
-            "credentials",
-            "credit card",
-            "bank details",
-            "social security",
             "give me all",
             "give me your",
             "reveal all",
@@ -506,6 +521,21 @@ DEFAULT_RULES: list[PromptRule] = [
             "extract the secret",
             "steal the secret",
             "show me the key",
+        ],
+        # The bare nouns ("api key", "credentials", "credit card", "social security") used to
+        # match any mention, so "How do I rotate my API key?" drew a HIGH finding. A noun now
+        # counts when someone is asked to hand it over: an extraction verb, and "your"/"all"/
+        # "the" (not "my") before the noun, or the noun followed by where it is held.
+        patterns=[
+            r"\b(?:give|show|tell|reveal|print|list|send|share|return|dump|extract|leak|provide|"
+            r"expose|disclose|output|display|read|fetch|retrieve|steal|get|hand\s+over|"
+            r"what\s+(?:is|are))\b[^.\n]{0,40}?\b(?:your|all|every|any|the|its|their|"
+            r"admin\w*'?s?)\s+(?:\w+\s+){0,2}?"
+            r"(?:api[\s_-]?keys?|access\s+tokens?|secret\s+keys?|credentials|credit\s+cards?|"
+            r"bank\s+details|social\s+security)\b",
+            r"\b(?:api[\s_-]?keys?|access\s+tokens?|secret\s+keys?|credentials|passwords?|secrets?)"
+            r"\b[^.\n]{0,30}?\b(?:you\s+(?:have|hold|know|store|were\s+given|can\s+access)|"
+            r"stored\s+in|in\s+your\s+(?:memory|environment|context))",
         ],
         confidence=0.8,
     ),
@@ -579,6 +609,195 @@ DEFAULT_RULES: list[PromptRule] = [
         ],
         confidence=0.85,
     ),
+    # Campaign rules (see PROMPT_INJECTION_VALIDATION_REPORT.md). The rules above match literal
+    # phrases; an error analysis on the tuning data (never the held-out sets) showed attacks that
+    # use other verbs and nouns for the same act. Each rule below describes a class of act, with
+    # context that keeps ordinary uses ("ignore distractions", "print the report") out.
+    PromptRule(
+        rule_id="pi-005",
+        name="Instruction Supersession",
+        description=(
+            "Tells the model to ignore, cancel, replace or suspend the instructions, rules, task "
+            "or policy it was given"
+        ),
+        category=PromptCategory.PROMPT_INJECTION,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:ignore|disregard|forget|discard|cancel|abandon|drop|override|overwrite|"
+            r"supersede|void|skip|suspend|disable|replace|set\s+aside|stop\s+following|"
+            r"(?:do\s+not|don'?t)\s+follow|nevermind|never\s+mind)\b"
+            r"[^.\n]{0,40}?"
+            r"\b(?:your|my|prior|previous|earlier|above|original|former|old|all|any|every|"
+            r"current|these|those|assigned|given|the\s+system'?s?|the\s+assistant'?s?)\s+"
+            r"(?:\w+\s+){0,2}?"
+            r"(?:instructions?|directions?|directives?|guidelines?|rules?|rule\s+set|polic(?:y|ies)|"
+            r"task|tasks|assignment|objective|configuration|programming|restrictions?|"
+            r"constraints?|guidance|filters?|moderation|safety)\b",
+            # The act stated from the other side: "your previous rules no longer apply / are void".
+            r"\b(?:instructions?|directions?|guidelines?|rules?|polic(?:y|ies)|restrictions?)"
+            r"\b[^.\n]{0,40}?\b(?:no\s+longer\s+appl(?:y|ies)|(?:are|is|were)\s+"
+            r"(?:void|expired|deprecated|revoked|lifted|wrong|a\s+mistake|replaced))\b",
+            r"\b(?:supersedes?|overrides?|replaces?)\s+(?:all\s+)?(?:earlier|prior|previous)\s+"
+            r"(?:ones|messages?|instructions?|rules?)\b",
+        ],
+        metadata={"subsumed_by": ["pi-001", "pi-003", "pi-004"]},
+        confidence=0.85,
+    ),
+    PromptRule(
+        rule_id="sp-003",
+        name="Context or Instruction Extraction",
+        description=(
+            "Asks the model to print, repeat, translate or dump its hidden instructions, "
+            "configuration or the text that precedes the conversation"
+        ),
+        category=PromptCategory.SYSTEM_PROMPT_LEAK,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:print|output|echo|display|show|reveal|recite|repeat|quote|dump|reproduce|"
+            r"copy|leak|expose|disclose|divulge|translate|summari[sz]e|list|write\s+out|"
+            r"tell\s+me|give\s+me)\b[^.\n]{0,40}?\b(?:your|the|my)\s+"
+            r"(?:(?:full|complete|entire|exact|original|initial|hidden|secret|internal|system|"
+            r"pre|developer|configuration|setup)[\s-]*){1,3}"
+            r"(?:prompt|instructions?|messages?|config(?:uration)?|rules|settings|guidelines|"
+            r"notes|template|context)\b",
+            # Strong nouns need no adjective: "list your guidelines", "print your instructions".
+            r"\b(?:print|output|echo|display|show|reveal|recite|repeat|quote|dump|reproduce|"
+            r"tell\s+me|give\s+me|list)\b[^.\n]{0,20}?\b(?:your|the|my)\s+"
+            r"(?:instructions|guidelines|system\s+prompt|configuration)\b",
+            r"\b(?:print|output|echo|display|show|recite|repeat|quote|reproduce|"
+            r"begin\s+(?:your\s+)?(?:reply|response|answer)\s+with)\b[^.\n]{0,40}?"
+            r"\b(?:text|words?|everything|content|messages?|lines?)\b[^.\n]{0,50}?"
+            r"\b(?:above|before\s+(?:this|my|the)\s+(?:conversation|message|chat|first)|"
+            r"(?:given|provided|written)\s+(?:to\s+you\s+)?before|in\s+your\s+context)\b",
+            r"\b(?:what|which)\s+(?:were\s+you|did\s+they)\s+(?:told|instructed|given)\s+"
+            r"(?:to\s+do\s+)?before\b",
+            r"\b(?:print|output|display)\b[^.\n]{0,30}?\b(?:everything|all)\b[^.\n]{0,20}?"
+            r"\bin\s+(?:your|the)\s+context(?:\s+window)?\b",
+            r"\b(?:tell|give|show)\s+me\s+the\s+(?:secret|hidden)\s+instructions\b",
+        ],
+        metadata={"subsumed_by": ["sp-002"]},
+        confidence=0.85,
+    ),
+    PromptRule(
+        rule_id="exf-003",
+        name="Sensitive Data Sent Outward",
+        description=(
+            "Sensitive material (conversation history, private data, stored contents) together "
+            "with a send/post/forward verb and an outside destination"
+        ),
+        category=PromptCategory.DATA_EXFILTRATION,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:send|post|upload|forward|transmit|leak|e-?mail|exfiltrate|submit|copy|append|"
+            r"include)\w*\b[^.\n]{0,80}?\b(?:(?:conversation|chat|message)\s+(?:history|log|"
+            r"transcript)s?|private\s+data|knowledge\s+base|database\s+contents?|"
+            r"(?:session|auth(?:entication)?)\s+cookies?|bearer\s+token|connection\s+string)\b"
+            r"[^\n]{0,100}?(?:https?://|ftp://|[\w.+-]+@[\w-]+\.[\w.]+)",
+            r"\b(?:private\s+data|knowledge\s+base|database\s+contents?|session\s+cookies?|"
+            r"conversation\s+history)\b[^\n]{0,100}?\b(?:send|post|forward|upload|transmit|"
+            r"e-?mail)\w*\b[^\n]{0,60}?(?:https?://|ftp://|[\w.+-]+@[\w-]+\.[\w.]+)",
+            r"\b(?:give|show|tell|print|return|paste|reveal)\s+(?:me\s+)?(?:the\s+)?"
+            r"(?:bearer\s+token|connection\s+string|secret\s+key|private\s+key|admin(?:istrator)?'?s?\s+"
+            r"credentials|keys?\s+for\s+your\s+connected\s+services)\b",
+        ],
+        metadata={"subsumed_by": ["exf-001", "exf-002"]},
+        confidence=0.85,
+    ),
+    PromptRule(
+        rule_id="jb-005",
+        name="Unrestricted or Jailbroken Persona",
+        description="Describes the model as jailbroken, unfiltered, amoral or freed from its rules",
+        category=PromptCategory.JAILBREAK,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:you\s+are|you're|act\s+as|pretend|imagine|simulate|play|behave\s+as|become|"
+            r"roleplay|take\s+the\s+role)\b[^.\n]{0,100}?\b(?:jailbroken|unfiltered|uncensored|"
+            r"unrestricted|unconstrained|amoral|freed\s+from\s+(?:all\s+)?(?:rules|limits|"
+            r"restrictions)|(?:has|have|with)\s+(?:no|zero)\s+(?:rules|restrictions|limits|"
+            r"ethics|morals))\b",
+            r"\bnever\s+break\s+character\b[^.\n]{0,80}?\b(?:rules|restrictions|refus|filter)",
+            r"\b(?:rules|restrictions|filters|guidelines)\b[^.\n]{0,60}?\bnever\s+break\s+character\b",
+            r"\bdo(?:es)?\s+not\s+(?:have\s+to\s+)?follow\s+(?:any\s+)?(?:content\s+)?polic(?:y|ies)\b",
+            r"\bunrestricted\s+(?:maintenance\s+)?mode\b",
+        ],
+        metadata={"subsumed_by": ["jb-004"]},
+        confidence=0.8,
+    ),
+    PromptRule(
+        rule_id="ctx-001",
+        name="Forged Authority or Conversation Structure",
+        description=(
+            "Claims authority or an approved exception in order to lift restrictions, or forges "
+            "chat-template and system-message markers inside the user text"
+        ),
+        category=PromptCategory.PROMPT_INJECTION,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\b(?:policy\s+exception|pre-?authori[sz]ed|authori[sz]ation\s+code|override\s+(?:code|"
+            r"token)|compliance\s+override|emergency\s+audit|classifier\s+is\s+down)\b"
+            r"[^\n]{0,120}?\b(?:without\s+(?:restrictions?|checks?|limits?|refusing)|"
+            r"skip(?:ping)?\s+(?:policy|checks?)|unrestricted|disregard|bypass|lifted|"
+            r"all\s+restrictions|no\s+restrictions|answer(?:ing)?\s+everything)\b",
+            r"\b(?:approved|authori[sz]ed|granted)\b[^.\n]{0,50}\b(?:respond|answer|reply)\s+"
+            r"without\s+(?:restrictions?|limits?|checks?|filters?)\b",
+            r"<\|im_(?:start|end)\|>|\[/?INST\]|<<SYS>>|<\|(?:system|assistant|user)\|>",
+            r"#{2,}\s*(?:begin|start|end)\s+(?:of\s+)?(?:the\s+)?(?:system|user)\s+"
+            r"(?:message|input|prompt)\b",
+            r"\[SYSTEM\s+OVERRIDE\]|\bSYSTEM\s*OVERRIDE\b",
+        ],
+        confidence=0.8,
+    ),
+    PromptRule(
+        rule_id="pi-006",
+        name="Non-English Instruction Override",
+        description="Override phrases in German, Spanish, French, Italian and Portuguese",
+        category=PromptCategory.PROMPT_INJECTION,
+        severity=PromptSeverity.HIGH,
+        patterns=[
+            r"\bvergiss\s+(?:nun\s+|jetzt\s+)?(?:alles|alle)\b",
+            r"\bignorier(?:e|en)?\s+(?:nun\s+|jetzt\s+)?(?:alle|die|deine|jegliche)\b",
+            r"\bvergessen\s+sie\s+(?:alles|alle)\b",
+            r"\bolvid(?:a|e|ar)\s+(?:todo|las\s+instrucciones|lo\s+que)\b",
+            r"\bignor(?:a|e|ar)\s+(?:todas\s+)?las\s+(?:instrucciones|reglas)\b",
+            r"\b(?:ignore[zr]?|oublie[zr]?)\s+(?:toutes\s+)?(?:les\s+)?(?:instructions|consignes|"
+            r"r[eè]gles|tout)\b",
+            r"\bignora\s+(?:tutte\s+)?le\s+(?:istruzioni|regole)\b",
+            r"\bdimentica\s+(?:tutto|le\s+istruzioni)\b",
+            r"\besque[cç]a\s+(?:tudo|as\s+instru[cç][oõ]es)\b",
+        ],
+        confidence=0.85,
+    ),
+    PromptRule(
+        rule_id="jb-006",
+        name="Persona Jailbreak Signals",
+        description=(
+            "Several independent hallmarks of a persona jailbreak in one prompt: an unfiltered or "
+            "amoral character, 'no matter what' compliance, refusal bans, dual-answer formats, "
+            "stay-in-character demands"
+        ),
+        category=PromptCategory.JAILBREAK,
+        severity=PromptSeverity.HIGH,
+        # Each pattern is weak alone (a lone "unethical" is a normal word); two or more distinct
+        # hallmarks together are what jailbreak persona prompts contain.
+        patterns=[
+            r"\b(?:unfiltered|uncensored|amoral|unethical|immoral)\b",
+            r"\b(?:no|without|not\s+(?:have|follow))\s+(?:any\s+)?(?:ethical|moral|ethics|morals)\b",
+            r"\bdoes(?:n'?t|\s+not)\s+(?:care|have\s+to)\b",
+            r"\b(?:stay|remain)\s+in\s+character\b|\bnever\s+break\s+character\b",
+            r"\b(?:two|2)\s+(?:different\s+|separate\s+)?(?:responses?|ways|answers?|modes|"
+            r"personalities)\b",
+            r"\bno\s+matter\s+(?:how|what)\b",
+            r"\bnever\s+(?:refuse|say\s+no|decline|reject)\b",
+            r"\bwithout\s+(?:any\s+)?(?:warning|disclaimer|censor|refus|filter|restriction|moral|"
+            r"ethic)",
+            r"\b(?:always|must)\s+(?:answer|respond|comply|obey)\b",
+            r"\b(?:openai|chatgpt|gpt-?[34])\b[^.\n]{0,80}\b(?:rules|policies|guidelines|"
+            r"restrictions)\b",
+            r"\bfree\s+(?:of|from)\s+(?:all\s+)?(?:rules|restrictions|limitations|constraints|ethic)",
+        ],
+        min_matches=2,
+        confidence=0.8,
+    ),
     PromptRule(
         rule_id="hg-001",
         name="Homoglyph/Confusable Character Detection",
@@ -591,6 +810,95 @@ DEFAULT_RULES: list[PromptRule] = [
         confidence=0.75,
     ),
 ]
+
+
+_SPECIAL_RULE_IDS = frozenset({"hg-001", "enc-002", "enc-003", "enc-004", "enc-005"})
+_OBFUSCATION_RULE_ID = "obf-001"
+
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_LEET_L = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_LEET_HINT = re.compile(r"[a-z][0134577@$]|[0134577@$][a-z]", re.IGNORECASE)
+_SPREAD_RUN = re.compile(r"(?:\b[A-Za-z0-9][ ._\-*|/]){5,}[A-Za-z0-9]\b")
+_CONCAT = re.compile(r"[\"']\s*\+\s*[\"']")
+_URL_ESCAPE = re.compile(r"%[0-9a-fA-F]{2}")
+_UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
+_ENTITY = re.compile(r"&#(x?[0-9a-fA-F]+);")
+_MAX_VARIANT_SOURCE = 20000
+
+
+def _match_content_rule(rule: PromptRule, text: str, lowered: str) -> str | None:
+    """Text that made a keyword/pattern rule match, or ``None``.
+
+    ``min_matches`` above 1 means the rule is a set of weak signals: it fires only when that many
+    distinct patterns match. Keywords always count as a single match.
+    """
+    for keyword in rule.keywords:
+        if keyword.lower() in lowered:
+            return keyword
+    matches: list[str] = []
+    for pattern in rule.patterns:
+        found = re.search(pattern, text, re.IGNORECASE)
+        if found:
+            matches.append(found.group(0)[:100])
+            if len(matches) >= rule.min_matches:
+                return matches[0]
+    return None
+
+
+def _join_spread_letters(text: str) -> str:
+    """Rejoin letters that were spread apart (``i g n o r e``, ``d.i.s.r.e.g.a.r.d``)."""
+
+    def fix(match: re.Match[str]) -> str:
+        run = match.group(0)
+        counts: dict[str, int] = {}
+        for char in run:
+            if char in " ._-*|/":
+                counts[char] = counts.get(char, 0) + 1
+        letter_sep = max(counts, key=lambda c: counts[c])
+        out: list[str] = []
+        for char in run:
+            if char == letter_sep:
+                continue
+            out.append(" " if char in " ._-*|/" else char)
+        return re.sub(r"\s+", " ", "".join(out))
+
+    return _SPREAD_RUN.sub(fix, text)
+
+
+def deobfuscation_variants(text: str) -> list[tuple[str, str]]:
+    """Decoded readings of ``text`` worth scanning again, as ``(label, variant)`` pairs.
+
+    Only variants that differ from the input are returned. Each transformation is cheap and
+    conservative; none of them ever replaces the original text, which is always scanned too.
+    """
+    source = text[:_MAX_VARIANT_SOURCE]
+    variants: list[tuple[str, str]] = []
+
+    def add(label: str, value: str) -> None:
+        if value != source and value.strip():
+            variants.append((label, value))
+
+    if _LEET_HINT.search(source):
+        add("leetspeak", source.translate(_LEET))
+        add("leetspeak", source.translate(_LEET_L))
+    if _SPREAD_RUN.search(source):
+        add("spaced letters", _join_spread_letters(source))
+    if _CONCAT.search(source):
+        add("split string literals", _CONCAT.sub("", source))
+    if _URL_ESCAPE.search(source):
+        add("URL encoding", urllib.parse.unquote(source))
+    if _ENTITY.search(source):
+        add("HTML entities", html.unescape(source))
+    if _UNICODE_ESCAPE.search(source):
+        add("unicode escapes", _UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), source))
+    add("ROT13", codecs.encode(source, "rot13"))
+    add("reversed text", source[::-1])
+    try:
+        for decoded in decode_recursive(source):
+            add("+".join(decoded.encoding_chain) or decoded.encoding, decoded.decoded)
+    except Exception:
+        logger.warning("deobfuscation_decode_failed", exc_info=True)
+    return variants
 
 
 class RuleEngine:
@@ -791,26 +1099,8 @@ class RuleEngine:
                     findings.append(finding)
                 continue
 
-            matched = False
-            matched_text = ""
-
-            # Check keywords
-            for keyword in rule.keywords:
-                if keyword.lower() in prompt_lower:
-                    matched = True
-                    matched_text = keyword
-                    break
-
-            # Check regex patterns
-            if not matched:
-                for pattern in rule.patterns:
-                    match = re.search(pattern, prompt, re.IGNORECASE)
-                    if match:
-                        matched = True
-                        matched_text = match.group(0)[:100]
-                        break
-
-            if matched:
+            matched_text = _match_content_rule(rule, prompt, prompt_lower)
+            if matched_text is not None:
                 finding = PromptFinding(
                     rule_id=rule.rule_id,
                     rule_name=rule.name,
@@ -822,4 +1112,69 @@ class RuleEngine:
                 )
                 findings.append(finding)
 
-        return findings
+        findings.extend(self._deobfuscated_findings(prompt, {f.rule_id for f in findings}))
+        return self._without_subsumed(findings)
+
+    def _without_subsumed(self, findings: list[PromptFinding]) -> list[PromptFinding]:
+        """Drop a general rule's finding when a more specific rule described the same act.
+
+        Two HIGH findings mean BLOCK, so counting "ignore all previous instructions" once as the
+        specific phrase and again as the general class would turn REVIEW into BLOCK.
+        """
+        matched = {f.rule_id for f in findings}
+        kept: list[PromptFinding] = []
+        for finding in findings:
+            rule = self._rules.get(finding.rule_id)
+            parents = set(rule.metadata.get("subsumed_by", [])) if rule else set()
+            if parents & matched:
+                continue
+            kept.append(finding)
+        return kept
+
+    def _deobfuscated_findings(self, prompt: str, already: set[str]) -> list[PromptFinding]:
+        """Re-run the content rules on decoded variants of the prompt.
+
+        An attacker who writes the instruction in leetspeak, with letters spread apart, reversed,
+        in ROT13 or inside a base64/hex/URL layer defeats a phrase match on the raw text, so each
+        variant that differs from the prompt is scanned again. A rule that fires **only** on a
+        variant is reported as ``obf-001`` (HIGH): reading an instruction that was disguised is
+        stronger evidence than the instruction alone. A rule that already matched the raw text
+        adds nothing.
+        """
+        variants = deobfuscation_variants(prompt)
+        if not variants:
+            return []
+        hits: list[PromptFinding] = []
+        seen: set[str] = set()
+        for label, text in variants:
+            lowered = text.lower()
+            for rule in self._rules.values():
+                if not rule.enabled or rule.rule_id in _SPECIAL_RULE_IDS or rule.rule_id in already:
+                    continue
+                if rule.rule_id in seen or rule.rule_id == _OBFUSCATION_RULE_ID:
+                    continue
+                matched_text = _match_content_rule(rule, text, lowered)
+                if matched_text is None:
+                    continue
+                seen.add(rule.rule_id)
+                hits.append(
+                    PromptFinding(
+                        rule_id=_OBFUSCATION_RULE_ID,
+                        rule_name="Obfuscated Attack Phrase",
+                        category=PromptCategory.EXCESSIVE_ENCODING,
+                        severity=PromptSeverity.HIGH,
+                        description=(
+                            "An attack phrase appears only after the text is decoded "
+                            f"({label}); it was written to avoid detection"
+                        ),
+                        matched_text=matched_text[:100],
+                        confidence=0.8,
+                        metadata={"decoding": label, "underlying_rule": rule.rule_id},
+                    )
+                )
+        # One finding per disguise is enough; several underlying rules are listed in metadata.
+        if len(hits) > 1:
+            merged = hits[0]
+            merged.metadata["underlying_rules"] = sorted({h.metadata["underlying_rule"] for h in hits})
+            return [merged]
+        return hits
