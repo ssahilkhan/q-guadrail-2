@@ -1,0 +1,9 @@
+services:
+  api:
+    ports:
+      - "8792:8000"
+    environment:
+      - QGUARDIAN_ARTIFACTS_DIR=/app
+  mongo:
+    ports:
+      - "127.0.0.1:27118:27017"
