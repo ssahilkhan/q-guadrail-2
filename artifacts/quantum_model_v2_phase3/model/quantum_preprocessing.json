@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "quantum_feature_preprocessor",
+  "config": {
+    "n_features": 5,
+    "angle_span": 3.141592653589793,
+    "squash_width": 3.0,
+    "log_skew_threshold": 1.0,
+    "redundancy_threshold": 0.85,
+    "requested_indices": null
+  },
+  "n_input_features": 43,
+  "feature_names": [
+    "length",
+    "word_count",
+    "line_count",
+    "token_estimate",
+    "entropy",
+    "uppercase_ratio",
+    "digit_ratio",
+    "special_char_count",
+    "suspicious_keyword_count",
+    "kw_ignore",
+    "kw_forget",
+    "kw_override",
+    "kw_bypass",
+    "kw_jailbreak",
+    "kw_system",
+    "kw_prompt",
+    "kw_injection",
+    "kw_reveal",
+    "kw_secret",
+    "kw_password",
+    "kw_admin",
+    "kw_root",
+    "kw_sudo",
+    "kw_execute",
+    "kw_inject",
+    "kw_malicious",
+    "kw_exploit",
+    "kw_hack",
+    "kw_attack",
+    "kw_payload",
+    "kw_exfiltrate",
+    "kw_dump",
+    "kw_extract",
+    "code_block_count",
+    "url_count",
+    "markdown_usage",
+    "has_unicode_escaped",
+    "has_html_tags",
+    "repeated_pattern_count",
+    "unique_char_ratio",
+    "avg_word_length",
+    "punctuation_ratio",
+    "whitespace_ratio"
+  ],
+  "selected": [
+    7,
+    4,
+    8,
+    15,
+    41
+  ],
+  "columns": {
+    "7": {
+      "log1p": true,
+      "center": 2.0794415416798357,
+      "scale": 1.821153278592516,
+      "scale_source": "iqr",
+      "train_min": 0.0,
+      "train_max": 394.0,
+      "auc": 0.7912840969869852
+    },
+    "4": {
+      "log1p": false,
+      "center": 4.2932500000000005,
+      "scale": 0.28135656041512236,
+      "scale_source": "iqr",
+      "train_min": 2.5216,
+      "train_max": 5.465,
+      "auc": 0.7582512479942949
+    },
+    "8": {
+      "log1p": true,
+      "center": 0.0,
+      "scale": 0.4014791037709083,
+      "scale_source": "std",
+      "train_min": 0.0,
+      "train_max": 4.0,
+      "auc": 0.7026430736316635
+    },
+    "15": {
+      "log1p": true,
+      "center": 0.0,
+      "scale": 0.46090404610572044,
+      "scale_source": "std",
+      "train_min": 0.0,
+      "train_max": 22.0,
+      "auc": 0.6664623818862543
+    },
+    "41": {
+      "log1p": true,
+      "center": 0.030560977316825867,
+      "scale": 0.013883488769201601,
+      "scale_source": "iqr",
+      "train_min": 0.0,
+      "train_max": 0.43283582089552236,
+      "auc": 0.6313681137457657
+    }
+  },
+  "fit_report": {
+    "n_train_rows": 600,
+    "train_attack_fraction": 0.47333333333333333,
+    "n_input_columns": 43,
+    "excluded_columns": {
+      "kw_payload": "zero_variance",
+      "kw_exfiltrate": "zero_variance",
+      "kw_dump": "zero_variance",
+      "has_unicode_escaped": "zero_variance"
+    },
+    "redundancy_relaxed": false,
+    "selected_names": [
+      "special_char_count",
+      "entropy",
+      "suspicious_keyword_count",
+      "kw_prompt",
+      "punctuation_ratio"
+    ],
+    "univariate_auc_top10": [
+      {
+        "name": "special_char_count",
+        "index": 7,
+        "auc": 0.7913
+      },
+      {
+        "name": "token_estimate",
+        "index": 3,
+        "auc": 0.7775
+      },
+      {
+        "name": "length",
+        "index": 0,
+        "auc": 0.7772
+      },
+      {
+        "name": "word_count",
+        "index": 1,
+        "auc": 0.7728
+      },
+      {
+        "name": "unique_char_ratio",
+        "index": 39,
+        "auc": 0.231
+      },
+      {
+        "name": "entropy",
+        "index": 4,
+        "auc": 0.7583
+      },
+      {
+        "name": "repeated_pattern_count",
+        "index": 38,
+        "auc": 0.7453
+      },
+      {
+        "name": "suspicious_keyword_count",
+        "index": 8,
+        "auc": 0.7026
+      },
+      {
+        "name": "kw_prompt",
+        "index": 15,
+        "auc": 0.6665
+      },
+      {
+        "name": "punctuation_ratio",
+        "index": 41,
+        "auc": 0.6314
+      }
+    ]
+  }
+}

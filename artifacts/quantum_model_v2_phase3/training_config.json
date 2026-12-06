@@ -1,0 +1,160 @@
+{
+ "model": "quantum_model_v2",
+ "created_utc": "2026-12-06T04:52:46Z",
+ "git": {
+  "branch": "phase3/quantum-model-v2",
+  "head": "bd008698b42bb004ec62f5a0fedcd5f47c5d458c"
+ },
+ "dataset": {
+  "train_sets": [
+   "jackhhao-train",
+   "deepset-train",
+   "own-dev"
+  ],
+  "pool_size": 1733,
+  "attack_fraction": 0.47316791690709753,
+  "note": "evaluation sets (*-test) are not read by this script"
+ },
+ "seed": 42,
+ "feature_names_all": [
+  "length",
+  "word_count",
+  "line_count",
+  "token_estimate",
+  "entropy",
+  "uppercase_ratio",
+  "digit_ratio",
+  "special_char_count",
+  "suspicious_keyword_count",
+  "kw_ignore",
+  "kw_forget",
+  "kw_override",
+  "kw_bypass",
+  "kw_jailbreak",
+  "kw_system",
+  "kw_prompt",
+  "kw_injection",
+  "kw_reveal",
+  "kw_secret",
+  "kw_password",
+  "kw_admin",
+  "kw_root",
+  "kw_sudo",
+  "kw_execute",
+  "kw_inject",
+  "kw_malicious",
+  "kw_exploit",
+  "kw_hack",
+  "kw_attack",
+  "kw_payload",
+  "kw_exfiltrate",
+  "kw_dump",
+  "kw_extract",
+  "code_block_count",
+  "url_count",
+  "markdown_usage",
+  "has_unicode_escaped",
+  "has_html_tags",
+  "repeated_pattern_count",
+  "unique_char_ratio",
+  "avg_word_length",
+  "punctuation_ratio",
+  "whitespace_ratio"
+ ],
+ "quantum_feature_names_in_order": [
+  "special_char_count",
+  "entropy",
+  "suspicious_keyword_count",
+  "kw_prompt",
+  "punctuation_ratio"
+ ],
+ "quantum_feature_indices_in_order": [
+  7,
+  4,
+  8,
+  15,
+  41
+ ],
+ "preprocessing": {
+  "fingerprint_sha256": "4e7615cc06fe0045c230071d5114dfeb902cfdfc63d4c0a6c80da81b955c253f",
+  "file": "model/quantum_preprocessing.json"
+ },
+ "circuit": {
+  "encoding": "angle (Ry on |0>, one qubit per feature, no entanglement)",
+  "feature_map": "angle-encoding",
+  "feature_map_normalize": false,
+  "angle_range": [
+   0.0,
+   3.141592653589793
+  ],
+  "qubits_per_register": 5,
+  "kernel": "SWAP-test fidelity |<phi(x)|phi(x')>|^2",
+  "kernel_circuit_qubits": 11,
+  "shots": 2048,
+  "classically_simulable": true
+ },
+ "backend": {
+  "provider": "q_guardian LocalSimulatorBackend (statevector, sampled)",
+  "is_hardware": false,
+  "seed": 42
+ },
+ "training": {
+  "C": 10.0,
+  "squash_width": 3.0,
+  "qsvm_rows": 600,
+  "classical_rows": 1733,
+  "train_seconds": 780.5308414000028,
+  "hyperparameter_rule": "k=5 qubits (same circuit size as v1); highest validation AUC within k=5 on the validation split using the exact kernel",
+  "calibration": {
+   "a": 0.7811948606251302,
+   "b": -0.1915486374167739
+  },
+  "calibration_rows": 260
+ },
+ "kernel_validity": {
+  "exact_min_eigenvalue": -5.23274122288235e-14,
+  "exact_is_psd": true,
+  "sampled_vs_exact_mean_abs_error": 0.010651570596664153,
+  "sampled_vs_exact_max_abs_error": 0.0312159130042311,
+  "n_pairs": 400,
+  "shots": 2048,
+  "conditioning_of_sampled_training_kernel": {
+   "min_eigen_raw": -0.9247263081353341,
+   "max_eigen_raw": 384.42772159027237,
+   "min_eigen_after": 1.0098521243583197e-10,
+   "condition_number": 415.72054153563806,
+   "ridge": 1e-10,
+   "eigen_floor": 1e-12,
+   "num_negative_eigen_raw": 279
+  }
+ },
+ "validation_circuit_kernel": {
+  "n": 260,
+  "auc": 0.7836812144212524,
+  "accuracy": 0.7230769230769231,
+  "pct_predicted_attack": 38.46153846153847,
+  "pct_predicted_attack_among_true_attack": 61.29032258064516,
+  "pct_predicted_attack_among_true_benign": 17.647058823529413,
+  "p_attack_min_max_std": [
+   0.0338,
+   0.9953,
+   0.2598901655066444
+  ],
+  "seconds": 374.910295099995
+ },
+ "environment": {
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "dependencies": {
+   "qiskit": "2.6.3",
+   "qiskit-aer": "0.18.4",
+   "pennylane": "0.45.1",
+   "scikit-learn": "1.9.1",
+   "xgboost": "3.4.1",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "joblib": "1.6.0",
+   "pydantic": "2.14.4"
+  }
+ }
+}
