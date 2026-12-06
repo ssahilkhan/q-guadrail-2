@@ -154,7 +154,7 @@ Consumers: `database/__init__.py`, `database/health.py`, `api/app.py`
 Consumed by `api/v1/endpoints/health.py`, which packs the result into
 `HealthResponseSchema.database` (`dict[str, Any] | None`). The HTTP layer maps
 `healthy` → `status="healthy"` and `unhealthy`/degraded states into a
-`degraded`-style response (see `docs/07_API_Reference_Documentation.md`).
+`degraded`-style response (see `docs/api/07_API_Reference_Documentation.md`).
 
 ---
 
@@ -302,7 +302,7 @@ The Advanced Policy Engine can persist policy definitions to file when
 ## 11. Schema Evolution Notes
 
 - There is no migration framework and no versioned collection schema; schema is
-  implicit in the Pydantic models listed in `docs/08_Data_Model_Documentation.md`.
+  implicit in the Pydantic models listed in `docs/architecture/08_Data_Model_Documentation.md`.
 - JSON stores are backward-tolerant only by loading into `dict` (files are never
   re-validated into models on load except where a loader exists).
 - Future MongoDB adoption should implement `BaseRepository[T]` per collection and

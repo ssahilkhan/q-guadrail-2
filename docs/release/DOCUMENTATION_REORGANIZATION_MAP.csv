@@ -1,0 +1,112 @@
+old_path,new_path,content
+CONTINUE_HANDOFF.md,docs/historical/handoffs/CONTINUE_HANDOFF.md,unchanged
+FINAL_END_TO_END_INTEGRATION_VALIDATION.md,docs/release/FINAL_END_TO_END_INTEGRATION_VALIDATION.md,links/paths updated
+FINAL_Q_GUARDIAN_RELEASE_REPORT.md,docs/release/FINAL_Q_GUARDIAN_RELEASE_REPORT.md,links/paths updated
+IMPLEMENTATION_STATUS.md,docs/historical/project_status/IMPLEMENTATION_STATUS.md,unchanged
+IMPLEMENTATION_TODO.md,docs/historical/project_status/IMPLEMENTATION_TODO.md,unchanged
+OPENCODE_HANDOFF_XFF.md,docs/historical/handoffs/OPENCODE_HANDOFF_XFF.md,unchanged
+PHASE3_APPROVAL_REVISION.md,docs/historical/phase3/PHASE3_APPROVAL_REVISION.md,unchanged
+PHASE3_F07_DEFAULT_DENY_DESIGN.md,docs/historical/phase3/PHASE3_F07_DEFAULT_DENY_DESIGN.md,unchanged
+PHASE3_F08_AUDIT_CONTRACT.md,docs/historical/phase3/PHASE3_F08_AUDIT_CONTRACT.md,unchanged
+PHASE3_FINAL_COMPLETION_REPORT.md,docs/historical/phase3/PHASE3_FINAL_COMPLETION_REPORT.md,unchanged
+PHASE3_FINAL_IMPLEMENTATION_GATE.md,docs/historical/phase3/PHASE3_FINAL_IMPLEMENTATION_GATE.md,unchanged
+PHASE3_FINAL_IMPLEMENTATION_REPORT.md,docs/historical/phase3/PHASE3_FINAL_IMPLEMENTATION_REPORT.md,unchanged
+PHASE3_FINAL_TEST_REPORT.md,docs/historical/phase3/PHASE3_FINAL_TEST_REPORT.md,unchanged
+PHASE3_OWNERSHIP_RECONCILIATION.md,docs/historical/phase3/PHASE3_OWNERSHIP_RECONCILIATION.md,unchanged
+PHASE3_SECURITY_VERIFICATION_REPORT.md,docs/historical/phase3/PHASE3_SECURITY_VERIFICATION_REPORT.md,unchanged
+PHASE3_WORKTREE_ISOLATION_REPORT.md,docs/historical/phase3/PHASE3_WORKTREE_ISOLATION_REPORT.md,unchanged
+docs/00_Project_Overview.md,docs/reference/00_Project_Overview.md,unchanged
+docs/01_Project_Structure.md,docs/reference/01_Project_Structure.md,unchanged
+docs/02_Folder_Documentation.md,docs/reference/02_Folder_Documentation.md,unchanged
+docs/03_Source_File_Documentation.md,docs/reference/03_Source_File_Documentation.md,unchanged
+docs/04_Configuration_File_Documentation.md,docs/reference/04_Configuration_File_Documentation.md,links/paths updated
+docs/05_Test_File_Documentation.md,docs/testing/05_Test_File_Documentation.md,unchanged
+docs/06_Architecture_Documentation.md,docs/architecture/06_Architecture_Documentation.md,links/paths updated
+docs/07_API_Reference_Documentation.md,docs/api/07_API_Reference_Documentation.md,links/paths updated
+docs/08_Data_Model_Documentation.md,docs/architecture/08_Data_Model_Documentation.md,unchanged
+docs/09_Database_Schema_Documentation.md,docs/architecture/09_Database_Schema_Documentation.md,links/paths updated
+docs/10_Security_Overview.md,docs/security/10_Security_Overview.md,links/paths updated
+docs/11_Deployment_Guide.md,docs/deployment/11_Deployment_Guide.md,links/paths updated
+docs/12_Quantum_ML_Documentation.md,docs/architecture/12_Quantum_ML_Documentation.md,links/paths updated
+docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md,docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md,unchanged
+docs/14_Framework_Core_Infrastructure_Documentation.md,docs/architecture/14_Framework_Core_Infrastructure_Documentation.md,unchanged
+docs/15_Policy_Risk_Documentation.md,docs/architecture/15_Policy_Risk_Documentation.md,unchanged
+docs/16_Response_Recovery_Documentation.md,docs/architecture/16_Response_Recovery_Documentation.md,unchanged
+docs/17_Observability_Operations_Documentation.md,docs/architecture/17_Observability_Operations_Documentation.md,unchanged
+docs/18_Tests_Scripts_Examples_Documentation.md,docs/testing/18_Tests_Scripts_Examples_Documentation.md,unchanged
+docs/19_Benchmark_Platform_Documentation.md,docs/architecture/19_Benchmark_Platform_Documentation.md,unchanged
+docs/20_Embedding_Pipeline.md,docs/architecture/20_Embedding_Pipeline.md,unchanged
+docs/21_Training_Pipeline_Documentation.md,docs/architecture/21_Training_Pipeline_Documentation.md,links/paths updated
+docs/21_Web_Console_UI.md,docs/guides/21_Web_Console_UI.md,links/paths updated
+docs/22_Backend_to_UI_Integration_Audit.md,docs/audits/22_Backend_to_UI_Integration_Audit.md,unchanged
+docs/22_Training_Pipeline_Audit_Report.md,docs/audits/22_Training_Pipeline_Audit_Report.md,links/paths updated
+docs/23_Dataset_Authentication_Access_Report.md,docs/audits/23_Dataset_Authentication_Access_Report.md,unchanged
+docs/24_Multi_Source_Dataset_Architecture_Audit.md,docs/audits/24_Multi_Source_Dataset_Architecture_Audit.md,unchanged
+docs/25_Research_Paper_Outline.md,research/papers/25_Research_Paper_Outline.md,links/paths updated
+docs/26_P0.1_MongoDB_Docker_Completion_Report.md,docs/release/26_P0.1_MongoDB_Docker_Completion_Report.md,links/paths updated
+docs/26_P0.3_Runtime_ML_Integration_Report.md,docs/release/26_P0.3_Runtime_ML_Integration_Report.md,unchanged
+docs/27_P0.4_Realtime_UI_Integration_Completion_Report.md,docs/release/27_P0.4_Realtime_UI_Integration_Completion_Report.md,unchanged
+docs/29_Multi_User_Data_Isolation_Audit.md,docs/audits/29_Multi_User_Data_Isolation_Audit.md,links/paths updated
+docs/30_QGuardian_v2.0.0_Final_Release_Validation.md,docs/release/30_QGuardian_v2.0.0_Final_Release_Validation.md,links/paths updated
+docs/31_QGuardian_v2.0.0_Mobile_Responsive_Validation.md,docs/release/31_QGuardian_v2.0.0_Mobile_Responsive_Validation.md,unchanged
+docs/ARCHITECTURE_QUICK_REFERENCE.md,docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md,links/paths updated
+docs/Bayesian_Fusion.md,docs/architecture/Bayesian_Fusion.md,unchanged
+docs/DEGRADED_DETECTION_POLICY.md,docs/architecture/DEGRADED_DETECTION_POLICY.md,unchanged
+docs/DEPENDENCY_AUDIT_2026-11-30.md,docs/security/DEPENDENCY_AUDIT_2026-11-30.md,unchanged
+docs/HANDOFF_2026-11-30.md,docs/historical/HANDOFF_2026-11-30.md,unchanged
+docs/OPENCODE_VERIFICATION_CHECKLIST.md,docs/testing/OPENCODE_VERIFICATION_CHECKLIST.md,links/paths updated
+docs/PHASE5_FINAL_VERIFICATION_REPORT.md,docs/historical/phase_reports/PHASE5_FINAL_VERIFICATION_REPORT.md,unchanged
+docs/PHASE5_IMPLEMENTATION_REPORT.md,docs/historical/phase_reports/PHASE5_IMPLEMENTATION_REPORT.md,unchanged
+docs/PHASE5_READINESS_ASSESSMENT.md,docs/historical/phase_reports/PHASE5_READINESS_ASSESSMENT.md,unchanged
+docs/PHASE5_REMEDIATION_REPORT.md,docs/historical/phase_reports/PHASE5_REMEDIATION_REPORT.md,unchanged
+docs/PHASE6_ASSESSMENT.md,docs/historical/phase_reports/PHASE6_ASSESSMENT.md,unchanged
+docs/PHASE6_REPORT.md,docs/historical/phase_reports/PHASE6_REPORT.md,unchanged
+docs/PHASE7_CLOSURE_VERIFICATION.md,docs/historical/phase_reports/PHASE7_CLOSURE_VERIFICATION.md,unchanged
+docs/PHASE7_EXECUTION_DEMO.md,docs/historical/phase_reports/PHASE7_EXECUTION_DEMO.md,unchanged
+docs/PHASE7_FINAL_VERIFICATION_REPORT.md,docs/historical/phase_reports/PHASE7_FINAL_VERIFICATION_REPORT.md,unchanged
+docs/PHASE7_INTEGRATION_REPORT.md,docs/historical/phase_reports/PHASE7_INTEGRATION_REPORT.md,unchanged
+docs/PHASE7_REMEDIATION_REPORT.md,docs/historical/phase_reports/PHASE7_REMEDIATION_REPORT.md,unchanged
+docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md,docs/architecture/Q_GUARDIAN_CURRENT_ARCHITECTURE.md,links/paths updated
+docs/SECURITY_AUDIT_2026-11-30.md,docs/security/SECURITY_AUDIT_2026-11-30.md,links/paths updated
+docs/TEST_REGISTRY.md,docs/testing/TEST_REGISTRY.md,unchanged
+docs/UNIFIED_INFERENCE_CONTRACT.md,docs/architecture/UNIFIED_INFERENCE_CONTRACT.md,unchanged
+docs/api-reference.md,docs/api/api-reference.md,unchanged
+docs/architecture-guide.md,docs/architecture/architecture-guide.md,unchanged
+docs/archive/README_v2.0.0_previous.md,docs/historical/README_v2.0.0_previous.md,unchanged
+docs/cli_run.txt,docs/guides/cli_run.txt,unchanged
+docs/configuration-guide.md,docs/guides/configuration-guide.md,unchanged
+docs/console_integration.md,docs/guides/console_integration.md,unchanged
+docs/deployment-guide.md,docs/deployment/deployment-guide.md,unchanged
+docs/developer-guide.md,docs/guides/developer-guide.md,unchanged
+docs/event-system.md,docs/architecture/event-system.md,unchanged
+docs/framework-architecture.md,docs/architecture/framework-architecture.md,unchanged
+docs/migration-guide.md,docs/guides/migration-guide.md,unchanged
+docs/ml-security.md,docs/security/ml-security.md,unchanged
+docs/notes/phases_notes.docx,docs/historical/notes/phases_notes.docx,unchanged
+docs/operations-guide.md,docs/deployment/operations-guide.md,unchanged
+docs/paper/Q-Guardian_Paper.md,research/papers/Q-Guardian_Paper.md,links/paths updated
+docs/plugin-dev-guide.md,docs/guides/plugin-dev-guide.md,unchanged
+docs/plugin-development.md,docs/guides/plugin-development.md,unchanged
+docs/progress_doc_06-09-2026.md,docs/historical/progress_doc_06-09-2026.md,unchanged
+docs/quantum-analysis-research.md,research/papers/quantum-analysis-research.md,unchanged
+docs/research_documents/Q-Gaudrail_Technical_Reference.docx,research/papers/Q-Gaudrail_Technical_Reference.docx,unchanged
+docs/research_documents/Q-Gaudrail_Technical_Reference.pdf,research/papers/Q-Gaudrail_Technical_Reference.pdf,unchanged
+docs/research_documents/Q-Gaudrail_Theory_Research_Companion.docx,research/papers/Q-Gaudrail_Theory_Research_Companion.docx,unchanged
+docs/research_documents/Q-Gaudrail_Theory_Research_Companion.pdf,research/papers/Q-Gaudrail_Theory_Research_Companion.pdf,unchanged
+docs/runtime-architecture.md,docs/architecture/runtime-architecture.md,unchanged
+docs/security-review.md,docs/security/security-review.md,unchanged
+docs/server_running_UI.txt,docs/guides/server_running_UI.txt,unchanged
+docs/troubleshooting-guide.md,docs/guides/troubleshooting-guide.md,unchanged
+docs/user-guide.md,docs/guides/user-guide.md,unchanged
+evidence/phase3/PHASE3_API_CONTRACTS.md,research/validation/phase3_security/PHASE3_API_CONTRACTS.md,unchanged
+evidence/phase3/PHASE3_ARCHITECTURE_REPORT.md,research/validation/phase3_security/PHASE3_ARCHITECTURE_REPORT.md,unchanged
+evidence/phase3/PHASE3_E2E_TEST_REPORT.md,research/validation/phase3_security/PHASE3_E2E_TEST_REPORT.md,unchanged
+evidence/phase3/PHASE3_FAILURE_RECOVERY_REPORT.md,research/validation/phase3_security/PHASE3_FAILURE_RECOVERY_REPORT.md,unchanged
+evidence/phase3/PHASE3_FINAL_VERIFICATION_REPORT.md,research/validation/phase3_security/PHASE3_FINAL_VERIFICATION_REPORT.md,unchanged
+evidence/phase3/PHASE3_IMPLEMENTATION_READINESS.md,research/validation/phase3_security/PHASE3_IMPLEMENTATION_READINESS.md,unchanged
+evidence/phase3/PHASE3_IMPLEMENTATION_REPORT.md,research/validation/phase3_security/PHASE3_IMPLEMENTATION_REPORT.md,unchanged
+evidence/phase3/PHASE3_INTEGRATION_ASSESSMENT.md,research/validation/phase3_security/PHASE3_INTEGRATION_ASSESSMENT.md,unchanged
+evidence/phase3/PHASE3_KNOWN_ISSUES.md,research/validation/phase3_security/PHASE3_KNOWN_ISSUES.md,unchanged
+evidence/phase3/PHASE3_REGRESSION_REPORT.md,research/validation/phase3_security/PHASE3_REGRESSION_REPORT.md,unchanged
+evidence/phase3/PHASE3_REMEDIATION_PLAN.md,research/validation/phase3_security/PHASE3_REMEDIATION_PLAN.md,unchanged
+evidence/phase3/PHASE3_SECURITY_INTEGRATION_REPORT.md,research/validation/phase3_security/PHASE3_SECURITY_INTEGRATION_REPORT.md,unchanged

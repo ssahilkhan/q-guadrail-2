@@ -38,7 +38,7 @@ put the API behind a TLS-terminating reverse proxy (nginx/Caddy) or an ingress.
 ## 2. Configuration Surface
 
 All runtime configuration is environment-driven (`.env` or shell env). See
-`src\q_guardian\config\settings.py` and `docs/04_Configuration_File_Documentation.md`
+`src\q_guardian\config\settings.py` and `docs/reference/04_Configuration_File_Documentation.md`
 for the full reference. Critical knobs for deployment:
 
 | Variable | Default | Production advice |
@@ -55,7 +55,7 @@ for the full reference. Critical knobs for deployment:
 | `SECRETS_PROVIDER` | unset (= `env`) | **required** in production; `env` is the only implemented provider |
 | `AUTHZ_MODE` | `report` | `report` logs would-be denials and **enforces nothing**; `enforce` returns 403; any other value fails startup |
 | `CORS_ORIGINS` | localhost:3000/8080 | whitelist real origins |
-| `RATE_LIMIT_TRUSTED_PROXIES` | `[]` | behind a reverse proxy, list its IPs/CIDRs (see `docs/10_Security_Overview.md` §5) |
+| `RATE_LIMIT_TRUSTED_PROXIES` | `[]` | behind a reverse proxy, list its IPs/CIDRs (see `docs/security/10_Security_Overview.md` §5) |
 
 **Forwarded headers**: the application alone interprets `X-Forwarded-For`, so
 start uvicorn with `--no-proxy-headers` in every deployment. Without it,
@@ -210,7 +210,7 @@ single-page app shipped as package data (`src/q_guardian/ui/static/`, mounted at
   at `/docs` / `/redoc`.
 - The console is **read-only** except for submitting prompts to the scan
   pipeline; secrets, internal paths and raw logs are never returned by the
-  console endpoints (see `docs/21_Web_Console_UI.md`).
+  console endpoints (see `docs/guides/21_Web_Console_UI.md`).
 - Deployment hardening: the app's built-in auth is now enforced on every
   `/api/v1/...` endpoint except `/health` (router-level
   `Depends(get_current_principal)`; JWT Bearer or `X-API-Key`). Public
@@ -218,7 +218,7 @@ single-page app shipped as package data (`src/q_guardian/ui/static/`, mounted at
   `/openapi.json`, and the static `/ui` mount. `/metrics` requires
   `QGUARDIAN_METRICS_TOKEN` in production and returns `403` when it is unset;
   protect `/ui` behind a public reverse proxy and enable the rate-limit
-  middleware (`RATE_LIMIT_ENABLED`) per `docs/10_Security_Overview.md` §5.
+  middleware (`RATE_LIMIT_ENABLED`) per `docs/security/10_Security_Overview.md` §5.
 
 ---
 
@@ -340,7 +340,7 @@ into an isolated database, never directly over the live database.
 ### 8.6 Upgrades
 
 - No DB migration framework exists yet — Mongo collections are currently undefined
-  (`docs/09_Database_Schema_Documentation.md` §8), so upgrades are safe today.
+  (`docs/architecture/09_Database_Schema_Documentation.md` §8), so upgrades are safe today.
 - Re-run `scripts.packaging.validate` before tagging; CI blocks non-consistent
   versions (`release.yml` runs it).
 

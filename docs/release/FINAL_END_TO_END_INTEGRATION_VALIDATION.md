@@ -255,7 +255,7 @@ Why this is not a pass for the release:
 - No new feature work, no UI edits and no full-suite run, per the instructions.
 
 ## 10. Changes and approvals (first pass) [superseded by §11.9: code changes were later approved and made]
-In the first pass the task added only this report, `FINAL_Q_GUARDIAN_RELEASE_REPORT.md` and the 39-file evidence folder, with no code changes. Nothing staged, committed or pushed.
+In the first pass the task added only this report, `docs/release/FINAL_Q_GUARDIAN_RELEASE_REPORT.md` and the 39-file evidence folder, with no code changes. Nothing staged, committed or pushed.
 
 The first pass then waited on the owner for the publication inventory, the open questions in it, and confirmation that OpenCode had finished the UI. All three have since been answered (§11).
 
@@ -303,7 +303,7 @@ Scope: the four release-blocker items the owner asked to fix before publication,
   - Default: model `campaign_model_v2/model`; auto and ml fulfilled on the classical ensemble; qml reported unavailable (`ml_quantum_not_available`) and hyd degraded to ml, honestly; explicit backends on the classical-only model reported unavailable, none substituted.
   - Opt-in `QGUARDIAN_MODEL_LABEL=quantum_model_v2_phase3/model`: auto→hyd, ml, qml, hyd all fulfilled; explicit `local-simulator` and `qiskit-aer` fulfilled (Aer 6.7 s); explicit `pennylane` reported `failed / quantum_backend_unavailable` because PennyLane is not installed there, not substituted.
 - Harness error found and discarded: my first simulation run imported the *published* clone's package (the venv carries an editable install of it) and served `training_xgboost_fix`. It was caught because the default label was wrong, kept as `clone_check_sim_INVALID_wrong_package.json`, and rerun with `PYTHONPATH` forced to the sim tree and `q_guardian.__file__` asserted.
-- Not done: browser-driven UI checks against the simulated clone; development-machine paths: none found in files this change adds or modifies; seven already-tracked files carry old paths (`CONTINUE_HANDOFF.md`, `docs/release/MAIN_BRANCH_MIGRATION_PLAN.md`, `evidence/phase3/…`, `PHASE3_*` reports, `scripts/ml/leakage_check.py`) and the first-pass and remediation evidence scripts under `research/` hard-code scratch paths; they are evidence, not runtime.
+- Not done: browser-driven UI checks against the simulated clone; development-machine paths: none found in files this change adds or modifies; seven already-tracked files carry old paths (`docs/historical/handoffs/CONTINUE_HANDOFF.md`, `docs/release/MAIN_BRANCH_MIGRATION_PLAN.md`, `evidence/phase3/…`, `PHASE3_*` reports, `scripts/ml/leakage_check.py`) and the first-pass and remediation evidence scripts under `research/` hard-code scratch paths; they are evidence, not runtime.
 - **Clean-clone readiness against the final intended release is not claimed.** It requires the release commit to exist and the check to be repeated on the pushed commit.
 
 ### 11.6 Tests (targeted, per the instruction not to re-run the full suite)
@@ -351,7 +351,7 @@ See `research/experiments/quantum_integration_phase3/RELEASE_COVERAGE_MATRIX.md`
 
 ### 11.12 Final execution pass (2026-12-06)
 
-The O-A integration, the final simulated tree and the app check were run after the owner's decisions; see section 0 of `FINAL_Q_GUARDIAN_RELEASE_REPORT.md` and the files `oa_suite_release_sim5_*.txt`, `app_check_release_sim4_*.json` and `OA_REGRESSION_RESOLUTION.md` in `research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/`. The app check ran on a tree that differs from the final tree only by evidence files. Nothing in section 11 above is superseded except the statement that O-A was undecided and that all work was uncommitted.
+The O-A integration, the final simulated tree and the app check were run after the owner's decisions; see section 0 of `docs/release/FINAL_Q_GUARDIAN_RELEASE_REPORT.md` and the files `oa_suite_release_sim5_*.txt`, `app_check_release_sim4_*.json` and `OA_REGRESSION_RESOLUTION.md` in `research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/`. The app check ran on a tree that differs from the final tree only by evidence files. Nothing in section 11 above is superseded except the statement that O-A was undecided and that all work was uncommitted.
 
 ### 11.13 Fresh-clone verification (2026-12-06)
 

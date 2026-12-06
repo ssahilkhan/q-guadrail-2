@@ -105,7 +105,7 @@ package data:
 
 Mounted read-only by FastAPI at `/ui` (see `src/q_guardian/api/app.py`), so the
 same `uvicorn src.q_guardian.main:app` process serves both the API and the
-console. The console calls only the existing v1 API; see `docs/21_Web_Console_UI.md`.
+console. The console calls only the existing v1 API; see `docs/guides/21_Web_Console_UI.md`.
 
 ## 7. GitHub Actions Workflows
 

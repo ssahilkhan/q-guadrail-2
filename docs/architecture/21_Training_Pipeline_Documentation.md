@@ -27,7 +27,7 @@ datasets.external_eval ─── normalize,                     fit + metrics)  
                                                (per-dataset security matrix)
 ```
 
-Stage 1 reuses the benchmark platform's ingestion (`docs/19_Benchmark_Platform_Documentation.md`).
+Stage 1 reuses the benchmark platform's ingestion (`docs/architecture/19_Benchmark_Platform_Documentation.md`).
 Stages 2–3 fit and score the framework's existing `HybridEvaluator`
 (`normalizer → features → rules → IsolationForest → RandomForest → XGBoost →
 optional QSVM → weighted-voting fusion`).

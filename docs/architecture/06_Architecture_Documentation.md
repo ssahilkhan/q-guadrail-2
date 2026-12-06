@@ -4,7 +4,7 @@
 
 ## 1. Architectural Principles
 
-Derived from code structure, docstrings, and the pre-existing `docs/architecture-guide.md`:
+Derived from code structure, docstrings, and the pre-existing `docs/architecture/architecture-guide.md`:
 
 1. **Clean architecture** — separation of domains (runtime, security, ml, quantum, risk, policy, response, observability) with domain models and engines.
 2. **Plugin-first** — extension via `Plugin` lifecycle (initialize/start/stop) and `PluginRegistry`; SDK facade `Guardian` is the composition root.
@@ -126,7 +126,7 @@ Runtime helpers: `set_agent()`, `create_session()` (publishes `SessionStarted`),
 - `models.py`: `Agent`, `AgentSession`, `AgentRequest`, `TokenUsage`, `AgentResponse`, `ToolInvocation`, `MemoryAccess`, `SecurityContext`, `ThreatContext`, `RiskContext`.
 - `context.py`: `RuntimeContext` (current agent/session/framework context).
 - `managers.py`: `SessionManager`, `RequestManager`, `ToolExecutionTracker`, `MemoryTracker`.
-- **No detection logic** — pure reusable abstractions per `docs/runtime-architecture.md`.
+- **No detection logic** — pure reusable abstractions per `docs/architecture/runtime-architecture.md`.
 
 ### 4.5 Event system (`events/`)
 - `Event` base (id, timestamp, source, data), `EventHandler` type, `EventBus` with subscribe/publish/unsubscribe/clear, wildcard (`"*"`) subscriptions, priority ordering, handler error isolation, dedup flags, `publish_sync`.
@@ -205,4 +205,4 @@ flowchart LR
 - `15_Policy_Risk_Documentation.md` — risk + policy engines.
 - `16_Response_Recovery_Documentation.md` — response subsystem.
 - `17_Observability_Operations_Documentation.md` — observability subsystem.
-- Pre-existing: `docs/framework-architecture.md`, `docs/runtime-architecture.md`, `docs/architecture-guide.md`.
+- Pre-existing: `docs/architecture/framework-architecture.md`, `docs/architecture/runtime-architecture.md`, `docs/architecture/architecture-guide.md`.

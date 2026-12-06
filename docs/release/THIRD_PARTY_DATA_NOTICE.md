@@ -8,7 +8,7 @@ what is published and what was deliberately withheld.
 
 The classical production artifact `artifacts/training_xgboost_fix/` ships its train/validation/test/external
 splits (`splits/*.jsonl`) so the reported metrics can be reproduced. They are built only from the
-three **public, ungated** datasets in the registry (`docs/23_Dataset_Authentication_Access_Report.md`):
+three **public, ungated** datasets in the registry (`docs/audits/23_Dataset_Authentication_Access_Report.md`):
 
 | Registry id | Source | Licence (per the registry) | Used for |
 |---|---|---|---|

@@ -221,10 +221,10 @@ change. `node --check` clean on all edited JS.
 
 ## 17. Report
 
-This file: `docs/29_Multi_User_Data_Isolation_Audit.md`.
+This file: `docs/audits/29_Multi_User_Data_Isolation_Audit.md`.
 
-Supporting reads: `docs/10_Security_Overview.md` §5, `docs/21_Web_Console_UI.md`
-§3, `docs/22_Backend_to_UI_Integration_Audit.md` §4/§7, `docs/09_Database_Schema_Documentation.md`.
+Supporting reads: `docs/security/10_Security_Overview.md` §5, `docs/guides/21_Web_Console_UI.md`
+§3, `docs/audits/22_Backend_to_UI_Integration_Audit.md` §4/§7, `docs/architecture/09_Database_Schema_Documentation.md`.
 
 ## 18. Final output — verdict
 

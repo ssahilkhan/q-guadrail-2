@@ -1,7 +1,7 @@
 # 07. API Reference — Q-Gaudrail
 
 > **Document index:** this is document 07 of the Q-Gaudrail technical documentation set.
-> This document reflects the code as it exists today. The pre-existing `docs/api-reference.md` documents a broader/planned REST surface; this document is authoritative for what is implemented.
+> This document reflects the code as it exists today. The pre-existing `docs/api/api-reference.md` documents a broader/planned REST surface; this document is authoritative for what is implemented.
 
 ## 1. HTTP API
 
@@ -85,7 +85,7 @@ Response model: `ResponseSchema[dict[str, str]]`; returns `{"status": "operation
 
 ### 1.8 Console API — analysis & console routers
 
-The web console (`/ui`, see `docs/21_Web_Console_UI.md`) adds two v1 routers.
+The web console (`/ui`, see `docs/guides/21_Web_Console_UI.md`) adds two v1 routers.
 All run through the shared `AnalysisService` facade over the existing
 `ThreatAnalysisPlugin`; no detection logic is reimplemented.
 
@@ -233,4 +233,4 @@ Contract: each adapter exposes `name` and framework-specific integration methods
 
 - `06_Architecture_Documentation.md` — middleware chain, facade internals.
 - `08_Data_Model_Documentation.md` — models backing the SDK/API.
-- `docs/api-reference.md` (pre-existing) — planned/broader API surface.
+- `docs/api/api-reference.md` (pre-existing) — planned/broader API surface.

@@ -3,7 +3,7 @@
 Everything below is IMPLEMENTED/TESTED by the author only. Mark nothing VERIFIED until you have checked it yourself.
 Branch `feature/auth-middleware-wiring`, uncommitted. Use a disposable MongoDB; never `q_guardian` on 27017.
 
-## 1. Security fixes (read `docs/SECURITY_AUDIT_2026-11-30.md`)
+## 1. Security fixes (read `docs/security/SECURITY_AUDIT_2026-11-30.md`)
 - [ ] Path traversal: `api/services/artifacts.py::child()`, used by training, scan and analytics. Try `..`, absolute paths, backslashes, a symlink and a dots-only name. Tests: `tests/unit/test_artifact_path_safety.py`.
 - [ ] Auth: env-username registration refused; unknown-user login still runs one bcrypt (`tests/unit/test_auth_hardening.py`). Confirm JWT issue/revocation unchanged (revocation is keyed on `jti`).
 - [ ] Headers: CSP everywhere except `/docs` and `/redoc`; HSTS only on https. Correlation-ID validation.
@@ -12,12 +12,12 @@ Branch `feature/auth-middleware-wiring`, uncommitted. Use a disposable MongoDB; 
 - [ ] `AUTHZ_MODE=report` is still the default; analyst has no `evaluation:create`.
 - [ ] Config only, untested: `docker-compose.yml` (DEBUG, Mongo bind), `.github/workflows/ci.yml` (`MONGODB_URL`).
 
-## 2. Dependency audit (`docs/DEPENDENCY_AUDIT_2026-11-30.md`)
+## 2. Dependency audit (`docs/security/DEPENDENCY_AUDIT_2026-11-30.md`)
 - [ ] Rerun `pip-audit -r requirements.txt` yourself. The author scanned the installed dev venv (46 advisories / 10 packages).
 - [ ] Confirm python-jose, ecdsa and pyasn1 are not imported or declared; confirm the pyjwt exposure reasoning (HS256, no JWKS).
 - [ ] Decide on `pyjwt==2.15.0` and `pymongo==4.18.3` bumps (not applied).
 
-## 3. Targeted tests (`docs/TEST_REGISTRY.md`)
+## 3. Targeted tests (`docs/testing/TEST_REGISTRY.md`)
 - [ ] Rerun the files listed there, then one full run. The author's last full run (3955 passed) predates the metrics gate and the bounds.
 
 ## 4. QSVM numbers vs raw artifacts
@@ -26,7 +26,7 @@ Branch `feature/auth-middleware-wiring`, uncommitted. Use a disposable MongoDB; 
 - [ ] Check the design: seeds vary the training subsample, shot noise and the RF/XGB seed only; test and JBB pools are fixed, so the intervals exclude test-sampling variance.
 - [ ] `artifacts/experiments/` is git-ignored: the raw files exist only on this machine unless copied.
 
-## 5. Paper claims vs implementation (`docs/paper/Q-Guardian_Paper.md`)
+## 5. Paper claims vs implementation (`research/papers/Q-Guardian_Paper.md`)
 - [ ] Section V-D table and the abstract match `summary.json`.
 - [ ] Section II-C implemented-vs-proposed table matches the code; no hardware claim; no advantage claim.
 - [ ] Spot-check the references (the author checked them against Crossref/arXiv).

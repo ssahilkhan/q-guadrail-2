@@ -291,7 +291,7 @@ that sense: only digests are stored, in MongoDB.
 
 | Step | Change | Files | Status |
 |---|---|---|---|
-| 1 | `is_allowed` evaluation with scope narrowing; correct the "salted" docstring | `security/auth.py`, `tests/unit/test_authorization_evaluation.py` | see [IMPLEMENTATION_STATUS.md](../../IMPLEMENTATION_STATUS.md) |
+| 1 | `is_allowed` evaluation with scope narrowing; correct the "salted" docstring | `security/auth.py`, `tests/unit/test_authorization_evaluation.py` | see [docs/historical/project_status/IMPLEMENTATION_STATUS.md](../historical/project_status/IMPLEMENTATION_STATUS.md) |
 | 2 | full permission vocabulary, `operator` role, `require_permission`, route inventory test, `AUTHZ_MODE` (after D1, D2) | `security/`, `api/v1/endpoints/*`, `user_repository` | IMPLEMENTED, TESTED (`tests/unit/test_authorization_enforcement.py`), not independently verified; enforcement off by default except API-key management |
 | 3 | refresh reloads roles | `security/auth.py` | PLANNED |
 | 4 | API key repository, rotation, management routes | `security/api_keys*.py`, endpoint | IMPLEMENTED, TESTED, independently verified in Phase 5 closure (scopes persisted **and enforced** on every route, unknown scopes rejected with 422; atomic revoke and usage writes; UTC-normalized Mongo dates; Mongo round trip; report-mode enforcement) |

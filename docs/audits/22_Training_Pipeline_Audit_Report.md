@@ -35,7 +35,7 @@ splits. `exact` / `normalized` select which hash families both mechanisms use.
 Where it is now documented:
 - `src/q_guardian/training/config.py` — `DedupConfig` docstring.
 - `src/q_guardian/training/dedup.py` — `detect_leakage` docstring.
-- `docs/21_Training_Pipeline_Documentation.md` §4 — explicit bullet.
+- `docs/architecture/21_Training_Pipeline_Documentation.md` §4 — explicit bullet.
 
 Locked in by tests:
 - `tests/unit/test_training_dedup.py::TestLeakage::test_enabled_false_does_not_disable_leakage`

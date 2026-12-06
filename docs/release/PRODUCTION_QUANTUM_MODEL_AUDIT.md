@@ -44,7 +44,7 @@ Neither. The bundle was trained on the project's **built-in `LocalSimulatorBacke
 `local-simulator`, `execution_kind = simulated`. The same is true of every published QSVM
 experiment (`scripts/ml/qsvm_evaluation.py`, `scripts/ml/qsvm_multiseed.py`:
 `LocalSimulatorBackend`, 5 qubits, 128 shots, 200 training samples). Qiskit Aer and PennyLane
-backends exist and can now be *selected per scan* (see `docs/UNIFIED_INFERENCE_CONTRACT.md` 4.1),
+backends exist and can now be *selected per scan* (see `docs/architecture/UNIFIED_INFERENCE_CONTRACT.md` 4.1),
 but no model was ever *trained* on them.
 
 ### 4. Does it contain a usable quantum provider?

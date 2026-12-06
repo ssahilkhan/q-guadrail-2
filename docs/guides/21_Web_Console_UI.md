@@ -256,8 +256,8 @@ backend" state — never a mock metric.
 ## 8. Documentation
 
 This document serves as both the plan and the implementation record. The
-following are updated: this page, `docs/04_Configuration_File_Documentation.md`,
-`docs/11_Deployment_Guide.md`, and the README (UI section + roadmap note).
+following are updated: this page, `docs/reference/04_Configuration_File_Documentation.md`,
+`docs/deployment/11_Deployment_Guide.md`, and the README (UI section + roadmap note).
 
 ## 9. Known Limitations / Remaining Improvements
 
@@ -270,7 +270,7 @@ following are updated: this page, `docs/04_Configuration_File_Documentation.md`,
   public deployment. Behind a reverse proxy, set `RATE_LIMIT_TRUSTED_PROXIES`
   and start uvicorn with `--no-proxy-headers`, otherwise clients share the
   proxy's limit or uvicorn applies its own trust list
-  (`docs/10_Security_Overview.md` §5).
+  (`docs/security/10_Security_Overview.md` §5).
 - Console authentication is wired (see §6.5): the UI authenticates against
   the protected API instead of weakening it. The login view is reached from
   the gate; provision the local user via `AUTH_USERS` in `.env` (documented

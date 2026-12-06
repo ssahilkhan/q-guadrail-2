@@ -44,7 +44,7 @@ Release v1.1.0 introduces the first components of the V2.0 research program: the
 
 #### Documentation
 
-- Added `docs/19_Benchmark_Platform_Documentation.md` and `docs/20_Embedding_Pipeline.md`
+- Added `docs/architecture/19_Benchmark_Platform_Documentation.md` and `docs/architecture/20_Embedding_Pipeline.md`
 - Updated module map and project structure for the new `benchmark`, `evaluation`, and `embeddings` packages
 - Synchronized version references across README, project overview, API reference, configuration, deployment, security, and user guides to v1.1.0
 - Refreshed README badges and test-count references (2,650 passing)
@@ -114,7 +114,7 @@ The first public release. All 10 modules are complete, the documentation set is 
 #### Known Limitations
 
 - Quantum backends beyond the local simulator (Qiskit Aer / IBM Runtime, PennyLane) are implemented as optional extras and not exercised in CI
-- `StackingFusionStrategy` remains the default fusion strategy; `BayesianFusionStrategy` is implemented as a log-odds fusion strategy (see `docs/Bayesian_Fusion.md`)
+- `StackingFusionStrategy` remains the default fusion strategy; `BayesianFusionStrategy` is implemented as a log-odds fusion strategy (see `docs/architecture/Bayesian_Fusion.md`)
 - MongoDB persistence and enterprise observability integrations are covered by unit tests but not integration-tested against live services
 
 #### Future Work

@@ -280,12 +280,12 @@ separately (second file).
 The automated suite of 3,955 tests passed in one run on 2026-11-30 (about 4 minutes), against a
 disposable MongoDB instance on a non-default port. This reports that the tests pass; it is not
 independent verification. That full run predates the `/metrics` access gate and the training-parameter
-bounds (Section VI); the test files those changes affect were rerun and passed (`docs/TEST_REGISTRY.md`),
+bounds (Section VI); the test files those changes affect were rerun and passed (`docs/testing/TEST_REGISTRY.md`),
 but the full suite was not repeated afterwards.
 
 ## VI. Security Analysis
 
-An audit of the service layer (`docs/SECURITY_AUDIT_2026-11-30.md`) reproduced and fixed:
+An audit of the service layer (`docs/security/SECURITY_AUDIT_2026-11-30.md`) reproduced and fixed:
 (1) path traversal through training-run names, scan targets (which reach `joblib.load`) and report
 names; (2) a username-enumeration timing difference, because unknown users skipped the bcrypt check;
 (3) self-registration of usernames that already exist as environment-provisioned accounts;
@@ -331,7 +331,7 @@ without authorization enforcement, a dependency scan, a load test and an indepen
 | QSVM multi-seed (10 seeds) | `artifacts/experiments/qsvm_multiseed/seed_*.json`, `summary.json`; `scripts/ml/qsvm_multiseed.py SEED`, `scripts/ml/qsvm_multiseed_aggregate.py` |
 | Adversarial perturbation | `artifacts/experiments/adversarial_robustness/adversarial_robustness.json` |
 | Latency | `reports/benchmarks/` |
-| Security findings | `docs/SECURITY_AUDIT_2026-11-30.md`, `tests/unit/test_artifact_path_safety.py`, `tests/unit/test_auth_hardening.py`, `tests/integration/test_api_security.py` |
+| Security findings | `docs/security/SECURITY_AUDIT_2026-11-30.md`, `tests/unit/test_artifact_path_safety.py`, `tests/unit/test_auth_hardening.py`, `tests/integration/test_api_security.py` |
 
 `artifacts/experiments/` is git-ignored, so the JSON files are local. Byte-identical copies of the QSVM
 results (single split, 10 seeds, summary) and the dependency scan, with SHA-256 checksums, are in

@@ -44,7 +44,7 @@ Validated within the frozen scope of the v2.0.0 release gate:
 - All gates were executed against the **Docker** deployment (`:8000`), not the
   local development server.
 
-Shared-history contract (from `docs/29_Multi_User_Data_Isolation_Audit.md`):
+Shared-history contract (from `docs/audits/29_Multi_User_Data_Isolation_Audit.md`):
 *Q-Guardian is a single-tenant console-wide operator console. Authenticated
 operators share persisted scan history by design.*
 
@@ -82,8 +82,8 @@ All sources agree on **2.0.0** after the bump (verified by
 
 Docs that claim the current version were synchronized: README badge/footer,
 `docs/00`, `docs/04`, `docs/06`, `docs/07`, `docs/08`, `docs/09`, `docs/10`,
-`docs/11`, `docs/14`, `docs/18`, `docs/api-reference.md`,
-`docs/configuration-guide.md`, `docs/user-guide.md`, `docs/deployment-guide.md`,
+`docs/11`, `docs/14`, `docs/18`, `docs/api/api-reference.md`,
+`docs/guides/configuration-guide.md`, `docs/guides/user-guide.md`, `docs/deployment/deployment-guide.md`,
 `docs/api/endpoint_testing.md`. Historical records (CHANGELOG, RELEASE_NOTES,
 QA reports, research paper outline, previous audit reports) were left intact.
 

@@ -486,7 +486,7 @@ confidences across providers. Methods:
   order; untrained → confidence-weighted fallback. **This is the default.**
 - **`BayesianFusionStrategy`** (`name="bayesian"`) — fusion in log-odds space:
   `logit(p_post) = w0 * logit(prior) + Σ w_i * logit(p_i)` (see
-  `docs/Bayesian_Fusion.md`). Default `prior=0.5`, `decision_threshold=0.7`,
+  `docs/architecture/Bayesian_Fusion.md`). Default `prior=0.5`, `decision_threshold=0.7`,
   `reliability_mode="uniform"` (naive Bayes). `predict_with_uncertainty`
   returns posterior + evidence; `update_posterior` is outcome-bookkeeping
   only and never mutates the runtime reliability weights.
@@ -534,7 +534,7 @@ strategies; use `risk_score` and the configured threshold.
    that feeds fused vectors (43/16/59-dim) into `HybridFusionEngine` via
    `EmbeddingFeatureProvider` and `ModeHybridEvaluator`. Trainer adapters
    (`ModeTrainingAdapter`, `ModeQuantumAdapter`) allow training on fused features
-   without modifying `ml/` or `quantum/` internals. See `docs/20_Embedding_Pipeline.md`.
+   without modifying `ml/` or `quantum/` internals. See `docs/architecture/20_Embedding_Pipeline.md`.
 
 ---
 

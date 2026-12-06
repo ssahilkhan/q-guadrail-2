@@ -76,7 +76,7 @@ are **in neither `main` nor the unified branch** (do not delete or archive them 
 ## 4. The conflicting files
 
 `git merge-tree` reports **11** conflicted files (the brief said ten): 7 UI files and 4 others (`.env.example`, `README.md`,
-`docs/21_Web_Console_UI.md`, `src/q_guardian/config/settings.py`), 21 conflict hunks in total. Besides those, the collaborator commit
+`docs/guides/21_Web_Console_UI.md`, `src/q_guardian/config/settings.py`), 21 conflict hunks in total. Besides those, the collaborator commit
 adds 5 files that merge cleanly (`js/analytics.js`, `tests/frontend/__init__.py`, `tests/frontend/analytics.test.js`,
 `tests/frontend/test_ui_auth_wiring.py`, `tests/frontend/test_ui_views_wiring.py`) and modifies 3 more that auto-merge cleanly
 (`js/auth.js`, `js/ui.js`, `js/views/observability.js`).
@@ -85,7 +85,7 @@ adds 5 files that merge cleanly (`js/analytics.js`, `tests/frontend/__init__.py`
 |---|---|---:|---|---|---|
 | 1 | `.env.example` | 1 | documents `AUTH_USERS` and `API_KEYS` (comma-separated raw keys or `sha256:<hex>`) | adds secret-provider, API base URL and trusted-host notes; documents `API_KEYS` as a "JSON map" | **Take both blocks, but use the collaborator's `API_KEYS` text.** The code (`security/auth.py`) parses comma-separated keys, so the unified comment "JSON map" is wrong; this is a documentation defect in the unified branch |
 | 2 | `README.md` | 1 | adds a "Console authentication" paragraph and the `hash_password` recipe | complete rewrite (25 sections) | **Keep the unified README; fold the collaborator paragraph into section 20 (configuration and security guidance).** Keep the collaborator's content, drop only the file's old layout |
-| 3 | `docs/21_Web_Console_UI.md` | 2 | +97/-10: documents login gate, analytics, observability polling | +15/-8 | **Take the collaborator's document as the base, apply the unified edits** (inference panels, security dashboard) |
+| 3 | `docs/guides/21_Web_Console_UI.md` | 2 | +97/-10: documents login gate, analytics, observability polling | +15/-8 | **Take the collaborator's document as the base, apply the unified edits** (inference panels, security dashboard) |
 | 4 | `src/q_guardian/config/settings.py` | 1 | adds module-level `load_dotenv()` | adds model validators (production secret checks) and secret management | **Keep the unified side; do not add `load_dotenv()`.** Unified reads `.env` through `secret_management` (`dotenv_values`, no mutation of `os.environ`) and resolves `AUTH_USERS` and `API_KEYS` that way. A global `load_dotenv()` would leak every `.env` entry into the process environment and has already been replaced by a safer mechanism. Verify login still works from `.env` (gate 2) |
 | 5 | `ui/static/css/console.css` | 3 | +302 lines (analytics charts, service-health cards) | +359/-23 (inference panels, badges) | **Union.** Both sides are additive rules; keep both, check selector name clashes |
 | 6 | `ui/static/index.html` | 2 | script list for `auth.js`, `analytics.js`, `views/login.js`, `views/analytics.js`, `views/observability.js`, sign-out button, cache-bust `v=4` | script list for the unified views and `inference_panels.js`, `v=2` | **Union of both script lists, one cache-bust value (use `v=5`),** keep the sign-out button |

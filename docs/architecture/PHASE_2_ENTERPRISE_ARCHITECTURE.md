@@ -11,7 +11,7 @@ The umbrella design for secret management (Task 3), SDK authentication and autho
 | [QUANTUM_ARCHITECTURE_INTEGRATION.md](QUANTUM_ARCHITECTURE_INTEGRATION.md) | quantum backends, QML research, post-quantum cryptography |
 
 **Status labels.** A design in these documents is PLANNED unless
-[IMPLEMENTATION_STATUS.md](../../IMPLEMENTATION_STATUS.md) says otherwise. That file is the
+[docs/historical/project_status/IMPLEMENTATION_STATUS.md](../historical/project_status/IMPLEMENTATION_STATUS.md) says otherwise. That file is the
 only record of what is implemented, tested or verified. The findings below come from
 reading the code; they were not all reproduced with tests.
 

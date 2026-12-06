@@ -1,6 +1,6 @@
 # Q-Guardian — current architecture, defaults and operations (release)
 
-Status: **current**. Written 2026-12-06 from the release code and its validation (`FINAL_END_TO_END_INTEGRATION_VALIDATION.md`, `FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). Older descriptions are archived in `docs/historical/` with a banner; do not use those for operations.
+Status: **current**. Written 2026-12-06 from the release code and its validation (`docs/release/FINAL_END_TO_END_INTEGRATION_VALIDATION.md`, `docs/release/FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). Older descriptions are archived in `docs/historical/` with a banner; do not use those for operations.
 
 What this document does not claim: no quantum hardware execution, no quantum advantage, no production-readiness verdict beyond the validation reports. All quantum execution is classical simulation.
 
@@ -84,7 +84,7 @@ Static SPA at `/ui/` (`src/q_guardian/ui/static/`). Pages relevant to detection:
 cp .env.example .env            # set SECRET_KEY, AUTH_USERS (password hashes), MONGODB_URL, MONGODB_DATABASE
 uvicorn src.q_guardian.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
 ```
-Database backups: `scripts/ops/mongodb_backup.py`, `mongodb_restore.py`. Deployment: `docker/Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `render.yaml`, `deploy/`, and `docs/operations-guide.md`, `docs/11_Deployment_Guide.md`.
+Database backups: `scripts/ops/mongodb_backup.py`, `mongodb_restore.py`. Deployment: `docker/Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `render.yaml`, `deploy/`, and `docs/deployment/operations-guide.md`, `docs/deployment/11_Deployment_Guide.md`.
 
 ## 9. Known limitations (release)
 
@@ -96,4 +96,4 @@ Database backups: `scripts/ops/mongodb_backup.py`, `mongodb_restore.py`. Deploym
 
 ## 10. Where things are documented
 
-Current: this file, `README.md`, `docs/operations-guide.md`, `docs/release/`, `FINAL_*.md`, `research/experiments/quantum_integration_phase3/` (evidence, coverage matrix, inventory), `artifacts/*/MODEL_CARD.md`. Historical: `docs/historical/`, the older `PHASE*_*.md` reports at the repository root, and `research/q_guardian_research_study/`.
+Current: this file, `README.md`, `docs/deployment/operations-guide.md`, `docs/release/`, `FINAL_*.md`, `research/experiments/quantum_integration_phase3/` (evidence, coverage matrix, inventory), `artifacts/*/MODEL_CARD.md`. Historical: `docs/historical/`, the older `PHASE*_*.md` reports at the repository root, and `research/q_guardian_research_study/`.

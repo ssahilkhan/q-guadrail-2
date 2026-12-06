@@ -37,7 +37,7 @@ Full table: [`REPOSITORY_FILE_INVENTORY.md`](REPOSITORY_FILE_INVENTORY.md) and
 
 * `README.md` rewritten: 25 sections, honest working/experimental split, Python support matrix, quantum
   backend support, explicit "production artifact is classical" statement. The previous README is kept at
-  `docs/archive/README_v2.0.0_previous.md`; its module, demo and documentation-index sections are carried over.
+  `docs/historical/README_v2.0.0_previous.md`; its module, demo and documentation-index sections are carried over.
 * Dependencies: core and quantum are separate. `pyproject.toml` gains a `quantum-all` extra;
   `requirements-quantum.txt` pins the verified Python 3.13 stack; `.env.example` documents
   `QGUARDIAN_ARTIFACTS_DIR`. No dependency was upgraded.

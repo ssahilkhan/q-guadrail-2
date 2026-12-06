@@ -36,7 +36,7 @@ independent OpenCode review.
 
 ## Not done
 
-- Dependency scan done 2026-11-30: see `docs/DEPENDENCY_AUDIT_2026-11-30.md`. No production pins changed; `pyjwt` and `pymongo` bumps are recommended and await approval.
+- Dependency scan done 2026-11-30: see `docs/security/DEPENDENCY_AUDIT_2026-11-30.md`. No production pins changed; `pyjwt` and `pymongo` bumps are recommended and await approval.
 - No penetration test, no independent review.
 
 ## Preserved invariants
@@ -52,4 +52,4 @@ JWT issue and revocation unchanged. `AUTHZ_MODE=report` remains the default and 
 - Still not done: penetration test, independent review, `hf_token`/WildJailbreak path.
 ## Follow-up (2026-11-30)
 - Bound enforcement is now also tested through the real endpoint: `tests/integration/test_training_endpoint_bounds.py` (39 tests). `POST /api/v1/scans` is still tested at schema level only.
-- `pyjwt` 2.15.0 and `pymongo` 4.18.3 applied; see `docs/DEPENDENCY_AUDIT_2026-11-30.md`. Status remains IMPLEMENTED/TESTED, not VERIFIED.
+- `pyjwt` 2.15.0 and `pymongo` 4.18.3 applied; see `docs/security/DEPENDENCY_AUDIT_2026-11-30.md`. Status remains IMPLEMENTED/TESTED, not VERIFIED.

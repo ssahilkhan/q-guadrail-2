@@ -35,7 +35,7 @@ experiments behind it are reproducible, and a FastAPI service with a web console
 * Reports *what actually ran*: requested vs executed mode, each provider's state and score, the
   quantum backend used, the fused score (recomputed independently), the decision and why.
 * Degrades honestly: if ML is unavailable the decision is REVIEW (never a silent ALLOW); a failed
-  provider is reported, not hidden ([`docs/DEGRADED_DETECTION_POLICY.md`](docs/DEGRADED_DETECTION_POLICY.md)).
+  provider is reported, not hidden ([`docs/architecture/DEGRADED_DETECTION_POLICY.md`](docs/architecture/DEGRADED_DETECTION_POLICY.md)).
 
 ## 3. Main capabilities
 
@@ -67,7 +67,7 @@ match. `qml` against a model with no usable quantum provider is **unavailable** 
 classical results are never substituted for it. `hyd` against such a model runs the classical
 providers and is reported **degraded**. The production artifact has no quantum provider, so on it
 `qml` is unavailable and `hyd` degrades to `ml`. Full contract:
-[`docs/UNIFIED_INFERENCE_CONTRACT.md`](docs/UNIFIED_INFERENCE_CONTRACT.md).
+[`docs/architecture/UNIFIED_INFERENCE_CONTRACT.md`](docs/architecture/UNIFIED_INFERENCE_CONTRACT.md).
 
 ## 5. Architecture
 
@@ -194,7 +194,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as SECRET
 `.env` is git-ignored; never commit it. `SECRET_KEY` must be a real random value outside development
 (production requires 32+ characters and refuses the placeholder). Read the comments in `.env.example`
 for CORS, trusted hosts, rate limiting and authentication, and
-[`docs/10_Security_Overview.md`](docs/10_Security_Overview.md) before deploying.
+[`docs/security/10_Security_Overview.md`](docs/security/10_Security_Overview.md) before deploying.
 
 ## 13. Database setup
 
@@ -230,14 +230,14 @@ quantum hardware has been used. On the independent 520-prompt holdout (AUROC, no
 0.923, QSVM alone 0.725, hybrid 0.921, so the quantum model does not improve detection and no quantum
 advantage is claimed. QSVM scores come from a 2048-shot simulation; a fixed seed makes a repeated scan
 give the same score, but it does not make a single score accurate, and a different seed can move it a
-lot (see `FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). An explicit `qiskit-aer` scan backend needs `.[quantum]`; an
+lot (see `docs/release/FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). An explicit `qiskit-aer` scan backend needs `.[quantum]`; an
 explicit `pennylane` backend needs `.[quantum-pennylane]` or `.[quantum-all]`. Without them they are reported
 unavailable (`quantum_backend_unavailable`), never replaced by another backend.
 
 What else is published and what is not: see
 [`docs/release/REPOSITORY_FILE_INVENTORY.md`](docs/release/REPOSITORY_FILE_INVENTORY.md). In short:
 generated training runs (`artifacts/training/run-*`), feature caches and local logs are not
-published; regenerate them with the training pipeline (`q-guardian --help`, `docs/21_Training_Pipeline_Documentation.md`).
+published; regenerate them with the training pipeline (`q-guardian --help`, `docs/architecture/21_Training_Pipeline_Documentation.md`).
 Bundles are `joblib` pickles: **load only bundles you trust**; the loader verifies the sha256
 sidecar.
 
@@ -354,19 +354,23 @@ q-guardian/
 │   ├── ui/static/             #   web console (HTML/CSS/JS, served at /ui)
 │   └── ...                    #   config, database, schemas, middleware, secret_management, ...
 ├── tests/                     # unit, integration, e2e, security, deployment tests
-├── docs/                      # numbered technical docs, guides, release audit, paper, research documents
-│   ├── release/               #   quantum model audit, file inventory, release report
-│   └── architecture/diagrams/ #   Mermaid + HTML diagrams
-├── reports/                   # published experiment and verification results (research_results, quantum_verification)
+├── docs/                      # all documentation (index: docs/README.md)
+│   ├── architecture/ api/ guides/ deployment/ security/ testing/ reference/ audits/   # by topic
+│   ├── release/               #   release reports, deferred/held work, verification, quantum model audit
+│   ├── historical/            #   superseded documents kept as written (phase reports, handoffs, old master docs)
+│   └── qa/                    #   generated QA outputs (written by scripts/qa; not moved)
+├── research/                  # curated research study, experiment evidence, papers, validation evidence
+│   ├── papers/ validation/ experiments/ q_guardian_research_study/
+├── reports/                   # published experiment and verification data read by the app (research_results, quantum_verification)
 ├── experiments/               # ablation / calibration / training-diversity experiment code
 ├── artifacts/                 # curated model bundle + experiment outputs (rest is generated, git-ignored)
 ├── scripts/                   # ml research scripts, benchmarks, load tests, packaging, tools
-├── configs/ data/ examples/ deploy/ docker/ evidence/   # configs, prompt samples, demos, deployment, evidence
+├── configs/ data/ examples/ deploy/ docker/   # configs, prompt samples, demos, deployment
 ├── pyproject.toml  requirements*.txt  .env.example  Makefile  docker-compose*.yml  render.yaml  vercel.json
 └── README.md  LICENSE  SECURITY.md  CONTRIBUTING.md  CHANGELOG.md  RELEASE_NOTES.md
 ```
 
-Per-directory detail: [`docs/01_Project_Structure.md`](docs/01_Project_Structure.md).
+Per-directory detail: [`docs/reference/01_Project_Structure.md`](docs/reference/01_Project_Structure.md).
 
 
 ## Known limitations
@@ -403,8 +407,8 @@ These are measured and not hidden; none was changed by the integration work.
 
 ## Research and reproducibility
 
-* Paper draft: [`docs/paper/Q-Guardian_Paper.md`](docs/paper/Q-Guardian_Paper.md); research documents:
-  [`docs/research_documents/`](docs/research_documents) (technical reference and theory companion).
+* Paper draft: [`research/papers/Q-Guardian_Paper.md`](research/papers/Q-Guardian_Paper.md); research documents:
+  [`research/papers/`](research/papers) (technical reference and theory companion).
 * QSVM experiments: [`reports/research_results/`](reports/research_results) (10 seeds, checksums in
   `SHA256SUMS.txt`); quantum verification reports: [`reports/quantum_verification/`](reports/quantum_verification);
   experiment code: [`experiments/`](experiments) and [`scripts/ml/`](scripts/ml); experiment outputs:
@@ -538,7 +542,8 @@ The demo walks through 10 stages: user input → preprocessing (per-step before/
 
 ## Documentation index
 
-**Current architecture, defaults and operations:** [`docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md`](docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md).
+**All documents, by topic:** [`docs/README.md`](docs/README.md).
+**Current architecture, defaults and operations:** [`docs/architecture/Q_GUARDIAN_CURRENT_ARCHITECTURE.md`](docs/architecture/Q_GUARDIAN_CURRENT_ARCHITECTURE.md).
 **Historical, not for operations:** [`docs/historical/`](docs/historical) (older master documentation,
 quantum backend architecture and UI audit, each with a banner listing statements known to be out of date).
 
@@ -547,30 +552,30 @@ integrated release may be out of date, so prefer the current architecture docume
 
 | Doc | File | Topic |
 |-----|------|-------|
-| 00 | [`docs/00_Project_Overview.md`](docs/00_Project_Overview.md) | Project overview, version, architecture, key numbers, doc index |
-| 01 | [`docs/01_Project_Structure.md`](docs/01_Project_Structure.md) | Full folder tree + file inventory |
-| 02 | [`docs/02_Folder_Documentation.md`](docs/02_Folder_Documentation.md) | Per-directory description |
-| 03 | [`docs/03_Source_File_Documentation.md`](docs/03_Source_File_Documentation.md) | Every source file, one entry |
-| 04 | [`docs/04_Configuration_File_Documentation.md`](docs/04_Configuration_File_Documentation.md) | Config, packaging, CI files |
-| 05 | [`docs/05_Test_File_Documentation.md`](docs/05_Test_File_Documentation.md) | Every test file |
-| 06 | [`docs/06_Architecture_Documentation.md`](docs/06_Architecture_Documentation.md) | Deep architecture |
-| 07 | [`docs/07_API_Reference_Documentation.md`](docs/07_API_Reference_Documentation.md) | HTTP + SDK API |
-| 08 | [`docs/08_Data_Model_Documentation.md`](docs/08_Data_Model_Documentation.md) | Data models / events / schemas |
-| 09 | [`docs/09_Database_Schema_Documentation.md`](docs/09_Database_Schema_Documentation.md) | MongoDB persistence |
-| 10 | [`docs/10_Security_Overview.md`](docs/10_Security_Overview.md) | Security model |
-| 11 | [`docs/11_Deployment_Guide.md`](docs/11_Deployment_Guide.md) | Docker / CI / deployment |
-| 12 | [`docs/12_Quantum_ML_Documentation.md`](docs/12_Quantum_ML_Documentation.md) | Quantum + classical ML |
-| 13 | [`docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md`](docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md) | Plugin system, events, hooks, SDK |
-| 14 | [`docs/14_Framework_Core_Infrastructure_Documentation.md`](docs/14_Framework_Core_Infrastructure_Documentation.md) | Framework core & infrastructure |
-| 15 | [`docs/15_Policy_Risk_Documentation.md`](docs/15_Policy_Risk_Documentation.md) | Policy + risk engines |
-| 16 | [`docs/16_Response_Recovery_Documentation.md`](docs/16_Response_Recovery_Documentation.md) | Response / recovery engines |
-| 17 | [`docs/17_Observability_Operations_Documentation.md`](docs/17_Observability_Operations_Documentation.md) | Observability subsystem |
-| 18 | [`docs/18_Tests_Scripts_Examples_Documentation.md`](docs/18_Tests_Scripts_Examples_Documentation.md) | Tests, scripts, examples |
-| 19 | [`docs/19_Benchmark_Platform_Documentation.md`](docs/19_Benchmark_Platform_Documentation.md) | Benchmark platform |
-| 20 | [`docs/20_Embedding_Pipeline.md`](docs/20_Embedding_Pipeline.md) | Embedding pipeline (v1.1+) |
-| 21 | [`docs/21_Training_Pipeline_Documentation.md`](docs/21_Training_Pipeline_Documentation.md) | Dataset prep + training + evaluation pipeline |
-| 22 | [`docs/21_Web_Console_UI.md`](docs/21_Web_Console_UI.md) | Web console architecture & API |
-| — | [`docs/ARCHITECTURE_QUICK_REFERENCE.md`](docs/ARCHITECTURE_QUICK_REFERENCE.md) | **One-page architecture for AI agents** |
+| 00 | [`docs/reference/00_Project_Overview.md`](docs/reference/00_Project_Overview.md) | Project overview, version, architecture, key numbers, doc index |
+| 01 | [`docs/reference/01_Project_Structure.md`](docs/reference/01_Project_Structure.md) | Full folder tree + file inventory |
+| 02 | [`docs/reference/02_Folder_Documentation.md`](docs/reference/02_Folder_Documentation.md) | Per-directory description |
+| 03 | [`docs/reference/03_Source_File_Documentation.md`](docs/reference/03_Source_File_Documentation.md) | Every source file, one entry |
+| 04 | [`docs/reference/04_Configuration_File_Documentation.md`](docs/reference/04_Configuration_File_Documentation.md) | Config, packaging, CI files |
+| 05 | [`docs/testing/05_Test_File_Documentation.md`](docs/testing/05_Test_File_Documentation.md) | Every test file |
+| 06 | [`docs/architecture/06_Architecture_Documentation.md`](docs/architecture/06_Architecture_Documentation.md) | Deep architecture |
+| 07 | [`docs/api/07_API_Reference_Documentation.md`](docs/api/07_API_Reference_Documentation.md) | HTTP + SDK API |
+| 08 | [`docs/architecture/08_Data_Model_Documentation.md`](docs/architecture/08_Data_Model_Documentation.md) | Data models / events / schemas |
+| 09 | [`docs/architecture/09_Database_Schema_Documentation.md`](docs/architecture/09_Database_Schema_Documentation.md) | MongoDB persistence |
+| 10 | [`docs/security/10_Security_Overview.md`](docs/security/10_Security_Overview.md) | Security model |
+| 11 | [`docs/deployment/11_Deployment_Guide.md`](docs/deployment/11_Deployment_Guide.md) | Docker / CI / deployment |
+| 12 | [`docs/architecture/12_Quantum_ML_Documentation.md`](docs/architecture/12_Quantum_ML_Documentation.md) | Quantum + classical ML |
+| 13 | [`docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md`](docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md) | Plugin system, events, hooks, SDK |
+| 14 | [`docs/architecture/14_Framework_Core_Infrastructure_Documentation.md`](docs/architecture/14_Framework_Core_Infrastructure_Documentation.md) | Framework core & infrastructure |
+| 15 | [`docs/architecture/15_Policy_Risk_Documentation.md`](docs/architecture/15_Policy_Risk_Documentation.md) | Policy + risk engines |
+| 16 | [`docs/architecture/16_Response_Recovery_Documentation.md`](docs/architecture/16_Response_Recovery_Documentation.md) | Response / recovery engines |
+| 17 | [`docs/architecture/17_Observability_Operations_Documentation.md`](docs/architecture/17_Observability_Operations_Documentation.md) | Observability subsystem |
+| 18 | [`docs/testing/18_Tests_Scripts_Examples_Documentation.md`](docs/testing/18_Tests_Scripts_Examples_Documentation.md) | Tests, scripts, examples |
+| 19 | [`docs/architecture/19_Benchmark_Platform_Documentation.md`](docs/architecture/19_Benchmark_Platform_Documentation.md) | Benchmark platform |
+| 20 | [`docs/architecture/20_Embedding_Pipeline.md`](docs/architecture/20_Embedding_Pipeline.md) | Embedding pipeline (v1.1+) |
+| 21 | [`docs/architecture/21_Training_Pipeline_Documentation.md`](docs/architecture/21_Training_Pipeline_Documentation.md) | Dataset prep + training + evaluation pipeline |
+| 22 | [`docs/guides/21_Web_Console_UI.md`](docs/guides/21_Web_Console_UI.md) | Web console architecture & API |
+| — | [`docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md`](docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md) | **One-page architecture for AI agents** |
 
 `docs/` also contains 17 user-facing guides: `user-guide.md`, `architecture-guide.md`,
 `configuration-guide.md`, `deployment-guide.md`, `developer-guide.md`, `event-system.md`,

@@ -4,9 +4,9 @@
 > **Scope:** Faculty-facing paper for Q-Gaudrail (v1.1.0), grounded exclusively in
 > committed artifacts: `reports/ml_baseline/baseline_metrics.json`,
 > `reports/ml_external_study/final_report.json`, `leakage_report.json`,
-> `docs/21_Training_Pipeline_Documentation.md`, `docs/22_Training_Pipeline_Audit_Report.md`
-> (commit `e4b3718`), `docs/22_Backend_to_UI_Integration_Audit.md`, and
-> `docs/quantum-analysis-research.md`.
+> `docs/architecture/21_Training_Pipeline_Documentation.md`, `docs/audits/22_Training_Pipeline_Audit_Report.md`
+> (commit `e4b3718`), `docs/audits/22_Backend_to_UI_Integration_Audit.md`, and
+> `research/papers/quantum-analysis-research.md`.
 > **Working title:** *Runtime Security of Autonomous AI Agents: Evaluation Rigor,
 > Classical Fusion, and the (Absent) Quantum Advantage in Q-Guardian*.
 
@@ -70,7 +70,7 @@ threshold guardrails) is the paper's primary methodological contribution.
 - Prompt-injection/jailbreak detection and its evaluation practices.
 - Quantum ML claims (Havlíček et al. 2019 quantum kernels; Schuld et al.
   2020 VQC; Tang 2019 dequantization caveat) — framed via
-  `docs/quantum-analysis-research.md` §2.
+  `research/papers/quantum-analysis-research.md` §2.
 - Contrast: most prior evaluations train and test on the same corpus;
   JBB (JailbreakBench) provides a held-out external benchmark.
 - Research gap: hybrid quantum-classical *externally evaluated* prompt
@@ -79,7 +79,7 @@ threshold guardrails) is the paper's primary methodological contribution.
 ### 3. The Q-Guardian Framework
 - Architecture: 10 modules (security pipeline, ML, quantum, fusion, risk,
   policy, response, observability, engine/API, integrations) — see
-  `docs/00_Project_Overview.md`, `docs/06_Architecture_Documentation.md`.
+  `docs/reference/00_Project_Overview.md`, `docs/architecture/06_Architecture_Documentation.md`.
 - Detection path: normalize → validate → features (43 hand-crafted dims) →
   rule engine + classical detectors → fusion (confidence, adaptive,
   weighted-voting, stacking, Bayesian log-odds).
@@ -88,7 +88,7 @@ threshold guardrails) is the paper's primary methodological contribution.
 - Deployment surface: FastAPI console, auth (JWT + API keys, router-level),
   rate limiting, Docker/CI.
 - Figures to include: end-to-end dataflow; module dependency graph
-  (`docs/01_Project_Structure.md`).
+  (`docs/reference/01_Project_Structure.md`).
 
 ### 4. Evaluation Protocol
 - **Data**: 6-train-set composition (arm_d 6,269 + deepset 662 + TrustAIR
@@ -171,7 +171,7 @@ threshold guardrails) is the paper's primary methodological contribution.
 - [ ] External F1 0.72 is at guardrail t=0.30; default t=0.5 collapses to 0.02.
 - [ ] QSVM is evaluated at 5 dims / 200 samples — headline is *no advantage
       demonstrated in this regime*, not "quantum is useless".
-- [ ] Detection-eval numbers in `docs/22_Training_Pipeline_Audit_Report.md`
+- [ ] Detection-eval numbers in `docs/audits/22_Training_Pipeline_Audit_Report.md`
       (F1 0.966 internal / 0.947 external) come from a separate controlled
       gold evaluation and should be reported in a separate subsection with
       its own protocol footnote.

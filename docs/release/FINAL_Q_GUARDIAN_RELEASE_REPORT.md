@@ -1,6 +1,6 @@
 # Q-Guardian — Final Release Report (deployment readiness, remediation and remaining gates)
 
-Date: 2026-12-06 · Candidate branch `release/main-candidate`, HEAD `bd00869` (this report was written before the release commits; the commits that publish it are listed in `git log` of `release/main-candidate`, and the fresh-clone result is recorded in `research/experiments/quantum_integration_phase3/final_validation_evidence/FRESH_CLONE_VERIFICATION.md`). Full evidence: `FINAL_END_TO_END_INTEGRATION_VALIDATION.md` (sections 1–10 are the first pass; section 11 is the remediation update). Inventory: `research/experiments/quantum_integration_phase3/GITHUB_PUBLICATION_INVENTORY.md`.
+Date: 2026-12-06 · Candidate branch `release/main-candidate`, HEAD `bd00869` (this report was written before the release commits; the commits that publish it are listed in `git log` of `release/main-candidate`, and the fresh-clone result is recorded in `research/experiments/quantum_integration_phase3/final_validation_evidence/FRESH_CLONE_VERIFICATION.md`). Full evidence: `docs/release/FINAL_END_TO_END_INTEGRATION_VALIDATION.md` (sections 1–10 are the first pass; section 11 is the remediation update). Inventory: `research/experiments/quantum_integration_phase3/GITHUB_PUBLICATION_INVENTORY.md`.
 
 This report adds no features and claims no detection improvement. Quantum execution is simulator-only; no quantum advantage is claimed.
 

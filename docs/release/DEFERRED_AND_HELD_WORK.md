@@ -29,7 +29,7 @@ It touches authentication, authorization, secrets handling and the SDK. Merging 
 4. Run the Phase 2 suites in a clean checkout and reproduce its reported results (its own report cites 4,542 passed in its tree and 14 of 14 mutants killed; neither was reproduced here), including the response and SDK suites.
 5. Re-verify with the independent reviewer its report asks for (OpenCode).
 6. Merge on a branch off the release, then repeat the release validation: targeted tests, end-to-end API/database run, default/opt-in/HYD checks, clean-clone install.
-7. Update `docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md` and the SDK and security documentation.
+7. Update `docs/architecture/Q_GUARDIAN_CURRENT_ARCHITECTURE.md` and the SDK and security documentation.
 
 ## 2. Held outside the production release: the other `quantum_model_v2`
 

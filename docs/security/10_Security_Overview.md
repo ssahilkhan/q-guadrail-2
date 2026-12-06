@@ -217,7 +217,7 @@ Events published (source `"plugin:prompt-scanner"`):
 
 ### 3.5 Configuration — `src\q_guardian\security\config.py`
 
-`PromptSecurityConfig` (see `docs/08_Data_Model_Documentation.md` §3.3) is the single
+`PromptSecurityConfig` (see `docs/architecture/08_Data_Model_Documentation.md` §3.3) is the single
 tunable surface: length limits, enabled/disabled/custom rules, severity thresholds,
 logging flags, suspicious keyword override, and future ML/Quantum enablement flags.
 
@@ -313,7 +313,7 @@ env prefix empty):
 **Secret handling**: `validate_secret_key` field validator refuses to boot in
 `ENVIRONMENT=production` while `SECRET_KEY` is still the default placeholder
 (`ValueError("SECRET_KEY must be changed in production!")`). `.env.example` ships
-the placeholder — rotate it before any real deployment (see `docs/11_Deployment_Guide.md`).
+the placeholder — rotate it before any real deployment (see `docs/deployment/11_Deployment_Guide.md`).
 
 ### Client IP resolution (rate-limit identity)
 

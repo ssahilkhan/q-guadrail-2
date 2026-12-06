@@ -296,7 +296,7 @@ local setup still works.
 
 | Item | Status |
 |---|---|
-| Interface, env provider, manager, factory, settings, errors | see [IMPLEMENTATION_STATUS.md](../../IMPLEMENTATION_STATUS.md) |
+| Interface, env provider, manager, factory, settings, errors | see [docs/historical/project_status/IMPLEMENTATION_STATUS.md](../historical/project_status/IMPLEMENTATION_STATUS.md) |
 | Startup wiring (lifespan, CLI) and consumer migration, steps 2-4 | IMPLEMENTED and tested (`tests/unit/test_secret_wiring.py`); not independently verified. The env provider's cache TTL is forced to 0, and it does not observe rotation made outside the process |
 | Redaction | PARTIAL: targeted (settings `repr` and validation errors, database health, startup logs). The general log processor of step 5 is PLANNED; other `str(exc)` log sites are not scrubbed |
 | JWT key ring, durable audit store | PLANNED |

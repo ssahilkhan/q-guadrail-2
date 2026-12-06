@@ -395,15 +395,15 @@ action_plan.actions[0] > policy_decision.action > risk_assessment > ALLOW
 
 | Topic | Document |
 |-------|----------|
-| Full Architecture | `docs/06_Architecture_Documentation.md` |
-| Plugin/Event/Hook/SDK | `docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md` |
-| HTTP + SDK API | `docs/07_API_Reference_Documentation.md` |
-| Quantum + ML | `docs/12_Quantum_ML_Documentation.md` |
-| Policy + Risk | `docs/15_Policy_Risk_Documentation.md` |
-| Response + Recovery | `docs/16_Response_Recovery_Documentation.md` |
-| Observability | `docs/17_Observability_Operations_Documentation.md` |
-| Embedding Pipeline | `docs/20_Embedding_Pipeline.md` |
-| Training Pipeline | `docs/21_Training_Pipeline_Documentation.md` |
-| Benchmark Platform | `docs/19_Benchmark_Platform_Documentation.md` |
-| Source File Inventory | `docs/03_Source_File_Documentation.md` |
-| Project Structure | `docs/01_Project_Structure.md` |
+| Full Architecture | `docs/architecture/06_Architecture_Documentation.md` |
+| Plugin/Event/Hook/SDK | `docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md` |
+| HTTP + SDK API | `docs/api/07_API_Reference_Documentation.md` |
+| Quantum + ML | `docs/architecture/12_Quantum_ML_Documentation.md` |
+| Policy + Risk | `docs/architecture/15_Policy_Risk_Documentation.md` |
+| Response + Recovery | `docs/architecture/16_Response_Recovery_Documentation.md` |
+| Observability | `docs/architecture/17_Observability_Operations_Documentation.md` |
+| Embedding Pipeline | `docs/architecture/20_Embedding_Pipeline.md` |
+| Training Pipeline | `docs/architecture/21_Training_Pipeline_Documentation.md` |
+| Benchmark Platform | `docs/architecture/19_Benchmark_Platform_Documentation.md` |
+| Source File Inventory | `docs/reference/03_Source_File_Documentation.md` |
+| Project Structure | `docs/reference/01_Project_Structure.md` |

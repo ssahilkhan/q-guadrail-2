@@ -11,7 +11,7 @@
 - **Evaluation toolkit** (`q_guardian.evaluation`) — `PromptBenchmarkDataset`, metrics, hybrid evaluator, K-fold benchmark, and reporting, reused as-is by the benchmark platform.
 - **Embeddings layer** (`q_guardian.embeddings`) — pluggable providers (local sentence-transformers, cloud, deterministic hasher), LRU-cached embedding manager, hybrid-mode fusion with explainability, and pipeline integration.
 - **Packaging validation hardened** — `__all__` export check rewritten on `ast`, eliminating 43 false "no corresponding import" failures.
-- **Docs & version sync** — full documentation set synchronized to v1.1.0; new `docs/19_Benchmark_Platform_Documentation.md` and `docs/20_Embedding_Pipeline.md`.
+- **Docs & version sync** — full documentation set synchronized to v1.1.0; new `docs/architecture/19_Benchmark_Platform_Documentation.md` and `docs/architecture/20_Embedding_Pipeline.md`.
 
 ## Quality Gates
 
@@ -44,7 +44,7 @@ All six release gates pass sequentially on a clean run:
 
 ## Documentation
 
-- `docs/19_Benchmark_Platform_Documentation.md` and `docs/20_Embedding_Pipeline.md` added.
+- `docs/architecture/19_Benchmark_Platform_Documentation.md` and `docs/architecture/20_Embedding_Pipeline.md` added.
 - Module map and project structure updated for the new `benchmark`, `evaluation`, and `embeddings` packages.
 - Version references synchronized to v1.1.0 across the README and the documentation set; test-count references refreshed to 2,650 passing.
 
@@ -68,7 +68,7 @@ All six release gates pass sequentially on a clean run:
 - **Source (`src/q_guardian/`)**: new `benchmark/`, `evaluation/`, and `embeddings/` packages; version updates in `__init__.py`, `core/constants.py`, and `config/settings.py`.
 - **Packaging**: `pyproject.toml` (version 1.1.0, mypy overrides); `scripts/packaging/validate.py` (AST-based export check).
 - **Tests**: `tests/unit/test_benchmark_*.py` (5 files), `tests/unit/test_evaluation_*.py` (4 files), `tests/unit/test_embeddings_*.py` (10 files).
-- **Docs**: `docs/19_Benchmark_Platform_Documentation.md` and `docs/20_Embedding_Pipeline.md` added; version and test-count sync across the README and documentation set; `CHANGELOG.md` entry added.
+- **Docs**: `docs/architecture/19_Benchmark_Platform_Documentation.md` and `docs/architecture/20_Embedding_Pipeline.md` added; version and test-count sync across the README and documentation set; `CHANGELOG.md` entry added.
 - **Data**: `data/benchmark_prompts.jsonl`.
 - **Tooling**: `scripts/evaluate_pipeline.py`.
 - **Config**: `.gitignore` (excludes `docs/Research/` binaries).
