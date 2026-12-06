@@ -20,4 +20,5 @@ document [`architecture/Q_GUARDIAN_CURRENT_ARCHITECTURE.md`](architecture/Q_GUAR
 
 Research papers are in [`../research/papers/`](../research/papers); research evidence in [`../research/`](../research).
 Where every document went in the last reorganization: [`release/DOCUMENTATION_REORGANIZATION_MAP.csv`](release/DOCUMENTATION_REORGANIZATION_MAP.csv).
+Verification of the reorganized repository from a fresh GitHub clone (build, runtime, tests): [`release/Q_GUARDIAN_DOCUMENTATION_AND_FRESH_CLONE_VERIFICATION.md`](release/Q_GUARDIAN_DOCUMENTATION_AND_FRESH_CLONE_VERIFICATION.md).
 Documents outside `historical/` may still describe earlier states: when two disagree, prefer the current architecture document.
