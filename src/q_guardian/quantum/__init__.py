@@ -104,7 +104,13 @@ from q_guardian.quantum.training.kernel_trainer import (
     QuantumKernelTrainer,
 )
 from q_guardian.quantum.training.trainer import QuantumTrainer
-from q_guardian.quantum.benchmarking import QuantumBenchmark, BenchmarkResult
+
+# NOTE: ``q_guardian.quantum.benchmarking`` is imported lazily (see module-level
+# ``__getattr__`` below). It pulls in optional heavy dependencies (xgboost, scipy)
+# that are not part of the core runtime, so importing it eagerly would make a
+# plain ``pip install q-guardian`` require the full ML stack just to import the
+# framework. Keep ``QuantumBenchmark`` / ``BenchmarkResult`` in ``__all__`` so
+# ``from q_guardian.quantum import QuantumBenchmark`` continues to work on demand.
 
 __all__ = [
     "AdaptiveFusionStrategy",
@@ -204,3 +210,20 @@ __all__ = [
     "WeightedVotingStrategy",
     "ZZFeatureMap",
 ]
+
+_LAZY_BENCHMARKING = frozenset({"QuantumBenchmark", "BenchmarkResult"})
+
+
+def __getattr__(name: str) -> object:
+    """Lazily import benchmarking symbols that need optional heavy dependencies.
+
+    ``q_guardian.quantum.benchmarking`` imports xgboost/scipy at module load.
+    Those are not core runtime dependencies, so the benchmark API is resolved on
+    first access instead of at package import time.
+    """
+    if name in _LAZY_BENCHMARKING:
+        from q_guardian.quantum import benchmarking
+
+        return getattr(benchmarking, name)
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
