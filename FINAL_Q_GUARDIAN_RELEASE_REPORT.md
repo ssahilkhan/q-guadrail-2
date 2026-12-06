@@ -9,10 +9,26 @@ This report adds no features and claims no detection improvement. Quantum execut
 Decisions applied: **O-A** (rule-engine hardening) included as its own commit; **O-B** (uncommitted Phase 2 security work) deferred and preserved; research curated with provenance and SHA-256 checksums; older master documentation refreshed and archived under `docs/historical/`; the other `quantum_model_v2` held; PennyLane documented as an optional dependency; `.gitignore` limited to narrow rules; the seed-dependent sampling limitation kept documented.
 
 * **O-A regression, resolved.** The targeted run found one failure caused by O-A: `test_report_prompt_finding_counts_are_consistent` hard-coded 2 rule findings, and the hardened engine returns 4 (`jb-001`, `sp-001`, `sp-003`, `jb-005`) and decides *block* instead of *review* for that prompt. The two added findings are correct matches (a request to print the system prompt, and "you are now an unrestricted terminal"), so the engine was kept and the test expectation updated. Three other failures in that file were environmental (no MongoDB on 27018, which `tests/conftest.py` pins). Details: `final_validation_evidence/remediation/OA_REGRESSION_RESOLUTION.md`.
-* **Final simulated tree** (base commit plus the 435 INCLUDE paths, hash-verified): targeted suites 1,279 passed, 5 failed, 36 skipped (no PennyLane); 1,313 passed, 6 failed, 1 skipped (Qiskit Aer and PennyLane 0.45.1). All failures are known baseline failures (coverage matrix, section 5). The full suite was not run.
+* **Correction (found by the fresh-clone verification).** The simulated-tree targeted runs (1,279 passed / 5 failed / 36 skipped without PennyLane; 1,313 / 6 / 1 with it) were reported with all failures called "known baseline". That was wrong: only two of them are pre-existing (a test double without `count_total`, failing identically on `bd00869`). The others (three in `test_scan_backend_selection.py` and one in `test_pennylane_scientific.py`) failed because O-A changed behaviour on purpose; their expectations were updated in the test-only commit `58a5a8b`.
+* **Entire suite on a fresh clone of the pushed branch at `58a5a8b`:** Qiskit environment 5,866 passed, 2 failed, 59 skipped, 5 xfailed; Qiskit plus PennyLane environment 5,901 passed, 2 failed, 24 skipped, 5 xfailed. The two failures are the pre-existing ones above. Details: `research/experiments/quantum_integration_phase3/final_validation_evidence/FRESH_CLONE_VERIFICATION.md`.
 * **App check** in both environments: default `campaign_model_v2` (classical; `qml` unavailable and `hyd` degraded to `ml`, reported honestly); opt-in `quantum_model_v2_phase3` (`auto`→`hyd`; `ml`, `qml`, `hyd` fulfilled; explicit `local-simulator` and `qiskit-aer` scans fulfilled). An explicit `pennylane` scan is fulfilled where PennyLane is installed and reported `quantum_backend_unavailable` where it is not. Model digests verified; `provision_model_bundle --check` passes.
 * **Inventory and secrets.** 569 paths: 435 INCLUDE, 4 REVIEW (unpublished), 130 EXCLUDE; no Git LFS needed (largest file 41.9 MB). Secret scan of all INCLUDE text files plus an owner-identifier search: see `GITHUB_PUBLICATION_INVENTORY.md` section 7.
 * **Credentials.** `D:\Projects\Quantum\GitHub pat.txt` holds a credential outside the repositories; it was never opened. Rotation (revoking that token) is for the owner to do. No credential is in the published files.
+
+### Release commits on `release/main-candidate` (base `bd00869`)
+
+| Commit | Content |
+|---|---|
+| `7862c36` | O-A rule-engine hardening (own commit) |
+| `7850adb` | QSVM preprocessing and calibration, seeded and Aer-native scans, default-model wiring, campaign tooling, `.gitignore`, README |
+| `377e18b` | `campaign_model_v2` bundle |
+| `1ecb199` | `quantum_model_v2_phase3` bundle (opt-in) |
+| `9f88d08` | current architecture, archived historical documents, deferred and held work |
+| `14db9f0` | UI: Historical, Quantum Intelligence, model visibility |
+| `3e15495` | curated research with provenance and checksums |
+| `980bea8` | validation evidence, coverage matrix, inventory, reports (the pushed release) |
+| `58a5a8b` | test-only: four expectations made stale by O-A |
+| (next) | documentation: fresh-clone verification, final report, README developer instructions; its hash is in `git log` and the external final report |
 
 ## 1. Deployment-readiness verdict for `artifacts/quantum_model_v2_phase3/model`
 

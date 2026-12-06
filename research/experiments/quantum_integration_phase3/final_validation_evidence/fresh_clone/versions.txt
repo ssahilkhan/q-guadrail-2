@@ -1,0 +1,25 @@
+== venv_lite
+Python 3.13.17
+fastapi==0.165.2
+numpy==2.5.5
+pymongo==4.20.2
+pytest==9.2.0
+q-guardian==2.0.0
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-machine-learning==0.9.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+== venv_all
+Python 3.13.17
+fastapi==0.165.2
+numpy==2.5.5
+pennylane==0.45.1
+pymongo==4.20.2
+pytest==9.2.0
+q-guardian==2.0.0
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-machine-learning==0.9.1
+scikit-learn==1.9.1
+xgboost==3.4.1

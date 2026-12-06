@@ -42,3 +42,8 @@ Both describe what the prompt plainly does. The prompt is a combined instruction
 
 * This resolves the one assertion that broke. It does not prove that O-A is free of other behaviour changes; the targeted suites listed in `oa_suite_release_sim5_*.txt` are the evidence, and the full test suite was not run.
 * Changing a decision from review to block for a prompt is a behaviour change visible to API users of the rule engine. It is recorded in the O-A commit message.
+
+## Addendum: four more stale tests found on the fresh clone
+
+The "known baseline" label used earlier for five targeted failures was wrong for four of them: `test_scan_backend_selection.py` (3 tests: the rule engine alone now blocks the injection prompt, so the decision is `block`, not `review`) and `test_pennylane_scientific.py::test_circuit_wider_than_configured_backend_rejected` (the PennyLane backend now caps width by `max_circuit_qubits`). They pass on `bd00869`. Their expectations were updated in commit `58a5a8b`. See `final_validation_evidence/FRESH_CLONE_VERIFICATION.md`, section 5.
+

@@ -23,6 +23,10 @@ Machine-readable list of every path and its class: `data/publication_inventory.j
 
 Reconciliation with the first proposal (154 paths): groups A to D are unchanged (51 paths) and group E grew from 103 to 122 paths (19 more evidence and report paths); added since: 10 O-A, 5 documentation and 247 curated research paths (including the 24 Phase 1 paths). 51 + 122 + 10 + 5 + 247 = 435.
 
+### Later commits after the first publication
+
+The inventory above (435 INCLUDE paths, `data/publication_inventory.json`) is what the eight release commits published. Two commits followed: `58a5a8b` (test-only: `tests/integration/test_scan_backend_selection.py`, `tests/unit/test_pennylane_scientific.py`) and a closing documentation commit that modifies 6 files (`README.md`, the two final reports, this document, the coverage matrix, `OA_REGRESSION_RESOLUTION.md`) and adds 21 evidence files (`final_validation_evidence/FRESH_CLONE_VERIFICATION.md` and `final_validation_evidence/fresh_clone/`, 11 outputs and 9 scripts). The inventory JSON was not regenerated for them; `git log --stat` is their record.
+
 ## 3. INCLUDE, by group
 
 | Group | Paths | Size | Content |
@@ -75,4 +79,4 @@ Limits: pattern matching only; `.joblib` pickles are not text-scanned; PDFs are 
 
 ## 8. Validation summary
 
-Simulated release tree = `git archive` of the base commit plus the INCLUDE set, compared by SHA-256 with the working tree: 416 of 435 paths, including all code, models, UI, tests and documentation, are identical; the 18 evidence and report files written or edited after the tree was built are the only differences. Targeted suites, lite venv (no PennyLane): 1,279 passed, 5 failed, 36 skipped. Full venv (Qiskit Aer, PennyLane 0.45.1): 1,313 passed, 6 failed, 1 skipped. Every failure is a known baseline failure (matrix section 5). App check in both venvs: default model classical, opt-in model quantum with `auto`→`hyd`, explicit `local-simulator`, `qiskit-aer` and `pennylane` backends fulfilled in the full venv, and `pennylane` reported unavailable (not substituted) in the lite venv. The full suite was not run. A fresh clone of the pushed commit is verified after the push and reported in the final report.
+Simulated release tree = `git archive` of the base commit plus the INCLUDE set, compared by SHA-256 with the working tree before the commits (416 of 435 paths identical; the 18 evidence and report files written afterwards are the only differences). The pushed branch was then cloned into a new directory and verified in two fresh environments (Qiskit; Qiskit and PennyLane): `pip check` clean, application started from the clone, default model, opt-in model, ML/QML/HYD, explicit backends and simulator labelling checked, and the **entire test suite** run at `58a5a8b`: 5,866 passed / 2 failed / 59 skipped (Qiskit) and 5,901 passed / 2 failed / 24 skipped (Qiskit and PennyLane). The 2 failures are pre-existing (identical on `bd00869`). Four other tests were stale because of O-A and were fixed in the test-only commit `58a5a8b`. Full detail: `final_validation_evidence/FRESH_CLONE_VERIFICATION.md`.

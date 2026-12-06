@@ -1,0 +1,71 @@
+{
+ "tree": "<SCRATCH>\\fresh_clone\\q-guardian",
+ "kind": "FRESH CLONE of the pushed commit (git clone of origin/release/main-candidate)",
+ "venv_python": "<SCRATCH>\\fresh_clone\\venv_all\\Scripts\\python.exe",
+ "hash_ok": true,
+ "provision_check": {
+  "exit": 0,
+  "out": "verified: <SCRATCH>\\fresh_clone\\q-guardian\\artifacts\\campaign_model_v2\\model\n"
+ },
+ "package_file": "<SCRATCH>\\fresh_clone\\q-guardian\\src\\q_guardian\\__init__.py",
+ "default": {
+  "healthy": true,
+  "analysis_http": 200,
+  "history": {
+   "returned": 6,
+   "scans_made": 6,
+   "decision_multiset_equal": true,
+   "risk_multiset_equal": true
+  },
+  "console_summary_http": 200,
+  "console_summary_keys": [
+   "components",
+   "rules",
+   "ml",
+   "quantum",
+   "inference",
+   "history"
+  ],
+  "console_summary_blob_has_counts": {},
+  "console_models_http": 200,
+  "console_models_mentions": {
+   "simulator": true,
+   "hardware": true,
+   "ibm": true
+  },
+  "console_models_excerpt": "{\"ml\": {\"config\": {\"enabled\": true}, \"registration_failure_reason\": null, \"active\": true, \"detector_count\": 1, \"classifier_count\": 0, \"total_models\": 0, \"loaded_models\": 0, \"models\": [], \"artifacts\": [{\"label\": \"campaign_model_v2/model\", \"bundle_present\": true, \"size_bytes\": 2309711, \"integrity_sidecar_present\": true, \"trained_with_quantum\": false, \"referenced_by_registered_detector\": true}, {\"label\": \"quantum_model_v2_phase3/model\", \"bundle_present\": true, \"size_bytes\": 41853701, \"integrity_sidecar_present\": true, \"trained_with_quantum\": true, \"referenced_by_registered_detector\": false}, {\"label\": \"training_xgboost_fix/model\", \"bundle_present\": true, \"size_bytes\": 1571304, \"integrity_sidecar_present\": true, \"trained_with_quantum\": false, \"referenced_by_registered_detector\": false}], \"registered\": [{\"name\": \"hybrid-evaluator\", \"kind\": \"detector\"}], \"runtime\": [{\"name\": \"hybrid-evaluator\", \"artifact\": \"campaign_model_v2/model\", \"state\": \"loaded\", \"reason_code\": \"\", \"threshold\": 0.5, \"providers\": [{\"provider_id\": \"rule-engine\", \"provider_type\": \"rule\", \"weight\": 0.15, \"state\": \"active\"}, {\"provider_id\": \"isolation-forest\", \"provider_type\": \"classical_anomaly\", \"weight\": 0.1, \"state\": \"active\"}, {\"provider_id\": \"random-forest\", \"provider_type\": \"classical_ml\", \"weight\": 0.35, \"state\": \"active\"}, {\"provider_id\": \"xgboost\", \"provider_type\": \"classical_ml\", \"weight\": 0.25, \"state\": \"active\"}], \"quantum\": {\"state\": \"absent\", \"reason\": \"\"}, \"last_execution\": {\"status\": \"ok\", \"reason_code\": \"\", \"at\": \"2026-12-06T11:47:43.853462+00:00\", \"requested_mode\": \"auto\", \"providers_ran\": [\"rule-engine\", \"isolation-forest\", \"random-forest\", \"xgboost\"], \"providers_excluded\": []}}], \"active_providers\": [\"rule-engine\", \"isolation-forest\", \"random-forest\", \"xgboost\"]}, \"quantum\": {\"active\": false, \"model_status\": [{\"state\": \"absent\", \"reason\": \"\"}], \"capability\": {\"local_simulator\": true, \"sdk_backends_installed\": [\"local-simulator\", \"qiskit-aer\"]}, \"scan_backends\": [{\"id\": \"local-simulator\", \"label\": \"Built-in local simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"is_hardware\": false}, {\"id\": \"qiskit-aer\", \"label\": \"Qiskit Aer simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"is_hardware\": false}, {\"id\": \"pennylane\", \"label\": \"PennyLane simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"is_hardware\": false}], \"scan_backend_default\"",
+  "ui_http": 200
+ },
+ "optin_phase3": {
+  "healthy": true,
+  "analysis_http": 200,
+  "history": {
+   "returned": 8,
+   "scans_made": 8,
+   "decision_multiset_equal": true,
+   "risk_multiset_equal": true
+  },
+  "console_summary_http": 200,
+  "console_summary_keys": [
+   "components",
+   "rules",
+   "ml",
+   "quantum",
+   "inference",
+   "history"
+  ],
+  "console_summary_blob_has_counts": {},
+  "console_models_http": 200,
+  "console_models_mentions": {
+   "simulator": true,
+   "hardware": true,
+   "ibm": true
+  },
+  "console_models_excerpt": "{\"ml\": {\"config\": {\"enabled\": true}, \"registration_failure_reason\": null, \"active\": true, \"detector_count\": 1, \"classifier_count\": 0, \"total_models\": 0, \"loaded_models\": 0, \"models\": [], \"artifacts\": [{\"label\": \"campaign_model_v2/model\", \"bundle_present\": true, \"size_bytes\": 2309711, \"integrity_sidecar_present\": true, \"trained_with_quantum\": false, \"referenced_by_registered_detector\": false}, {\"label\": \"quantum_model_v2_phase3/model\", \"bundle_present\": true, \"size_bytes\": 41853701, \"integrity_sidecar_present\": true, \"trained_with_quantum\": true, \"referenced_by_registered_detector\": true}, {\"label\": \"training_xgboost_fix/model\", \"bundle_present\": true, \"size_bytes\": 1571304, \"integrity_sidecar_present\": true, \"trained_with_quantum\": false, \"referenced_by_registered_detector\": false}], \"registered\": [{\"name\": \"hybrid-evaluator\", \"kind\": \"detector\"}], \"runtime\": [{\"name\": \"hybrid-evaluator\", \"artifact\": \"quantum_model_v2_phase3/model\", \"state\": \"loaded\", \"reason_code\": \"\", \"threshold\": 0.5, \"providers\": [{\"provider_id\": \"rule-engine\", \"provider_type\": \"rule\", \"weight\": 0.15, \"state\": \"active\"}, {\"provider_id\": \"isolation-forest\", \"provider_type\": \"classical_anomaly\", \"weight\": 0.1, \"state\": \"active\"}, {\"provider_id\": \"random-forest\", \"provider_type\": \"classical_ml\", \"weight\": 0.35, \"state\": \"active\"}, {\"provider_id\": \"xgboost\", \"provider_type\": \"classical_ml\", \"weight\": 0.25, \"state\": \"active\"}, {\"provider_id\": \"qsvm\", \"provider_type\": \"quantum\", \"weight\": 0.15, \"state\": \"active\"}], \"quantum\": {\"state\": \"active\", \"reason\": \"\"}, \"last_execution\": {\"status\": \"ok\", \"reason_code\": \"\", \"at\": \"2026-12-06T11:48:04.130412+00:00\", \"requested_mode\": \"qml\", \"providers_ran\": [\"qsvm\"], \"providers_excluded\": []}}], \"active_providers\": [\"rule-engine\", \"isolation-forest\", \"random-forest\", \"xgboost\", \"qsvm\"]}, \"quantum\": {\"active\": true, \"model_status\": [{\"state\": \"active\", \"reason\": \"\"}], \"capability\": {\"local_simulator\": true, \"sdk_backends_installed\": [\"local-simulator\", \"qiskit-aer\"]}, \"scan_backends\": [{\"id\": \"local-simulator\", \"label\": \"Built-in local simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"is_hardware\": false}, {\"id\": \"qiskit-aer\", \"label\": \"Qiskit Aer simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"is_hardware\": false}, {\"id\": \"pennylane\", \"label\": \"PennyLane simulator\", \"sdk_installed\": true, \"available\": true, \"reason\": \"\", \"execution_kind\": \"simulated\", \"",
+  "ui_http": 200
+ },
+ "app_released": true,
+ "mongo_released": true,
+ "live_8000": true,
+ "live_27117": true
+}

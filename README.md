@@ -169,10 +169,16 @@ python -m pip install --upgrade pip
 ```bash
 pip install -e ".[dev]"              # core + test/lint/type tools (classical ML only)
 pip install -e ".[ml-xgboost]"       # XGBoost (already in requirements-runtime.txt and the dev extra)
-pip install -e ".[quantum-all]"      # + Qiskit Aer and PennyLane (Python 3.13)   -- optional
+pip install -e ".[quantum]"          # + Qiskit, Qiskit Machine Learning, Qiskit Aer (no PennyLane)  -- optional
+pip install -e ".[quantum-all]"      # + the above and PennyLane (Python 3.13)                      -- optional
 # or pinned, exactly as verified:
 pip install -r requirements-quantum.txt && pip install -e .
 ```
+
+Verified on a fresh clone of this branch (Python 3.13.17, 2026-12-06): `pip install -e ".[dev,quantum]"`
+(Qiskit 2.6.3, Aer 0.18.4, Qiskit ML 0.9.1) and, separately, `pip install -e ".[dev,quantum-all]"` (the same
+plus PennyLane 0.45.1) both install and `pip check` reports no broken requirements. Use the first for a
+Qiskit-only environment and the second only if you need the `pennylane` scan backend.
 
 Core and quantum dependencies are separate: **ML-only users never need the quantum packages.**
 `requirements-runtime.txt` pins the runtime, `requirements.txt` adds test/lint tooling,
@@ -198,8 +204,10 @@ History, users and revoked tokens are stored in MongoDB.
 docker compose up -d mongo           # MongoDB 7 on 127.0.0.1:27017
 ```
 
-Keep `MONGODB_URL=mongodb://localhost:27017` in `.env` for a local Python API. The test suite does not
-need a running database for most tests; see `tests/conftest.py`.
+Keep `MONGODB_URL=mongodb://localhost:27017` in `.env` for a local Python API. The integration tests do
+need a MongoDB: `tests/conftest.py` pins them to `mongodb://localhost:27018` (database `q_guardian_test`), so
+start a throwaway `mongod --port 27018` before running them. Without it, scan tests that persist history fail
+with a 503.
 
 ## 14. Models and artifacts
 
@@ -222,9 +230,9 @@ quantum hardware has been used. On the independent 520-prompt holdout (AUROC, no
 0.923, QSVM alone 0.725, hybrid 0.921, so the quantum model does not improve detection and no quantum
 advantage is claimed. QSVM scores come from a 2048-shot simulation; a fixed seed makes a repeated scan
 give the same score, but it does not make a single score accurate, and a different seed can move it a
-lot (see `FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). Explicit `qiskit-aer` and `pennylane` scan backends need
-those packages (`pip install -e ".[quantum-all]"`); without them they are reported unavailable, never
-replaced by another backend.
+lot (see `FINAL_Q_GUARDIAN_RELEASE_REPORT.md`). An explicit `qiskit-aer` scan backend needs `.[quantum]`; an
+explicit `pennylane` backend needs `.[quantum-pennylane]` or `.[quantum-all]`. Without them they are reported
+unavailable (`quantum_backend_unavailable`), never replaced by another backend.
 
 What else is published and what is not: see
 [`docs/release/REPOSITORY_FILE_INVENTORY.md`](docs/release/REPOSITORY_FILE_INVENTORY.md). In short:
@@ -278,6 +286,13 @@ pytest tests/unit/test_inference_contract.py tests/integration/test_unified_infe
        tests/integration/test_scan_backend_selection.py tests/unit/test_qiskit_backend_adapter.py \
        tests/integration/test_unified_inference_ui.py -o addopts="" -q   # inference/backend/UI focus
 ```
+
+Verified on a fresh clone of this branch (2026-12-06): the entire suite gives 5,866 passed, 2 failed,
+59 skipped, 5 xfailed with the Qiskit extras, and 5,901 passed, 2 failed, 24 skipped, 5 xfailed with
+PennyLane as well. The two failures are pre-existing and also fail on the previous release commit:
+`tests/integration/test_scan_backend_selection.py::TestApi::test_models_endpoint_lists_selectable_backends_and_summary_counts_runs`
+and `tests/integration/test_unified_inference_modes.py::TestApiContract::test_summary_counts_come_from_the_stored_scans`
+(a test double lacks `count_total`). Details: `research/experiments/quantum_integration_phase3/final_validation_evidence/FRESH_CLONE_VERIFICATION.md`.
 
 One test, `tests/e2e/test_phase3_security_adversarial.py::TestSecretsExposure::test_configuration_endpoint_redacts_secrets`,
 fails while `SECRET_KEY` is the placeholder from `.env.example`; it passes with a real secret
@@ -380,6 +395,7 @@ These are measured and not hidden; none was changed by the integration work.
   for the same prompt differ by sampling noise.
 * Aer and PennyLane scans are slower than the local simulator (about 5 to 7 s and 2 to 5 s per new prompt).
   A scan that really times out (20 s) leaves its job on a shared loop that can delay later quantum scans.
+* The Quantum and Quantum Intelligence pages list the installed SDK backends in their "Backend capability" line from the older backend registry, which does not include PennyLane. The API payload behind them (`/api/v1/console/models`, `scan_backends`, each with `execution_kind: simulated` and `is_hardware: false`) and the scan result do list PennyLane correctly when it is installed.
 * **Deferred security work.** Uncommitted Phase 2 security and architecture changes (SDK
   authorization, response notifiers, log redaction, JWT rotation) are **not** part of this release;
   see `docs/release/DEFERRED_AND_HELD_WORK.md` for what independent verification they still need.

@@ -352,3 +352,8 @@ See `research/experiments/quantum_integration_phase3/RELEASE_COVERAGE_MATRIX.md`
 ### 11.12 Final execution pass (2026-12-06)
 
 The O-A integration, the final simulated tree and the app check were run after the owner's decisions; see section 0 of `FINAL_Q_GUARDIAN_RELEASE_REPORT.md` and the files `oa_suite_release_sim5_*.txt`, `app_check_release_sim4_*.json` and `OA_REGRESSION_RESOLUTION.md` in `research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/`. The app check ran on a tree that differs from the final tree only by evidence files. Nothing in section 11 above is superseded except the statement that O-A was undecided and that all work was uncommitted.
+
+### 11.13 Fresh-clone verification (2026-12-06)
+
+The pushed branch was cloned into a new directory and verified in two fresh environments; see `research/experiments/quantum_integration_phase3/final_validation_evidence/FRESH_CLONE_VERIFICATION.md`. It corrects the statement in 11.12 and in earlier targeted runs that all failures were baseline: four of them were stale expectations made obsolete by the O-A hardening (fixed in `58a5a8b`); two failures are pre-existing. The entire suite was run on the clone.
+
