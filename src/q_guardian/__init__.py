@@ -6,241 +6,207 @@ __description__ = (
     "A Hybrid Quantum-Classical Framework for Runtime Security of Autonomous AI Agents"
 )
 
-# Public SDK API — re-exported so users never import from internal packages.
-from q_guardian.adapters.base import Adapter
-from q_guardian.core.framework_state import FrameworkState
-from q_guardian.events.base import Event
-from q_guardian.events.bus import EventBus
-from q_guardian.framework.config import FrameworkConfig
-from q_guardian.framework.context import FrameworkContext
-from q_guardian.hooks.manager import HookManager
-
-# Machine Learning Security
-from q_guardian.ml.base import BaseThreatModel, ModelRegistry
-from q_guardian.ml.config import MLConfig
-from q_guardian.ml.data import (
-    EvaluationMetrics,
-    FeatureVector,
-    InferenceResult,
-    ModelMetadata,
-    TrainingResult,
+# === Framework Core ===
+from q_guardian.core.exceptions import (
+    QGuardianError,
+    ConfigurationError,
+    ModelLoadError,
+    DetectorError,
+    FusionError,
+    BackendError,
+    OptionalDependencyError,
+    InvalidModeError,
+    ModelNotFoundError,
+    IntegrityError,
+    StateTransitionError,
+    DegradedPolicyError,
+    QuantumBackendNotAvailableError,
+    QuantumProviderNotAvailableError,
 )
-from q_guardian.ml.enums import ModelBackend, ModelStatus, ModelType, TrainingStatus
-from q_guardian.ml.evaluation.metrics import BenchmarkMetrics, ResearchMetrics
-from q_guardian.ml.feature_pipeline import MLFeatureProvider
-from q_guardian.ml.inference.engine import InferenceEngine
-from q_guardian.ml.models.anomaly import IsolationForestDetector
-from q_guardian.ml.models.classifier import RandomForestThreatClassifier, XGBoostThreatClassifier
-from q_guardian.ml.models.ensemble import EnsembleDetector
-from q_guardian.ml.models.model_manager import ModelManager
-from q_guardian.ml.plugin import ThreatAnalysisPlugin
-from q_guardian.ml.storage import ModelStorage
-from q_guardian.ml.training.trainer import CrossValidator, ModelTrainer
-from q_guardian.plugins.base import Plugin, PluginMetadata, PluginStatus
-from q_guardian.plugins.registry import PluginRegistry
+from q_guardian.core.framework_state import FrameworkState, FrameworkStateMachine
+from q_guardian.core.interfaces import (
+    DetectorBackend,
+    FusionStrategy,
+    ModelProfile,
+    PipelineStep,
+)
+from q_guardian.core.constants import (
+    APP_TITLE,
+    APP_DESCRIPTION,
+    APP_VERSION,
+    API_V1_PREFIX,
+    HEALTH_ENDPOINT,
+    VERSION_ENDPOINT,
+    ROOT_ENDPOINT,
+    CORRELATION_ID_HEADER,
+    REQUEST_ID_HEADER,
+    MONGODB_MIN_POOL_SIZE,
+    MONGODB_MAX_POOL_SIZE,
+    MONGODB_TIMEOUT_MS,
+)
+
+# === Configuration ===
+from q_guardian.config.FrameworkConfig import FrameworkConfig
+from q_guardian.config.ml import MLConfig
+from q_guardian.config.quantum import QuantumConfig
+
+# === Detectors ===
+from q_guardian.detectors.rule import RuleDetector
+from q_guardian.detectors.classical import ClassicalMLDetector
+from q_guardian.detectors.quantum import QuantumMLDetector
+
+# === Fusion Engine ===
+from q_guardian.fusion.engine import HybridFusionEngineAdapter
+from q_guardian.fusion.adapters import *
+
+# === Pipelines ===
+from q_guardian.pipelines.standard import StandardPipeline
+from q_guardian.pipelines.minimal import MinimalPipeline
+
+# === Models ===
+from q_guardian.models.manager import ModelManager
+from q_guardian.models.loading import validate_artifact, load_state
+
+# === Security (prompt normalization, validation) ===
+from q_guardian.security.enums import PromptCategory, PromptDecision, PromptSeverity
+from q_guardian.security.pipeline import PromptFeatureExtractor, PromptNormalizer, PromptValidator, RuleEngine
+from q_guardian.security.models import PromptAnalysis, PromptFeatures, PromptFinding, PromptRule
+from q_guardian.security.config import PromptSecurityConfig
+
+# === Risk ===
+
+# === Quantum (optional) ===
+from q_guardian.quantum.config import QuantumConfig
 from q_guardian.quantum.backends.base import QuantumBackend
 from q_guardian.quantum.backends.manager import BackendManager
 from q_guardian.quantum.backends.simulator import LocalSimulatorBackend
-
-# Quantum Computing Layer
-from q_guardian.quantum.config import QuantumConfig
-from q_guardian.quantum.data import (
-    CircuitResult,
-    QuantumInferenceResult,
-    QuantumModelMetadata,
-    QuantumTrainingResult,
-)
-from q_guardian.quantum.enums import (
-    EncodingType,
-    QuantumBackendType,
-    QuantumModelType,
-)
-from q_guardian.quantum.evaluation.metrics import QuantumEvaluator
-from q_guardian.quantum.execution.executor import CircuitExecutor
-from q_guardian.quantum.feature_maps.angle_encoding import AngleEncodingMap
-from q_guardian.quantum.feature_maps.base import EncodedCircuit, QuantumFeatureMap
-from q_guardian.quantum.feature_maps.pauli_feature_map import PauliFeatureMap
-from q_guardian.quantum.feature_maps.zz_feature_map import ZZFeatureMap
+from q_guardian.quantum.feature_maps.base import QuantumFeatureMap
 from q_guardian.quantum.kernels.base import QuantumKernel
-from q_guardian.quantum.kernels.quantum_kernel import QuantumKernelEstimator
 from q_guardian.quantum.models.base import BaseQuantumModel
-from q_guardian.quantum.plugin import QuantumAnalysisPlugin
-from q_guardian.quantum.training.trainer import QuantumTrainer
-from q_guardian.runtime.context import RuntimeContext
+from q_guardian.quantum.enums import QuantumBackendType, QuantumModelType
 
-# Runtime abstraction layer
-from q_guardian.runtime.enums import (
-    AgentStatus,
-    MemoryOperation,
-    MemoryType,
-    SessionStatus,
-    ThreatSeverity,
-    ThreatType,
-    ToolType,
-)
-from q_guardian.runtime.managers import (
-    MemoryTracker,
-    RequestManager,
-    SessionManager,
-    ToolExecutionTracker,
-)
-from q_guardian.runtime.models import (
-    Agent,
-    AgentRequest,
-    AgentResponse,
-    AgentSession,
-    MemoryAccess,
-    RiskContext,
-    SecurityContext,
-    ThreatContext,
-    ToolInvocation,
-)
-from q_guardian.sdk.client import (
-    APIAuthenticationError,
-    APIAuthorizationError,
-    APINetworkError,
-    APINotFoundError,
-    APIRateLimitError,
-    APIServerError,
-    APIValidationError,
-    QGuardianAPIClient,
-    QGuardianAPIError,
-)
+# === ML ===
+from q_guardian.ml.config import MLConfig
+from q_guardian.ml.models.model_manager import ModelManager as MLModelManager
+from q_guardian.ml.plugin import ThreatAnalysisPlugin
+from q_guardian.ml.storage import ModelStorage
+from q_guardian.ml.feature_pipeline import MLFeatureProvider
+
+# === SDK (optional, for API integration) ===
+from q_guardian.sdk.client import QGuardianAPIClient, QGuardianAPIError
 from q_guardian.sdk.guardian import Guardian
-from q_guardian.security.config import PromptSecurityConfig
-from q_guardian.security.decision import SecurityDecisionEngine
 
-# Prompt Security Engine
-from q_guardian.security.enums import (
-    PromptCategory,
-    PromptDecision,
-    PromptSeverity,
-)
-from q_guardian.security.models import (
-    PromptAnalysis,
-    PromptFeatures,
-    PromptFinding,
-    PromptRule,
-)
-from q_guardian.security.pipeline import (
-    PromptFeatureExtractor,
-    PromptNormalizer,
-    PromptValidator,
-    RuleEngine,
-)
-from q_guardian.security.plugin import PromptScannerPlugin
+# === Runtime context (optional) ===
+from q_guardian.runtime.context import RuntimeContext
+from q_guardian.runtime.enums import AgentStatus, MemoryOperation, MemoryType, SessionStatus, ThreatSeverity, ThreatType, ToolType
+from q_guardian.runtime.managers import MemoryTracker, RequestManager, SessionManager, ToolExecutionTracker
+from q_guardian.runtime.models import Agent, AgentRequest, AgentResponse, AgentSession, MemoryAccess, RiskContext, SecurityContext, ThreatContext, ToolInvocation
 
 __all__ = [
-    "APIAuthenticationError",
-    "APIAuthorizationError",
-    "APINetworkError",
-    "APINotFoundError",
-    "APIRateLimitError",
-    "APIServerError",
-    "APIValidationError",
     # Framework core
-    "Adapter",
-    # Runtime models
+    "QGuardianError",
+    "ConfigurationError",
+    "ModelLoadError",
+    "DetectorError",
+    "FusionError",
+    "BackendError",
+    "OptionalDependencyError",
+    "InvalidModeError",
+    "ModelNotFoundError",
+    "IntegrityError",
+    "StateTransitionError",
+    "DegradedPolicyError",
+    "QuantumBackendNotAvailableError",
+    "QuantumProviderNotAvailableError",
+    # Framework core (re-exports)
+    "FrameworkState",
+    "FrameworkStateMachine",
+    "DetectorBackend",
+    "FusionStrategy",
+    "ModelProfile",
+    "PipelineStep",
+    "APP_TITLE",
+    "APP_DESCRIPTION",
+    "APP_VERSION",
+    "API_V1_PREFIX",
+    "HEALTH_ENDPOINT",
+    "VERSION_ENDPOINT",
+    "ROOT_ENDPOINT",
+    "CORRELATION_ID_HEADER",
+    "REQUEST_ID_HEADER",
+    "MONGODB_MIN_POOL_SIZE",
+    "MONGODB_MAX_POOL_SIZE",
+    "MONGODB_TIMEOUT_MS",
+    # Configuration
+    "FrameworkConfig",
+    "MLConfig",
+    "QuantumConfig",
+    # Detectors
+    "RuleDetector",
+    "ClassicalMLDetector",
+    "QuantumMLDetector",
+    # Fusion Engine
+    "HybridFusionEngineAdapter",
+    # Pipelines
+    "StandardPipeline",
+    "MinimalPipeline",
+    # Models
+    "ModelManager",
+    "validate_artifact",
+    "load_state",
+    # Security
+    "PromptCategory",
+    "PromptDecision",
+    "PromptSeverity",
+    "PromptFeatureExtractor",
+    "PromptNormalizer",
+    "PromptValidator",
+    "RuleEngine",
+    "PromptAnalysis",
+    "PromptFeatures",
+    "PromptFinding",
+    "PromptRule",
+    "PromptSecurityConfig",
+    # Risk
+    "RiskCore",
+    # Quantum (optional)
+    "QuantumConfig",
+    "QuantumBackend",
+    "BackendManager",
+    "LocalSimulatorBackend",
+    "QuantumFeatureMap",
+    "QuantumKernel",
+    "QuantumBackendType",
+    "QuantumModelType",
+    # ML
+    "MLConfig",
+    "MLModelManager",
+    "ThreatAnalysisPlugin",
+    "ModelStorage",
+    "MLFeatureProvider",
+    # SDK (optional, for API integration)
+    "QGuardianAPIClient",
+    "QGuardianAPIError",
+    "Guardian",
+    # Runtime context (optional)
+    "RuntimeContext",
+    "AgentStatus",
+    "MemoryOperation",
+    "MemoryType",
+    "SessionStatus",
+    "ThreatSeverity",
+    "ThreatType",
+    "ToolType",
+    "MemoryTracker",
+    "RequestManager",
+    "SessionManager",
+    "ToolExecutionTracker",
     "Agent",
     "AgentRequest",
     "AgentResponse",
     "AgentSession",
-    # Runtime enums
-    "AgentStatus",
-    # Quantum Computing Layer
-    "AngleEncodingMap",
-    "BackendManager",
-    "BaseQuantumModel",
-    # ML Security
-    "BaseThreatModel",
-    "BenchmarkMetrics",
-    "CircuitExecutor",
-    "CircuitResult",
-    "CrossValidator",
-    "EncodedCircuit",
-    "EncodingType",
-    "EnsembleDetector",
-    "EvaluationMetrics",
-    "Event",
-    "EventBus",
-    "FeatureVector",
-    "FrameworkConfig",
-    "FrameworkContext",
-    "FrameworkState",
-    "Guardian",
-    "HookManager",
-    "InferenceEngine",
-    "InferenceResult",
-    "IsolationForestDetector",
-    "LocalSimulatorBackend",
-    "MLConfig",
-    "MLFeatureProvider",
-    "MemoryAccess",
-    "MemoryOperation",
-    # Runtime managers
-    "MemoryTracker",
-    "MemoryType",
-    "ModelBackend",
-    "ModelManager",
-    "ModelMetadata",
-    "ModelRegistry",
-    "ModelStatus",
-    "ModelStorage",
-    "ModelTrainer",
-    "ModelType",
-    "PauliFeatureMap",
-    "Plugin",
-    "PluginMetadata",
-    "PluginRegistry",
-    "PluginStatus",
-    # Security engine
-    "PromptAnalysis",
-    "PromptCategory",
-    "PromptDecision",
-    "PromptFeatureExtractor",
-    "PromptFeatures",
-    "PromptFinding",
-    "PromptNormalizer",
-    "PromptRule",
-    "PromptScannerPlugin",
-    "PromptSecurityConfig",
-    "PromptSeverity",
-    "PromptValidator",
-    "QGuardianAPIClient",
-    "QGuardianAPIError",
-    "QuantumAnalysisPlugin",
-    "QuantumBackend",
-    "QuantumBackendType",
-    "QuantumConfig",
-    "QuantumEvaluator",
-    "QuantumFeatureMap",
-    "QuantumInferenceResult",
-    "QuantumKernel",
-    "QuantumKernelEstimator",
-    "QuantumModelMetadata",
-    "QuantumModelType",
-    "QuantumTrainer",
-    "QuantumTrainingResult",
-    "RandomForestThreatClassifier",
-    "RequestManager",
-    "ResearchMetrics",
     "RiskContext",
-    "RuleEngine",
-    # Runtime context
-    "RuntimeContext",
     "SecurityContext",
-    "SecurityDecisionEngine",
-    "SessionManager",
-    "SessionStatus",
-    "ThreatAnalysisPlugin",
     "ThreatContext",
-    "ThreatSeverity",
-    "ThreatType",
-    "ToolExecutionTracker",
     "ToolInvocation",
-    "ToolType",
-    "TrainingResult",
-    "TrainingStatus",
-    "XGBoostThreatClassifier",
-    "ZZFeatureMap",
 ]
