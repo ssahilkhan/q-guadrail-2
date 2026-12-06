@@ -1,0 +1,83 @@
+{
+ "process": "fresh python process started from the candidate worktree",
+ "python": "3.13.17",
+ "checksums_match_record": true,
+ "dependencies": {
+  "qiskit": {
+   "trained_with": "2.6.3",
+   "candidate_env": "2.6.3",
+   "same": true
+  },
+  "qiskit-aer": {
+   "trained_with": "0.18.4",
+   "candidate_env": "0.18.4",
+   "same": true
+  },
+  "pennylane": {
+   "trained_with": "0.45.1",
+   "candidate_env": "0.45.1",
+   "same": true
+  },
+  "scikit-learn": {
+   "trained_with": "1.9.1",
+   "candidate_env": "1.9.1",
+   "same": true
+  },
+  "xgboost": {
+   "trained_with": "3.4.1",
+   "candidate_env": "3.4.1",
+   "same": true
+  },
+  "numpy": {
+   "trained_with": "2.5.5",
+   "candidate_env": "2.5.5",
+   "same": true
+  },
+  "scipy": {
+   "trained_with": "1.18.1",
+   "candidate_env": "1.18.1",
+   "same": true
+  },
+  "joblib": {
+   "trained_with": "1.6.0",
+   "candidate_env": "1.6.0",
+   "same": true
+  },
+  "pydantic": {
+   "trained_with": "2.14.4",
+   "candidate_env": "2.14.4",
+   "same": true
+  }
+ },
+ "python_trained_with": "3.13.17",
+ "integrity_verified_on_load": true,
+ "quantum_status": {
+  "state": "active",
+  "reason": ""
+ },
+ "providers": [
+  "rule-engine",
+  "isolation-forest",
+  "random-forest",
+  "xgboost",
+  "qsvm"
+ ],
+ "preprocessor_fingerprint_matches_record": true,
+ "feature_order": [
+  "special_char_count",
+  "entropy",
+  "suspicious_keyword_count",
+  "kw_prompt",
+  "punctuation_ratio"
+ ],
+ "feature_order_matches_record": true,
+ "calibration_matches_record": true,
+ "shots": 2048,
+ "qubits": 5,
+ "reproduction_of_recorded_holdout_scores": {
+  "n": 12,
+  "all_valid": true,
+  "max_abs_diff_hyd": 0.0,
+  "max_abs_diff_qsvm": 0.0
+ }
+}

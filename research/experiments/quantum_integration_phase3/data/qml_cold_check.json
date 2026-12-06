@@ -1,0 +1,20 @@
+{
+ "v1": {
+  "n": 20,
+  "all_valid": true,
+  "cold_qml_only_mean_ms": 249.09192000050098,
+  "cold_qml_only_p95_ms": 291.85365999437636,
+  "max_abs_diff_vs_recorded_full_pass": 0.0,
+  "mean_abs_diff_vs_recorded_full_pass": 0.0,
+  "note": "separate process, empty kernel cache. A difference of exactly 0 means the seeded simulator sampling is deterministic, so results are reproducible bit for bit; it does not mean an unsampled/exact kernel."
+ },
+ "v2": {
+  "n": 20,
+  "all_valid": true,
+  "cold_qml_only_mean_ms": 1379.5327850006288,
+  "cold_qml_only_p95_ms": 1596.323159990425,
+  "max_abs_diff_vs_recorded_full_pass": 0.0,
+  "mean_abs_diff_vs_recorded_full_pass": 0.0,
+  "note": "separate process, empty kernel cache. A difference of exactly 0 means the seeded simulator sampling is deterministic, so results are reproducible bit for bit; it does not mean an unsampled/exact kernel."
+ }
+}

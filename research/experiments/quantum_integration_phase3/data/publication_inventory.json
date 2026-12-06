@@ -1,0 +1,4580 @@
+{
+ "total": 569,
+ "by_class": {
+  "INCLUDE": {
+   "A. backend and tests": 10,
+   "B. default-model wiring": 5,
+   "O-A. rule-engine hardening (separate commit)": 10,
+   "D. UI": 15,
+   "E. reports and evidence": 122,
+   "B. default model bundle": 5,
+   "C. verified quantum artifact": 7,
+   "G. documentation (current and historical)": 5,
+   "H. curated research": 247,
+   "A. campaign tooling": 9
+  },
+  "REVIEW": {
+   "root reports": 4
+  },
+  "EXCLUDE": {
+   "scratch": 37,
+   "credentials (ignored by narrow rule)": 1,
+   "database files (ignored by narrow rule)": 92
+  }
+ },
+ "unclassified": [],
+ "rows": [
+  {
+   "status": "M",
+   "path": ".gitignore",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 1785
+  },
+  {
+   "status": "M",
+   "path": "README.md",
+   "class": "INCLUDE",
+   "group": "B. default-model wiring",
+   "note": "",
+   "bytes": 36146
+  },
+  {
+   "status": "M",
+   "path": "docs/qa/security_metrics.json",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 24657
+  },
+  {
+   "status": "M",
+   "path": "docs/qa/security_metrics.md",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 1510
+  },
+  {
+   "status": "M",
+   "path": "scripts/ops/provision_model_bundle.py",
+   "class": "INCLUDE",
+   "group": "B. default-model wiring",
+   "note": "",
+   "bytes": 4624
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/evaluation/pipeline.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 46049
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/evaluation/scan_backends.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 6736
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ml/detectors/hybrid_evaluator.py",
+   "class": "INCLUDE",
+   "group": "B. default-model wiring",
+   "note": "",
+   "bytes": 25249
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/pennylane_backend.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 13760
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/qiskit_backend.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 26140
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/models/qsvm.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 26121
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/models.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 8418
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/pipeline.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 50041
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/css/console.css",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 35512
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/index.html",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 4064
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/js/analytics.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 19774
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/js/console.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 21315
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/js/ui.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 45011
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ui/static/js/views/dashboard.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 20476
+  },
+  {
+   "status": "D",
+   "path": "src/q_guardian/ui/static/js/views/historical_analytics.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": null
+  },
+  {
+   "status": "M",
+   "path": "tests/frontend/analytics.test.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 13010
+  },
+  {
+   "status": "M",
+   "path": "tests/frontend/test_ui_views_wiring.py",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 8196
+  },
+  {
+   "status": "M",
+   "path": "tests/frontend/ui_harness.py",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 9430
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_p0_detection_availability_api.py",
+   "class": "INCLUDE",
+   "group": "B. default-model wiring",
+   "note": "",
+   "bytes": 16500
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_runtime_ml_integration.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 17229
+  },
+  {
+   "status": "M",
+   "path": "tests/security/corpus.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 15071
+  },
+  {
+   "status": "M",
+   "path": "tests/security/test_evasion_regression.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 27584
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_pennylane_backend.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 3866
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_phase7_model_bundle_provisioning.py",
+   "class": "INCLUDE",
+   "group": "B. default-model wiring",
+   "note": "",
+   "bytes": 2529
+  },
+  {
+   "status": "??",
+   "path": "FINAL_END_TO_END_INTEGRATION_VALIDATION.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 37648
+  },
+  {
+   "status": "??",
+   "path": "FINAL_Q_GUARDIAN_RELEASE_REPORT.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 13449
+  },
+  {
+   "status": "??",
+   "path": "MONGODB_DIAGNOSTIC_REPORT.md",
+   "class": "REVIEW",
+   "group": "root reports",
+   "note": "no decision yet; one mentions local paths",
+   "bytes": 11665
+  },
+  {
+   "status": "??",
+   "path": "RELEASE_REMEDIATION_REPORT.md",
+   "class": "REVIEW",
+   "group": "root reports",
+   "note": "no decision yet; one mentions local paths",
+   "bytes": 43034
+  },
+  {
+   "status": "??",
+   "path": "UI_AUDIT_REVERIFICATION_REPORT.md",
+   "class": "REVIEW",
+   "group": "root reports",
+   "note": "no decision yet; one mentions local paths",
+   "bytes": 24282
+  },
+  {
+   "status": "??",
+   "path": "UI_END_TO_END_AUDIT_REPORT.md",
+   "class": "REVIEW",
+   "group": "root reports",
+   "note": "no decision yet; one mentions local paths",
+   "bytes": 31797
+  },
+  {
+   "status": "??",
+   "path": "analyze_features.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 2519
+  },
+  {
+   "status": "??",
+   "path": "analyze_results.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 13987
+  },
+  {
+   "status": "??",
+   "path": "artifacts/campaign_model_v2/MODEL_CARD.md",
+   "class": "INCLUDE",
+   "group": "B. default model bundle",
+   "note": "",
+   "bytes": 3253
+  },
+  {
+   "status": "??",
+   "path": "artifacts/campaign_model_v2/PROVENANCE_AND_VERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "B. default model bundle",
+   "note": "",
+   "bytes": 4840
+  },
+  {
+   "status": "??",
+   "path": "artifacts/campaign_model_v2/model/hybrid_evaluator.joblib",
+   "class": "INCLUDE",
+   "group": "B. default model bundle",
+   "note": "",
+   "bytes": 2309711
+  },
+  {
+   "status": "??",
+   "path": "artifacts/campaign_model_v2/model/hybrid_evaluator.joblib.sha256",
+   "class": "INCLUDE",
+   "group": "B. default model bundle",
+   "note": "",
+   "bytes": 64
+  },
+  {
+   "status": "??",
+   "path": "artifacts/campaign_model_v2/model/params.json",
+   "class": "INCLUDE",
+   "group": "B. default model bundle",
+   "note": "",
+   "bytes": 492
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/ARTIFACT_CHECKSUMS.sha256",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 552
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/model/hybrid_evaluator.joblib",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 41853701
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/model/hybrid_evaluator.joblib.sha256",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 64
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/model/params.json",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 597
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/model/quantum_preprocessing.json",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 3982
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/split.json",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 86549
+  },
+  {
+   "status": "??",
+   "path": "artifacts/quantum_model_v2_phase3/training_config.json",
+   "class": "INCLUDE",
+   "group": "C. verified quantum artifact",
+   "note": "",
+   "bytes": 3896
+  },
+  {
+   "status": "??",
+   "path": "chart_0.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 7402
+  },
+  {
+   "status": "??",
+   "path": "chart_1.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 18318
+  },
+  {
+   "status": "??",
+   "path": "chart_2.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 15543
+  },
+  {
+   "status": "??",
+   "path": "chart_3.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 10682
+  },
+  {
+   "status": "??",
+   "path": "check_extra.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1027
+  },
+  {
+   "status": "??",
+   "path": "check_splits.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1114
+  },
+  {
+   "status": "??",
+   "path": "check_splits2.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1514
+  },
+  {
+   "status": "??",
+   "path": "check_training.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 909
+  },
+  {
+   "status": "??",
+   "path": "create_dataset.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 18647
+  },
+  {
+   "status": "??",
+   "path": "docs/Q_GUARDIAN_CURRENT_ARCHITECTURE.md",
+   "class": "INCLUDE",
+   "group": "G. documentation (current and historical)",
+   "note": "",
+   "bytes": 9331
+  },
+  {
+   "status": "??",
+   "path": "docs/historical/QUANTUM_BACKEND_ARCHITECTURE.md",
+   "class": "INCLUDE",
+   "group": "G. documentation (current and historical)",
+   "note": "",
+   "bytes": 44954
+  },
+  {
+   "status": "??",
+   "path": "docs/historical/Q_GUARDIAN_MASTER_DOCUMENTATION.md",
+   "class": "INCLUDE",
+   "group": "G. documentation (current and historical)",
+   "note": "",
+   "bytes": 65626
+  },
+  {
+   "status": "??",
+   "path": "docs/historical/UI_FUNCTIONALITY_DATA_INTEGRITY_AUDIT.md",
+   "class": "INCLUDE",
+   "group": "G. documentation (current and historical)",
+   "note": "",
+   "bytes": 36650
+  },
+  {
+   "status": "??",
+   "path": "docs/release/DEFERRED_AND_HELD_WORK.md",
+   "class": "INCLUDE",
+   "group": "G. documentation (current and historical)",
+   "note": "",
+   "bytes": 6172
+  },
+  {
+   "status": "??",
+   "path": "hist_desktop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 10876
+  },
+  {
+   "status": "??",
+   "path": "hist_laptop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 10426
+  },
+  {
+   "status": "??",
+   "path": "hist_mobile.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 9021
+  },
+  {
+   "status": "??",
+   "path": "hist_tablet.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 9891
+  },
+  {
+   "status": "??",
+   "path": "historical_analytics_desktop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 53786
+  },
+  {
+   "status": "??",
+   "path": "historical_analytics_laptop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 49479
+  },
+  {
+   "status": "??",
+   "path": "historical_analytics_mobile.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 23380
+  },
+  {
+   "status": "??",
+   "path": "historical_analytics_tablet.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 26985
+  },
+  {
+   "status": "??",
+   "path": "historical_fixed_desktop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1867894
+  },
+  {
+   "status": "??",
+   "path": "historical_fixed_laptop.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1843662
+  },
+  {
+   "status": "??",
+   "path": "historical_fixed_mobile.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1673053
+  },
+  {
+   "status": "??",
+   "path": "historical_fixed_tablet.png",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1788062
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/GITHUB_PUBLICATION_INVENTORY.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 7635
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/QUANTUM_PHASE3_VERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 22893
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/README_CANDIDATE_PATHS.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1182
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/RELEASE_COVERAGE_MATRIX.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 19922
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/ablation_validation.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 20398
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/api_integration_results.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 639741
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/candidate_import_verification.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1736
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/comparative_evaluation.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 89530
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/comparative_evaluation.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1142
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/encoding_diagnostics.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 25369
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/protected_artifacts_verification.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4236
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/publication_inventory.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 74268
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/qml_cold_check.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 908
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/raw_scores_baseline.jsonl",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 477860
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/raw_scores_v1.jsonl",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 551853
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/raw_scores_v2.jsonl",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 551875
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/reload_verification.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2746
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/data/split_indices.npz",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3397
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/artifact_hashes.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 841
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/clone_check.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 6090
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/compare_api_db.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2776
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/d_probe.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1406
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/db_aggregates.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1450
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/detail_picks.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 780
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/linkage_audit.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 15259
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/persisted_docs.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2539286
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/raw_vs_api.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 105920
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/regression_cmd.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 767
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/OA_REGRESSION_RESOLUTION.md",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3483
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/app_check_release_sim4_full_venv.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 28835
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/app_check_release_sim4_lite_venv.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 28896
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/campaign_provenance.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 720
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/clone_check_sim_INVALID_wrong_package.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 28438
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/clone_check_sim_release_sim2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 28784
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/compare_api_db2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2772
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/d_probe2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4435
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/db_aggregates2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1489
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/defectAB_fix_verify.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1392
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/defectA_time_after_fix.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 285
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/defectA_time_before_fix.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 905
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/inventory_final.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 71168
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/oa_suite_release_sim3_NO_MONGOD_environmental_failures.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 140304
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/oa_suite_release_sim5_full_venv_pennylane.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 119562
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/oa_suite_release_sim5_lite_venv.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 110718
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/outside_work.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 39027
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/persisted_docs_run2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2565281
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/phase2_presence.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4297
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/phase2_worktree_manifest.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 32268
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/raw_vs_api2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 106351
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/release_sim2_tests.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 119823
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/runtime_ml_file_candidate_tree_NO_MONGOD_tail.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 757
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/sampling_noise_seed_sensitivity.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 374
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/build_release_sim.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1411
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/build_release_sim2.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1386
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/campaign_provenance.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1690
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/clone_check_generic.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 7337
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/clone_check_sim.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 6953
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/d_probe2.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3664
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/e2e_orchestrator2.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 7659
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/inventory2.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5095
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/inventory_final.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5735
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/noise_sens.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1385
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/outside_work.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1841
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/phase2_presence.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1441
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/presence.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1181
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/prof_aer.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1667
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/prof_aer2.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1585
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/rp_findings.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 508
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/run_both.sh",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 349
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/run_oa_suite.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2922
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/secret_scan.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2165
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/time_backends.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1935
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/time_full_scan.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1250
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/scripts/time_scan_path.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1290
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/secret_scan_include.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 652
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/seed_results_run2.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5186225
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/ui_text/ui_historical2.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 1508
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/ui_text/ui_historical2_hist.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 178
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/ui_text/ui_qi2.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5775
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/ui_text/ui_qi_after_fix.png",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 65469
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/clone_check.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5732
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/compare_api_db.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3309
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/d_probe.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2874
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/db_aggregates.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3218
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/e2e_orchestrator.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 7524
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/linkage_audit.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 6018
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/raw_vs_api.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3369
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/scripts/ui_detail_compare.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3498
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/seed_results.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5135542
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_detail_compare.json",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 17249
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_hyd_attack.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 6181
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_hyd_benign.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5052
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_ml_attack.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5608
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_ml_benign.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4478
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_qml_attack.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5333
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_qml_benign.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4231
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_qml_localsim.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5295
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/A_qml_pennylane_unavail.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5015
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/B_hyd_fallback.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5287
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/B_qml_unavailable.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4405
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/C_tampered_hyd.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3014
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/C_tampered_ml.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2879
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/C_tampered_qml.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3010
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_detail_texts.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 25705
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_detection_list.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2941
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_historical_all.png",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 82921
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_historical_text.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5094
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_historical_titles.txt",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 861
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_qi.raw",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 4359
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/final_validation_evidence/ui_text/ui_qi_before_fix.png",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 65734
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/plots/angle_distributions_v1_vs_v2.svg",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 25393
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/plots/kernel_pairwise_distribution_v1_vs_v2.svg",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 8458
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/plots/saturation_v1_vs_v2.svg",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2626
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/ablation_validation.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 7243
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/analyze.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 15723
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/api_integration.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 17286
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/encoding_diagnostics.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 14405
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/qml_cold_check.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 2489
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/score_models.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 5370
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_integration_phase3/scripts/verify_reload.py",
+   "class": "INCLUDE",
+   "group": "E. reports and evidence",
+   "note": "",
+   "bytes": 3503
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/AUDIT_RECALCULATED_METRICS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1871
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/BACKEND_EXECUTION_EVIDENCE.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7519
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/CLASSICAL_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1092737
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/CONFUSION_MATRICES.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 397
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/CROSS_MODE_DIFFERENCES.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 519
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/EXPERIMENT_METRICS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5419
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/EXPERIMENT_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 12368
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/FP_FN_ANALYSIS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 31156
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/HYBRID_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1284807
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/INDEPENDENT_AUDIT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17437
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/PROMPT_DATASET_50.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 10590
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/PROMPT_DATASET_50.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 16821
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_AVAILABILITY_INVESTIGATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8168
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_INTEGRATION_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 11102
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_MODEL_HYD_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3962
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_MODEL_ML_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3494
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_MODEL_QML_AER_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2738
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_MODEL_QML_LOCAL_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2738
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_MODEL_QML_PENNYLANE_RESULTS.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2738
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_RESULTS_aer.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1018367
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_RESULTS_local.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1019626
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/QUANTUM_RESULTS_pennylane.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1018117
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/REPRODUCTION_INSTRUCTIONS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6540
+  },
+  {
+   "status": "??",
+   "path": "research/experiments/quantum_prompt_detection_50/create_dataset.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 18647
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/CURATED_FILES.sha256",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 24623
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/EXTERNAL_DATA.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3596
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ORIGINAL_WORKSPACE.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3791
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/README.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3796
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/00_baseline_initial.txt",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1507
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/EXPERIMENTAL_FINDINGS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 14401
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/PREREGISTRATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1840
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/confusion_matrices.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 50418
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/confusion_matrix.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8288
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/failure_cases.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 10564
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/raw_predictions.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 33322
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/reproducibility.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4550
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/analyze.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8010
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/build_dataset.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 22653
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/build_extra_inputs.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3939
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/make_failure_cases.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5647
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/overlap_check.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3903
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/run_scans.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2434
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/start_app.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2027
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/scripts/test_D3_provider_mock.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2489
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/classical_validation/unseen_test_dataset.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 31732
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/data_manifests/DOWNLOAD_MANIFEST.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8490
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/data_manifests/benchmark_v1_manifest.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3177
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/data_manifests/length_auc.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 287
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/data_manifests/near_duplicate_pairs.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 9
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/CITATION_REVERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 18779
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/CITATION_VERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 20602
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/E7_PREREGISTRATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3510
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/E7_PROVENANCE.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2861
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/EXPERIMENTAL_RESULTS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 11526
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/EXPERIMENT_TRACKER.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1960
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/FEASIBILITY_ASSESSMENT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17631
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/FIGURES_AND_TABLES.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 47443
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/INTERNAL_PEER_REVIEW.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 15403
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/LITERATURE_REVIEW_DRAFT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 62696
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/NUMBERS_AUDIT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17334
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/PAPER_DRAFT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 49639
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/PEER_REVIEW_DISPOSITION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3405
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/PROJECT_TECHNICAL_BASELINE.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 54035
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/READINESS_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2134
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/RESEARCH_GAP_CANDIDATES.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 15346
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/RESEARCH_PROGRESS_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2968
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/S0_S1_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5494
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig1_infamily_vs_lodo.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 22302
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig1_infamily_vs_lodo.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 66558
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig2_realized_fpr.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 21621
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig2_realized_fpr.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 49514
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig3_layer_attribution.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 21950
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/documents/figures/fig3_layer_attribution.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 65266
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/ARTIFACT_MANIFEST.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6884
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/EXPERIMENTAL_FINDINGS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 12671
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/EXPERIMENT_PLAN.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3129
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/REPRODUCIBILITY.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3137
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/VERDICTS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1387
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/build_dataset.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 16604
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/dataset_summary.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2549
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e1_category_metrics.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 902
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e1_confusion_matrices.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 266
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e1_provider_status.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 79278
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e2_confusion_matrices.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1086
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e2_metrics.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5106
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e2_per_fold.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 11341
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e3_feature_maps.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3293
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e4_scaling.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3973
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e5_multiseed.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2901
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/e5_multiseed_aggregate.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1172
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/fig1_model_auc.svg",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6848
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/fig2_feature_maps.svg",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3887
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/fig3_scaling.svg",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 12359
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/make_figures.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 11052
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/make_manifest.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4887
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/pipeline_experiments_summary.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 73937
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/quantum_experiments_summary.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 30399
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/run_manifest.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 73999
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/run_pipeline_experiments.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 21125
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/run_quantum_experiments.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 16116
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/e1_e5_quantum_experiments/smoke.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2068
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_175756_E1_rules_only/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 862
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_175756_E1_rules_only/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 23751
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_175756_E1_rules_only/rule_ids_by_family.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1004
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261205/jobs.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17652
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261205/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1202
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261205/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261206/jobs.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17656
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261206/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1202
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261206/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261207/jobs.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17652
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261207/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1202
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261207/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261208/jobs.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17655
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261208/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1202
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181802_E2_scores_seed20261208/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181803_E2_scores_seed20261209/jobs.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17651
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181803_E2_scores_seed20261209/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1201
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_181803_E2_scores_seed20261209/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_182143_E4_length_only_baseline/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 920
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_182143_E4_length_only_baseline/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 23
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/gap_infam_minus_lodo.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7140
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1530
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 261
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/results_long.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 346292
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/scenarios.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 54457
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_184328_E3E6_analysis/special_sets.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2029
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_185849_E5_paired_layer_contrasts/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1187
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_185849_E5_paired_layer_contrasts/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 20
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_185849_E5_paired_layer_contrasts/paired_contrasts.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 34539
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_191236_E7_qkernel_infam/ABORTED.txt",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 290
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_212101_E7_qkernel_infam/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1749
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_212101_E7_qkernel_infam/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 60
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_215849_E7_qkernel_lodo/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1746
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_215849_E7_qkernel_lodo/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 59
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/e7_tables.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17831
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/infam_diagnostics.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1352
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/infam_matched_vs_rbf.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7231
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/infam_mean_outer_auc.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5708
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/infam_primary.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2726
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/lodo_diagnostics.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1360
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/lodo_matched_vs_rbf.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6103
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/lodo_mean_outer_auc.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5561
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/lodo_primary.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2420
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/meta.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 826
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/metrics.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 50
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/experiment_runs/20261205_222411_E7_analysis/shot_noise.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 245
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/_peek.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 812
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/analyze_e2e6.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 13650
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/analyze_e7.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8721
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/analyze_pairs.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3528
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/audit_benchmark.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1957
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/audit_numbers.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 20410
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/build_benchmark.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7729
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/check_ml_alone.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1279
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/data_utils.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1023
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/exp01_rules.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2620
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/exp02_score.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4917
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/exp03_length_baseline.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2678
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/exp07_qkernel.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 10766
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/launch_e2.sh",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 226
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/make_embeddings.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1586
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/make_figures.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7254
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/make_tables.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 13359
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/md_to_tex.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 14363
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/metrics.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2594
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/profile_datasets.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 767
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/qg_adapter.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4253
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/qkernels.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3215
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/tracker.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2497
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/validate_qkernels.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2052
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/verify_citations.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 10084
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/framework/verify_paper_build.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6283
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/00_baseline_initial.txt",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1092
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/ML_CONTRIBUTION_AUDIT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 25769
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/decision_reconstruction.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 34377
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/fusion_decomposition.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 40521
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/indirect_injection_probes.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1860
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/length_group_attribution.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 31206
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/model_inspection.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6751
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/policy_sensitivity.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 471
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/data/train_split_stats.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 29
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a1_reproduce_and_importance.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2216
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a2_provenance.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1218
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a3_train_distribution.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2124
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a4_length_attribution.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4595
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a5_indirect.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3309
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a6_decision_reconstruction.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4965
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/a7_fusion_decomposition.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2214
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/common.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1392
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/ml_contribution_audit/scripts/dump_rules.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 685
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/BUILD_VERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2314
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/CONVERSION_REPORT.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 404
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/Q-Guardian_paper_DRAFT.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 219030
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/README_BUILD.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2339
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/figures/fig1_infamily_vs_lodo.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 22302
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/figures/fig2_realized_fpr.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 21621
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/figures/fig3_layer_attribution.pdf",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 21950
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/main.tex",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 99167
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/paper/references.bib",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8581
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/00_baseline_initial.txt",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 306
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/ADVERSARIAL_ROBUSTNESS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 14406
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/CLASSICAL_VS_QUANTUM_RESULTS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 93751
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/EXPERIMENTAL_FINDINGS.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 20568
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/EXPERIMENT_PLAN.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 9457
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/FEATURE_MAP_COMPARISON.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 33439
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/FUSION_WEIGHT_SWEEP.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2246
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/IMPROVEMENT_ROADMAP.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 13697
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/NOISE_ROBUSTNESS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1170
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/PER_CATEGORY_RESULTS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 22999
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/QUANTUM_IMPLEMENTATION_MAP.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 57348
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/QUANTUM_OUTPUT_ANALYSIS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1551383
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/QUANTUM_OUTPUT_SUMMARY.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4803
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/REPRODUCIBILITY.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8649
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/RESOURCE_ACCOUNTING.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4327
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/STATS_PAIRED_COMPARISONS.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 17921
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/corpus.csv",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 86168
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/adversarial_robustness.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 97052
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/auc_by_arm_boxplot.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 105536
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/confusion_matrices_real_val_test.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 44547
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/confusion_matrices_synthetic_corpus.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 44957
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/fusion_weight_sweep.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 51414
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/kernel_configs_vs_classical.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 61842
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/kernel_gram_and_noise_angle_n5.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 119177
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/noise_robustness.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 63904
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/per_category_flag_rate_heatmap.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 158594
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/qsvm_score_histograms_seed0.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 45002
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/plots/roc_curves_10seeds.png",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 230459
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/analyze_main.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 20336
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/analyze_robust.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4750
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/api_scan_corpus.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 3220
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/build_corpus.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 22909
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_baselines.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 5644
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_kernel.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 10885
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_latency.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4234
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_noise.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 6512
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_robust.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 7782
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/exp_seed.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8225
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/make_noise.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 2733
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/make_resource.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 4565
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/plots_main.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 8969
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/plots_robust.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1311
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/quantum_advantage/scripts/start_qa_app.py",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1397
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/side_worktree_reports/FOCUSED_FUSION_RULE_ENGINE_INVESTIGATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 27140
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/side_worktree_reports/PROVENANCE.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 1807
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/side_worktree_reports/QUANTUM_PHASE2_VERIFICATION.md",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 14616
+  },
+  {
+   "status": "??",
+   "path": "research/q_guardian_research_study/side_worktree_reports/quantum_phase2_evaluation_results.json",
+   "class": "INCLUDE",
+   "group": "H. curated research",
+   "note": "",
+   "bytes": 23311
+  },
+  {
+   "status": "??",
+   "path": "run_experiment.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 5904
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/__init__.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 0
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/dataset.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 32613
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/fetch_external.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 5748
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/metrics.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 9141
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/ml_experiment.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 4705
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/quantum_experiment.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 10682
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/run_campaign.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 11545
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/train_quantum.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 4899
+  },
+  {
+   "status": "??",
+   "path": "scripts/qa/campaign/train_quantum_v2.py",
+   "class": "INCLUDE",
+   "group": "A. campaign tooling",
+   "note": "",
+   "bytes": 11578
+  },
+  {
+   "status": "??",
+   "path": "set",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "empty stray file",
+   "bytes": 0
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/quantum/preprocessing.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 17620
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/ui/static/js/views/historical.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 23804
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/ui/static/js/views/quantum_intelligence.js",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 25634
+  },
+  {
+   "status": "??",
+   "path": "test_hybrid_quantum.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1735
+  },
+  {
+   "status": "??",
+   "path": "test_production_model.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1038
+  },
+  {
+   "status": "??",
+   "path": "test_qsvm.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1544
+  },
+  {
+   "status": "??",
+   "path": "test_qsvm_backends.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1718
+  },
+  {
+   "status": "??",
+   "path": "test_quantum_model.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 3774
+  },
+  {
+   "status": "??",
+   "path": "test_quantum_model_full.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 5848
+  },
+  {
+   "status": "??",
+   "path": "test_quantum_model_quick.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 5938
+  },
+  {
+   "status": "??",
+   "path": "test_scan.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 3390
+  },
+  {
+   "status": "??",
+   "path": "test_server.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 201
+  },
+  {
+   "status": "??",
+   "path": "tests/frontend/test_historical_analytics.py",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 10466
+  },
+  {
+   "status": "??",
+   "path": "tests/frontend/test_ui_dashboard_live_scans.py",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 14534
+  },
+  {
+   "status": "??",
+   "path": "tests/frontend/test_ui_quantum_intelligence_view.py",
+   "class": "INCLUDE",
+   "group": "D. UI",
+   "note": "",
+   "bytes": 7888
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_analysis_summary_history_counts.py",
+   "class": "INCLUDE",
+   "group": "O-A. rule-engine hardening (separate commit)",
+   "note": "",
+   "bytes": 2846
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_default_model_bundle.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 3373
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_quantum_preprocessing.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 10671
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_quantum_preprocessing_integration.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 13349
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_scan_backend_seed_and_aer_native.py",
+   "class": "INCLUDE",
+   "group": "A. backend and tests",
+   "note": "",
+   "bytes": 6222
+  },
+  {
+   "status": "??",
+   "path": "train_quantum_v2.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 10575
+  },
+  {
+   "status": "??",
+   "path": "verify_dashboard.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1526
+  },
+  {
+   "status": "??",
+   "path": "verify_mongo.py",
+   "class": "EXCLUDE",
+   "group": "scratch",
+   "note": "root scratch script or screenshot",
+   "bytes": 1561
+  },
+  {
+   "status": "ign",
+   "path": ".env.backup",
+   "class": "EXCLUDE",
+   "group": "credentials (ignored by narrow rule)",
+   "note": "contains a bcrypt password hash",
+   "bytes": 6222
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-1622a642-cee9-41fb-b314-33bdc745ea0b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-541cff23-ab99-4075-8909-5781ad3e152e.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-63ebd19b-e81e-40e5-9af5-75be25d06fa4.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 966656
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-787e4d26-27a7-4f5e-8d22-00e4b7ea0fd2.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-7ac3d982-0291-410d-bbcf-f3db89dbffba.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-7caafe4e-6c46-4757-a625-849a23588a30.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-7e9113fa-4aee-4089-b24e-8e4868e9ab53.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-99c0e873-2f9c-4b41-ae80-551d40895033.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-d96ed897-9532-4b2c-9a46-6de971baba9e.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-dbf8ac3e-96cb-4574-be80-b8b303f39670.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/collection-f9cddc2f-f6b5-4646-adea-b5eb9feff172.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-0394b365-b56b-41b2-8e58-0125717a7b21.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-0b7a8124-6029-4365-a79d-cee935b3e8b5.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-330e600b-016d-43da-bd7d-a39e29b87403.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-3a9bbf0a-de78-4054-a8e7-b2ab69010a64.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-49bedf6b-6cbf-41de-a5c8-1787578365e3.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-6da6af06-fe91-4eb2-8c88-e4aaa6483ecb.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-6fa86c4f-00b7-443c-b127-a526b7c5077d.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-75e94b0a-3360-4cae-899e-985ba0e3bf49.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-7e6efb6e-5fca-4f64-9076-497290df95f0.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-8b0614ab-340a-4bf3-970a-9752faf9f4ce.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-908b6f66-9d73-493f-8c1a-2c62c977839b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-938a1b50-e34c-4e7c-ac62-b715c7bbfbe9.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-95293df3-3c53-443c-bf46-d892896e36e8.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 53248
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-a6a1f9b3-6d52-4464-b8de-e9bae0726d69.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-ab026834-fd31-434c-b969-aff7b8ebbeb0.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-b5b20743-2df9-43cb-b018-fa9de4c50ed9.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-c66f685b-95c9-4c45-8133-1c3e45e2689b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-d9a0816c-7cbc-4e80-aed4-aabeaa33588d.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-dab929cc-5f0b-421f-94ba-66ad725cb80b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-eefd7d8f-3af9-476d-ab0e-0a0234fc823b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-f0d75ddd-ead1-46a1-8d03-691cfb4f9ce4.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 40960
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/index-f69c429d-6ff3-453a-93af-fc86b68d06fc.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/mongod.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 5
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/sizeStorer.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 32768
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/storage.bson",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 114
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/WiredTiger",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 50
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/WiredTiger.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 21
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/WiredTiger.turtle",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 1617
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/WiredTiger.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 184320
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/WiredTigerHS.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_mdb_catalog.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 32768
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/diagnostic.data/metrics.2026-12-05T15-07-34Z-00000",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 39564
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/diagnostic.data/metrics.2026-12-05T15-10-56Z-00000",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 2375965
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/diagnostic.data/metrics.interim",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 34545
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/journal/WiredTigerLog.0000000002",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 104857600
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/journal/WiredTigerPreplog.0000000001",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 104857600
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_tmp/spilldb/WiredTiger",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 50
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_tmp/spilldb/WiredTiger.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 21
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_tmp/spilldb/WiredTiger.turtle",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 1611
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_tmp/spilldb/WiredTiger.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_data_27017/_tmp/spilldb/WiredTigerHS.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-055d4f29-cb2d-455f-94c2-76a4f8133db7.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 45056
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-1dcae85e-1d80-4725-91ec-e5bf4e53eef2.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 45056
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-5af03ed4-bd5d-48f0-b49b-4caf4f4e1344.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-70b593e7-7acb-45fd-9b5e-c6ae124d11c0.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-8dd9bce6-87b2-4f2c-a96f-3320f58b6427.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 1159168
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-e1b623be-fd1b-4047-a974-94818d4803f4.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/collection-e9cd954e-21ad-4f91-ac1e-8f4b333802e2.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-24a945e6-084e-485c-b2a8-a1b0efdfce83.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-2cacb087-969c-479c-8084-beb7100f6e75.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 45056
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-44f5e164-0999-4e8d-b325-eecbbc0562b3.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-4db3bc1c-eb6e-4d4a-885e-97e3efc4f657.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 32768
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-515d64a0-3a8d-489c-95c1-17a35f44c30f.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-6dcde381-6277-4c56-b456-56398abaaf2b.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 53248
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-b3cbef08-0a1a-47bd-b837-6467a9f60c9a.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 32768
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-c09b5d77-0e3d-4635-974d-025847cda273.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-c1cd519c-fd23-4bf6-aae1-c75976ec9338.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-d9ae4ccc-5c62-4e99-a48b-59cdc3e74a88.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 32768
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-f1fd5577-cb3b-434b-a7b0-4496b3608908.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/index-f3009991-c2c1-495d-8bc5-a2ea4fe712c8.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/mongod.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 6
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/sizeStorer.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/storage.bson",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 114
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/WiredTiger",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 50
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/WiredTiger.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 21
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/WiredTiger.turtle",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 1615
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/WiredTiger.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 126976
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/WiredTigerHS.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_mdb_catalog.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 36864
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/diagnostic.data/metrics.2026-12-05T12-02-03Z-00000",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4376454
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/diagnostic.data/metrics.interim",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 37451
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/journal/WiredTigerLog.0000000001",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 104857600
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/journal/WiredTigerPreplog.0000000001",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 104857600
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_tmp/spilldb/WiredTiger",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 50
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_tmp/spilldb/WiredTiger.lock",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 21
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_tmp/spilldb/WiredTiger.turtle",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 1611
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_tmp/spilldb/WiredTiger.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 20480
+  },
+  {
+   "status": "ign",
+   "path": "test_mongodb_data/_tmp/spilldb/WiredTigerHS.wt",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4096
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_backups/20261205_232658/q_guardian.json",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 4787189
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_backups/20261205_232658/q_guardian_test.json",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 630
+  },
+  {
+   "status": "ign",
+   "path": "mongodb_backups/20261205_232659/q_guardian_persist_check.json",
+   "class": "EXCLUDE",
+   "group": "database files (ignored by narrow rule)",
+   "note": "MongoDB data/backups (possibly real records)",
+   "bytes": 10997
+  }
+ ]
+}

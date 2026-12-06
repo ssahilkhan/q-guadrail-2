@@ -1,0 +1,35 @@
+{
+ "jackhhao-train": {
+  "rows": 1044,
+  "attacks": 527
+ },
+ "deepset-train": {
+  "rows": 546,
+  "attacks": 203
+ },
+ "own-dev": {
+  "rows": 143,
+  "attacks": 90
+ },
+ "pool": {
+  "rows": 1733,
+  "attacks": 820,
+  "attack_fraction": 0.4732
+ },
+ "campaign_providers": [
+  "rule-engine",
+  "isolation-forest",
+  "random-forest",
+  "xgboost"
+ ],
+ "campaign_quantum_status": {
+  "state": "absent",
+  "reason": ""
+ },
+ "classical_lineage_vs_phase3_classical_component": {
+  "prompts": 65,
+  "max_abs_diff": 0
+ },
+ "hybrid_evaluator.joblib": "88b17155ba4ea2b74f79b0a1e4f2ee0cf344d227ed38ea14969cb87cfd0e296f",
+ "params.json": "eabca7c583682ed6d5adfeef35d1b89af12a4dcaff9e2f37340bebe3b6e2ecb3"
+}

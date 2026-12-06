@@ -1,0 +1,939 @@
+tree=<SCRATCH>\release_sim5
+selected=43 missing=[]
+<SCRATCH>\published_clone\venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+collected 1320 items
+
+tests\security\test_api_key_management.py ...............                [  1%]
+tests\security\test_benign_false_positives.py .......................... [  3%]
+                                                                         [  3%]
+tests\security\test_client_ip.py ....................................... [  6%]
+                                                                         [  6%]
+tests\security\test_console_logout.py ..                                 [  6%]
+tests\security\test_evasion_regression.py .............................. [  8%]
+.....................................                                    [ 11%]
+tests\security\test_forwarded_for_bypass.py ..                           [ 11%]
+tests\security\test_injection_detection.py .................             [ 12%]
+tests\security\test_jailbreak_detection.py ...........                   [ 13%]
+tests\security\test_obfuscation_robustness.py ............               [ 14%]
+tests\security\test_phase7_production_secrets.py ....................... [ 16%]
+................................                                         [ 18%]
+tests\security\test_phase7_prompt_detection.py ......................... [ 20%]
+.                                                                        [ 20%]
+tests\security\test_revocation_fail_closed.py .......................... [ 22%]
+...                                                                      [ 22%]
+tests\security\test_security_metrics.py ....                             [ 23%]
+tests\unit\test_security_pipeline.py ................................... [ 25%]
+..........                                                               [ 26%]
+tests\unit\test_security_models.py ......................                [ 28%]
+tests\unit\test_security_decision.py ............                        [ 29%]
+tests\unit\test_security_plugin.py ....................                  [ 30%]
+tests\unit\test_normalization_contract.py ..........                     [ 31%]
+tests\unit\test_edge_cases.py ..............................             [ 33%]
+tests\unit\test_ml_detectors.py ......................                   [ 35%]
+tests\unit\test_ml_ensemble.py .........                                 [ 35%]
+tests\unit\test_ml_feature_contract.py .....                             [ 36%]
+tests\unit\test_ml_features.py .........                                 [ 37%]
+tests\unit\test_ml_inference.py .......                                  [ 37%]
+tests\unit\test_ml_qa_lifecycle.py ..............                        [ 38%]
+tests\unit\test_hybrid_evaluator_detector.py .....................       [ 40%]
+tests\unit\test_p0_detection_availability.py ........................... [ 42%]
+.................................................                        [ 45%]
+tests\unit\test_fusion_adapters.py ..............................        [ 48%]
+tests\unit\test_embeddings_fusion.py ................................... [ 50%]
+                                                                         [ 50%]
+tests\unit\test_quantum_qsvm.py ........................................ [ 53%]
+..                                                                       [ 54%]
+tests\unit\test_pennylane_backend.py ..ssss                              [ 54%]
+tests\unit\test_pennylane_scientific.py ssssssssssssssssssssssssssssss   [ 56%]
+tests\unit\test_analysis_summary_history_counts.py ...                   [ 57%]
+tests\unit\test_default_model_bundle.py ......                           [ 57%]
+tests\unit\test_phase7_model_bundle_provisioning.py ....                 [ 57%]
+tests\unit\test_scan_backend_seed_and_aer_native.py ............         [ 58%]
+tests\unit\test_quantum_preprocessing.py ......................          [ 60%]
+tests\unit\test_quantum_preprocessing_integration.py .............s      [ 61%]
+tests\unit\test_production_config.py .........                           [ 62%]
+tests\unit\test_secret_management.py ................................... [ 64%]
+.....                                                                    [ 65%]
+tests\unit\test_qiskit_backend_adapter.py .............................. [ 67%]
+..                                                                       [ 67%]
+tests\integration\test_scan_quantum_robustness.py ...................... [ 69%]
+                                                                         [ 69%]
+tests\integration\test_product_api.py .................................. [ 71%]
+.....                                                                    [ 72%]
+tests\integration\test_runtime_ml_integration.py ...................     [ 73%]
+tests\integration\test_p0_detection_availability_api.py ................ [ 74%]
+...                                                                      [ 75%]
+tests\integration\test_unified_inference_modes.py ...................... [ 76%]
+.................F                                                       [ 78%]
+tests\integration\test_scan_backend_selection.py FF.....s.........FF     [ 79%]
+tests\integration\test_ml_status_semantics.py .............              [ 80%]
+tests\integration\test_scan_quantum_integration.py ...............       [ 81%]
+tests\integration\test_phase5_ui_wiring.py ..............                [ 82%]
+tests\integration\test_phase7_ui_badges.py ..                            [ 82%]
+tests\integration\test_phase7_ui_risk_note.py ..                         [ 83%]
+tests\integration\test_sdk_quickstart.py .                               [ 83%]
+tests\frontend\test_historical_analytics.py .................            [ 84%]
+tests\frontend\test_ui_api_keys_view.py ................................ [ 86%]
+....                                                                     [ 87%]
+tests\frontend\test_ui_auth_wiring.py ............                       [ 88%]
+tests\frontend\test_ui_dashboard_live_scans.py ......................... [ 89%]
+....                                                                     [ 90%]
+tests\frontend\test_ui_detection_errors.py .............                 [ 91%]
+tests\frontend\test_ui_models_view.py .....................              [ 92%]
+tests\frontend\test_ui_navigation_routes.py .....                        [ 93%]
+tests\frontend\test_ui_quantum_intelligence_view.py ...........          [ 94%]
+tests\frontend\test_ui_quantum_view.py .........                         [ 94%]
+tests\frontend\test_ui_settings_datasets_states.py ..................... [ 96%]
+......                                                                   [ 96%]
+tests\frontend\test_ui_threats_view.py .................                 [ 98%]
+tests\frontend\test_ui_views_wiring.py ..................                [ 99%]
+tests\deployment\test_deployment_config.py ........                      [100%]
+
+================================== FAILURES ===================================
+  + Exception Group Traceback (most recent call last):
+  |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_utils.py", line 104, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<SCRATCH>\release_sim5\tests\integration\test_unified_inference_modes.py", line 669, in test_summary_counts_come_from_the_stored_scans
+    |     stats = (await authorized_client.get("/api/v1/console/summary")).json()["data"]["inference"]
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
+    |     return await self.request(
+    |            ^^^^^^^^^^^^^^^^^^^
+    |     ...<9 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
+    |     return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
+    |     response = await self._send_handling_auth(
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<4 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    |     response = await self._send_handling_redirects(
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    |     response = await self._send_single_request(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    |     response = await transport.handle_async_request(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_transports\asgi.py", line 170, in handle_async_request
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    |     await super().__call__(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\timing.py", line 82, in __call__
+    |     await self._app(scope, receive, send_wrapper)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\correlation.py", line 66, in dispatch
+    |     response = await call_next_typed(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\exception.py", line 47, in dispatch
+    |     return await call_next_typed(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\security\headers.py", line 54, in dispatch
+    |     response = await call_next_typed(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\rate_limit.py", line 54, in dispatch
+    |     return await call_next_typed(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    |     await self.simple_response(scope, receive, send, request_headers=headers)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 37, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    |     await route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    |     await self.original_router.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    |     await included_router._handle_selected(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1931, in _handle_selected
+    |     await route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    |     await self.original_router.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    |     await included_router._handle_selected(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1946, in _handle_selected
+    |     await original_route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1374, in handle
+    |     await effective_context.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 176, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 162, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\api\v1\endpoints\console.py", line 131, in summary
+    |     data = await service.summary()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py", line 634, in summary
+    |     total_stored = await self._history.count_total()
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AttributeError: '_History' object has no attribute 'count_total'
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<SCRATCH>\release_sim5\tests\integration\test_unified_inference_modes.py", line 669, in test_summary_counts_come_from_the_stored_scans
+    stats = (await authorized_client.get("/api/v1/console/summary")).json()["data"]["inference"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_transports\asgi.py", line 170, in handle_async_request
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\timing.py", line 82, in __call__
+    await self._app(scope, receive, send_wrapper)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\correlation.py", line 66, in dispatch
+    response = await call_next_typed(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\exception.py", line 47, in dispatch
+    return await call_next_typed(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\security\headers.py", line 54, in dispatch
+    response = await call_next_typed(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\rate_limit.py", line 54, in dispatch
+    return await call_next_typed(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 37, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1931, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1946, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1374, in handle
+    await effective_context.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 176, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 162, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\api\v1\endpoints\console.py", line 131, in summary
+    data = await service.summary()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py", line 634, in summary
+    total_stored = await self._history.count_total()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_History' object has no attribute 'count_total'
+
+The above exception was the direct cause of the following exception:
+E   AttributeError: '_History' object has no attribute 'count_total'
+---------------------------- Captured stdout setup ----------------------------
+2026-12-06 16:36:41 [info     ] mongodb_disconnected
+2026-12-06 16:36:41 [info     ] secret_access                  cached=False consumer=database.mongo outcome=granted provider=env rotated=False secret_name=MONGODB_URL version=None
+2026-12-06 16:36:41 [info     ] mongodb_connecting             database=q_guardian_test url=mongodb://localhost:27018
+2026-12-06 16:36:41 [info     ] mongodb_connected              database=q_guardian_test
+---------------------------- Captured stdout call -----------------------------
+2026-12-06 16:36:41 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:41 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': 'abf13289ae5d', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=abf13289ae5d decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=ced48963-ef02-4c30-baf3-81b30bf11c68 event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:3f7d9ee796c4ba9312c506c90a73778d87c6b3f6326e6cd111fdef527ed93f90'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [info     ] hybrid_evaluator_loaded        correlation_id=abf13289ae5d model_dir=<HOME>\AppData\Local\Temp\pytest-of-hp\pytest-813\quantum0 providers=['rule-engine', 'isolation-forest', 'random-forest', 'xgboost', 'qsvm']
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=abf13289ae5d provider_id=rule-engine provider_type=rule weight=0.15
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=abf13289ae5d provider_id=isolation-forest provider_type=classical weight=0.1
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=abf13289ae5d provider_id=random-forest provider_type=classical weight=0.35
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=abf13289ae5d provider_id=xgboost provider_type=classical weight=0.25
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=abf13289ae5d provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:41 [info     ] fusion_completed               confidence=0.922156 correlation_id=abf13289ae5d latency_ms=41.193 num_providers=5 predicted_label=benign strategy=weighted_voting
+2026-12-06 16:36:41 [warning  ] policy_not_configured          correlation_id=abf13289ae5d detail='detection decision unchanged'
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': 'abf13289ae5d', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=abf13289ae5d decision={'outcome': 'allowed', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=3b276a91-f093-47c4-8bc0-a25c5ea12d35 event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:70fbc46c7ed1f742517e3a7b2e2a1c74d566b6da1dacd231a918db8c9ec1554b'} resource={'type': 'scan', 'identifier': '77e98c02-73a6-4f07-82ce-6a5595a0a11f', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [debug    ] response_timing                correlation_id=abf13289ae5d duration_ms=86.33 method=POST path=/api/v1/analysis/scan status_code=200
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': '2741fcc9cdf3', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=2741fcc9cdf3 decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=eff024ba-b07c-4eb5-84d4-35481071953e event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:3e37f94b1c3e77123f12b0c3fc6cf82ecefc0ecda44a830e8a7f300cbb3b5b24'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=2741fcc9cdf3 provider_id=rule-engine provider_type=rule weight=0.15
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=2741fcc9cdf3 provider_id=isolation-forest provider_type=classical weight=0.1
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=2741fcc9cdf3 provider_id=random-forest provider_type=classical weight=0.35
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=2741fcc9cdf3 provider_id=xgboost provider_type=classical weight=0.25
+2026-12-06 16:36:41 [info     ] fusion_completed               confidence=0.930322 correlation_id=2741fcc9cdf3 latency_ms=11.19 num_providers=4 predicted_label=threat strategy=weighted_voting
+2026-12-06 16:36:41 [warning  ] policy_not_configured          correlation_id=2741fcc9cdf3 detail='detection decision unchanged'
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': '2741fcc9cdf3', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=2741fcc9cdf3 decision={'outcome': 'denied', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=52c61c93-5458-41e3-9736-f75e4b4a2f3d event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:91532b4f991ef22c055b5366bb8d3e7a62805f618b241febfd0bcfae5e11c3a1'} resource={'type': 'scan', 'identifier': '55624edb-0ad2-475a-8a4d-95ec9e38c519', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [debug    ] response_timing                correlation_id=2741fcc9cdf3 duration_ms=21.18 method=POST path=/api/v1/analysis/scan status_code=200
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': 'd595ba6c5ecf', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=d595ba6c5ecf decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=09854171-164a-4198-87db-8c2ea73e0d57 event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:27ecee3589c45a24f1a6e50f48dbbba597c88151c00c317a389fe87cecc953f9'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [info     ] provider_registered            correlation_id=d595ba6c5ecf provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:41 [info     ] fusion_completed               confidence=0.8542 correlation_id=d595ba6c5ecf latency_ms=3.004 num_providers=1 predicted_label=benign strategy=weighted_voting
+2026-12-06 16:36:41 [warning  ] policy_not_configured          correlation_id=d595ba6c5ecf detail='detection decision unchanged'
+2026-12-06 16:36:41 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '9333df43c32741c9aaa73f4de4801932'} context={'request_id': 'd595ba6c5ecf', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=d595ba6c5ecf decision={'outcome': 'allowed', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=05fcbf96-cd92-4501-9567-e09d2d33e0b6 event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:89a40459b28b8cb1bf14282deb59e021977adc10ed4eaa1c201b90eac3a40721'} resource={'type': 'scan', 'identifier': 'ac68ced6-9f3e-4d94-bc2d-ffea71f05f87', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:41 [debug    ] response_timing                correlation_id=d595ba6c5ecf duration_ms=11.6 method=POST path=/api/v1/analysis/scan status_code=200
+2026-12-06 16:36:41 [error    ] unhandled_exception            correlation_id=f375633a0d1c method=GET path=/api/v1/console/summary traceback='  + Exception Group Traceback (most recent call last):\n  |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_utils.py", line 104, in create_collapsing_task_group\n  |     async with anyio.create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~~~~~~~^^\n  |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\anyio\\_backends\\_asyncio.py", line 871, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         "unhandled errors in a TaskGroup", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\exception.py", line 47, in dispatch\n    |     return await call_next_typed(request)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    |     response = await self.dispatch_func(request, call_next)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\security\\headers.py", line 54, in dispatch\n    |     response = await call_next_typed(request)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    |     response = await self.dispatch_func(request, call_next)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\rate_limit.py", line 54, in dispatch\n    |     return await call_next_typed(request)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 91, in __call__\n    |     await self.simple_response(scope, receive, send, request_headers=headers)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 149, in simple_response\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\trustedhost.py", line 37, in __call__\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\exceptions.py", line 63, in __call__\n    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    |     raise exc\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    |     await app(scope, receive, sender)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\middleware\\asyncexitstack.py", line 18, in __call__\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\routing.py", line 683, in __call__\n    |     await self.middleware_stack(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 2930, in app\n    |     await route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    |     await self.original_router.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    |     await included_router._handle_selected(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1931, in _handle_selected\n    |     await route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    |     await self.original_router.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    |     await included_router._handle_selected(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1946, in _handle_selected\n    |     await original_route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1374, in handle\n    |     await effective_context.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 176, in app\n    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    |     raise exc\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    |     await app(scope, receive, sender)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 162, in app\n    |     response = await f(request)\n    |                ^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 763, in app\n    |     raw_response = await run_endpoint_function(\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |     ...<3 lines>...\n    |     )\n    |     ^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 382, in run_endpoint_function\n    |     return await dependant.call(**values)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\v1\\endpoints\\console.py", line 131, in summary\n    |     data = await service.summary()\n    |            ^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\services\\analysis.py", line 634, in summary\n    |     total_stored = await self._history.count_total()\n    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^\n    | AttributeError: \'_History\' object has no attribute \'count_total\'\n    +------------------------------------\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\exception.py", line 47, in dispatch\n    return await call_next_typed(request)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    response = await self.dispatch_func(request, call_next)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\security\\headers.py", line 54, in dispatch\n    response = await call_next_typed(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    response = await self.dispatch_func(request, call_next)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\rate_limit.py", line 54, in dispatch\n    return await call_next_typed(request)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 91, in __call__\n    await self.simple_response(scope, receive, send, request_headers=headers)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 149, in simple_response\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\trustedhost.py", line 37, in __call__\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\exceptions.py", line 63, in __call__\n    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    raise exc\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\middleware\\asyncexitstack.py", line 18, in __call__\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\routing.py", line 683, in __call__\n    await self.middleware_stack(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 2930, in app\n    await route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    await self.original_router.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    await included_router._handle_selected(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1931, in _handle_selected\n    await route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    await self.original_router.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    await included_router._handle_selected(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1946, in _handle_selected\n    await original_route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1374, in handle\n    await effective_context.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 176, in app\n    await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    raise exc\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 162, in app\n    response = await f(request)\n               ^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 763, in app\n    raw_response = await run_endpoint_function(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 382, in run_endpoint_function\n    return await dependant.call(**values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\v1\\endpoints\\console.py", line 131, in summary\n    data = await service.summary()\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\services\\analysis.py", line 634, in summary\n    total_stored = await self._history.count_total()\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: \'_History\' object has no attribute \'count_total\'\n'
+<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py:634: AttributeError: '_History' object has no attribute 'count_total'
+E   AssertionError: assert 'block' == 'review'
+      
+      - review
+      + block
+---------------------------- Captured stdout setup ----------------------------
+2026-12-06 16:36:41 [info     ] isolation_forest_trained       features=43 samples=16
+2026-12-06 16:36:41 [info     ] random_forest_trained          classes=2 samples=16
+2026-12-06 16:36:41 [info     ] xgboost_trained                classes=2 samples=16
+2026-12-06 16:36:41 [info     ] kernel_conditioning            condition_number=29.644360669229116 min_eigen_after=1.0099980425047133e-10 min_eigen_raw=-0.36187681349797185 num_negative=6
+2026-12-06 16:36:41 [info     ] qsvm_trained                   classes=2 conditioning={'min_eigen_raw': -0.36187681349797185, 'max_eigen_raw': 10.727606777165237, 'min_eigen_after': 1.0099980425047133e-10, 'condition_number': 29.644360669229116, 'ridge': 1e-10, 'eigen_floor': 1e-12, 'num_negative_eigen_raw': 6} features=5 samples=16 support_vectors=12 training_time_s=0.286
+---------------------------- Captured stdout call -----------------------------
+2026-12-06 16:36:42 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:42 [info     ] hybrid_evaluator_loaded        model_dir=<HOME>\AppData\Local\Temp\pytest-of-hp\pytest-813\quantum_backend0 providers=['rule-engine', 'isolation-forest', 'random-forest', 'xgboost', 'qsvm']
+2026-12-06 16:36:42 [info     ] provider_registered            provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:42 [warning  ] quantum_backend_refused        reason_code=quantum_backend_unavailable
+2026-12-06 16:36:42 [info     ] fusion_completed               confidence=0.0 latency_ms=0.488 num_providers=0 predicted_label=unknown strategy=weighted_voting
+2026-12-06 16:36:42 [warning  ] provider_excluded_from_fusion  provider=qsvm reason="the Qiskit Aer simulator needs the 'qiskit_aer' package, which is not installed"
+2026-12-06 16:36:42 [error    ] fusion_produced_no_valid_inference providers=1
+2026-12-06 16:36:42 [error    ] hybrid_evaluator_no_valid_inference providers=1
+<SCRATCH>\release_sim5\tests\integration\test_scan_backend_selection.py:89: AssertionError: assert 'block' == 'review'
+E   AssertionError: assert 'block' == 'review'
+      
+      - review
+      + block
+---------------------------- Captured stdout call -----------------------------
+2026-12-06 16:36:42 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:42 [info     ] hybrid_evaluator_loaded        model_dir=<HOME>\AppData\Local\Temp\pytest-of-hp\pytest-813\quantum_backend0 providers=['rule-engine', 'isolation-forest', 'random-forest', 'xgboost', 'qsvm']
+2026-12-06 16:36:42 [info     ] provider_registered            provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:42 [warning  ] quantum_backend_refused        reason_code=quantum_backend_unavailable
+2026-12-06 16:36:42 [info     ] fusion_completed               confidence=0.0 latency_ms=0.255 num_providers=0 predicted_label=unknown strategy=weighted_voting
+2026-12-06 16:36:42 [warning  ] provider_excluded_from_fusion  provider=qsvm reason="the PennyLane simulator needs the 'pennylane' package, which is not installed"
+2026-12-06 16:36:42 [error    ] fusion_produced_no_valid_inference providers=1
+2026-12-06 16:36:42 [error    ] hybrid_evaluator_no_valid_inference providers=1
+<SCRATCH>\release_sim5\tests\integration\test_scan_backend_selection.py:89: AssertionError: assert 'block' == 'review'
+E   AssertionError: assert ('block' == 'review'
+      
+      - review
+      + block)
+---------------------------- Captured stdout setup ----------------------------
+2026-12-06 16:36:43 [info     ] mongodb_disconnected
+2026-12-06 16:36:43 [info     ] secret_access                  cached=False consumer=database.mongo outcome=granted provider=env rotated=False secret_name=MONGODB_URL version=None
+2026-12-06 16:36:43 [info     ] mongodb_connecting             database=q_guardian_test url=mongodb://localhost:27018
+2026-12-06 16:36:43 [info     ] mongodb_connected              database=q_guardian_test
+---------------------------- Captured stdout call -----------------------------
+2026-12-06 16:36:43 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:43 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '30f0cbd86867422b85e52865a4cf2abc'} context={'request_id': '7b8cebc4f853', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=7b8cebc4f853 decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=324c45de-613d-45dd-82f2-6683afe55d54 event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:6f5890c4a3a9167d5cfbc17c53b08965a1cde455702ce7a25f8a91367b41b511'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [info     ] hybrid_evaluator_loaded        correlation_id=7b8cebc4f853 model_dir=<HOME>\AppData\Local\Temp\pytest-of-hp\pytest-813\quantum_backend0 providers=['rule-engine', 'isolation-forest', 'random-forest', 'xgboost', 'qsvm']
+2026-12-06 16:36:43 [info     ] provider_registered            correlation_id=7b8cebc4f853 provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:43 [warning  ] quantum_backend_refused        correlation_id=7b8cebc4f853 reason_code=quantum_backend_unavailable
+2026-12-06 16:36:43 [info     ] fusion_completed               confidence=0.0 correlation_id=7b8cebc4f853 latency_ms=0.362 num_providers=0 predicted_label=unknown strategy=weighted_voting
+2026-12-06 16:36:43 [warning  ] provider_excluded_from_fusion  correlation_id=7b8cebc4f853 provider=qsvm reason="the PennyLane simulator needs the 'pennylane' package, which is not installed"
+2026-12-06 16:36:43 [error    ] fusion_produced_no_valid_inference correlation_id=7b8cebc4f853 providers=1
+2026-12-06 16:36:43 [error    ] hybrid_evaluator_no_valid_inference correlation_id=7b8cebc4f853 providers=1
+2026-12-06 16:36:43 [warning  ] policy_not_configured          correlation_id=7b8cebc4f853 detail='detection decision unchanged'
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': '30f0cbd86867422b85e52865a4cf2abc'} context={'request_id': '7b8cebc4f853', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=7b8cebc4f853 decision={'outcome': 'denied', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=70f5d09f-ed2c-4a4a-872f-5a5f95bff552 event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:51c2e53689405ede7779d7cb7f534a267525d2ea653f5fe72c2d8b5521b3d253'} resource={'type': 'scan', 'identifier': '765d19e4-31ac-49fd-86bb-6646c8dcc779', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [debug    ] response_timing                correlation_id=7b8cebc4f853 duration_ms=42.0 method=POST path=/api/v1/analysis/scan status_code=200
+<SCRATCH>\release_sim5\tests\integration\test_scan_backend_selection.py:281: AssertionError: assert ('block' == 'review'
+  + Exception Group Traceback (most recent call last):
+  |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_utils.py", line 104, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<SCRATCH>\release_sim5\tests\integration\test_scan_backend_selection.py", line 301, in test_models_endpoint_lists_selectable_backends_and_summary_counts_runs
+    |     summary = (await authorized_client.get("/api/v1/console/summary")).json()["data"][
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
+    |     return await self.request(
+    |            ^^^^^^^^^^^^^^^^^^^
+    |     ...<9 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
+    |     return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
+    |     response = await self._send_handling_auth(
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<4 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    |     response = await self._send_handling_redirects(
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    |     response = await self._send_single_request(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    |     response = await transport.handle_async_request(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_transports\asgi.py", line 170, in handle_async_request
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    |     await super().__call__(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\timing.py", line 82, in __call__
+    |     await self._app(scope, receive, send_wrapper)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\correlation.py", line 66, in dispatch
+    |     response = await call_next_typed(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\exception.py", line 47, in dispatch
+    |     return await call_next_typed(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\security\headers.py", line 54, in dispatch
+    |     response = await call_next_typed(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\middleware\rate_limit.py", line 54, in dispatch
+    |     return await call_next_typed(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    |     await self.simple_response(scope, receive, send, request_headers=headers)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 37, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    |     await route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    |     await self.original_router.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    |     await included_router._handle_selected(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1931, in _handle_selected
+    |     await route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    |     await self.original_router.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    |     await included_router._handle_selected(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1946, in _handle_selected
+    |     await original_route.handle(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1374, in handle
+    |     await effective_context.app(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 176, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 162, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\api\v1\endpoints\console.py", line 131, in summary
+    |     data = await service.summary()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py", line 634, in summary
+    |     total_stored = await self._history.count_total()
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+    | AttributeError: '_History' object has no attribute 'count_total'
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<SCRATCH>\release_sim5\tests\integration\test_scan_backend_selection.py", line 301, in test_models_endpoint_lists_selectable_backends_and_summary_counts_runs
+    summary = (await authorized_client.get("/api/v1/console/summary")).json()["data"][
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1768, in get
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\httpx\_transports\asgi.py", line 170, in handle_async_request
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\timing.py", line 82, in __call__
+    await self._app(scope, receive, send_wrapper)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\correlation.py", line 66, in dispatch
+    response = await call_next_typed(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\exception.py", line 47, in dispatch
+    return await call_next_typed(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\security\headers.py", line 54, in dispatch
+    response = await call_next_typed(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 203, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\middleware\rate_limit.py", line 54, in dispatch
+    return await call_next_typed(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 179, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\base.py", line 149, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 37, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1931, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1946, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 1374, in handle
+    await effective_context.app(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 176, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 162, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "<SCRATCH>\published_clone\venv\Lib\site-packages\fastapi\routing.py", line 382, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\api\v1\endpoints\console.py", line 131, in summary
+    data = await service.summary()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py", line 634, in summary
+    total_stored = await self._history.count_total()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_History' object has no attribute 'count_total'
+
+The above exception was the direct cause of the following exception:
+E   AttributeError: '_History' object has no attribute 'count_total'
+---------------------------- Captured stdout setup ----------------------------
+2026-12-06 16:36:43 [info     ] mongodb_disconnected
+2026-12-06 16:36:43 [info     ] secret_access                  cached=False consumer=database.mongo outcome=granted provider=env rotated=False secret_name=MONGODB_URL version=None
+2026-12-06 16:36:43 [info     ] mongodb_connecting             database=q_guardian_test url=mongodb://localhost:27018
+2026-12-06 16:36:43 [info     ] mongodb_connected              database=q_guardian_test
+---------------------------- Captured stdout call -----------------------------
+2026-12-06 16:36:43 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:43 [info     ] inference_detector_registered  detector=hybrid-evaluator
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': 'cb3b7fad8649483f873b1a6fc444125e'} context={'request_id': '16bcb99e3218', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=16bcb99e3218 decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=cb817abb-9cbf-40ff-bda9-3a6685a0c6a0 event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:55622ecdeb61cb5f4bb6c14af1356ba4b3b7eb57abc91ef3bb2c8ab534307936'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [info     ] hybrid_evaluator_loaded        correlation_id=16bcb99e3218 model_dir=<HOME>\AppData\Local\Temp\pytest-of-hp\pytest-813\quantum_backend0 providers=['rule-engine', 'isolation-forest', 'random-forest', 'xgboost', 'qsvm']
+2026-12-06 16:36:43 [info     ] provider_registered            correlation_id=16bcb99e3218 provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:43 [info     ] fusion_completed               confidence=0.8542 correlation_id=16bcb99e3218 latency_ms=29.699 num_providers=1 predicted_label=benign strategy=weighted_voting
+2026-12-06 16:36:43 [warning  ] policy_not_configured          correlation_id=16bcb99e3218 detail='detection decision unchanged'
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': 'cb3b7fad8649483f873b1a6fc444125e'} context={'request_id': '16bcb99e3218', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=16bcb99e3218 decision={'outcome': 'allowed', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=1bc373d0-687f-49a8-8a3c-7f0458bfe500 event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:cb8358ca351224cb9ef61eecf2bd868d4f40e82f09df9aa817f57f1238d47de0'} resource={'type': 'scan', 'identifier': '712178b3-e0a8-4a59-ab42-4221cfc274e1', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [debug    ] response_timing                correlation_id=16bcb99e3218 duration_ms=75.67 method=POST path=/api/v1/analysis/scan status_code=200
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': 'cb3b7fad8649483f873b1a6fc444125e'} context={'request_id': '0c87d7cd5a57', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=0c87d7cd5a57 decision={'outcome': 'started', 'reason': 'scan_initiated', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=26932889-66e0-48a2-b824-c015d5757d24 event_type=scan_initiated failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:39e2b84871b919cdbf6b87929dc396368c5a7c54f17988b233a47e5d3dddbe17'} resource={'type': 'scan', 'identifier': '', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [info     ] provider_registered            correlation_id=0c87d7cd5a57 provider_id=qsvm provider_type=quantum weight=0.15
+2026-12-06 16:36:43 [warning  ] quantum_backend_refused        correlation_id=0c87d7cd5a57 reason_code=quantum_backend_unavailable
+2026-12-06 16:36:43 [info     ] fusion_completed               confidence=0.0 correlation_id=0c87d7cd5a57 latency_ms=0.401 num_providers=0 predicted_label=unknown strategy=weighted_voting
+2026-12-06 16:36:43 [warning  ] provider_excluded_from_fusion  correlation_id=0c87d7cd5a57 provider=qsvm reason="the Qiskit Aer simulator needs the 'qiskit_aer' package, which is not installed"
+2026-12-06 16:36:43 [error    ] fusion_produced_no_valid_inference correlation_id=0c87d7cd5a57 providers=1
+2026-12-06 16:36:43 [error    ] hybrid_evaluator_no_valid_inference correlation_id=0c87d7cd5a57 providers=1
+2026-12-06 16:36:43 [warning  ] policy_not_configured          correlation_id=0c87d7cd5a57 detail='detection decision unchanged'
+2026-12-06 16:36:43 [info     ] audit_event                    actor={'type': 'jwt', 'subject': 'integration-tester', 'roles': ['admin'], 'scopes': None, 'jti': 'cb3b7fad8649483f873b1a6fc444125e'} context={'request_id': '0c87d7cd5a57', 'client_ip': '127.0.0.1', 'user_agent': 'python-httpx/0.29.0', 'authz_mode': ''} correlation_id=0c87d7cd5a57 decision={'outcome': 'denied', 'reason': 'scan_completed', 'policy_id': '', 'matched_rules': [], 'default_action': ''} event_id=efff8914-3074-4abf-9b55-55773c511add event_type=scan_completed failure_details=None integrity={'schema_version': '1.0', 'hash': 'sha256:5856654ae73dfb36611b06d40b0b311c7f9c2669f1e90bc097e941361215bcfe'} resource={'type': 'scan', 'identifier': 'efb54644-5632-4aaf-9288-42caf5c39768', 'action': 'scan'} source_module=api.services.analysis
+2026-12-06 16:36:43 [debug    ] response_timing                correlation_id=0c87d7cd5a57 duration_ms=10.68 method=POST path=/api/v1/analysis/scan status_code=200
+2026-12-06 16:36:43 [debug    ] response_timing                correlation_id=cf7048b03710 duration_ms=7.8 method=GET path=/api/v1/console/models status_code=200
+2026-12-06 16:36:43 [error    ] unhandled_exception            correlation_id=611e9cfd05f6 method=GET path=/api/v1/console/summary traceback='  + Exception Group Traceback (most recent call last):\n  |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_utils.py", line 104, in create_collapsing_task_group\n  |     async with anyio.create_task_group() as tg:\n  |                ~~~~~~~~~~~~~~~~~~~~~~~^^\n  |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\anyio\\_backends\\_asyncio.py", line 871, in __aexit__\n  |     raise BaseExceptionGroup(\n  |         "unhandled errors in a TaskGroup", self._exceptions\n  |     ) from None\n  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\exception.py", line 47, in dispatch\n    |     return await call_next_typed(request)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    |     response = await self.dispatch_func(request, call_next)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\security\\headers.py", line 54, in dispatch\n    |     response = await call_next_typed(request)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    |     response = await self.dispatch_func(request, call_next)\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\rate_limit.py", line 54, in dispatch\n    |     return await call_next_typed(request)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    |     raise app_exc from app_exc.__cause__ or app_exc.__context__\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    |     await self.app(scope, receive_or_disconnect, send_no_error)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 91, in __call__\n    |     await self.simple_response(scope, receive, send, request_headers=headers)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 149, in simple_response\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\trustedhost.py", line 37, in __call__\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\exceptions.py", line 63, in __call__\n    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    |     raise exc\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    |     await app(scope, receive, sender)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\middleware\\asyncexitstack.py", line 18, in __call__\n    |     await self.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\routing.py", line 683, in __call__\n    |     await self.middleware_stack(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 2930, in app\n    |     await route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    |     await self.original_router.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    |     await included_router._handle_selected(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1931, in _handle_selected\n    |     await route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    |     await self.original_router.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    |     await included_router._handle_selected(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1946, in _handle_selected\n    |     await original_route.handle(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1374, in handle\n    |     await effective_context.app(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 176, in app\n    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    |     raise exc\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    |     await app(scope, receive, sender)\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 162, in app\n    |     response = await f(request)\n    |                ^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 763, in app\n    |     raw_response = await run_endpoint_function(\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |     ...<3 lines>...\n    |     )\n    |     ^\n    |   File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 382, in run_endpoint_function\n    |     return await dependant.call(**values)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\v1\\endpoints\\console.py", line 131, in summary\n    |     data = await service.summary()\n    |            ^^^^^^^^^^^^^^^^^^^^^^^\n    |   File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\services\\analysis.py", line 634, in summary\n    |     total_stored = await self._history.count_total()\n    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^\n    | AttributeError: \'_History\' object has no attribute \'count_total\'\n    +------------------------------------\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\exception.py", line 47, in dispatch\n    return await call_next_typed(request)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    response = await self.dispatch_func(request, call_next)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\security\\headers.py", line 54, in dispatch\n    response = await call_next_typed(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 203, in __call__\n    response = await self.dispatch_func(request, call_next)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\middleware\\rate_limit.py", line 54, in dispatch\n    return await call_next_typed(request)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 179, in call_next\n    raise app_exc from app_exc.__cause__ or app_exc.__context__\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\base.py", line 149, in coro\n    await self.app(scope, receive_or_disconnect, send_no_error)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 91, in __call__\n    await self.simple_response(scope, receive, send, request_headers=headers)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\cors.py", line 149, in simple_response\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\trustedhost.py", line 37, in __call__\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\middleware\\exceptions.py", line 63, in __call__\n    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    raise exc\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\middleware\\asyncexitstack.py", line 18, in __call__\n    await self.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\routing.py", line 683, in __call__\n    await self.middleware_stack(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 2930, in app\n    await route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    await self.original_router.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    await included_router._handle_selected(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1931, in _handle_selected\n    await route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1917, in handle\n    await self.original_router.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 3016, in handle\n    await included_router._handle_selected(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1946, in _handle_selected\n    await original_route.handle(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 1374, in handle\n    await effective_context.app(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 176, in app\n    await wrap_app_handling_exceptions(app, request)(scope, receive, send)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 53, in wrapped_app\n    raise exc\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\starlette\\_exception_handler.py", line 42, in wrapped_app\n    await app(scope, receive, sender)\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 162, in app\n    response = await f(request)\n               ^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 763, in app\n    raw_response = await run_endpoint_function(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n  File "<SCRATCH>\\published_clone\\venv\\Lib\\site-packages\\fastapi\\routing.py", line 382, in run_endpoint_function\n    return await dependant.call(**values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\v1\\endpoints\\console.py", line 131, in summary\n    data = await service.summary()\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File "<SCRATCH>\\release_sim5\\src\\q_guardian\\api\\services\\analysis.py", line 634, in summary\n    total_stored = await self._history.count_total()\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: \'_History\' object has no attribute \'count_total\'\n'
+<SCRATCH>\release_sim5\src\q_guardian\api\services\analysis.py:634: AttributeError: '_History' object has no attribute 'count_total'
+============================== warnings summary ===============================
+tests/security/test_api_key_management.py: 9 warnings
+tests/security/test_revocation_fail_closed.py: 28 warnings
+tests/integration/test_product_api.py: 39 warnings
+tests/integration/test_runtime_ml_integration.py: 6 warnings
+tests/integration/test_p0_detection_availability_api.py: 5 warnings
+tests/integration/test_unified_inference_modes.py: 10 warnings
+tests/integration/test_scan_backend_selection.py: 4 warnings
+tests/integration/test_ml_status_semantics.py: 1 warning
+  <SCRATCH>\published_clone\venv\Lib\site-packages\jwt\api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 27 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/security/test_api_key_management.py: 9 warnings
+tests/security/test_revocation_fail_closed.py: 28 warnings
+tests/integration/test_product_api.py: 43 warnings
+tests/integration/test_runtime_ml_integration.py: 7 warnings
+tests/integration/test_p0_detection_availability_api.py: 5 warnings
+tests/integration/test_unified_inference_modes.py: 17 warnings
+tests/integration/test_scan_backend_selection.py: 7 warnings
+tests/integration/test_ml_status_semantics.py: 2 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 27 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+tests/unit/test_hybrid_evaluator_detector.py: 11 warnings
+tests/unit/test_default_model_bundle.py: 2 warnings
+tests/integration/test_runtime_ml_integration.py: 12 warnings
+tests/integration/test_p0_detection_availability_api.py: 6 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/unit/test_hybrid_evaluator_detector.py: 11 warnings
+tests/unit/test_default_model_bundle.py: 2 warnings
+tests/integration/test_runtime_ml_integration.py: 12 warnings
+tests/integration/test_p0_detection_availability_api.py: 6 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator ExtraTreeRegressor from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/unit/test_hybrid_evaluator_detector.py: 11 warnings
+tests/unit/test_default_model_bundle.py: 2 warnings
+tests/integration/test_runtime_ml_integration.py: 12 warnings
+tests/integration/test_p0_detection_availability_api.py: 6 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator IsolationForest from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/unit/test_hybrid_evaluator_detector.py: 11 warnings
+tests/unit/test_default_model_bundle.py: 2 warnings
+tests/integration/test_runtime_ml_integration.py: 12 warnings
+tests/integration/test_p0_detection_availability_api.py: 6 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator DecisionTreeClassifier from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/unit/test_hybrid_evaluator_detector.py: 11 warnings
+tests/unit/test_default_model_bundle.py: 2 warnings
+tests/integration/test_runtime_ml_integration.py: 12 warnings
+tests/integration/test_p0_detection_availability_api.py: 6 warnings
+  <SCRATCH>\published_clone\venv\Lib\site-packages\sklearn\base.py:525: InconsistentVersionWarning: Trying to unpickle estimator RandomForestClassifier from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+  https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+    warnings.warn(
+
+tests/unit/test_hybrid_evaluator_detector.py::TestTrustedArtifact::test_artifact_loads_real_providers
+  <HOME>\AppData\Local\Programs\Python\Python313\Lib\pickle.py:1754: UserWarning: [16:35:44] WARNING: C:\actions-runner\_work\xgboost\xgboost\src\gbm\../common/error_msg.h:83: If you are loading a serialized model (like pickle in Python, RDS in R) or
+  configuration generated by an older version of XGBoost, please export the model by calling
+  `Booster.save_model` from that version first, then load it back in current version. See:
+  
+      https://xgboost.readthedocs.io/en/stable/tutorials/saving_model.html
+  
+  for more details about differences between saving model and serializing.
+  
+    setstate(state)
+
+tests/integration/test_unified_inference_modes.py::TestQuantumReference::test_swap_test_kernel_matches_the_closed_form_overlap[x0-y0]
+  <SCRATCH>\published_clone\venv\Lib\site-packages\_pytest\fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'kernel' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/integration/test_unified_inference_modes.py::TestApiContract::test_summary_counts_come_from_the_stored_scans
+FAILED tests/integration/test_scan_backend_selection.py::TestExplicitBackendIsNeverSubstituted::test_qml_with_an_unavailable_backend_is_unavailable[qiskit-aer]
+FAILED tests/integration/test_scan_backend_selection.py::TestExplicitBackendIsNeverSubstituted::test_qml_with_an_unavailable_backend_is_unavailable[pennylane]
+FAILED tests/integration/test_scan_backend_selection.py::TestApi::test_unavailable_backend_is_reported_in_the_api_response
+FAILED tests/integration/test_scan_backend_selection.py::TestApi::test_models_endpoint_lists_selectable_backends_and_summary_counts_runs
+SKIPPED [1] tests\unit\test_pennylane_backend.py:58: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_backend.py:65: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_backend.py:74: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_backend.py:87: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:37: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:46: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:54: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:62: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:69: pennylane not installed
+SKIPPED [5] tests\unit\test_pennylane_scientific.py:87: pennylane not installed
+SKIPPED [8] tests\unit\test_pennylane_scientific.py:93: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:111: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:117: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:145: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:162: pennylane not installed
+SKIPPED [7] tests\unit\test_pennylane_scientific.py:179: pennylane not installed
+SKIPPED [1] tests\unit\test_pennylane_scientific.py:197: pennylane not installed
+SKIPPED [1] tests\unit\test_quantum_preprocessing_integration.py:301: quantum_model_v1 artifact is not present in this checkout
+SKIPPED [1] tests\integration\test_scan_backend_selection.py:154: pennylane is not installed in this interpreter
+==== 5 failed, 1279 passed, 36 skipped, 377 warnings in 120.53s (0:02:00) =====
+
+EXIT 1

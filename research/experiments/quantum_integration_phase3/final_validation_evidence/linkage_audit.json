@@ -1,0 +1,698 @@
+{
+ "html_refs": {
+  "count": 35,
+  "missing_files": [],
+  "js_on_disk_not_referenced_by_index_html": []
+ },
+ "js_files": {
+  "js/analytics.js": {
+   "registers": [],
+   "bytes": 19772
+  },
+  "js/api.js": {
+   "registers": [],
+   "bytes": 9948
+  },
+  "js/auth.js": {
+   "registers": [],
+   "bytes": 5250
+  },
+  "js/console.js": {
+   "registers": [],
+   "bytes": 20845
+  },
+  "js/ui.js": {
+   "registers": [],
+   "bytes": 43858
+  },
+  "js/views/analytics.js": {
+   "registers": [],
+   "bytes": 12350
+  },
+  "js/views/api_keys.js": {
+   "registers": [],
+   "bytes": 21537
+  },
+  "js/views/audit.js": {
+   "registers": [],
+   "bytes": 5983
+  },
+  "js/views/benchmarks.js": {
+   "registers": [],
+   "bytes": 5351
+  },
+  "js/views/configuration.js": {
+   "registers": [],
+   "bytes": 2689
+  },
+  "js/views/dashboard.js": {
+   "registers": [],
+   "bytes": 20425
+  },
+  "js/views/datasets.js": {
+   "registers": [],
+   "bytes": 10900
+  },
+  "js/views/detection.js": {
+   "registers": [],
+   "bytes": 11680
+  },
+  "js/views/documentation.js": {
+   "registers": [],
+   "bytes": 5409
+  },
+  "js/views/evaluation.js": {
+   "registers": [],
+   "bytes": 5634
+  },
+  "js/views/historical.js": {
+   "registers": [],
+   "bytes": 23767
+  },
+  "js/views/inference_panels.js": {
+   "registers": [],
+   "bytes": 17581
+  },
+  "js/views/login.js": {
+   "registers": [],
+   "bytes": 9815
+  },
+  "js/views/models.js": {
+   "registers": [],
+   "bytes": 9701
+  },
+  "js/views/observability.js": {
+   "registers": [],
+   "bytes": 7087
+  },
+  "js/views/pipeline.js": {
+   "registers": [],
+   "bytes": 2309
+  },
+  "js/views/quantum.js": {
+   "registers": [],
+   "bytes": 8180
+  },
+  "js/views/quantum_intelligence.js": {
+   "registers": [],
+   "bytes": 22423
+  },
+  "js/views/reports.js": {
+   "registers": [],
+   "bytes": 8336
+  },
+  "js/views/rules.js": {
+   "registers": [],
+   "bytes": 2122
+  },
+  "js/views/scan_history.js": {
+   "registers": [],
+   "bytes": 6758
+  },
+  "js/views/scanner.js": {
+   "registers": [],
+   "bytes": 6498
+  },
+  "js/views/scans.js": {
+   "registers": [],
+   "bytes": 8386
+  },
+  "js/views/security.js": {
+   "registers": [],
+   "bytes": 13659
+  },
+  "js/views/settings.js": {
+   "registers": [],
+   "bytes": 7242
+  },
+  "js/views/threats.js": {
+   "registers": [],
+   "bytes": 13583
+  },
+  "js/views/training.js": {
+   "registers": [],
+   "bytes": 16575
+  }
+ },
+ "routes": {
+  "/": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "root__get"
+  },
+  "/api/v1/analysis/scan": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "scan_prompt_api_v1_analysis_scan_post"
+  },
+  "/api/v1/analysis/{analysis_id}": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_analysis_api_v1_analysis__analysis_i"
+  },
+  "/api/v1/analysis": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "list_analysis_api_v1_analysis_get"
+  },
+  "/api/v1/console/rules": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "list_rules_api_v1_console_rules_get"
+  },
+  "/api/v1/console/models": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "models_status_api_v1_console_models_get"
+  },
+  "/api/v1/console/components": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "components_api_v1_console_components_get"
+  },
+  "/api/v1/console/configuration": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "configuration_api_v1_console_configurati"
+  },
+  "/api/v1/console/summary": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "summary_api_v1_console_summary_get"
+  },
+  "/api/v1/console/observability": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "observability_api_v1_console_observabili"
+  },
+  "/api/v1/console/research": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "research_api_v1_console_research_get"
+  },
+  "/api/v1/system/version": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_version_api_v1_system_version_get"
+  },
+  "/api/v1/system/status": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_status_api_v1_system_status_get"
+  },
+  "/api/v1/datasets": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "list_datasets_api_v1_datasets_get"
+  },
+  "/api/v1/datasets/auth-status": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "dataset_auth_status_api_v1_datasets_auth"
+  },
+  "/api/v1/datasets/prepared": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "list_prepared_api_v1_datasets_prepared_g"
+  },
+  "/api/v1/datasets/{dataset_id}": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_dataset_api_v1_datasets__dataset_id_"
+  },
+  "/api/v1/datasets/{dataset_id}/access": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_dataset_access_api_v1_datasets__data"
+  },
+  "/api/v1/datasets/{dataset_id}/prepare": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "prepare_dataset_api_v1_datasets__dataset"
+  },
+  "/api/v1/training": {
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "list_runs_api_v1_training_get,start_training_api_v1_training_post"
+  },
+  "/api/v1/training/{name}": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_run_api_v1_training__name__get"
+  },
+  "/api/v1/training/{name}/evaluate": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "start_evaluation_api_v1_training__name__"
+  },
+  "/api/v1/scans": {
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "list_scans_api_v1_scans_get,start_scan_api_v1_scans_post"
+  },
+  "/api/v1/scans/{scan_id}": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_scan_api_v1_scans__scan_id__get"
+  },
+  "/api/v1/security/dashboard": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "security_dashboard_api_v1_security_dashb"
+  },
+  "/api/v1/analytics/summary": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "analytics_summary_api_v1_analytics_summa"
+  },
+  "/api/v1/analytics/cross": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "cross_analytics_api_v1_analytics_cross_p"
+  },
+  "/api/v1/reports": {
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "generate_report_api_v1_reports_post,list_reports_api_v1_reports_get"
+  },
+  "/api/v1/reports/{report_id}/download": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "download_report_api_v1_reports__report_i"
+  },
+  "/api/v1/api-keys": {
+   "methods": [
+    "GET",
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "create_api_key_api_v1_api_keys_post,list_api_keys_api_v1_api_keys_get"
+  },
+  "/api/v1/api-keys/options": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "api_key_options_api_v1_api_keys_options_"
+  },
+  "/api/v1/api-keys/{key_id}": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "get_api_key_api_v1_api_keys__key_id__get"
+  },
+  "/api/v1/api-keys/{key_id}/revoke": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "revoke_api_key_api_v1_api_keys__key_id__"
+  },
+  "/api/v1/api-keys/{key_id}/rotate": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "rotate_api_key_api_v1_api_keys__key_id__"
+  },
+  "/api/v1/health/": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "health_check_api_v1_health__get"
+  },
+  "/api/v1/health": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "health_check_api_v1_health_get"
+  },
+  "/api/v1/health/ready": {
+   "methods": [
+    "GET"
+   ],
+   "module": "(openapi)",
+   "fn": "readiness_check_api_v1_health_ready_get"
+  },
+  "/api/v1/auth/login": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "login_api_v1_auth_login_post"
+  },
+  "/api/v1/auth/refresh": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "refresh_api_v1_auth_refresh_post"
+  },
+  "/api/v1/auth/register": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "register_api_v1_auth_register_post"
+  },
+  "/api/v1/auth/logout": {
+   "methods": [
+    "POST"
+   ],
+   "module": "(openapi)",
+   "fn": "logout_api_v1_auth_logout_post"
+  }
+ },
+ "js_api_calls": {
+  "/api/v1/analysis": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/analysis/scan": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/analysis/{id}": {
+   "files": [
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/analytics/cross": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/analytics/summary": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/api-keys": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/api-keys/options": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/auth/login": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/auth/logout": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/auth/refresh": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/auth/register": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/components": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/configuration": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/models": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/observability": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/research": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/rules": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/console/summary": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/datasets": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/datasets/auth-status": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/datasets/prepared": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/health": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/reports": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/scans": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/security/dashboard": {
+   "files": [
+    "js/api.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/system/status": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/system/version": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  },
+  "/api/v1/training": {
+   "files": [
+    "js/api.js",
+    "js/views/documentation.js"
+   ],
+   "matches_a_route": true
+  }
+ },
+ "js_api_calls_without_route": [],
+ "routes_not_called_by_ui": [],
+ "syntax_errors": [],
+ "python_modules": 430,
+ "possibly_orphaned_modules": [
+  "q_guardian.adapters.autogen",
+  "q_guardian.adapters.crewai",
+  "q_guardian.adapters.generic",
+  "q_guardian.adapters.google_adk",
+  "q_guardian.adapters.openai_agents",
+  "q_guardian.adapters.semantic_kernel",
+  "q_guardian.api.realtime",
+  "q_guardian.datasets.experiments",
+  "q_guardian.main",
+  "q_guardian.utils.env_utils",
+  "q_guardian.utils.helpers"
+ ],
+ "modules_failing_import": [],
+ "chain_exists": {
+  "q_guardian.api.v1.endpoints.analysis": true,
+  "q_guardian.api.services.analysis": true,
+  "q_guardian.ml.plugin": true,
+  "q_guardian.security.pipeline": true,
+  "q_guardian.ml.detectors.hybrid_evaluator": true,
+  "q_guardian.evaluation.pipeline": true,
+  "q_guardian.quantum.preprocessing": true,
+  "q_guardian.quantum.models.qsvm": true,
+  "q_guardian.quantum.kernels.quantum_kernel": true,
+  "q_guardian.quantum.feature_maps.angle_encoding": true,
+  "q_guardian.quantum.backends.simulator": true,
+  "q_guardian.quantum.fusion.adapters": true,
+  "q_guardian.security.inference_contract": true,
+  "q_guardian.evaluation.scan_backends": true
+ },
+ "chain_imports": {
+  "q_guardian.api.v1.endpoints.analysis": [
+   "q_guardian.api.services.analysis"
+  ],
+  "q_guardian.api.services.analysis": [
+   "q_guardian.evaluation.pipeline",
+   "q_guardian.evaluation.scan_backends",
+   "q_guardian.ml.detectors.hybrid_evaluator",
+   "q_guardian.ml.plugin",
+   "q_guardian.security.inference_contract",
+   "q_guardian.security.pipeline"
+  ],
+  "q_guardian.ml.plugin": [
+   "q_guardian.security.inference_contract",
+   "q_guardian.security.pipeline"
+  ],
+  "q_guardian.security.pipeline": [],
+  "q_guardian.ml.detectors.hybrid_evaluator": [
+   "q_guardian.evaluation.pipeline",
+   "q_guardian.security.inference_contract"
+  ],
+  "q_guardian.evaluation.pipeline": [
+   "q_guardian.evaluation.scan_backends",
+   "q_guardian.quantum.backends.simulator",
+   "q_guardian.quantum.feature_maps.angle_encoding",
+   "q_guardian.quantum.fusion.adapters",
+   "q_guardian.quantum.kernels.quantum_kernel",
+   "q_guardian.quantum.models.qsvm",
+   "q_guardian.quantum.preprocessing",
+   "q_guardian.security.inference_contract",
+   "q_guardian.security.pipeline"
+  ],
+  "q_guardian.quantum.preprocessing": [],
+  "q_guardian.quantum.models.qsvm": [],
+  "q_guardian.quantum.kernels.quantum_kernel": [],
+  "q_guardian.quantum.feature_maps.angle_encoding": [],
+  "q_guardian.quantum.backends.simulator": [],
+  "q_guardian.quantum.fusion.adapters": [
+   "q_guardian.security.pipeline"
+  ],
+  "q_guardian.security.inference_contract": [],
+  "q_guardian.evaluation.scan_backends": [
+   "q_guardian.quantum.backends.simulator",
+   "q_guardian.quantum.kernels.quantum_kernel",
+   "q_guardian.security.inference_contract"
+  ]
+ }
+}

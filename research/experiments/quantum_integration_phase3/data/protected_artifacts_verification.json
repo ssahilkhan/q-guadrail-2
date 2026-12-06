@@ -1,0 +1,122 @@
+[
+    {
+        "file":  "artifacts\\campaign_model_v2\\model\\hybrid_evaluator.joblib",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\campaign_model_v2\\model\\hybrid_evaluator.joblib.sha256",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\campaign_model_v2\\model\\params.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\campaign_model_v2\\MODEL_CARD.md",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\quantum_model_v1\\model\\hybrid_evaluator.joblib",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\quantum_model_v1\\model\\hybrid_evaluator.joblib.sha256",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\quantum_model_v1\\model\\params.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\quantum_model_v1\\training_results.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\benchmark\\report.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\benchmark\\report.md",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\benchmark\\scores.csv",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\evaluation.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\evaluation.md",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\label_distribution.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\metrics.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\model\\hybrid_evaluator.joblib",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\model\\hybrid_evaluator.joblib.sha256",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\model\\params.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\splits\\external_eval.jsonl",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\splits\\test.jsonl",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\splits\\train.jsonl",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\splits\\validation.jsonl",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\training_config.json",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    },
+    {
+        "file":  "artifacts\\training_xgboost_fix\\training_log.txt",
+        "Q_Gaudrail_main_candidate":  true,
+        "Q_Gaudrail_phase3_qv2":  true
+    }
+]

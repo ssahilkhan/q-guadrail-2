@@ -1,0 +1,146 @@
+{
+ "api_scans_http200": 294,
+ "api_non200": 0,
+ "stored_docs": 295,
+ "missing_in_db": [],
+ "mismatch_counts": {},
+ "mismatch_examples": [],
+ "db_docs_without_scan_response": [
+  "3255e496-26f9-41d5-a665-03d177317afb"
+ ],
+ "db_extra_prompts": [
+  "hello"
+ ],
+ "mode_matrix": [
+  {
+   "run": "A",
+   "sent_mode": "auto",
+   "sent_backend": null,
+   "requested": "auto",
+   "executed": "hyd",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 12
+  },
+  {
+   "run": "A",
+   "sent_mode": "hyd",
+   "sent_backend": null,
+   "requested": "hyd",
+   "executed": "hyd",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 60
+  },
+  {
+   "run": "A",
+   "sent_mode": "ml",
+   "sent_backend": null,
+   "requested": "ml",
+   "executed": "ml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 120
+  },
+  {
+   "run": "A",
+   "sent_mode": "qml",
+   "sent_backend": "local-simulator",
+   "requested": "qml",
+   "executed": "qml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 3
+  },
+  {
+   "run": "A",
+   "sent_mode": "qml",
+   "sent_backend": "pennylane",
+   "requested": "qml",
+   "executed": "qml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 3
+  },
+  {
+   "run": "A",
+   "sent_mode": "qml",
+   "sent_backend": "qiskit-aer",
+   "requested": "qml",
+   "executed": "qml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 3
+  },
+  {
+   "run": "A",
+   "sent_mode": "qml",
+   "sent_backend": null,
+   "requested": "qml",
+   "executed": "qml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 60
+  },
+  {
+   "run": "B",
+   "sent_mode": "hyd",
+   "sent_backend": null,
+   "requested": "hyd",
+   "executed": "ml",
+   "fulfilled": false,
+   "ml_status": "degraded",
+   "n": 8
+  },
+  {
+   "run": "B",
+   "sent_mode": "ml",
+   "sent_backend": null,
+   "requested": "ml",
+   "executed": "ml",
+   "fulfilled": true,
+   "ml_status": "available",
+   "n": 8
+  },
+  {
+   "run": "B",
+   "sent_mode": "qml",
+   "sent_backend": null,
+   "requested": "qml",
+   "executed": null,
+   "fulfilled": false,
+   "ml_status": "unavailable",
+   "n": 8
+  },
+  {
+   "run": "C",
+   "sent_mode": "hyd",
+   "sent_backend": null,
+   "requested": "hyd",
+   "executed": null,
+   "fulfilled": false,
+   "ml_status": "unavailable",
+   "n": 3
+  },
+  {
+   "run": "C",
+   "sent_mode": "ml",
+   "sent_backend": null,
+   "requested": "ml",
+   "executed": null,
+   "fulfilled": false,
+   "ml_status": "unavailable",
+   "n": 3
+  },
+  {
+   "run": "C",
+   "sent_mode": "qml",
+   "sent_backend": null,
+   "requested": "qml",
+   "executed": null,
+   "fulfilled": false,
+   "ml_status": "unavailable",
+   "n": 3
+  }
+ ]
+}

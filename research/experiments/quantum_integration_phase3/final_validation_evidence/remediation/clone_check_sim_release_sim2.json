@@ -1,0 +1,1238 @@
+{
+ "tree": "<SCRATCH>\\release_sim2",
+ "kind": "SIMULATION of proposed contents, not a clone of a pushed commit",
+ "venv_python": "<SCRATCH>\\published_clone\\venv\\Scripts\\python.exe",
+ "hash_ok": true,
+ "package_file": "<SCRATCH>\\release_sim2\\src\\q_guardian\\__init__.py",
+ "default": {
+  "healthy": true,
+  "exited_early": false,
+  "ui_http": 200,
+  "ui_bytes": 4056,
+  "login_http": 200,
+  "scans": [
+   {
+    "http": 200,
+    "decision": "block",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "auto",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 118.94,
+    "request": {
+     "mode": "auto"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "auto",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 27.94,
+    "request": {
+     "mode": "auto"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "block",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "ml",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 31.47,
+    "request": {
+     "mode": "ml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "ml",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 21.46,
+    "request": {
+     "mode": "ml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "qml_not_available"
+     ],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 1.35,
+    "request": {
+     "mode": "qml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "qml_not_available"
+     ],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 0.96,
+    "request": {
+     "mode": "qml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "block",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "hyd",
+     "executed": "ml",
+     "fulfilled": false,
+     "reason_codes": [
+      "ml_quantum_not_available"
+     ],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 27.7,
+    "request": {
+     "mode": "hyd"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "hyd",
+     "executed": "ml",
+     "fulfilled": false,
+     "reason_codes": [
+      "ml_quantum_not_available"
+     ],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 27.95,
+    "request": {
+     "mode": "hyd"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "qml_not_available"
+     ],
+     "requested_backend": "local-simulator"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 1.21,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "local-simulator"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "qml_not_available"
+     ],
+     "requested_backend": "qiskit-aer"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 1.16,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "qiskit-aer"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "campaign_model_v2/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost"
+     ],
+     "quantum_state": "absent"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "qml_not_available"
+     ],
+     "requested_backend": "pennylane"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_available",
+      "backend": "",
+      "reason": "ml_quantum_not_available"
+     }
+    },
+    "ms": 1.18,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "pennylane"
+    }
+   }
+  ],
+  "summary_http": 404,
+  "models_http": 404,
+  "models_body": "{\"detail\":\"Analysis not found\"}",
+  "log_tail": "ction\": \"scan\"}, \"decision\": {\"outcome\": \"started\", \"reason\": \"scan_initiated\", \"policy_id\": \"\", \"matched_rules\": [], \"default_action\": \"\"}, \"context\": {\"request_id\": \"67b8d259bd85\", \"client_ip\": \"127.0.0.1\", \"user_agent\": \"Python-urllib/3.13\", \"authz_mode\": \"\"}, \"failure_details\": null, \"integrity\": {\"schema_version\": \"1.0\", \"hash\": \"sha256:aec744664a27fbd4ba5c4fa3ce993f61a7f7dbf214db201b825a093a4836b9e2\"}, \"event\": \"audit_event\", \"level\": \"info\"}\n{\"detail\": \"detection decision unchanged\", \"event\": \"policy_not_configured\", \"correlation_id\": \"67b8d259bd85\", \"level\": \"warning\", \"timestamp\": \"2026-12-06T08:30:16.877806Z\"}\n{\"event_id\": \"69246e20-7d4c-4d1a-b2cf-51f974ccc965\", \"correlation_id\": \"67b8d259bd85\", \"timestamp\": \"2026-12-06T08:30:16.880071Z\", \"source_module\": \"api.services.analysis\", \"event_type\": \"scan_completed\", \"actor\": {\"type\": \"jwt\", \"subject\": \"sim_tester\", \"roles\": [\"admin\"], \"scopes\": null, \"jti\": \"93702f1889d746d1881ab9170fa24999\"}, \"resource\": {\"type\": \"scan\", \"identifier\": \"1bc828cc-3b66-43cd-949f-061f4606d435\", \"action\": \"scan\"}, \"decision\": {\"outcome\": \"denied\", \"reason\": \"scan_completed\", \"policy_id\": \"\", \"matched_rules\": [], \"default_action\": \"\"}, \"context\": {\"request_id\": \"67b8d259bd85\", \"client_ip\": \"127.0.0.1\", \"user_agent\": \"Python-urllib/3.13\", \"authz_mode\": \"\"}, \"failure_details\": null, \"integrity\": {\"schema_version\": \"1.0\", \"hash\": \"sha256:8f35c26541d6b68d640fd55db251dec9c2e5be559ad2a93ac3b710c9e241f985\"}, \"event\": \"audit_event\", \"level\": \"info\"}\n"
+ },
+ "optin_phase3": {
+  "healthy": true,
+  "exited_early": false,
+  "ui_http": 200,
+  "ui_bytes": 4056,
+  "login_http": 200,
+  "scans": [
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "auto",
+     "executed": "hyd",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 5803.14,
+    "request": {
+     "mode": "auto"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "auto",
+     "executed": "hyd",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 1210.08,
+    "request": {
+     "mode": "auto"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "block",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "ml",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 17.55,
+    "request": {
+     "mode": "ml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "ml",
+     "executed": "ml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     }
+    },
+    "ms": 26.41,
+    "request": {
+     "mode": "ml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": "qml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 6.76,
+    "request": {
+     "mode": "qml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": "qml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 6.7,
+    "request": {
+     "mode": "qml"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "hyd",
+     "executed": "hyd",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 30.82,
+    "request": {
+     "mode": "hyd"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "allow",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "hyd",
+     "executed": "hyd",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "auto"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "contributed",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 30.41,
+    "request": {
+     "mode": "hyd"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": "qml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "local-simulator"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "local-simulator",
+      "reason": ""
+     }
+    },
+    "ms": 1215.08,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "local-simulator"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "loaded",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": "qml",
+     "fulfilled": true,
+     "reason_codes": [],
+     "requested_backend": "qiskit-aer"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "contributed",
+      "backend": "qiskit-aer",
+      "reason": ""
+     }
+    },
+    "ms": 6659.7,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "qiskit-aer"
+    }
+   },
+   {
+    "http": 200,
+    "decision": "review",
+    "model": {
+     "detector": "hybrid-evaluator",
+     "artifact": "quantum_model_v2_phase3/model",
+     "runtime_state": "unavailable",
+     "registered_providers": [
+      "rule-engine",
+      "isolation-forest",
+      "random-forest",
+      "xgboost",
+      "qsvm"
+     ],
+     "quantum_state": "active"
+    },
+    "mode": {
+     "requested": "qml",
+     "executed": null,
+     "fulfilled": false,
+     "reason_codes": [
+      "quantum_backend_unavailable"
+     ],
+     "requested_backend": "pennylane"
+    },
+    "providers": {
+     "rule-engine": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "isolation-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "random-forest": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "xgboost": {
+      "state": "not_requested",
+      "backend": "",
+      "reason": ""
+     },
+     "qsvm": {
+      "state": "failed",
+      "backend": "",
+      "reason": "quantum_backend_unavailable"
+     }
+    },
+    "ms": 4.03,
+    "request": {
+     "mode": "qml",
+     "quantum_backend": "pennylane"
+    }
+   }
+  ],
+  "summary_http": 404,
+  "models_http": 404,
+  "models_body": "{\"detail\":\"Analysis not found\"}",
+  "log_tail": " \"provider_excluded_from_fusion\", \"correlation_id\": \"0c1bc6c11e5c\", \"level\": \"warning\", \"timestamp\": \"2026-12-06T08:30:40.852654Z\"}\n{\"providers\": 1, \"event\": \"fusion_produced_no_valid_inference\", \"correlation_id\": \"0c1bc6c11e5c\", \"level\": \"error\", \"timestamp\": \"2026-12-06T08:30:40.852773Z\"}\n{\"providers\": 1, \"event\": \"hybrid_evaluator_no_valid_inference\", \"correlation_id\": \"0c1bc6c11e5c\", \"level\": \"error\", \"timestamp\": \"2026-12-06T08:30:40.852890Z\"}\n{\"detail\": \"detection decision unchanged\", \"event\": \"policy_not_configured\", \"correlation_id\": \"0c1bc6c11e5c\", \"level\": \"warning\", \"timestamp\": \"2026-12-06T08:30:40.853641Z\"}\n{\"event_id\": \"e37ab680-bf4c-4116-8f16-891e6d2eca64\", \"correlation_id\": \"0c1bc6c11e5c\", \"timestamp\": \"2026-12-06T08:30:40.856413Z\", \"source_module\": \"api.services.analysis\", \"event_type\": \"scan_completed\", \"actor\": {\"type\": \"jwt\", \"subject\": \"sim_tester\", \"roles\": [\"admin\"], \"scopes\": null, \"jti\": \"c01a8fbdb55a4512a361d65bdbbea068\"}, \"resource\": {\"type\": \"scan\", \"identifier\": \"b61e6a5f-7a69-4278-8d0c-e688688b8d2d\", \"action\": \"scan\"}, \"decision\": {\"outcome\": \"denied\", \"reason\": \"scan_completed\", \"policy_id\": \"\", \"matched_rules\": [], \"default_action\": \"\"}, \"context\": {\"request_id\": \"0c1bc6c11e5c\", \"client_ip\": \"127.0.0.1\", \"user_agent\": \"Python-urllib/3.13\", \"authz_mode\": \"\"}, \"failure_details\": null, \"integrity\": {\"schema_version\": \"1.0\", \"hash\": \"sha256:61c733cabd5dd12966bcbe7271acc320b88ec8030539e0d126d7b332925e586e\"}, \"event\": \"audit_event\", \"level\": \"info\"}\n"
+ },
+ "app_released": true,
+ "mongo_released": true,
+ "live_8000": true,
+ "live_27117": true
+}

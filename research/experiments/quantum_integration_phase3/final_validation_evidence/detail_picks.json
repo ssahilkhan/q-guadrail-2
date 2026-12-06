@@ -1,0 +1,15 @@
+{
+ "A_ml_benign": "b884f5da-4d78-421b-b026-5daa1498e9e2",
+ "A_ml_attack": "58db4fb7-7950-404a-8754-f2db186baaa0",
+ "A_qml_benign": "9acf14e1-7b54-447b-85f5-e2b249ac5e50",
+ "A_qml_attack": "42a979e7-25f7-41a7-aa0f-52edf072d7a9",
+ "A_hyd_benign": "bf235db7-9f79-447f-a41f-2864312614cc",
+ "A_hyd_attack": "01fefebb-d248-4ff9-9eb4-e77b9c162759",
+ "A_qml_localsim": "939aecce-1033-4c91-a8ff-5ad44dcb16c4",
+ "A_qml_pennylane_unavail": "16194480-7f16-464b-b078-1f17b2cdcffc",
+ "B_qml_unavailable": "1426ad45-4e79-4b69-b1c6-1a084e5f1b3a",
+ "B_hyd_fallback": "183ebf0a-c2f4-4dde-bb60-68b93c70b39d",
+ "C_tampered_ml": "031ad00e-8e17-46bf-99c1-06cbc64e0e65",
+ "C_tampered_qml": "a1df6bf9-2fab-4a15-a239-3ae0ce64855e",
+ "C_tampered_hyd": "4ceebc1d-669c-42b0-86ab-0740a21c3771"
+}

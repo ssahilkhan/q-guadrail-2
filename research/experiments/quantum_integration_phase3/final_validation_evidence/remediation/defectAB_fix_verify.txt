@@ -1,0 +1,28 @@
+== process: default
+default call 1:   1.33s valid=True score=0.0725 err=''
+default call 2:   1.18s valid=True score=0.1988 err=''
+default call 3:   1.22s valid=True score=0.312 err=''
+== process: local-simulator
+local-simulator call 1:   1.24s valid=True score=0.0725 err=''
+local-simulator call 2:   1.21s valid=True score=0.1988 err=''
+local-simulator call 3:   1.19s valid=True score=0.312 err=''
+== process: local-simulator
+local-simulator call 1:   1.20s valid=True score=0.0725 err=''
+local-simulator call 2:   1.20s valid=True score=0.1988 err=''
+local-simulator call 3:   1.19s valid=True score=0.312 err=''
+== process: pennylane
+pennylane call 1:   4.49s valid=True score=0.0725 err=''
+pennylane call 2:   2.34s valid=True score=0.1988 err=''
+pennylane call 3:   2.41s valid=True score=0.312 err=''
+== process: pennylane
+pennylane call 1:   4.46s valid=True score=0.0725 err=''
+pennylane call 2:   2.30s valid=True score=0.1988 err=''
+pennylane call 3:   2.30s valid=True score=0.312 err=''
+== process: qiskit-aer
+qiskit-aer call 1:   6.61s valid=True score=0.734 err=''
+qiskit-aer call 2:   4.69s valid=True score=0.0799 err=''
+qiskit-aer call 3:   4.68s valid=True score=0.3799 err=''
+== process: qiskit-aer
+qiskit-aer call 1:   6.54s valid=True score=0.734 err=''
+qiskit-aer call 2:   4.56s valid=True score=0.0799 err=''
+qiskit-aer call 3:   5.01s valid=True score=0.3799 err=''

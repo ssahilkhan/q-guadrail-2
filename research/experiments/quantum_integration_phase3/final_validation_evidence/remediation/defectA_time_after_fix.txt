@@ -1,0 +1,4 @@
+n_sv 311 dim 5
+local-simulator  first eval      7.8 ms | full 311 evaluations    1.15 s | mean    3.7 ms
+pennylane        first eval     14.4 ms | full 311 evaluations    2.45 s | mean    7.9 ms
+qiskit-aer       first eval     25.2 ms | full 311 evaluations    5.20 s | mean   16.7 ms

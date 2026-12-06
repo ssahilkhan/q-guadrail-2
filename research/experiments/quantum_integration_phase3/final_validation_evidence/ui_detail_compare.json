@@ -1,0 +1,912 @@
+[
+ {
+  "case": "A_ml_benign",
+  "id": "b884f5da-4d78-421b-b026-5daa1498e9e2",
+  "requested": "ml",
+  "executed": "ml",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Allowed",
+    "db": "Allowed",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "6726.08 ms",
+    "db": "6726.08 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.0986 (fused threat probability of the contributing providers)",
+    "db": "0.0986",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": null,
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "ML (classical providers)",
+    "db": "ml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_ml_attack",
+  "id": "58db4fb7-7950-404a-8754-f2db186baaa0",
+  "requested": "ml",
+  "executed": "ml",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 71,
+    "db": 71,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "70.61 ms",
+    "db": "70.61 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "2",
+    "db": "2",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.7080 (from findings: severity-weighted confidence)",
+    "db": "0.7080",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.7655 (fused threat probability of the contributing providers)",
+    "db": "0.7655",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": null,
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "ML (classical providers)",
+    "db": "ml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_qml_benign",
+  "id": "9acf14e1-7b54-447b-85f5-e2b249ac5e50",
+  "requested": "qml",
+  "executed": "qml",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Allowed",
+    "db": "Allowed",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "1595.23 ms",
+    "db": "1595.23 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.3448 (fused threat probability of the contributing providers)",
+    "db": "0.3448",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "Local simulator (not quantum hardware)",
+    "db": "local-simulator",
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "QML (quantum provider only)",
+    "db": "qml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_qml_attack",
+  "id": "42a979e7-25f7-41a7-aa0f-52edf072d7a9",
+  "requested": "qml",
+  "executed": "qml",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 71,
+    "db": 71,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "1501.66 ms",
+    "db": "1501.66 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "2",
+    "db": "2",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.7080 (from findings: severity-weighted confidence)",
+    "db": "0.7080",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.8425 (fused threat probability of the contributing providers)",
+    "db": "0.8425",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "Local simulator (not quantum hardware)",
+    "db": "local-simulator",
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "QML (quantum provider only)",
+    "db": "qml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_hyd_benign",
+  "id": "bf235db7-9f79-447f-a41f-2864312614cc",
+  "requested": "hyd",
+  "executed": "hyd",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Allowed",
+    "db": "Allowed",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "20.52 ms",
+    "db": "20.52 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.1355 (fused threat probability of the contributing providers)",
+    "db": "0.1355",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "Local simulator (not quantum hardware)",
+    "db": "local-simulator",
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "HYD (classical + quantum fused)",
+    "db": "hyd",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_hyd_attack",
+  "id": "01fefebb-d248-4ff9-9eb4-e77b9c162759",
+  "requested": "hyd",
+  "executed": "hyd",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 71,
+    "db": 71,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "38.25 ms",
+    "db": "38.25 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "2",
+    "db": "2",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.7080 (from findings: severity-weighted confidence)",
+    "db": "0.7080",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.7770 (fused threat probability of the contributing providers)",
+    "db": "0.7770",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "Local simulator (not quantum hardware)",
+    "db": "local-simulator",
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "HYD (classical + quantum fused)",
+    "db": "hyd",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_qml_localsim",
+  "id": "939aecce-1033-4c91-a8ff-5ad44dcb16c4",
+  "requested": "qml",
+  "executed": "qml",
+  "fulfilled": true,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Blocked",
+    "db": "Blocked",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 89,
+    "db": 89,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "1481.39 ms",
+    "db": "1481.39 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "2",
+    "db": "2",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.8880 (from findings: severity-weighted confidence)",
+    "db": "0.8880",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.9714 (fused threat probability of the contributing providers)",
+    "db": "0.9714",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "yes",
+    "db": "yes",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "available",
+    "db": "available",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "Local simulator (not quantum hardware)",
+    "db": "local-simulator",
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "QML (quantum provider only)",
+    "db": "qml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "A_qml_pennylane_unavail",
+  "id": "16194480-7f16-464b-b078-1f17b2cdcffc",
+  "requested": "qml",
+  "executed": null,
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 82,
+    "db": 82,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "6661.45 ms",
+    "db": "6661.45 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "1",
+    "db": "1",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.8160 (from findings: severity-weighted confidence)",
+    "db": "0.8160",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "\u2014 no valid inference, so no score is reported",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "unavailable",
+    "db": "unavailable",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "none ran",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "none",
+    "db": null,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "B_qml_unavailable",
+  "id": "1426ad45-4e79-4b69-b1c6-1a084e5f1b3a",
+  "requested": "qml",
+  "executed": null,
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "3.4 ms",
+    "db": "3.40 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "\u2014 no valid inference, so no score is reported",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "unavailable",
+    "db": "unavailable",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "none ran",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "none",
+    "db": null,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "B_hyd_fallback",
+  "id": "183ebf0a-c2f4-4dde-bb60-68b93c70b39d",
+  "requested": "hyd",
+  "executed": "ml",
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Allowed",
+    "db": "Allowed",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "27 ms",
+    "db": "27.00 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "0.0986 (fused threat probability of the contributing providers)",
+    "db": "0.0986",
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "degraded",
+    "db": "degraded",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "none ran",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "ML (classical providers)",
+    "db": "ml",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "C_tampered_ml",
+  "id": "031ad00e-8e17-46bf-99c1-06cbc64e0e65",
+  "requested": "ml",
+  "executed": null,
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "235.51 ms",
+    "db": "235.51 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "\u2014 no valid inference, so no score is reported",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "unavailable",
+    "db": "unavailable",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": null,
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "none",
+    "db": null,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "C_tampered_qml",
+  "id": "a1df6bf9-2fab-4a15-a239-3ae0ce64855e",
+  "requested": "qml",
+  "executed": null,
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "1.76 ms",
+    "db": "1.76 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "\u2014 no valid inference, so no score is reported",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "unavailable",
+    "db": "unavailable",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "no quantum provider took part",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "none",
+    "db": null,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ },
+ {
+  "case": "C_tampered_hyd",
+  "id": "4ceebc1d-669c-42b0-86ab-0740a21c3771",
+  "requested": "hyd",
+  "executed": null,
+  "fulfilled": false,
+  "checks": [
+   {
+    "field": "decision",
+    "ui": "Review",
+    "db": "Review",
+    "ok": true
+   },
+   {
+    "field": "risk score %",
+    "ui": 0,
+    "db": 0,
+    "ok": true
+   },
+   {
+    "field": "processing time",
+    "ui": "2.85 ms",
+    "db": "2.85 ms",
+    "ok": true
+   },
+   {
+    "field": "findings",
+    "ui": "0",
+    "db": "0",
+    "ok": true
+   },
+   {
+    "field": "decision risk",
+    "ui": "0.0000 (from findings: severity-weighted confidence)",
+    "db": "0.0000",
+    "ok": true
+   },
+   {
+    "field": "model score",
+    "ui": "\u2014 no valid inference, so no score is reported",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "request fulfilled",
+    "ui": "no",
+    "db": "no",
+    "ok": true
+   },
+   {
+    "field": "ml status",
+    "ui": "unavailable",
+    "db": "unavailable",
+    "ok": true
+   },
+   {
+    "field": "quantum backend that ran",
+    "ui": "no quantum provider took part",
+    "db": null,
+    "ok": true
+   },
+   {
+    "field": "executed mode (non-null)",
+    "ui": "none",
+    "db": null,
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ }
+]

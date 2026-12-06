@@ -1,0 +1,1052 @@
+{
+ "worktree": "D:\\Projects\\Quantum\\Q_Gaudrail_phase2",
+ "branch_head": "2c8b14fa8560b34bbc68dd729bdf8b3487a82028",
+ "generated": "2026-12-06",
+ "entries": 174,
+ "rows": [
+  {
+   "status": "M",
+   "path": ".github/workflows/ci.yml",
+   "bytes": 7291,
+   "sha256": "ae1df169e4c52232c422f65fb4ee3361de0afab4639fe7aaf06eefd65a6ccd0f"
+  },
+  {
+   "status": "M",
+   "path": "IMPLEMENTATION_STATUS.md",
+   "bytes": 37593,
+   "sha256": "118e9f84422c8101eb9998a878ad985a6be2f13a13076907d0e4068eb95186be"
+  },
+  {
+   "status": "M",
+   "path": "IMPLEMENTATION_TODO.md",
+   "bytes": 29190,
+   "sha256": "41635bb699e1abbacd4cc0d2a09f25b263be8dfbc7b3bed25b9b490081f869b8"
+  },
+  {
+   "status": "M",
+   "path": "docker-compose.yml",
+   "bytes": 1345,
+   "sha256": "0055076dbf74b4c8a9d827f5f94dcb03685089ba11d84265fe8fce3091b4d5f9"
+  },
+  {
+   "status": "M",
+   "path": "docs/11_Deployment_Guide.md",
+   "bytes": 14672,
+   "sha256": "54aa86526882b438f57608e5945da7e96fb87b20474e3e888cd031fdbaf5c4f2"
+  },
+  {
+   "status": "M",
+   "path": "examples/explainable_demo.py",
+   "bytes": 46851,
+   "sha256": "576f825b147b7c3b2677bac8af6035f731d8c3812e89380d9593b588c59d3fc1"
+  },
+  {
+   "status": "M",
+   "path": "pyproject.toml",
+   "bytes": 4939,
+   "sha256": "92ba9abb2ee4b023e87d333b798ac310c07c1a841a652f239324443121fe61ba"
+  },
+  {
+   "status": "M",
+   "path": "render.yaml",
+   "bytes": 2109,
+   "sha256": "1e473ee048a6d921892685431e8434a8b91dc62a0ff9cc63425fe5ca14875816"
+  },
+  {
+   "status": "M",
+   "path": "requirements.txt",
+   "bytes": 1817,
+   "sha256": "7643062ff8ac8fbafb369394386d0ec8b8cf5c495a2840d47921c393888ecf18"
+  },
+  {
+   "status": "M",
+   "path": "scripts/benchmarks/benchmarks.py",
+   "bytes": 26478,
+   "sha256": "fd710dd56c47b34957b08a3b575b661f7a131f856f70f3d77995c4302d11e976"
+  },
+  {
+   "status": "M",
+   "path": "scripts/ci_init_db.py",
+   "bytes": 2779,
+   "sha256": "d6bb88fb20e44798a378ea20464c35fc8247f77bdb36a2375dcc1cb263bb8afc"
+  },
+  {
+   "status": "M",
+   "path": "scripts/ml/qsvm_evaluation.py",
+   "bytes": 9016,
+   "sha256": "828367a50f401a36d799793021cd1bceec1644412f322236f778fc499682a881"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/app.py",
+   "bytes": 9238,
+   "sha256": "459c2d22d306f55593b568b00f12618d489a3c5a6859b98ad2d972adaecbbe71"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/realtime/__init__.py",
+   "bytes": 882,
+   "sha256": "abb81769c4e19edd22d48bee47c7ced6a2c0cad4bbf3952a2e25632ee9889262"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/realtime/events.py",
+   "bytes": 4628,
+   "sha256": "d5008e12b6d95309a3afd8027a905d762c354f6e85bab2cac6684ae6cf96b0b5"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/analysis.py",
+   "bytes": 14693,
+   "sha256": "b99da07ce13f6147f3137c8df5ee6b476c7e056cf528fde76a09f99c5b8d197b"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/analytics_service.py",
+   "bytes": 5791,
+   "sha256": "138e709a8645d13bc6244831809f208da108eaa550519faf19b355bf5b3d437a"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/artifacts.py",
+   "bytes": 2279,
+   "sha256": "5b4c43d2bca516923f99293c73889897577cca093eee5a97b157241aaae66b15"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/dataset_service.py",
+   "bytes": 8922,
+   "sha256": "872553fdeaeed45e952b3b006b6a790c2b6de6708f125b905c236a01570296e2"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/job_runner.py",
+   "bytes": 11524,
+   "sha256": "7bba1e7ae2b24f34e95159d9778951cdf8e6fb128eea7a499da98048b185dffb"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/reporting_service.py",
+   "bytes": 9566,
+   "sha256": "a2bf4e74b912cf552a49787a55f826fb548460760402b358205f823daad0854c"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/scan_service.py",
+   "bytes": 12648,
+   "sha256": "1223e6b9207f1a5393cdc21730ed6c2bb990b6cac343c914f0dae23142033bbc"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/services/training_service.py",
+   "bytes": 11072,
+   "sha256": "3c00df3ac3ac1fc7daa3d14ba8e366d125b776467b62df8c581ab216bbb25e6d"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/v1/endpoints/api_keys.py",
+   "bytes": 9368,
+   "sha256": "37d3395e67a2befd2206d0bbd5654b786fb4e2ffd4a20b93122d66d3e283aedf"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/v1/endpoints/datasets.py",
+   "bytes": 4082,
+   "sha256": "95012257a2201ce31bd502c3090c04face682ab571e61ff531f724c87b0c713d"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/v1/endpoints/training.py",
+   "bytes": 3946,
+   "sha256": "f9ee390db5cd0e4a79947d8c8df953c17351e1f67533c8d1cacd7897abec0913"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/api/v1/router.py",
+   "bytes": 2852,
+   "sha256": "f403a6a3018561a88a446ab4ca41aaa0c691415dedd8f14a6cf720ef1ab78d76"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/config/settings.py",
+   "bytes": 11062,
+   "sha256": "8b6c90a4c95a44f9e701aa4f0aca24cd85d836641c1d42601204cf6f2674c12e"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/database/client.py",
+   "bytes": 7078,
+   "sha256": "1414b7e0349cc25301d754cd691f383a76fb80a352f467f5b8ed098602ffa02e"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/database/repositories/__init__.py",
+   "bytes": 874,
+   "sha256": "b7d69c0b93681648c37b0f46a90f2b0e14eb3dcb6ae35e6b4335cd45f46dafa3"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/database/repositories/api_keys.py",
+   "bytes": 11526,
+   "sha256": "98863e3814e3d9d5df8b0fbd0537687a65dd1309dc170e331a9fd520219feaae"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/evaluation/pipeline.py",
+   "bytes": 20716,
+   "sha256": "0a1a2411fe2bcf190caef562f59ac71b52404cad470d9262c3cf7f9e00ff420f"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/logging/config.py",
+   "bytes": 6153,
+   "sha256": "794b4e8a42391383a4162c5619fff4a998c3e9776667bbd8d29d1b0f18130790"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/middleware/correlation.py",
+   "bytes": 1943,
+   "sha256": "e288b5b527e7f3ad6180d5659db64a663852c480b332accdcd3eba0a1ce0f39a"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ml/detectors/__init__.py",
+   "bytes": 243,
+   "sha256": "5222ab75278f7f02bf469c060ff09499c96f826bfccd8d0be8aed2fafb127715"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/ml/detectors/hybrid_evaluator.py",
+   "bytes": 10793,
+   "sha256": "e99b9c666d8e2c63d4f2b92120762250e2baaca6345a5c2d7ec967548a5c8071"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/observability/alerts/notifier.py",
+   "bytes": 2491,
+   "sha256": "00170d1f7f49f168aabea45bc929c71c1c9b3273ad346bdfffaedf7fedc67ac1"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/adapters/__init__.py",
+   "bytes": 20093,
+   "sha256": "c50564f57ab75e33d060c3045a743f11d15f22407f1c05b21d8719cf703cf407"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/composition/__init__.py",
+   "bytes": 11099,
+   "sha256": "7bc2786ff452733b4e5569fc3f8f821d8278225e0d79bc62155b18637018109a"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/config.py",
+   "bytes": 2421,
+   "sha256": "6678cf3bddef466b6714737e0b7318a466e44a187de5a2d5e2756d7939e5150d"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/condition_parser.py",
+   "bytes": 12131,
+   "sha256": "f971aaee5bd64620dd4a9c7d91d2768e1594be1cbc3e439303ddadfa1075dd78"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/conflict_detector.py",
+   "bytes": 6690,
+   "sha256": "61cb944f64de61394f1cedeeb484d1f69b70732bcaa0dabadbbc1c0209170aec"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/evaluator.py",
+   "bytes": 6757,
+   "sha256": "c550d94206a04bd9fd312dcfc52eeed23eb608422b14591c9451dbf159c02984"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/registry.py",
+   "bytes": 6063,
+   "sha256": "54c278b78b1fb5e9f1335cfd33b2fb6457ebc69bd8cc03d937512843fd147cf7"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/simulation.py",
+   "bytes": 5601,
+   "sha256": "4cd33090b36afe2fe020ad835125d8434626b43fb32c1ff82b3f6755cf7fe3d9"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/core/version_manager.py",
+   "bytes": 4232,
+   "sha256": "4d0f52eef64851e208dee3be9a1cb510ccaf8ca033371f43a15c4d5294a3cbe5"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/data.py",
+   "bytes": 11579,
+   "sha256": "33c3d734af162cdc0ceeee0238ceb8161429a51a8c227ddbb57ab5d8e35a8283"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/engine.py",
+   "bytes": 29431,
+   "sha256": "3667c30dda46347bfd131409b09282ff811583c16a04b0cd118eec8c827a41b5"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/exceptions.py",
+   "bytes": 1454,
+   "sha256": "ad9b07b9bfd0ae968dbaa77b413ca091eabfb6af79bbf02da883cb8e6781a7a6"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/policy/storage/__init__.py",
+   "bytes": 3297,
+   "sha256": "23317d19fb44435da804deef175b7d24bfe32e48388450ee1b26b19e091b0965"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/base.py",
+   "bytes": 4828,
+   "sha256": "fa3c50666a9f3b6c00c0edb140856d5860a93b2b280a85a1d571508252b2b575"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/manager.py",
+   "bytes": 8416,
+   "sha256": "842490410900b32f2194c7931a1bc234dfabe156d55efde6440ad1537769de30"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/qiskit_backend.py",
+   "bytes": 14303,
+   "sha256": "f3c1dd5a3e9bf1fac1b3c30ae748dbba3937d17c0050967f23787bdf267caae2"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/backends/simulator.py",
+   "bytes": 14119,
+   "sha256": "956a120f351fd37bfc53f6b2ce4bc781ff16d78dc255ca7df1700650d1d67f85"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/config.py",
+   "bytes": 8380,
+   "sha256": "1b5b9e138a5453f2837aaab3699e7d5d24758465be5284952b076e0b3bbf574f"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/data.py",
+   "bytes": 11228,
+   "sha256": "10881769a02ef0c9b32c951a39906260ae08a5b7967da5e5f23540a4f480ea35"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/enums.py",
+   "bytes": 2482,
+   "sha256": "6bf009d315c98d8dfd1c82f1a6f434bc6fee8fb6885932e4def40126b710e3bd"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/exceptions.py",
+   "bytes": 1765,
+   "sha256": "79aa2ce7296d9b42fb18cf3ca960cb9f52e71ce3dc87904410b9ba35dab06634"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/execution/executor.py",
+   "bytes": 6782,
+   "sha256": "23acbe98ba34e55b88036504539fbb52a34835299e700bcb2837f270abf9ee29"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/fusion/adapters.py",
+   "bytes": 17165,
+   "sha256": "35c6b400e27aa684e697446eb026f485ac5a142eeb9b0754471c50001192cda0"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/fusion/prediction.py",
+   "bytes": 3321,
+   "sha256": "36c70cffeabe0a87285551bc3d2262dd77aacf9a1863ececa05f417549a13718"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/kernels/quantum_kernel.py",
+   "bytes": 7091,
+   "sha256": "68c9207686c1a0cd3803aa193a43f727eb839f460eba8dd82ae32bc928b04a50"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/models/qsvm.py",
+   "bytes": 15394,
+   "sha256": "2f43873d12e985d5fc3c5e3b76ce7f7b62e90290ba45a14b7fb162bccf8740e5"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/quantum/plugin.py",
+   "bytes": 5986,
+   "sha256": "bffd9d72d9b48c502408eb277c90410e0734ed9f0473665f5402c4cb53038851"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/config.py",
+   "bytes": 2566,
+   "sha256": "d10bd8b53980792ace177187ed5cc37fde9583ebb37680c61462a48f26fe82e9"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/data.py",
+   "bytes": 13594,
+   "sha256": "db6f4a0cadff9a712e7615d263e158e45bfe4ced740e6d1d2412162638f1063d"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/engine/response_engine.py",
+   "bytes": 5848,
+   "sha256": "e246cb47f7292c918157792189373f1885b684045bdf21e0c48a0f53a52cfd6c"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/integrations/cortex.py",
+   "bytes": 1469,
+   "sha256": "bb8b968ac02b4f9604c656fc85687073d2f7bc42f54056b9078df06aaf8079b4"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/integrations/qradar.py",
+   "bytes": 1424,
+   "sha256": "3951f8979fc4726cf93346a08fb1e8a4194307831d8df25b6ff3f5e8850c7bc0"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/integrations/sentinel.py",
+   "bytes": 1406,
+   "sha256": "801bf7cbfd92162ce6e91a2c1761f609fa9176ef5be7b66057a1b2ccf958a042"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/integrations/servicenow.py",
+   "bytes": 1662,
+   "sha256": "58af8152a5c8c04e54d7efdadb1c7471b6e516b1dad491101f11304e1bebbe9b"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/integrations/splunk.py",
+   "bytes": 1641,
+   "sha256": "dafbb67abcca4f85a27e545bbf5356b84ead4a84f9b3242e5a8d21558d659e0d"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/notifications/email.py",
+   "bytes": 2804,
+   "sha256": "041b26aecc9a84cd5b336f5ae6f59b307e4c4a119d85d09543f17bb697ca12a4"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/notifications/notifier.py",
+   "bytes": 3048,
+   "sha256": "0c8586e0a99e1e90cb614367f3f58932fa8887e6d3fac597d1bc5b89e8eeeca4"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/notifications/slack.py",
+   "bytes": 1190,
+   "sha256": "570b5bb9b7a2f5abfc654968a73f0b3c3ca28fa031b2b7157ecc2a899af4ddce"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/notifications/teams.py",
+   "bytes": 1254,
+   "sha256": "15004c533b9f5167dc3f3e30fd8709749ea272f1bb71066ea8c89d2ef49c12a3"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/response/notifications/webhook.py",
+   "bytes": 836,
+   "sha256": "c08f23f153682c36d40fd3f39f9865c8216b22734917df9339ebe57895cf6284"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/risk/actions/notifier.py",
+   "bytes": 4390,
+   "sha256": "80866d2a212cdebfc1c9749bc6bfd479675897af8f7ebf04748f3c37db4d5da2"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/risk/actions/responders.py",
+   "bytes": 8816,
+   "sha256": "fb3cef75687897e57fbe3c2aeba1090d4b73e70466f28dec29be78e92a7f3142"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/risk/plugin.py",
+   "bytes": 7516,
+   "sha256": "ec5c963cf889e6acdadf3dd2cbd69b73ed84c49ac5d099a821ef7e786763ec72"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/schemas/product.py",
+   "bytes": 3686,
+   "sha256": "6db9c05513a91586e0f3b6f7c7b1a6d1b34f2a2846c34b3094198d101b6dd8fd"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/sdk/guardian.py",
+   "bytes": 31616,
+   "sha256": "0610be2603c77e3be7743370e96052cac63a168aa0d8ef120fa7817594435618"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/env.py",
+   "bytes": 1217,
+   "sha256": "4baaa86044da8c9cedbd29995bf69a668d4bc1f367259622930765d281b94510"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/factory.py",
+   "bytes": 1392,
+   "sha256": "0416620b703c32b56a2ba25a4f45d1c4bf891d692df76e31be15c3aa3ba1fcc2"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/manager.py",
+   "bytes": 7081,
+   "sha256": "ef2db57ea46b2b8130a31fe2d69fcbcb635730dec9a69e2797fbb796b3d5d254"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/provider.py",
+   "bytes": 654,
+   "sha256": "7b1a179183cbe1c07448095e056ff885270b798b011a5c31d5325219bba49581"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/types.py",
+   "bytes": 1144,
+   "sha256": "eb03523e1bb25bfb2658fba471c12850938143b83ffeb62196ead0c738011710"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/secret_management/wiring.py",
+   "bytes": 3358,
+   "sha256": "862a0496a68e2ad7e2ad349dd0becee6b1f6d0eefff8015a76764bec060f9411"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/api_keys.py",
+   "bytes": 2246,
+   "sha256": "6210cc882b0b1e9980e93b3a71b9b6b3546018515edc78ec19f46ad9fd777116"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/auth.py",
+   "bytes": 51112,
+   "sha256": "1897a7e6aa1d6ded30e7add8a18eaa7d69ee400c881e8891ddaf1d4e1982f1d2"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/headers.py",
+   "bytes": 2479,
+   "sha256": "9ddc76f3b2d5bd34c03c50bbce29c2dc3636c90c382703649c4f2c7ac8ee8db1"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/http_auth.py",
+   "bytes": 9919,
+   "sha256": "26f75c0ff8a60fa608cf9991c26dd8958f8324b3ce4e2c5c784835ec6b29295a"
+  },
+  {
+   "status": "M",
+   "path": "src/q_guardian/security/token_blocklist.py",
+   "bytes": 8830,
+   "sha256": "0323c69d4a8278978c509389c300121c6be164591b4245aae629de8344f0d86e"
+  },
+  {
+   "status": "M",
+   "path": "tests/conftest.py",
+   "bytes": 6912,
+   "sha256": "d7d1e79f642e1accacf20e8dc64ee53462c8d699a93196361ce30ae2e888047d"
+  },
+  {
+   "status": "M",
+   "path": "tests/db_guard/qg_test_db_guard.py",
+   "bytes": 2099,
+   "sha256": "0aabcfa06fb969cae8b34460976ea5526b39d1ef2f756f7ee2c0cd41412511be"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_api_auth.py",
+   "bytes": 10259,
+   "sha256": "d9a45dfccec95c171f1b8593de73f14b7382ef76267b08cda79f423f0f830127"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_api_keys.py",
+   "bytes": 10354,
+   "sha256": "a5ce6949ace2efb490b0f33531555f48b3de2a218a4ce24ddd41ecb6a808316b"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_api_security.py",
+   "bytes": 6764,
+   "sha256": "7e05babdea0176d14949b4181db003f243d7f98c9ae77bf73a265e613062437a"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_metrics_endpoint.py",
+   "bytes": 2800,
+   "sha256": "fca916e7c53d09860b4b97ea498c9477b77c9dc94439d6aed299b01339831c83"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_p29_multi_user_isolation.py",
+   "bytes": 10327,
+   "sha256": "55ec100d74d2fc885137f9fefc423e6bf86df598ae2d9564f4e512a1996e9bce"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_product_api.py",
+   "bytes": 27162,
+   "sha256": "5e68a474a19978fa947c6c323c0a4c65e82fc8e13e1c9505dfc2aa58ad5bdb69"
+  },
+  {
+   "status": "M",
+   "path": "tests/integration/test_release_version_consistency.py",
+   "bytes": 2113,
+   "sha256": "0478173cc941d1eb60fa3384f65beebf66a2cf364c9782bbdd04c97b27100fe8"
+  },
+  {
+   "status": "M",
+   "path": "tests/observability/test_alert_helpers.py",
+   "bytes": 8848,
+   "sha256": "f3a158b14330f0c7dce2665d8e2e9e817578be21e54c1e5d5680d6702217489f"
+  },
+  {
+   "status": "M",
+   "path": "tests/response/test_notifications.py",
+   "bytes": 3033,
+   "sha256": "379dada7fbfe3c94c08fc20d1ecfddcb879c6cec00947ecd60ab58e2e553d00b"
+  },
+  {
+   "status": "M",
+   "path": "tests/security/test_client_ip.py",
+   "bytes": 8112,
+   "sha256": "571f84608656f41a4912aa18cc065423df0217b29dea63db4d3822c782734765"
+  },
+  {
+   "status": "M",
+   "path": "tests/security/test_revocation_fail_closed.py",
+   "bytes": 11669,
+   "sha256": "93b99691be15be179fd8daf066885a728c7d93542629752613a94ce1b74b520f"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_authorization_enforcement.py",
+   "bytes": 13751,
+   "sha256": "030757bb34b91f12199a8fb23d6e6b6a355a6af526a0b4050e5f0a8b2fe13681"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_authorization_evaluation.py",
+   "bytes": 3002,
+   "sha256": "0f50d3de0022ab58ad7e0fa24f6a70bfc4e4ee4c8da6cae47317b7c6bf856937"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_cli_dataset_auth.py",
+   "bytes": 13182,
+   "sha256": "3a1bdcfe36f8c984a0d0ac8edf4c148e053290e14c2c4423e4b37584e5ba289d"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_database_isolation.py",
+   "bytes": 6587,
+   "sha256": "539f292431f4fb38c402222e812e635adf253f74fce220296ce5487e75d95294"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_dataset_auth.py",
+   "bytes": 12982,
+   "sha256": "5319e2b4bf99954cabfc83a276345cfba0cacf9fbb498cd0fe946c86a0071752"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_downloader_auth.py",
+   "bytes": 7506,
+   "sha256": "2c786c6ce14effd1bb988eff98a3e8cac14ddbd3c0919280a2d8e5d32ee43ea3"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_evaluation_pipeline.py",
+   "bytes": 9395,
+   "sha256": "877c01981284f08aa8e615e55331cf9e1a10930d15562da26f641abcd1e12c7a"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_huggingface_loader_auth.py",
+   "bytes": 3025,
+   "sha256": "29bd80343a98039d79b182b2a6bb727859c7fc52ce011e0344df2f3017f28d77"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_hybrid_evaluator_detector.py",
+   "bytes": 10736,
+   "sha256": "a427d1312d757bc803f02955d557a4ee398f24ca5fa94fc632f53e6daabf844b"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_quantum_correctness.py",
+   "bytes": 16616,
+   "sha256": "79f8e06fdced5817148bd3269f54e05749d815dfea6fa3b6021eec36b1c24bb8"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_quantum_kernels.py",
+   "bytes": 7619,
+   "sha256": "f234ec6fd0d15b0591d52c6c4f8017282edf1a11c2e270a801071854beaff8a9"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_risk_actions.py",
+   "bytes": 9591,
+   "sha256": "922dd51ea96b9871b8025902e4e9cd23aa3970fcd6d5735de7b831121115d01f"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_secret_management.py",
+   "bytes": 15355,
+   "sha256": "0a75a8ac6405a58efa64992bfcf368e96d96d360451ebff4a614e6fdcafc7706"
+  },
+  {
+   "status": "M",
+   "path": "tests/unit/test_secret_wiring.py",
+   "bytes": 16522,
+   "sha256": "25c63b944b3bad108e7f48cb67daf5cc054c198c4726f312d719d0613ad4e2e0"
+  },
+  {
+   "status": "??",
+   "path": "docs/PHASE2_ARCHITECTURE.md",
+   "bytes": 45725,
+   "sha256": "ecb6082df3d8f5bac75110d4d9bc608232da224d9a66f0d74288ca28b490d25c"
+  },
+  {
+   "status": "??",
+   "path": "docs/audit/OPENCODE_AUDIT_MODULE_E_AND_F.md",
+   "bytes": 14155,
+   "sha256": "26a34d820da21a2ab02b36a0808c38ed8463767fa3d8ab2725ed8acf73d79240"
+  },
+  {
+   "status": "??",
+   "path": "docs/audit/PHASE2_FINAL_BLOCKER_REPORT.md",
+   "bytes": 3855,
+   "sha256": "b7eefd22f88b09b81afd28a9203fc41c6318d30d6539bcd9e6609d8a1f07783e"
+  },
+  {
+   "status": "??",
+   "path": "docs/audit/PHASE2_MODULE_F_COMPLETION_REPORT.md",
+   "bytes": 4635,
+   "sha256": "1404d8ce38d7fb1cd47ffc552ceb8389664f131e4d9019d0618173ebbe677c5a"
+  },
+  {
+   "status": "??",
+   "path": "docs/audit/PHASE2_SECURITY_REMEDIATION_REPORT.md",
+   "bytes": 2671,
+   "sha256": "add76fff6d0fc7b7bf0c8fc63d8f3519b12673294aeadddc24373a9d3bda7e3d"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/logging/redaction.py",
+   "bytes": 3391,
+   "sha256": "11c9ca18d56c2adacacbcd87ad19ac0731855b45a22bd0d936322dc75b19bc86"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/policy/core/safe_regex.py",
+   "bytes": 2403,
+   "sha256": "4bb4eadfb81423365b9b78f21ecbebbefc693dabc191f92e94c04bffefb5fd8f"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/policy/plugin.py",
+   "bytes": 2275,
+   "sha256": "fdfd4b3980362963928945c5749aa2528c1ed51b41af5b5ea643f6a416ff0f80"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/quantum/backends/pennylane_backend.py",
+   "bytes": 5145,
+   "sha256": "5a1caf4d6b9e91a56f2ff58d4adb55f3d6fa16b97a0b719f79f47e4079aa0a25"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/engine/coordinator.py",
+   "bytes": 8649,
+   "sha256": "07fd3a0e144a7996d8b6102b255cfa63d57a540a5ca8ab64aa045d8677ff62e7"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/integrations/_base.py",
+   "bytes": 4420,
+   "sha256": "9bb60f23763cf22b5c12f20edfe2393dec7dbff211c366d97414b3bd8c4cff1b"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/notifications/_http.py",
+   "bytes": 3224,
+   "sha256": "08d2d94d18857d09ab8ab49d3f794382c54d56ba62f3abd8c450000576755c78"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/sdk_plugin.py",
+   "bytes": 1635,
+   "sha256": "ebddc952c2fab9416691faaf27ffb96ae37d2c37ddf4cb76b4192270ae7adccf"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/transports/__init__.py",
+   "bytes": 464,
+   "sha256": "1b5376e35f20021ff81a8de46fedd35b61620f9520f3992cc1065e9a6f80a16e"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/transports/http.py",
+   "bytes": 4467,
+   "sha256": "8991a9e5c48e2984e83578adac3f174bcc270bd10c8a520f8815256412014b26"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/transports/smtp.py",
+   "bytes": 2206,
+   "sha256": "2615022d055f2cfec7d8829cc62eaa63d8532ba3ce182c929e6931afc6b0b7d0"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/response/transports/ssrf.py",
+   "bytes": 2299,
+   "sha256": "5f1b2b1e36143ee22d02804773635a276da240316118e8e95da0ba74702c61a2"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/sdk/audit.py",
+   "bytes": 1831,
+   "sha256": "0e760f8576d05c839b1ce97254e892e6e2e59e375d35154f57c67fb6fdb4659c"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/sdk/auth.py",
+   "bytes": 6989,
+   "sha256": "3c8d78fa63e7ba3869a4cc13f3d8eef855fa1460c4a7833ce7757c17b37cd4ea"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/sdk/handles.py",
+   "bytes": 2071,
+   "sha256": "a0f9f5ce4f26af493cb39b2038da133cffc74a246b63643b20389224f949144d"
+  },
+  {
+   "status": "??",
+   "path": "src/q_guardian/sdk/permissions.py",
+   "bytes": 4362,
+   "sha256": "3a57fcffa39073c7dc0d5cdabfe207fd51c6e64a341054251faf20d8120a0e8b"
+  },
+  {
+   "status": "??",
+   "path": "tests/integration/test_scan_endpoint_bounds.py",
+   "bytes": 7337,
+   "sha256": "e37da6a812358b30cd27f4a4455ca4eb9492b198aa0880f80d3dd414335cfe28"
+  },
+  {
+   "status": "??",
+   "path": "tests/integration/test_training_endpoint_bounds.py",
+   "bytes": 6804,
+   "sha256": "ae781598587b5ed4b8fa5005b3074fe49a8f8cd665d3d2cde660d147eab3c142"
+  },
+  {
+   "status": "??",
+   "path": "tests/response/test_coordinator_e.py",
+   "bytes": 11540,
+   "sha256": "d0a633f3cb0404c3769e6c97d1ba55fd8aa563b344aa1d6325abacb6f62a6056"
+  },
+  {
+   "status": "??",
+   "path": "tests/response/test_transports_e.py",
+   "bytes": 11843,
+   "sha256": "d8c6a0dcc1c855d55f3f219d8fc9f7a55263c750f58a0cd4efaf89fa8f463704"
+  },
+  {
+   "status": "??",
+   "path": "tests/security/test_api_key_management.py",
+   "bytes": 8880,
+   "sha256": "b99d057db51beeb43fad3373b1618dadec679d8185479658fbc18e213196c79e"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_artifact_path_safety.py",
+   "bytes": 1761,
+   "sha256": "2875c43e88820d2e89d02ca579bc24b0a90ef9638dead5528bb91bdf9e3a83c5"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_auth_hardening.py",
+   "bytes": 1792,
+   "sha256": "317d6138ba39b5168b1ccc67ffc8cec17a60aca19d5fd41c32e937765d98216e"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_ci_init_db.py",
+   "bytes": 2463,
+   "sha256": "26ddf9e1f09f2413ac219d2a99147f0e9b1dff44d27aad40703ecfa2e1348bdb"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_executor_timeout.py",
+   "bytes": 5002,
+   "sha256": "dfe6d6b3590f41006806f302dd20af89e9ec183f711ad837162a5659278cd31c"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_f7_hardening.py",
+   "bytes": 6137,
+   "sha256": "c3318aab428629c51728e82e03261870341606b6e8150ea675ba4de29dba45db"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_honest_delivery.py",
+   "bytes": 5266,
+   "sha256": "25b1167a958bdff735667f75ce80522fb80517b34bf1887ed93e1e377c771aef"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_jwt_rotation.py",
+   "bytes": 16076,
+   "sha256": "3000211dcbf0a9cf76dfe04be4dc6cbc1f535e4b85a346f0e06447ddff12ec4d"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_log_redaction.py",
+   "bytes": 6619,
+   "sha256": "716d6c7c649a2d08646b438e1b5abd33bd3a1ddfa7ff6c840c391534354c829f"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_log_redaction_stdlib.py",
+   "bytes": 5881,
+   "sha256": "9a409f4498dcb4027893750a278012709f6fcc43593c67a0f000a0fa614ccd12"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_pennylane_backend.py",
+   "bytes": 2181,
+   "sha256": "cb0f07813cb3ac9562e2e20453e91649433d26da374f2350958c1eaa29dc9130"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_phase2_blockers.py",
+   "bytes": 5469,
+   "sha256": "b01d30a05785397b41b5c17ed5612197dcaa22672819ab56df8f319e583bc57d"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_phase2_final_security.py",
+   "bytes": 9270,
+   "sha256": "e388de4e5d39ee49d5b25ffaec14a558adc58fb987810df5f5cb51296c18645b"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_phase2_r1_r4_aliasing.py",
+   "bytes": 4595,
+   "sha256": "b42524a86cd151aa5b89da7cc7fc63df3ff81c3ae6e7f8e6fd70cd56f96d8788"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_phase2_security_rbac_versions.py",
+   "bytes": 6416,
+   "sha256": "2c7437d85321b39782a86237e420b4c8c3bcc26218ec68c78697ea4445034f82"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_policy_composition_safety.py",
+   "bytes": 5823,
+   "sha256": "247fed6ef06aa4fd51f7e4ba4214b49cb82140164a83c41d73a2f12c725ef9d6"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_policy_engine_hardening.py",
+   "bytes": 11387,
+   "sha256": "1f537a5f22c9c52d64a93715f7436aea202740284a16159c3ec75215d85d0141"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_policy_failclosed.py",
+   "bytes": 9631,
+   "sha256": "36131057a3aad35fa94b9820d353c64f6c508726b2cf31781aa80d1397a3574b"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_product_schema_bounds.py",
+   "bytes": 1563,
+   "sha256": "bb3549db14d6f37b4b03e41c081cddd07c48736a684cb0d7adf8666f93cdf45c"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_qf10_unknown_not_threat.py",
+   "bytes": 3112,
+   "sha256": "1a6d0e7db0a6302df72954dd27c0509d52984e43656e133552f110a68074b7bd"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_qsvm_svm_fit.py",
+   "bytes": 2999,
+   "sha256": "2f1de916148b9738c3bcdb793357692c5d5d10f8e878a196ef159d4e2f36caf7"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_quantum_provenance.py",
+   "bytes": 8091,
+   "sha256": "592347df7b51311cdf2f35d143dc40697461058546eaf7d08940df7de866ffa9"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_runtime_secret.py",
+   "bytes": 3183,
+   "sha256": "8028b8a2f0b11663e607917be92a991c01945f358d80cdc35507b4d526cb57a7"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_auth.py",
+   "bytes": 4451,
+   "sha256": "5afee497fc86846409104600d3002d53900f9bbbf9b3b67d8dcd9bb75d3b4d09"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_authz.py",
+   "bytes": 14982,
+   "sha256": "04e68879b65cd61141149b249fc2d5646924ef397d3e417fba1b485a12ed0d51"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_handles_and_audit.py",
+   "bytes": 5886,
+   "sha256": "bf0447bc96ea4645e9ea3339acdf3306543f84f624bc8a0d0137b67ced8ca4d6"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_operation_coverage.py",
+   "bytes": 2048,
+   "sha256": "958193530f6bbbf94d594a525f6a711e73c213d7d9b3131d1273102cef26d267"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_policy_dispatch.py",
+   "bytes": 2463,
+   "sha256": "0ab9f7cd182aaa2cd3e816854d1d67749068a59a637192aa38f4a5768c4ca964"
+  },
+  {
+   "status": "??",
+   "path": "tests/unit/test_sdk_risk_dispatch.py",
+   "bytes": 1375,
+   "sha256": "c60ed73af271b31b1e90cbf2c5f5f61270726189ee6ad2a871b23a541990d890"
+  }
+ ]
+}

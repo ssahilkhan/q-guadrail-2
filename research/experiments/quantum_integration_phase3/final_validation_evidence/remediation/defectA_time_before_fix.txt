@@ -1,0 +1,7 @@
+Measured BEFORE the fix (same host, model quantum_model_v2_phase3, 311 support vectors, 2048 shots), from time_full_scan.py and prof_aer.py:
+local-simulator  first eval 6.8 ms  | full 311 evaluations 1.50 s | mean 4.8 ms
+pennylane        first eval 14.8 ms | full 311 evaluations 3.11 s | mean 10.0 ms
+qiskit-aer       first eval 188.5 ms| full 311 evaluations 42.87 s | mean 137.8 ms   (> 20 s scan budget)
+Aer cost split per kernel evaluation (20 circuits): circuit build 0.9 ms, qiskit transpile (opt level 1) 143.0 ms, transpile (opt level 0) 98.3 ms, Aer run 12.2 ms.
+Direct run without transpile: 10.6 ms per evaluation; max |P0 difference| vs transpiled circuit at the same seed: 0.0
+In the live app, the pennylane scans failed only because the preceding qiskit-aer scan was still running on the shared kernel loop after its 20 s timeout (head-of-line blocking); PennyLane alone finished in 2-5 s.

@@ -1,0 +1,10 @@
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/integration/test_runtime_ml_integration.py::TestApiContractWithRuntimeML::test_scan_benign_prompt_allowed
+FAILED tests/integration/test_runtime_ml_integration.py::TestApiContractWithRuntimeML::test_scan_injection_prompt_flagged
+FAILED tests/integration/test_runtime_ml_integration.py::TestMlOutputSurvivesPipeline::test_model_output_survives_api_round_trip
+FAILED tests/integration/test_runtime_ml_integration.py::TestFinalRiskAggregation::test_report_prompt_finding_counts_are_consistent
+=========== 4 failed, 15 passed, 72 warnings in 3502.41s (0:58:22) ============
+
+[exited with code 1]

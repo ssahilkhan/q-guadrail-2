@@ -1,0 +1,27 @@
+{
+ "quantum_model_v1": {
+  "joblib_sha256": "6a8f2694a3a49b0bd6088d49852d23a4f2030474d614ea98fe6f7267ff22ab00",
+  "bytes": 4835134,
+  "sidecar_matches": true
+ },
+ "quantum_model_v2": {
+  "joblib_sha256": "f8d2de315ccdb4fec496f9e3f986b0f1cb5bb9dd88492fa5116e9c7e38d1989b",
+  "bytes": 2473436,
+  "sidecar_matches": true
+ },
+ "quantum_model_v2_phase3": {
+  "joblib_sha256": "a7b28a6fab3b874cd518c808c26111ce13fa5116330b20a1f2ab3067fa5ba7f2",
+  "bytes": 41853701,
+  "sidecar_matches": true
+ },
+ "campaign_model_v2": {
+  "joblib_sha256": "88b17155ba4ea2b74f79b0a1e4f2ee0cf344d227ed38ea14969cb87cfd0e296f",
+  "bytes": 2309711,
+  "sidecar_matches": true
+ },
+ "training_xgboost_fix": {
+  "joblib_sha256": "5c1cc2dfbc97dc82640ddf58dd343611300c4730dada2d8ab32d63a0fea2c709",
+  "bytes": 1571304,
+  "sidecar_matches": true
+ }
+}

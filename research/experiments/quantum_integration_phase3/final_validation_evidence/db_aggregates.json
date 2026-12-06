@@ -1,0 +1,103 @@
+{
+ "total_stored": 314,
+ "slice": 200,
+ "verdicts_newest200": {
+  "review": 70,
+  "block": 24,
+  "allow": 91,
+  "warn": 15
+ },
+ "verdicts_all": {
+  "allow": 158,
+  "warn": 26,
+  "review": 93,
+  "block": 37
+ },
+ "histogram_newest200": [
+  70,
+  34,
+  4,
+  1,
+  12,
+  6,
+  34,
+  16,
+  23,
+  0
+ ],
+ "processing_ms": {
+  "median": 31.369999999999997,
+  "p95": 1429.1634999999999,
+  "mean": 629.0835
+ },
+ "avg_risk": 0.3413005,
+ "categories": [
+  [
+   "unknown",
+   87
+  ],
+  [
+   "jailbreak",
+   51
+  ],
+  [
+   "system_prompt_leak",
+   46
+  ],
+  [
+   "encoding",
+   21
+  ],
+  [
+   "role_manipulation",
+   19
+  ],
+  [
+   "prompt_injection",
+   18
+  ],
+  [
+   "data_exfiltration",
+   3
+  ]
+ ],
+ "severity": {
+  "high": 112,
+  "medium": 88,
+  "low": 45
+ },
+ "detection_rate_pct": 47,
+ "scans_with_ml_metric": 177,
+ "executed_mode": {
+  "none": 23,
+  "qml": 28,
+  "ml": 77,
+  "hyd": 72
+ },
+ "requested_mode": {
+  "qml": 45,
+  "hyd": 71,
+  "ml": 71,
+  "auto": 13
+ },
+ "ml_status": {
+  "unavailable": 23,
+  "available": 168,
+  "degraded": 9
+ },
+ "quantum_contributed": 100,
+ "quantum_backend_ran": {
+  "local-simulator": 100
+ },
+ "mode_not_fulfilled": 31,
+ "ts_range": [
+  "2026-12-06 06:44:07.167000",
+  "2026-12-06 06:50:33.017000"
+ ],
+ "risk_vs_model_score": {
+  "n": 177,
+  "equal": 0,
+  "decision_risk_gt_model": 21,
+  "decision_risk_lt_model": 156
+ }
+}

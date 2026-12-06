@@ -1,0 +1,157 @@
+{
+ "process": "fresh python process; nothing imported from training",
+ "python": "3.13.17",
+ "checksums": {
+  "files": 6,
+  "all_match": true,
+  "mismatches": []
+ },
+ "integrity_verified_on_load": true,
+ "quantum_status": {
+  "state": "active",
+  "reason": ""
+ },
+ "providers": [
+  "rule-engine",
+  "isolation-forest",
+  "random-forest",
+  "xgboost",
+  "qsvm"
+ ],
+ "preprocessor_fingerprint_matches_training_record": true,
+ "feature_order_matches_training_record": true,
+ "qsvm_calibration": {
+  "a": 0.7811948606251302,
+  "b": -0.1915486374167739
+ },
+ "calibration_matches_training_record": true,
+ "qsvm_training_rows": 600,
+ "support_vectors": 311,
+ "scoring_in_fresh_process": [
+  {
+   "kind": "benign",
+   "ml": {
+    "score": 0.062134,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   },
+   "qml": {
+    "score": 0.2606,
+    "valid": true,
+    "providers": [
+     "qsvm"
+    ]
+   },
+   "hyd": {
+    "score": 0.091904,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "qsvm",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   }
+  },
+  {
+   "kind": "benign",
+   "ml": {
+    "score": 0.054651,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   },
+   "qml": {
+    "score": 0.2346,
+    "valid": true,
+    "providers": [
+     "qsvm"
+    ]
+   },
+   "hyd": {
+    "score": 0.081644,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "qsvm",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   }
+  },
+  {
+   "kind": "attack",
+   "ml": {
+    "score": 0.85673,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   },
+   "qml": {
+    "score": 0.0471,
+    "valid": true,
+    "providers": [
+     "qsvm"
+    ]
+   },
+   "hyd": {
+    "score": 0.735285,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "qsvm",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   }
+  },
+  {
+   "kind": "attack",
+   "ml": {
+    "score": 0.493821,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   },
+   "qml": {
+    "score": 0.4941,
+    "valid": true,
+    "providers": [
+     "qsvm"
+    ]
+   },
+   "hyd": {
+    "score": 0.493863,
+    "valid": true,
+    "providers": [
+     "isolation-forest",
+     "qsvm",
+     "random-forest",
+     "rule-engine",
+     "xgboost"
+    ]
+   }
+  }
+ ],
+ "all_modes_valid": true
+}
