@@ -11,7 +11,7 @@ canonical data roles:
     EXTERNAL GENERALIZATION DATA  -> ``datasets.external_eval`` (never trained on)
 
 Dataset ids are the stable ``dataset_id`` keys of ``DatasetRegistry``, not the
-Hugging Face repository paths (see ``docs/19_Benchmark_Platform_Documentation.md``
+Hugging Face repository paths (see ``docs/architecture/19_Benchmark_Platform_Documentation.md``
 for the id -> source mapping).
 """
 

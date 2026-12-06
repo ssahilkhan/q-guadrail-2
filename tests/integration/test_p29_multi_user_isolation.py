@@ -9,7 +9,7 @@ implementation guarantees:
   principal, subject or tenant field on the record.
 * Any authenticated operator may list and fetch any record, including the
   full prompt and findings — matching the documented single-tenant console
-  model (docs/21 Web Console, docs/10 Security Overview §5): data access is
+  model (docs/guides/21_Web_Console_UI.md, docs/security/10_Security_Overview.md §5): data access is
   enforced at the router level (authentication) with no record-level scoping.
 * Anonymous reads of the analysis and scan history return a structured 401.
 * Regression guard: the Detection/Security-Scans badge columns must render
