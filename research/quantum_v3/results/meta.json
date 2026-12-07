@@ -1,0 +1,31 @@
+{
+ "seconds": 218,
+ "n_rows_total": 6452,
+ "families": [
+  "deepset",
+  "jackhhao",
+  "spml",
+  "jbb",
+  "trustair"
+ ],
+ "cap_per_family": 600,
+ "seeds": [
+  0,
+  1
+ ],
+ "n_qubits": [
+  5,
+  8
+ ],
+ "bandwidths": [
+  0.25,
+  0.5,
+  1.0,
+  2.0
+ ],
+ "Cs": [
+  0.1,
+  1.0,
+  10.0
+ ]
+}

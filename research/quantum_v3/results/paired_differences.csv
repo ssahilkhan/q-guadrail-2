@@ -1,0 +1,17 @@
+setting,n_qubits,A,B,mean_diff_AUC,ci_lo,ci_hi,A_wins,pairs
+in_family,5,quantum_angle_tuned,rbf_svm,0.0076,-0.0009,0.0189,5,10
+in_family,5,quantum_angle_tuned,logreg,0.0053,0.0004,0.0107,6,10
+in_family,5,hybrid_quantum_plus_logreg,classical_rbf_plus_logreg,0.003,-0.0007,0.009,7,10
+in_family,5,quantum_angle_tuned,quantum_default,0.0059,-0.0003,0.0135,7,10
+in_family,8,quantum_angle_tuned,rbf_svm,0.0073,-0.001,0.0224,4,10
+in_family,8,quantum_angle_tuned,logreg,0.0035,0.0014,0.0059,8,10
+in_family,8,hybrid_quantum_plus_logreg,classical_rbf_plus_logreg,0.002,-0.003,0.0097,3,10
+in_family,8,quantum_angle_tuned,quantum_default,0.0027,-0.0026,0.0088,3,10
+lodo,5,quantum_angle_tuned,rbf_svm,-0.0267,-0.049,-0.0072,2,10
+lodo,5,quantum_angle_tuned,logreg,-0.0188,-0.0608,0.0231,4,10
+lodo,5,hybrid_quantum_plus_logreg,classical_rbf_plus_logreg,-0.0071,-0.0147,0.0,3,10
+lodo,5,quantum_angle_tuned,quantum_default,-0.0197,-0.0304,-0.0101,1,10
+lodo,8,quantum_angle_tuned,rbf_svm,-0.023,-0.0503,-0.003,3,10
+lodo,8,quantum_angle_tuned,logreg,-0.0168,-0.0665,0.0308,4,10
+lodo,8,hybrid_quantum_plus_logreg,classical_rbf_plus_logreg,-0.0045,-0.0128,0.0034,2,10
+lodo,8,quantum_angle_tuned,quantum_default,-0.015,-0.0338,0.0011,4,10

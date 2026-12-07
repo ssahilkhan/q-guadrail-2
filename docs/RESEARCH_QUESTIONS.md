@@ -26,6 +26,7 @@ Evidence (`research/q_guardian_research_study/quantum_advantage/CLASSICAL_VS_QUA
 - QSVM vs an RBF-SVM on the same 5 features: −0.043 AUC (CI [−0.058, −0.027]), worse in 10/10 seeds. It is also worse than its own closed-form kernel.
 - The shipped QSVM circuit is a product state (no entanglement); its ideal kernel has an exact classical closed form.
 - The later multi-seed run (`artifacts/experiments/qsvm_multiseed/summary.json`, other training pool) shows QSVM test F1 0.646 vs RF 0.455 / XGB 0.496 / RBF-SVM 0.542, but RBF-SVM has higher ROC-AUC (0.785 vs 0.730). The F1 edge is not an AUC edge and is not an advantage claim.
+- **Quantum v3 follow-up** (`research/quantum_v3/`): with sentence-embedding features and a tuned kernel, quantum reaches about 0.86 AUC same-source (tie with classical: +0.008, CI includes 0) but is 0.02-0.03 AUC worse on a new data source. The entangling ZZ map is worst. Still no advantage.
 - Hardware and richer entangling maps were not tested: the broader question is untested, not refuted. The Quantum Lab shows these numbers as recorded.
 
 ## 3. RAM, CPU and latency costs of each configuration
