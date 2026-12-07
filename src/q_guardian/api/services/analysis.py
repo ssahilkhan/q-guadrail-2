@@ -275,6 +275,7 @@ class AnalysisService:
         correlation_id: str | None = None,
         mode: str | None = None,
         quantum_backend: str | None = None,
+        principal: Principal | None = None,
     ) -> dict[str, Any]:
         """Run the existing scan pipeline on a prompt and persist the result.
 
@@ -364,6 +365,10 @@ class AnalysisService:
 
             self._finalize_inference(result)
 
+            # Attach user_id for ownership scoping (G-04 cross-user data exposure fix)
+            if principal is not None:
+                result["user_id"] = principal.subject
+
             # Persist result
             await self._history.add(result)
 
@@ -447,13 +452,24 @@ class AnalysisService:
             "risk_score": analysis_result.get("risk_score", 0.0),
         }
 
-    async def history(self) -> list[dict[str, Any]]:
-        """Return the bounded scan history (most recent first)."""
-        return await self._history.list_recent()
+    async def history(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
+        """Return the bounded scan history (most recent first).
 
-    async def get(self, analysis_id: str) -> dict[str, Any] | None:
-        """Return a single analysis result by ID, or None."""
-        return await self._history.get_by_id(analysis_id)
+        Args:
+            user_id: If provided and not admin, only return records owned by this user.
+            is_admin: If True, return all records regardless of ownership.
+        """
+        return await self._history.list_recent(user_id=user_id, is_admin=is_admin)
+
+    async def get(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
+        """Return a single analysis result by ID, or None.
+
+        Args:
+            analysis_id: The analysis ID to retrieve.
+            user_id: If provided and not admin, only return the record if owned by this user.
+            is_admin: If True, return the record regardless of ownership.
+        """
+        return await self._history.get_by_id(analysis_id, user_id=user_id, is_admin=is_admin)
 
     def rules(self) -> list[dict[str, Any]]:
         """Return the enabled detection rules as JSON-safe dicts."""
@@ -624,14 +640,32 @@ class AnalysisService:
             },
         }
 
-    async def summary(self) -> dict[str, Any]:
-        """Return overview aggregates for the landing page."""
+    async def summary(self, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any]:
+        """Return overview aggregates for the landing page.
+
+        Args:
+            user_id: If provided and not admin, only aggregate records owned by this user.
+            is_admin: If True, aggregate all records regardless of ownership.
+        """
         rules = self.rule_engine.list_rules()
         ml = self.models_status()["ml"]
-        history = await self.history()
+        history = await self.history(user_id=user_id, is_admin=is_admin)
 
         # Get total count from MongoDB (not bounded by MAX_HISTORY)
-        total_stored = await self._history.count_total()
+        if user_id is not None and not is_admin:
+            # For user-scoped summary, we need to count user's records
+            from pymongo.errors import PyMongoError
+            from q_guardian.exceptions.base import DatabaseError
+            try:
+                total_stored = await self._history.collection.count_documents({"user_id": user_id})
+            except PyMongoError as exc:
+                logger.error("history_count_failed", error=str(exc))
+                raise DatabaseError(
+                    message="Failed to count analysis history",
+                    details={"operation": "count"},
+                ) from exc
+        else:
+            total_stored = await self._history.count_total()
 
         # Decision distribution from full MongoDB collection (not just displayed history)
         decision_dist = await self._history.decision_distribution()

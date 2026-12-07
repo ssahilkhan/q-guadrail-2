@@ -297,7 +297,7 @@ MAX_CHECKPOINT_BYTES = 500 * 1024 * 1024
 
 
 def _validated_checkpoint(
-    artifact: Path, trusted_root: str | Path | None, require_integrity: bool = False
+    artifact: Path, trusted_root: str | Path | None, require_integrity: bool = True
 ) -> Path:
     """Containment, type, size and sha256 checks for a checkpoint file."""
     from q_guardian.security.artifact_integrity import validate_artifact
@@ -674,7 +674,7 @@ class HybridEvaluator:
         directory: str | Path,
         *,
         trusted_root: str | Path | None = None,
-        require_integrity: bool = False,
+        require_integrity: bool = True,
     ) -> HybridEvaluator:
         """Load a pipeline checkpoint written by ``save_state``.
 
@@ -685,7 +685,8 @@ class HybridEvaluator:
         Args:
             directory: Checkpoint directory.
             trusted_root: When given, the resolved artifact must live inside it.
-            require_integrity: Reject a checkpoint that has no sha256 sidecar.
+            require_integrity: When True (default), reject a checkpoint that has no sha256 sidecar
+                or fails integrity verification.
 
         Raises:
             SecurityError: Escapes ``trusted_root``, is a symlink or not a regular file,
@@ -693,8 +694,6 @@ class HybridEvaluator:
             FileNotFoundError: The checkpoint file does not exist.
         """
         import pathlib
-
-        import joblib
 
         artifact = _validated_checkpoint(
             Path(directory) / CHECKPOINT_FILE, trusted_root, require_integrity
@@ -704,7 +703,9 @@ class HybridEvaluator:
         original = vars(pathlib).get("WindowsPath")
         cls._install_pickle_compat()
         try:
-            state: Any = joblib.load(artifact)
+            # Use restricted pickle loader for security (G-11)
+            from q_guardian.security.artifact_integrity import restricted_pickle_load
+            state: Any = restricted_pickle_load(artifact, trusted_root)
         finally:
             if original is not None:
                 vars(pathlib)["WindowsPath"] = original

@@ -93,35 +93,10 @@ def _skip_without_mongo() -> None:
 
 
 @pytest.mark.asyncio
-class TestSharedHistoryAcrossAuthenticatedUsers:
-    """History is console-wide: every authenticated operator sees every scan."""
+class TestHistoryIsScopedToTheOwner:
+    """G-04: a user sees only their own scans; the shared-history model is gone."""
 
-    async def test_two_users_see_identical_shared_history(self, client: AsyncClient) -> None:
-        """User B must see, list and open a scan created by User A."""
-        _user_a, tag_a, auth_a = await _register_and_login(client, "a")
-        _user_b, _tag_b, auth_b = await _register_and_login(client, "b")
-
-        prompt = DISTINCT_PROMPT.format(tag=tag_a)
-        scan = await client.post(
-            "/api/v1/analysis/scan",
-            json={"prompt": prompt},
-            headers=auth_a,
-        )
-        assert scan.status_code == 200, scan.text
-        analysis_id = scan.json()["data"]["analysis_id"]
-
-        listing = await client.get("/api/v1/analysis?limit=50", headers=auth_b)
-        assert listing.status_code == 200, listing.text
-        items = listing.json()["data"]
-        ids = [item["analysis_id"] for item in items]
-        assert analysis_id in ids, "user B cannot see user A's scan in history"
-        foreign = next(item for item in items if item["analysis_id"] == analysis_id)
-        assert foreign["payload"]["original_prompt"] == prompt, (
-            "shared record must expose the full prompt to every operator"
-        )
-
-    async def test_foreign_user_can_fetch_any_record_by_id(self, client: AsyncClient) -> None:
-        """Direct GET /api/v1/analysis/{id} is auth-gated, not owner-scoped."""
+    async def test_foreign_user_cannot_list_another_users_scan(self, client: AsyncClient) -> None:
         _user_a, tag_a, auth_a = await _register_and_login(client, "a")
         _user_b, _tag_b, auth_b = await _register_and_login(client, "b")
 
@@ -133,12 +108,16 @@ class TestSharedHistoryAcrossAuthenticatedUsers:
         assert scan.status_code == 200, scan.text
         analysis_id = scan.json()["data"]["analysis_id"]
 
-        detail = await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_b)
-        assert detail.status_code == 200, detail.text
-        assert detail.json()["data"]["analysis_id"] == analysis_id
+        listing_b = await client.get("/api/v1/analysis?limit=50", headers=auth_b)
+        assert listing_b.status_code == 200, listing_b.text
+        assert analysis_id not in [i["analysis_id"] for i in listing_b.json()["data"]]
 
-    async def test_records_carry_no_ownership_field(self, client: AsyncClient) -> None:
-        """Persisted records have no per-user identity — the actual model."""
+        listing_a = await client.get("/api/v1/analysis?limit=50", headers=auth_a)
+        assert analysis_id in [i["analysis_id"] for i in listing_a.json()["data"]]
+
+    async def test_foreign_user_cannot_fetch_another_users_record_by_id(
+        self, client: AsyncClient
+    ) -> None:
         _user_a, tag_a, auth_a = await _register_and_login(client, "a")
         _user_b, _tag_b, auth_b = await _register_and_login(client, "b")
 
@@ -150,14 +129,9 @@ class TestSharedHistoryAcrossAuthenticatedUsers:
         assert scan.status_code == 200, scan.text
         analysis_id = scan.json()["data"]["analysis_id"]
 
-        detail = await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_b)
-        assert detail.status_code == 200
-        raw_payload = detail.json()["data"]["payload"]
-        for key in raw_payload:
-            lowered = key.lower()
-            assert not any(hint in lowered for hint in OWNERSHIP_HINTS), (
-                f"unexpected ownership-style key on analysis record: {key!r}"
-            )
+        # Not-found rather than forbidden: the record's existence is not disclosed.
+        assert (await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_b)).status_code == 404
+        assert (await client.get(f"/api/v1/analysis/{analysis_id}", headers=auth_a)).status_code == 200
 
 
 @pytest.mark.asyncio

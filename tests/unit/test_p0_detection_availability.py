@@ -312,11 +312,12 @@ class TestMissingAndCorruptModel:
         result = await _scan(detector)
         det = result["detection"]
         assert det["ml_status"] == "unavailable"
-        assert det["reason_codes"] == ["ml_model_load_failed"]
+        # G-11: an unsigned/untrusted file is refused at the integrity gate, before any parsing.
+        assert det["reason_codes"] == ["ml_model_integrity_failed"]
         assert result["decision"] == PromptDecision.REVIEW
         assert "ml_risk_score" not in result["metadata"]
         meta = result["metadata"]["ml_detectors"]["hybrid-evaluator"]
-        assert meta["reason"] == "model artifact could not be loaded"
+        assert meta["reason"] == "model artifact failed its integrity check"
         blob = repr(result)
         assert str(tmp_path) not in blob and "hybrid_evaluator.joblib" not in blob
 

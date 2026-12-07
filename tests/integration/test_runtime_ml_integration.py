@@ -48,10 +48,10 @@ class _InMemoryHistory:
     async def add(self, payload: dict[str, Any]) -> None:
         self.records.append(payload)
 
-    async def list_recent(self) -> list[dict[str, Any]]:
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
         return list(reversed(self.records))
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
         for record in self.records:
             if record.get("analysis_id") == analysis_id:
                 return record

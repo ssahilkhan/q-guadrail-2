@@ -1,0 +1,25 @@
+feature,main_candidate,phase2_wt,phase3_qv2,phase5,phase7,unified,auth_branch,best_source
+api_factory,10129,9238,10129,8407,10129,10129,9138,main
+v1_router,3076,2852,2972,2997,2972,2972,2852,main
+ibm_endpoints,present,absent,absent,absent,absent,absent,absent,main-only
+qiskit_backend,35246,14303,25259,10225,16632,25259,21951,main
+backend_manager,10599,8416,9216,8277,9112,9112,8869,main
+qsvm,26121,15394,26121,14354,23228,23228,22651,main
+vqc,31157,absent,31157,absent,31447,31447,30637,phase7 slightly larger
+feature_maps,full,partial,full,none,full,full,full,main
+fusion_strategies,6/6,older,6/6,older,6/6,6/6,6/6,main
+quantum_preprocessing,18846,absent,17620,absent,absent,absent,absent,main newest
+security_auth,51977,51112,51631,47647,49253,50547,47271,main
+http_auth,10759,9919,10759,10071,10759,10759,9674,main
+decision,9282,5615,9282,5615,9282,9282,5459,main
+pipeline,50112,26162,50041,26162,29994,29994,26162,main
+hybrid_evaluator,25252,10793,25249,10835,14970,20504,11641,main
+ml_plugin,22400,12912,22400,12912,21402,22400,14148,main
+sdk_core,client+guardian,client+guardian+audit/auth/handles/perms,client+guardian,client+guardian,client+guardian,client+guardian,client+guardian,phase2 extras candidate
+response_engine,full minus coordinator,full+coordinator+sdk_plugin+_http,full,partial,full,full,full,phase2 extras candidate
+policy_engine,full,full+hardening,full,absent,full,full,full,main/phase2
+adapters,langgraph real others stubs,older,langgraph real,partial,langgraph real,langgraph real,partial,main
+ui_ibm_dashboard,present+2defects,absent,absent,absent,absent,absent,absent,main-only
+artifacts_campaign,5 files,?,4 files,absent,?,absent,?,main
+artifacts_quantum_v2_phase3,7 files,absent,present as quantum_model_v2,absent,absent,absent,absent,verify payload
+research_dir,418 files,?,31 files,absent,?,absent,?,main

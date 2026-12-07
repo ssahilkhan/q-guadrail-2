@@ -1,0 +1,14 @@
+backend,class,module,supports_hardware,execution_kind_source,sdk_optional,qubit_cap,status
+local_simulator,LocalSimulatorBackend,quantum/backends/simulator.py,no,simulated,no,24,implemented
+pennylane,PennylaneBackend,quantum/backends/pennylane_backend.py,no,simulated,yes,24,implemented-optional
+qiskit_aer,QiskitAerBackend,quantum/backends/qiskit_backend.py,no,simulated,yes,24,implemented-optional
+qiskit_runtime,QiskitRuntimeBackend,quantum/backends/qiskit_backend.py,yes,hardware,yes,device,implemented-untested-on-qpu
+manager,BackendManager,quantum/backends/manager.py,n/a,n/a,n/a,n/a,implemented
+qsvm,QSVMModel,quantum/models/qsvm.py,n/a,via-kernel-backend,yes,n/a,implemented
+vqc,VQCModel,quantum/models/vqc.py,no,local_simulator,n/a,n/a,implemented-not-in-scan
+fusion_weighted_voting,WeightedVotingStrategy,quantum/fusion/strategies/weighted_voting.py,n/a,n/a,n/a,n/a,implemented-scan-default
+fusion_confidence,ConfidenceFusionStrategy,quantum/fusion/strategies/confidence.py,n/a,n/a,n/a,n/a,implemented
+fusion_stacking,StackingFusionStrategy,quantum/fusion/strategies/stacking.py,n/a,n/a,n/a,n/a,implemented-engine-default
+fusion_adaptive,AdaptiveFusionStrategy,quantum/fusion/strategies/adaptive.py,n/a,n/a,n/a,n/a,implemented
+fusion_bayesian,BayesianFusionStrategy,quantum/fusion/strategies/bayesian.py,n/a,n/a,n/a,n/a,implemented
+fusion_max_confidence,MaxConfidenceFusionStrategy,quantum/fusion/strategies/max_confidence.py,n/a,n/a,n/a,n/a,implemented

@@ -493,11 +493,23 @@ class _History:
     async def add(self, payload: dict[str, Any]) -> None:
         self.records.append(payload)
 
-    async def list_recent(self) -> list[dict[str, Any]]:
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
         return list(reversed(self.records))
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
         return next((r for r in self.records if r.get("analysis_id") == analysis_id), None)
+
+    async def count_total(self) -> int:
+        return len(self.records)
+
+    async def decision_distribution(self) -> dict[str, int]:
+        names = {"block": "blocked", "allow": "allowed", "review": "review", "warn": "warn"}
+        out = {"blocked": 0, "review": 0, "warn": 0, "allowed": 0}
+        for record in self.records:
+            key = names.get(str(record.get("decision", "")).lower())
+            if key:
+                out[key] += 1
+        return out
 
 
 def _wire(monkeypatch: pytest.MonkeyPatch, plugin: ThreatAnalysisPlugin) -> AnalysisService:

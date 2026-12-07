@@ -1121,6 +1121,9 @@
   U.codeBlock = codeBlock;
   U.table = table;
   U.toast = toast;
+  U.flashMessage = function (message, tone, duration) {
+    toast(message, tone === "error" ? "error" : tone, duration);
+  };
   U.intParam = intParam;
 
   QG.ui = U;

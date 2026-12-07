@@ -64,6 +64,25 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/api-keys/{key_id}"): "apikey:manage",
     ("POST", "/api/v1/api-keys/{key_id}/revoke"): "apikey:manage",
     ("POST", "/api/v1/api-keys/{key_id}/rotate"): "apikey:manage",
+    # IBM Quantum hardware execution routes.
+    ("POST", "/api/v1/ibm-quantum/credentials/save"): "quantum:hardware:manage",
+    (
+        "POST",
+        "/api/v1/ibm-quantum/credentials/test-connection",
+    ): "quantum:hardware:read",
+    ("POST", "/api/v1/ibm-quantum/discover-backends"): "quantum:hardware:read",
+    ("POST", "/api/v1/ibm-quantum/submit-circuit"): "quantum:hardware:execute",
+    ("POST", "/api/v1/ibm-quantum/job-status"): "quantum:hardware:monitor",
+    ("POST", "/api/v1/ibm-quantum/job-result"): "quantum:hardware:results",
+    ("POST", "/api/v1/ibm-quantum/job-cancel"): "quantum:hardware:execute",
+    ("POST", "/api/v1/ibm-quantum/experiment-history"): "quantum:hardware:history",
+    # Quantum Lab (simulator-only) routes.
+    ("GET", "/api/v1/quantum/overview"): "quantum:lab:read",
+    ("POST", "/api/v1/quantum/circuits/build"): "quantum:lab:read",
+    ("POST", "/api/v1/quantum/circuits/run"): "quantum:lab:run",
+    ("POST", "/api/v1/quantum/compare"): "quantum:lab:run",
+    ("GET", "/api/v1/quantum/experiments"): "quantum:lab:read",
+    ("GET", "/api/v1/quantum/documents"): "quantum:lab:read",
 }
 
 # Routes that deliberately declare no permission.
@@ -84,8 +103,14 @@ OPERATOR_ONLY = {
     "dataset:prepare",
     "training:run",
     "training:evaluate",
+    # Hardware execution and administration are operator/admin capabilities;
+    # analysts only observe (read/results) and service accounts only read.
+    "quantum:hardware:execute",
+    "quantum:hardware:monitor",
+    "quantum:hardware:history",
+    "quantum:hardware:manage",
 }
-SERVICE_PERMISSIONS = {"scan:create", "analysis:read"}
+SERVICE_PERMISSIONS = {"scan:create", "analysis:read", "quantum:hardware:read", "quantum:lab:read"}
 ALL_PERMISSIONS = set(ROUTE_PERMISSIONS.values())
 
 

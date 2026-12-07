@@ -79,10 +79,17 @@
           { id: "pipeline", label: "Pipeline", icon: ICONS.pipeline },
           { id: "rules", label: "Rules", icon: ICONS.rules },
           { id: "models", label: "Models", icon: ICONS.models },
-          { id: "quantum", label: "Quantum", icon: ICONS.quantum },
-          { id: "quantum_intelligence", label: "Quantum Intelligence", icon: ICONS.quantum_intelligence },
         ],
       },
+    {
+      group: "Quantum",
+      items: [
+        { id: "quantum_lab", label: "Quantum Lab", icon: ICONS.quantum },
+        { id: "quantum", label: "Quantum Status", icon: ICONS.quantum },
+        { id: "quantum_intelligence", label: "Quantum Intelligence", icon: ICONS.quantum_intelligence },
+        { id: "ibm_quantum_dashboard", label: "IBM Hardware", icon: ICONS.quantum },
+      ],
+    },
     {
       group: "Research",
       items: [

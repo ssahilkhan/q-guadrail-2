@@ -1,0 +1,15 @@
+component,main_candidate,alternative,alternative_location,differences,risk,recommended_treatment
+IBM endpoints/backend,untracked ibm_quantum.py + qiskit_backend 35246,none (only main),main_candidate working tree,unique hardware-capable code,high,preserve-first; commit before cleanup
+Package refactor,working tree deleting *_init.py + adding __init__.py,committed HEAD layout with duplicates,HEAD e1c4c8c vs working tree,cleanup in progress; 5 D + 4 new files,medium,finish and commit as isolated change
+Security/auth,main auth.py 51977,phase2 working tree older+uncommitted sdk auth,phase2 worktree,main larger/newer; phase2 has sdk/audit/auth/handles/permissions,medium,main wins for auth; port phase2 sdk extras later
+SDK package,main sdk client+guardian only,phase2 uncommitted sdk/audit/auth/handles/permissions,phase2 worktree,phase2 has 4 extra modules,medium,preserve phase2 extras as candidates
+Response engine,main has coordinator absent; phase2 has coordinator+sdk_plugin+_http,phase2 worktree,phase2 adds coordinator/sdk_plugin/notifications/_http,low-medium,preserve phase2 extras; not wired either way
+Quantum backends,main qiskit 35246 + pennylane 13760,phase7/unified pennylane 13900,phase7/unified,main qiskit newer; phase7 pennylane slightly larger,medium,compare pennylane variant before choosing
+Classical detection,main pipeline 50112,others smaller (max 29994),all worktrees,main substantially newer/complete,high,main wins
+Hybrid evaluator,main 25252,phase3_qv2 25249,phase3_qv2,functional parity; main newer,medium,main wins; keep qv2 tests
+Quantum model bundle,main artifacts/quantum_model_v2_phase3 (7 files),phase3_qv2 artifacts/quantum_model_v2 (7 files),phase3_qv2 payload not byte-identical (joblib/params/preproc differ),high,verify provenance then choose; preserve both
+Frontend IBM dashboard,untracked 23012,none,main,unique but 2 defects,medium,preserve; fix in Phase 6
+CI config,HEAD ci.yml 7291,ci/repair-pr-checks 1 ahead,ci branch,gitleaks perms/mongo port/fail-fast fix,low,merge after approval
+Model bundle campaign,main campaign_model_v2 (5 files),phase3_qv2 (4 files),phase3_qv2,main has provenance docs,high,main wins
+Research workspace,research/ 418 files,external Q_Gaudrail_research,pinned_914dec0,separate paper/research workspace,low,preserve separately
+auth branch,Q_Gaudrail worktree feature/auth-middleware-wiring,main HEAD,77 behind,older divergent lineage,low,retain; not a base

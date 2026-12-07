@@ -1,0 +1,29 @@
+gap_id,phase3_severity,description,target_phase,phase4_recommendation,phase4_verification
+G-01,P0,No IBM hardware evidence,5/8,declare unvalidated; run only if authorized,confirmed no job id
+G-02,P0,IBM history not persisted,5,add Mongo persistence,confirmed in-memory
+G-03,P0,qiskit_ibm_runtime undeclared,5,declare extra,confirmed ignore-list only
+G-04,P0,Global history exposure,5,scope by principal,confirmed no filter
+G-05,P1,flashMessage undefined,6,use U.toast,confirmed 9 sites
+G-06,P1,measure gate rejected,6,align contract,confirmed 3 sites
+G-07,P1,Package refactor incomplete,5,commit isolated,confirmed 5D+4new
+G-08,P1,IBM files untracked,5,capture+commit,confirmed
+G-09,P1,qv2 bundle unintegrated,5,verify (present as phase3 bundle),payload differs
+G-10,P1,phase2 sdk/response absent,5,candidate port+owner decision,phase2 unique files confirmed
+G-11,P0,Legacy loader unsafe,5,add hash compare,containment present hash absent
+G-12,P1,undeclared sentence/scipy,5,declare extras,confirmed ignore-list
+G-13,P1,VQC not wired,6/8,keep research-only or wire explicitly,confirmed not in scan
+G-14,P1,No labels,8,label/import,confirmed
+G-15,P2,DB port conflict,5/config,fix config,confirmed
+G-16,P2,CI Mongo port,5,merge ci fix,confirmed
+G-17,P2,API port 8080/8000,5/config,align,confirmed
+G-18,P2,CHANGELOG drift,9,update,confirmed
+G-19,P1,Token persisted,5,secret store,confirmed
+G-20,P1,ci branch unmerged,5,merge,confirmed 1 ahead
+G-21,P2,adapter stubs,6,implement/defer,confirmed 6 stubs
+G-22,P2,benchmark_v1 missing,8,reconstruct,confirmed manifest only
+G-23,P2,AUTHZ docstring stale,5,fix doc,confirmed
+G-24,P2,unbounded IBM store,5,cap,confirmed
+G-25,P2,observability leak,6,cleanup,confirmed
+G-26,P2,job-cancel not in UI,6,add control,confirmed
+G-27,P2,.env.example missing token,9,doc,confirmed
+G-28,P2,illustrative docs,9,clarify,confirmed

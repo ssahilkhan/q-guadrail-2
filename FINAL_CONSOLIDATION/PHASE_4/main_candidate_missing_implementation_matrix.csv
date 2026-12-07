@@ -1,0 +1,18 @@
+item,exists_in_main,location_of_alternative,what_is_missing,severity,target_phase
+sdk/audit.py,no,phase2 worktree,sdk audit module,medium,5
+sdk/auth.py,no,phase2 worktree,sdk auth flow,medium,5
+sdk/handles.py,no,phase2 worktree,sdk handle registry,low,5
+sdk/permissions.py,no,phase2 worktree,sdk permission model,medium,5
+response/sdk_plugin.py,no,phase2 worktree,response-sdk bridge,medium,5
+response/engine/coordinator.py,no,phase2 worktree,response coordinator,medium,5
+response/notifications/_http.py,no,phase2 worktree,shared http notifier,low,5
+quantum/preprocessing v2 original,yes(newer),phase3_qv2,payload parity,medium,5
+quantum_model_v2 bundle,partial(repacked),phase3_qv2,byte-identical provenance,high,5
+pennylane variant,partial,phase7/unified,larger variant compare,medium,5
+ci repair commit,no,ci/repair-pr-checks,gitleaks perms/mongo port/fail-fast,low,5
+IBM endpoints,partial(untracked),- ,tracked status,none(phase4),5
+IBM dashboard,partial(untracked+defects),- ,tracked+fixed,none(phase4),5/6
+IBM integration test,partial(untracked),- ,tracked,none(phase4),5/7
+hardware evidence,none,- ,real QPU job,high,8
+labels,none,- ,ground-truth labels,high,8
+benchmark_v1 data,none,- ,data file,medium,8

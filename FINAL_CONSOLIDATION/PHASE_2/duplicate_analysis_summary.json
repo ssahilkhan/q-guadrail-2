@@ -1,0 +1,173 @@
+{
+  "files_total": 29140,
+  "hashed": 17554,
+  "skipped_large": 4,
+  "duplicate_hash_groups": 937,
+  "files_in_dup_groups": 2519,
+  "redundant_copies": 1582,
+  "wasted_bytes": 10672967,
+  "top_dup_groups": [
+    {
+      "size": 2315268,
+      "count": 2,
+      "paths": [
+        "artifacts/training_xgboost_fix/splits/train.jsonl",
+        "experiments/training_diversity/train_sets/control.jsonl"
+      ]
+    },
+    {
+      "size": 575056,
+      "count": 3,
+      "paths": [
+        ".venv/Lib/site-packages/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+        ".venv/Lib/site-packages/pandas.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+        ".venv/Lib/site-packages/qiskit_aer.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll"
+      ]
+    },
+    {
+      "size": 375487,
+      "count": 2,
+      "paths": [
+        "reports/research_results/pip_audit_2026-11-30.json",
+        "reports/security/pip_audit_2026-11-30.json"
+      ]
+    },
+    {
+      "size": 237174,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/idna/uts46data.py",
+        ".venv/Lib/site-packages/pip/_vendor/idna/uts46data.py"
+      ]
+    },
+    {
+      "size": 182784,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/t64-arm.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe"
+      ]
+    },
+    {
+      "size": 168448,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/w64-arm.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe"
+      ]
+    },
+    {
+      "size": 108373,
+      "count": 3,
+      "paths": [
+        ".venv/Scripts/pip.exe",
+        ".venv/Scripts/pip3.13.exe",
+        ".venv/Scripts/pip3.exe"
+      ]
+    },
+    {
+      "size": 128988,
+      "count": 2,
+      "paths": [
+        "research/experiments/quantum_integration_phase3/data/publication_inventory.json",
+        "research/experiments/quantum_integration_phase3/final_validation_evidence/remediation/inventory_final.json"
+      ]
+    },
+    {
+      "size": 108391,
+      "count": 2,
+      "paths": [
+        ".venv/Scripts/coverage-3.13.exe",
+        ".venv/Scripts/coverage3.exe"
+      ]
+    },
+    {
+      "size": 108385,
+      "count": 2,
+      "paths": [
+        ".venv/Scripts/py.test.exe",
+        ".venv/Scripts/pytest.exe"
+      ]
+    },
+    {
+      "size": 108032,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/t64.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/t64.exe"
+      ]
+    },
+    {
+      "size": 101888,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/w64.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/w64.exe"
+      ]
+    },
+    {
+      "size": 97792,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/t32.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/t32.exe"
+      ]
+    },
+    {
+      "size": 91648,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/w32.exe",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/w32.exe"
+      ]
+    },
+    {
+      "size": 70311,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/distlib/util.py",
+        ".venv/Lib/site-packages/pip/_vendor/distlib/util.py"
+      ]
+    },
+    {
+      "size": 63211,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/pip/_vendor/pygments/unistring.py",
+        ".venv/Lib/site-packages/pygments/unistring.py"
+      ]
+    },
+    {
+      "size": 51122,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/pip/_vendor/packaging/licenses/_spdx.py",
+        ".venv/Lib/site-packages/setuptools/_vendor/packaging/licenses/_spdx.py"
+      ]
+    },
+    {
+      "size": 50112,
+      "count": 2,
+      "paths": [
+        "build/lib/q_guardian/security/pipeline.py",
+        "src/q_guardian/security/pipeline.py"
+      ]
+    },
+    {
+      "size": 47903,
+      "count": 2,
+      "paths": [
+        ".venv/Lib/site-packages/pip/_vendor/urllib3/connection.py",
+        ".venv/Lib/site-packages/urllib3/connection.py"
+      ]
+    },
+    {
+      "size": 46990,
+      "count": 2,
+      "paths": [
+        "artifacts/training/deepset-rf-test/splits/test.jsonl",
+        "artifacts/training_xgboost_fix/splits/test.jsonl"
+      ]
+    }
+  ]
+}

@@ -308,9 +308,10 @@ def test_no_unguarded_pickle_loads_remain() -> None:
             n = len(pat.findall(p.read_text(encoding="utf-8", errors="ignore")))
             if n:
                 found[p.relative_to(root).as_posix()] = n
+    # G-11: runtime loaders no longer call joblib.load directly; they all go through the single
+    # restricted, allowlisted loader in security/artifact_integrity.py.
     assert found == {
-        "src/q_guardian/evaluation/pipeline.py": 1,  # validate_artifact first
-        "src/q_guardian/ml/storage.py": 1,  # validate_artifact(require_sidecar) first
+        "src/q_guardian/security/artifact_integrity.py": 1,  # the one restricted loader
         "scripts/ml/_safe_io.py": 2,  # validated checkpoint load + explicit --migrate
     }, found
     assert SimpleNamespace  # keep import used
@@ -369,3 +370,14 @@ def test_research_script_checkpoint_loader_requires_a_sidecar(tmp_path: Path) ->
     joblib.dump({"params": {}}, tmp_path / "hybrid_evaluator.joblib")
     _safe_io.seal(tmp_path)  # explicit operator action
     assert _safe_io.load_checkpoint_state(tmp_path) == {"params": {}}
+
+
+@pytest.fixture(autouse=True)
+def _allowlist_is_orthogonal(monkeypatch):
+    """These tests exercise the gadget filter, sidecar and containment checks.
+
+    The trusted-hash allowlist is covered separately by test_g11_trusted_artifacts.py.
+    """
+    from q_guardian.security import artifact_integrity
+
+    monkeypatch.setattr(artifact_integrity, "is_trusted_hash", lambda _digest: True)

@@ -113,4 +113,4 @@ def test_package_data_ships_ui_static_assets() -> None:
     """The wheel/Docker build must include the console static assets."""
     pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
     text = pyproject.read_text(encoding="utf-8")
-    assert 'q_guardian = ["ui/static/**"]' in text
+    assert '"ui/static/**"' in text

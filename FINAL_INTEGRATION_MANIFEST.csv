@@ -1,0 +1,29 @@
+component,original_source,final_destination,integration_status,phase_or_research_source,verification_status
+FastAPI app + 52 base routes + middleware + route-permission guard,Q_Gaudrail_main_candidate (Phase 3/4),src/q_guardian/api/,ALREADY_INTEGRATED,Phase 3-5,VERIFIED (live server + test suite)
+Auth / RBAC (JWT + API keys + roles),Phase 3,src/q_guardian/security/auth.py + http_auth.py,ALREADY_INTEGRATED,Phase 3,VERIFIED (login; 401/403 checks; analyst denied hardware-manage)
+G-04 per-user analysis history scoping,Phase 5A,src/q_guardian/api/services/analysis.py + database/repositories/analysis_history.py,ALREADY_INTEGRATED,Phase 5A,VERIFIED (live: analyst2 sees 0 and gets 404 on analyst1's record; admin sees all)
+G-11 restricted model loading + trusted-hash allowlist,Phase 5A,src/q_guardian/security/artifact_integrity.py + trusted_artifacts.txt,INTEGRATED,Phase 5A (completed: joblib-aware restricted unpickler + packaged allowlist; default allowlist was empty so no shipped model could load),VERIFIED (6 new tests: untrusted/tampered/malicious/outside-root rejected; shipped bundles load)
+Classical ML hybrid evaluator (rule+IF+RF+XGB),Phase 7,src/q_guardian/evaluation/pipeline.py + ml/,ALREADY_INTEGRATED,Phase 7,VERIFIED (live scans now execute 4 providers; previously degraded to rules-only)
+QSVM / VQC / feature maps / kernels / fusion strategies,Phase 3/7,src/q_guardian/quantum/,ALREADY_INTEGRATED,Phase 3/7 research,VERIFIED (QSVM scored live on simulator)
+Backend manager + local simulator + Qiskit Aer + PennyLane,Phase 5/7,src/q_guardian/quantum/backends/ + evaluation/scan_backends.py,ALREADY_INTEGRATED,Phase 5/7,VERIFIED (Bell/GHZ on all 3; also from clean venv)
+IBM Runtime hardware backend + endpoints + dashboard,Phase 5/6 (untracked),src/q_guardian/quantum/backends/qiskit_backend.py + api/v1/endpoints/ibm_quantum.py + ui views/ibm_quantum_dashboard.js,INTEGRATED,Phase 5/6,VERIFIED for config only (starts without credentials; no hardware job submitted; no physical QPU result exists)
+IBM dashboard JS syntax error + invalid 'measure' gates + missing U.flashMessage,main candidate working tree,src/q_guardian/ui/static/js/,INTEGRATED,Phase 6 defects,VERIFIED (node --check all UI JS)
+Optional quantum-ibm dependency extra,new,pyproject.toml,INTEGRATED,Packaging,VERIFIED (built; simulator install needs no IBM package)
+Quantum Lab API (overview / circuits build+run / compare / experiments / documents),new,src/q_guardian/api/services/quantum_lab.py + api/v1/endpoints/quantum_lab.py,INTEGRATED,Phase 3/7 quantum framework,VERIFIED (20 service tests + live API + browser)
+Quantum Lab UI (overview / circuit lab / classical-quantum-hybrid compare / research results),new,src/q_guardian/ui/static/js/views/quantum_lab.js,INTEGRATED,Phase 6,VERIFIED (agent-browser: all four tabs rendered real data)
+Dark quantum theme,new,src/q_guardian/ui/static/css/theme-quantum.css,INTEGRATED,UI redesign,VERIFIED (screenshots in docs/screenshots; revert = remove one <link>; old UI on branch checkpoint/ui-before-redesign)
+quantum_model_v2_phase3 bundle (AUC 0.784 / acc 72.3% validation),Q_Gaudrail_phase3_qv2,artifacts/quantum_model_v2_phase3/,ALREADY_INTEGRATED,Phase 3,VERIFIED (loads; trusted; used by Compare tab)
+quantum_model_v1 / v2 / campaign_model_v2 / training_xgboost_fix bundles,Phase 3/7,artifacts/,ALREADY_INTEGRATED,Phase 3/7,VERIFIED (trusted-hash match)
+qsvm multi-seed + prompt-detection-50 + qsvm_evaluation experiments,Q_Gaudrail_research / phase3,artifacts/experiments/ + research/experiments/,ALREADY_INTEGRATED,E1-E7 research,VERIFIED (shown in Research tab)
+Research study (classical validation / quantum advantage / ML audit / paper),Q_Gaudrail_research,research/q_guardian_research_study/,PRESERVED_RESEARCH,E1-E7,VERIFIED (read; findings summarised in docs/RESEARCH_QUESTIONS.md)
+Phase 2 SDK guard + response coordinator,Q_Gaudrail_phase2,research/preserved/phase2_sdk_response/,NOT_INTEGRATED_WITH_REASON,Phase 2,"Diverged Guardian facade (~1,700 diff lines) and transports; standalone copy fails 90/137 of its own tests; preserved with README"
+Response engine + SDK client + Guardian facade (main lineage),Phase 5,src/q_guardian/response/ + sdk/,ALREADY_INTEGRATED,Phase 5,VERIFIED (test suite)
+Package refactor (backends/detectors/fusion/pipelines/models __init__),Phase 5,src/q_guardian/{backends;detectors;fusion;pipelines;models}/__init__.py,ALREADY_INTEGRATED,Phase 5,VERIFIED (wheel contains all; imports from clean venv)
+Packaging (pyproject extras api/db/ml/quantum*/all),Phase 5,pyproject.toml,INTEGRATED,Phase 5 (+ quantum-ibm; trusted_artifacts.txt package-data),VERIFIED (sdist+wheel built; clean venv install with [api;quantum-all;ml-xgboost]; q-guardian CLI; API start)
+Python distribution,built,dist/q_guardian-2.0.0-py3-none-any.whl + .tar.gz,INTEGRATED,Packaging,VERIFIED (name is q-guardian not q-gaurd; NOT published to PyPI)
+CI repair commit (ci/repair-pr-checks),branch ci/repair-pr-checks,-,NOT_INTEGRATED_WITH_REASON,Release,Unmerged branch needs owner approval; nothing merged or pushed
+Real IBM QPU evidence,none exists,-,NOT_INTEGRATED_WITH_REASON,Phase 8,Never run; no hardware job was submitted and none is fabricated
+Ground-truth labels / benchmark_v1 data,none exists,-,NOT_INTEGRATED_WITH_REASON,Phase 8,Data absent from every workspace folder
+AgentDojo / Agent Security Bench results,none exists,-,NOT_INTEGRATED_WITH_REASON,Research question,No harness or results exist; none claimed
+QuantumDevTOOL,excluded by instruction,-,NOT_INTEGRATED_WITH_REASON,Scope,Explicitly excluded
+Dev scratch (fix_final*.py / test_*.js / _tmp_*),main candidate root,research/preserved/dev_scratch/,PRESERVED_RESEARCH,Prior session debugging,Moved out of the repo root; not packaged

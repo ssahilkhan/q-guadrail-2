@@ -301,9 +301,15 @@ The demo walks through 10 stages: user input → preprocessing (per-step before/
 pip install q-guardian
 ```
 
-The core install includes the classical ML security stack (scikit-learn, numpy, joblib) used by the public API. Optional capabilities are available via extras:
+The core install is a library install: it includes the classical ML security stack (scikit-learn, numpy, joblib) used by the detection pipelines, but not the FastAPI server or the MongoDB driver. Add an extra for those:
 
 ```bash
+# HTTP API server (pulls in MongoDB persistence + JWT/bcrypt auth)
+pip install "q-guardian[api]"
+
+# MongoDB persistence only
+pip install "q-guardian[db]"
+
 # XGBoost threat classifier
 pip install "q-guardian[ml-xgboost]"
 
@@ -315,9 +321,14 @@ pip install "q-guardian[quantum-pennylane]"
 
 # Hugging Face datasets
 pip install "q-guardian[datasets]"
+
+# Every extra above
+pip install "q-guardian[all]"
 ```
 
-> **Note:** the `ml` extra is kept for backward compatibility; scikit-learn and numpy are already part of the core installation.
+> **Note:** the `ml` extra is kept for backward compatibility; scikit-learn and numpy are already part of the core installation. `api` already includes `db`.
+
+See [`QUICKSTART.md`](QUICKSTART.md) for a verified external-developer quickstart.
 
 ### Development Installation (from source)
 
@@ -507,6 +518,10 @@ class MySecurityPlugin(Plugin):
 ```
 
 ---
+
+## Quantum Lab
+
+The console includes a **Quantum Lab** (`/ui/#/quantum_lab`): circuit builder and simulator runner (local, Qiskit Aer, PennyLane), a classical-vs-quantum-vs-hybrid prompt comparison, and the recorded research results. Everything there is simulator-only. See `QUICKSTART.md` §5 and `docs/RESEARCH_QUESTIONS.md` for what the evidence does and does not show (no quantum advantage demonstrated).
 
 ## Testing
 

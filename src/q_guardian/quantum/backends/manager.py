@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 
 import structlog
@@ -247,3 +248,41 @@ class BackendManager:
         if self._active_backend is None:
             self._active_backend = backend
         return backend
+
+
+# -- Process-wide manager --------------------------------------------------------------
+#
+# One manager per process keeps backend instances and their provider clients from
+# multiplying per request. Building it is lazy and backend-free: importing the
+# package or starting the app never constructs a backend or contacts a provider.
+_backend_manager: BackendManager | None = None
+_backend_manager_lock = threading.Lock()
+
+
+def get_backend_manager(
+    config: QuantumBackendConfig | None = None,
+    secrets: SecretManager | None = None,
+) -> BackendManager:
+    """Return the process-wide :class:`BackendManager`, creating it on first use.
+
+    Args:
+        config: Used only when the manager is first created.
+        secrets: Used only when the manager is first created.
+
+    Returns:
+        The shared backend manager. No backend is registered or authenticated
+        by calling this function.
+    """
+    global _backend_manager
+    if _backend_manager is None:
+        with _backend_manager_lock:
+            if _backend_manager is None:
+                _backend_manager = BackendManager(config=config, secrets=secrets)
+    return _backend_manager
+
+
+def reset_backend_manager() -> None:
+    """Forget the cached manager (tests and explicit reconfiguration)."""
+    global _backend_manager
+    with _backend_manager_lock:
+        _backend_manager = None

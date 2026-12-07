@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Q-Guardian — "Quantum" dark theme.
+   Pure override layer on top of console.css: deep navy surfaces, violet / blue /
+   cyan accents. To revert to the original light console, remove the
+   <link href="css/theme-quantum.css"> line from index.html.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #080b17;
+  --bg-subtle: #0d1226;
+  --bg-surface: #111833;
+  --bg-inset: #0b1124;
+  --border: #212b52;
+  --border-strong: #323f73;
+
+  --text: #cdd6f4;
+  --text-strong: #f1f4ff;
+  --text-muted: #8c98c4;
+  --text-faint: #5f6b99;
+
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --accent-soft-border: rgba(34, 211, 238, 0.35);
+  --lab-quantum: #a78bfa;
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.13);
+  --review: #fb923c;
+  --review-soft: rgba(251, 146, 60, 0.13);
+  --info: #818cf8;
+  --info-soft: rgba(129, 140, 248, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  --glow-violet: 0 0 0 1px rgba(167, 139, 250, 0.25), 0 0 24px rgba(124, 58, 237, 0.18);
+  --font: "Inter", "Segoe UI Variable", "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+}
+
+html, body {
+  background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
+    radial-gradient(900px 500px at -5% 105%, rgba(34, 211, 238, 0.09), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Sidebar + brand */
+.sidebar {
+  background: linear-gradient(180deg, #0f1633 0%, #0a0f24 100%);
+  border-right: 1px solid var(--border);
+}
+.brand { border-bottom: 1px solid var(--border); }
+.brand-text h1 {
+  background: linear-gradient(90deg, #a78bfa, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nav-item:hover { background: rgba(167, 139, 250, 0.1); color: var(--text-strong); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.22), rgba(34, 211, 238, 0.1));
+  color: var(--text-strong);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-group-label { color: var(--text-faint); }
+
+/* Top bar */
+.topbar { background: rgba(13, 18, 38, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+
+/* Cards */
+.card, .stat-card, .lab-mode {
+  background: linear-gradient(180deg, rgba(23, 31, 66, 0.9), rgba(15, 21, 46, 0.9));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.card:hover { border-color: var(--border-strong); }
+.stat-card .stat-value { color: var(--text-strong); text-shadow: 0 0 18px rgba(34, 211, 238, 0.25); }
+.lab-ibm { border-style: dashed; }
+
+/* Buttons */
+.btn { background: var(--bg-subtle); color: var(--text); border-color: var(--border-strong); }
+.btn:hover { background: #18214a; border-color: var(--accent); }
+.btn.primary {
+  background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--glow-violet);
+}
+.btn.primary:hover { filter: brightness(1.12); background: linear-gradient(135deg, #8b5cf6, #22d3ee); }
+.btn.ghost { background: transparent; }
+
+/* Forms */
+textarea, input[type="text"], input[type="password"], input[type="number"], input[type="search"], select {
+  background: var(--bg-inset);
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+textarea:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18); outline: none; }
+
+/* Tables */
+table th { background: rgba(167, 139, 250, 0.08); color: var(--text-muted); }
+table td, table th { border-color: var(--border); }
+tbody tr:hover { background: rgba(34, 211, 238, 0.05); }
+
+/* Verdict banners / notes keep semantic colours with dark-friendly borders */
+.verdict-banner.allowed { border-color: rgba(52, 211, 153, 0.4); }
+.verdict-banner.warn { border-color: rgba(251, 191, 36, 0.4); }
+.verdict-banner.review { border-color: rgba(251, 146, 60, 0.4); }
+.verdict-banner.block { border-color: rgba(248, 113, 113, 0.45); }
+.code-block { background: #060914; color: #c7d2fe; border: 1px solid var(--border); }
+
+/* Quantum Lab accents */
+.lab-tab.active { color: var(--accent); border-bottom-color: var(--accent); text-shadow: 0 0 14px rgba(34, 211, 238, 0.45); }
+.lab-bar-fill { background: linear-gradient(90deg, #0ea5e9, #22d3ee); box-shadow: 0 0 10px rgba(34, 211, 238, 0.35); }
+.lab-bar-fill.quantum { background: linear-gradient(90deg, #7c3aed, #a78bfa); box-shadow: 0 0 10px rgba(167, 139, 250, 0.4); }
+.lab-mode-quantum { box-shadow: var(--glow-violet); }
+.lab-mode-hybrid { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 0 24px rgba(34, 211, 238, 0.15); }
+.lab-diagram { color: #a5f3fc; }
+.toast { background: #151d40; color: var(--text-strong); border: 1px solid var(--border-strong); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #27325f; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }

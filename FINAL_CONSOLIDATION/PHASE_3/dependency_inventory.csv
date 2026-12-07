@@ -1,0 +1,21 @@
+dependency,declared,location,status,notes
+fastapi,yes,pyproject,required,
+uvicorn,yes,pyproject,required,
+motor,yes,pyproject,required,mongodb async
+pymongo,yes,pyproject,required,
+pydantic,yes,pyproject,required,
+bcrypt,yes,pyproject,required,
+pyjwt,yes,pyproject,required,HS256
+scikit-learn,yes,pyproject,required,SVM/kernel
+numpy,yes,pyproject,required,
+xgboost,optional,pyproject-extras,required-in-practice,feature provider
+qiskit,yes,pyproject,required,quantum models
+qiskit-aer,yes,pyproject,required,simulator
+pennylane,optional,pyproject-extras,optional,backend
+qiskit_ibm_runtime,no,MISSING,required-for-hardware,undeclared; not installed in clean env
+sentence_transformers,no,MISSING,optional,undeclared; semantic features
+scipy,no,MISSING,required-for-VQC,undeclared; used in optimizer
+joblib,transitive,,required,artifact load
+pytest,yes,pyproject-dev,dev,
+python,>=3.12,pyproject,runtime,
+package,q-guardian==2.0.0,pyproject,runtime,console script q-guardian

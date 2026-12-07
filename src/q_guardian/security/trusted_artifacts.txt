@@ -1,0 +1,11 @@
+# Q-Guardian trusted model artifact allowlist (G-11).
+# One lowercase SHA-256 digest per line, followed by an optional label.
+# Only artifacts whose bytes hash to a listed digest may be unpickled by the
+# runtime loaders. Add your own via QG_TRUSTED_ARTIFACTS_ALLOWLIST=<file> or
+#   python -m q_guardian.security.artifact_integrity trust <artifact>
+88b17155ba4ea2b74f79b0a1e4f2ee0cf344d227ed38ea14969cb87cfd0e296f campaign_model_v2
+6a8f2694a3a49b0bd6088d49852d23a4f2030474d614ea98fe6f7267ff22ab00 quantum_model_v1
+f8d2de315ccdb4fec496f9e3f986b0f1cb5bb9dd88492fa5116e9c7e38d1989b quantum_model_v2
+a7b28a6fab3b874cd518c808c26111ce13fa5116330b20a1f2ab3067fa5ba7f2 quantum_model_v2_phase3
+ae236f1e2eee85f1bbc3c27616aaa6cdc9fe0f09d0952088422442648b93d2f4 training/deepset-rf-test
+5c1cc2dfbc97dc82640ddf58dd343611300c4730dada2d8ab32d63a0fea2c709 training_xgboost_fix

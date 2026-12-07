@@ -1,0 +1,11 @@
+step,component,dependencies,precedes,evidence,notes
+P4-0,freeze workspace snapshot,none,all,P4 inventory,preserve dirty+untracked first
+P5-1,capture IBM files,untracked present,P5-2..,main_candidate status,ibm endpoint/dashboard/test/docs
+P5-2,commit package refactor,HEAD layout,P5-3,Q refactor status,isolated commit
+P5-3,fix IBM UI defects,U dashboard,P6,9 flashMessage+3 measure,Phase 6 may own
+P5-4,IBM history persistence,Mongo repo pattern,P5-5,ibm endpoints placeholder,
+P5-5,declare qiskit_ibm_runtime,pyproject,P7,P4 dep audit,
+P5-6,scope analysis history,analysis.py,P8,P4 security,
+P5-7,legacy loader hash compare,models/loading.py,P8,P4 re-verify,
+P5-8,merge ci/repair-pr-checks,branch,P9,1 ahead,
+P5-9,verify qv2 bundle provenance,artifact check,P6,P4 hash diff,

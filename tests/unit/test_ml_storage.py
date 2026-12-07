@@ -107,3 +107,11 @@ class TestModelStorage:
         self.storage.save(model, meta)
         artifacts = self.storage.list_artifacts()
         assert len(artifacts) == 1
+
+
+@pytest.fixture(autouse=True)
+def _allow_test_module_classes(monkeypatch):
+    """The restricted loader only resolves model classes; allow this module's dummy model."""
+    from q_guardian.security import artifact_integrity as ai
+
+    monkeypatch.setattr(ai, "_PICKLE_ALLOWED_PREFIXES", ai._PICKLE_ALLOWED_PREFIXES + (__name__,))

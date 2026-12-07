@@ -38,12 +38,24 @@ from q_guardian.security.token_blocklist import (
 
 @pytest.fixture(autouse=True)
 def _clean_auth_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Isolate auth environment variables and singletons per test."""
+    """Isolate auth environment variables, singletons and the ``.env`` fallback per test.
+
+    ``AuthenticationService`` reads ``AUTH_USERS``/``API_KEYS`` through the
+    application ``SecretManager``, whose environment provider falls back to
+    ``dotenv_values(".env")``. Clearing only ``os.environ`` still lets a
+    developer's local ``.env`` provision users, so the ``.env`` fallback is
+    disabled here and the manager is rebuilt from the cleared process environment.
+    """
+    from q_guardian.secret_management import wiring
+
+    monkeypatch.setattr(wiring, "dotenv_values", lambda *args, **kwargs: {})
+    wiring.close_secret_manager()
     monkeypatch.delenv("AUTH_USERS", raising=False)
     monkeypatch.delenv("API_KEYS", raising=False)
     reset_auth_singletons()
     yield
     reset_auth_singletons()
+    wiring.close_secret_manager()
 
 
 class TestJWTService:

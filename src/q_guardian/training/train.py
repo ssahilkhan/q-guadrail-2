@@ -214,6 +214,20 @@ class TrainingPipeline:
         load_state = getattr(self._evaluator_factory, "load_state", HybridEvaluator.load_state)
         # F-21: resume unpickles a checkpoint, so require its sha256 sidecar and keep the
         # artifact inside this run directory.
+        # Resuming is an explicit operator decision about this run directory: trust the
+        # checkpoint's digest only when its sidecar proves the bytes are the ones we wrote.
+        from q_guardian.security.artifact_integrity import (
+            add_trusted_hash,
+            sha256_file,
+            sidecar_path,
+        )
+
+        sidecar = sidecar_path(joblib_path)
+        actual_digest = sha256_file(joblib_path)
+        if sidecar.is_file() and sidecar.read_text(encoding="ascii", errors="replace").split()[:1] == [
+            actual_digest
+        ]:
+            add_trusted_hash(actual_digest)
         evaluator = load_state(checkpoint_dir, trusted_root=run_dir, require_integrity=True)
 
         # Run validation on the loaded model

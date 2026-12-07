@@ -2027,3 +2027,27 @@ table.data-table {
     font-size: 16px;
   }
 }
+
+/* ------------------------------ Quantum Lab ---------------------------- */
+.lab-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 16px; border-bottom: 1px solid var(--border); }
+.lab-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.lab-tab:hover { color: var(--text-strong); }
+.lab-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.lab-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
+.lab-actions, .lab-samples { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.lab-diagram, .lab-doc { font-family: var(--mono); font-size: 12px; line-height: 1.5; background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; overflow: auto; white-space: pre; margin: 12px 0; }
+.lab-doc { white-space: pre-wrap; max-height: 480px; }
+.lab-two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .lab-two { grid-template-columns: 1fr; } }
+.lab-h { margin: 16px 0 8px; font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.lab-bars { display: flex; flex-direction: column; gap: 6px; }
+.lab-bar-row { display: grid; grid-template-columns: minmax(110px, 200px) 1fr minmax(70px, 130px); gap: 10px; align-items: center; font-size: 13px; }
+.lab-bar-track { height: 10px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+.lab-bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.lab-bar-fill.quantum { background: var(--lab-quantum, #7c3aed); }
+.lab-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
+.lab-mode { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; background: var(--bg-inset); }
+.lab-mode-name { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--text-muted); }
+.lab-mode-score { font-size: 30px; font-weight: 700; margin: 6px 0; color: var(--text-strong); }
+.lab-mode-quantum { border-color: var(--lab-quantum, #7c3aed); }
+.lab-docs { padding-left: 18px; line-height: 1.9; }

@@ -308,7 +308,7 @@ except OptionalDependencyError:
 | `QGuardianAPIError` | `q_guardian.sdk.client` | Base class for SDK API errors |
 | `Guardian` | `q_guardian.sdk.guardian` | Guardian wrapper for API interactions |
 
-**Usage (optional — install with `pip install "q-guardian[api]"`):** 
+**Usage (SDK ships in the base install; `httpx` is a base dependency):** 
 ```python
 from q_guardian.sdk.client import QGuardianAPIClient
 

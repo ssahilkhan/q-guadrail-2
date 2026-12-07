@@ -1,0 +1,21 @@
+area,scope,kind,file_count,bytes,notes
+src,q_guardian product code,source,488,,python/js/html/css excluding assets
+tests,pytest suites,source,329,,328 py + analytics.test.js
+research,study scripts and evidence,source,111,
+scripts,ops/qa/benchmark/packaging,source,77,
+root,entry points and scratch,source,40,"25 fix_*.py + 13 test_*.js scratch + entry points"
+experiments,training-diversity drivers,source,25,
+examples,integration examples,source,8,
+artifacts,source files only,source,2,excludes joblib binaries
+docs,source files only,source,2,excludes markdown
+api,vercel entry,source,1,api/index.py
+deploy,init/monitoring helpers,source,1,
+src/q_guardian,all product files,source,1344,10676185,includes non-source assets
+src/q_guardian/security,auth+pipeline,source,19,,"auth.py 51977; pipeline.py 50112; encoding.py 22200; homoglyph.py 21444"
+src/q_guardian/quantum,quantum+hybrid,source,,,"qiskit_backend.py 35246; vqc.py 31157; qsvm.py 26121; simulator.py 24312"
+src/q_guardian/api,api layer,source,,,"analysis.py 34943; ibm_quantum.py 32264"
+src/q_guardian/ml,classical ml,source,,,"plugin.py 22400; hybrid_evaluator.py 25252"
+src/q_guardian/ui/static,frontend,source,36,,"index.html; console.css 35512; 33 js files"
+src/q_guardian/adapters,framework adapters,stub,9,,"5 stubs raise NotImplementedError"
+root/fix_scratch,dead repair scripts,scratch,38,,"25 fix_*.py + 13 test_*.js"
+artifacts/models,model bundles,artifact,7,,"campaign_model_v2 default; quantum_model_v2_phase3; v1; training bundles"

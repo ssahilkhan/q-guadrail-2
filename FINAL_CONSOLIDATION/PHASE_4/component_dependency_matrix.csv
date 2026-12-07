@@ -1,0 +1,19 @@
+component,depends_on,evidence,notes
+create_app,settings; middleware; exception_handlers; routers; validate_route_permissions; ui_static; metrics,api/app.py:141-271,
+lifespan,secret_manager; db_client; analysis_service.history_repository; user_repo; token_blocklist; api_keys_repo,api/app.py:52-138,indexes ensured
+analysis_service,threat_plugin; analysis_history_repo; risk plugin,api/services/analysis.py,direct
+threat_plugin,normalizer; validator; feature_extractor; rule_engine; inference_engine; decision_engine; detection_status,ml/plugin.py,ordered pipeline
+inference_engine,hybrid_evaluator; scan_quantum_provider,ml/inference/engine.py; evaluation/pipeline.py,
+hybrid_evaluator,classical providers; optional qsvm; quantum_preprocessing; campaign_model_v2,ml/detectors/hybrid_evaluator.py,integrity-checked load
+scan_quantum_provider,qsvm; kernel; backend_manager,evaluation/pipeline.py,20s timeout 2 workers
+backend_manager,qiskit_backend; pennylane_backend; simulator; secret_manager,quantum/backends/manager.py,lazy
+ibm_endpoints,backend_manager; secret_manager; qiskit_runtime_backend,api/v1/endpoints/ibm_quantum.py,8 routes
+ibm_runtime_backend,secret_manager grant quantum.runtime; qiskit_ibm_runtime,quantum/backends/qiskit_backend.py,F3 no provider_options
+decision_engine,findings; detection_status,security/decision.py,risk_score not used for decision
+response_engine,config; playbooks; plugin registry,response/engine/response_engine.py,not imported by app
+risk_plugin,risk_engine; policy_engine; action_engine; explanation_engine,risk/plugin.py,
+policy_engine,conditions; storage; version_manager,policy/*,
+sdk_client,rest_api,sdk/client.py,external
+adapters_langgraph,risk/policy/analysis,adapters/langgraph.py,503 lines
+adapters_others,base,adapters/*.py,NotImplementedError stubs
+ui_views,api_js; console_router,ui/static/js/*,

@@ -710,7 +710,15 @@ class AuthorizationService:
             "report:create",
             "analytics:read",
             "console:read",
+            "quantum:lab:read",
+            "quantum:lab:run",
             "system:read",
+            "quantum:hardware:read",
+            "quantum:hardware:execute",
+            "quantum:hardware:monitor",
+            "quantum:hardware:results",
+            "quantum:hardware:history",
+            "quantum:hardware:manage",
         ],
         # Self-registered accounts get this role: nothing that runs evaluation,
         # training or dataset preparation.
@@ -724,9 +732,13 @@ class AuthorizationService:
             "report:create",
             "analytics:read",
             "console:read",
+            "quantum:lab:read",
+            "quantum:lab:run",
             "system:read",
+            "quantum:hardware:read",
+            "quantum:hardware:results",
         ],
-        "service": ["scan:create", "analysis:read"],
+        "service": ["scan:create", "analysis:read", "quantum:hardware:read", "quantum:lab:read"],
     }
 
     def __init__(self, role_permissions: dict[str, list[str]] | None = None) -> None:

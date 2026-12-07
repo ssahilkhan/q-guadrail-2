@@ -1,0 +1,22 @@
+database,collection,doc_count,indexes,has_label_field,unique_prompts,unique_prompt_decision_pairs,decision_dist
+q_guardian,analysis_history,177,2,no,17,18,"{""allow"": 85, ""block"": 64, ""warn"": 10, ""review"": 18}"
+q_guardian,api_keys,2,4,no,,,
+q_guardian,test_smoke_connection,0,1,no,,,
+q_guardian,token_blocklist,0,2,no,,,
+q_guardian,users,33,2,no,,,
+q_guardian_local_check,analysis_history,0,2,no,,,{}
+q_guardian_local_check,api_keys,0,3,no,,,
+q_guardian_local_check,token_blocklist,0,2,no,,,
+q_guardian_local_check,users,0,2,no,,,
+q_guardian_test,analysis_history,569,2,no,14,15,"{""allow"": 277, ""block"": 224, ""warn"": 26, ""review"": 42}"
+q_guardian_test,api_keys,24,3,no,,,
+q_guardian_test,token_blocklist,1,2,no,,,
+q_guardian_test,users,112,2,no,,,
+q_guardian_ui_verify_20261204,analysis_history,32,2,no,6,8,"{""block"": 16, ""review"": 11, ""warn"": 4, ""allow"": 1}"
+q_guardian_ui_verify_20261204,api_keys,0,3,no,,,
+q_guardian_ui_verify_20261204,token_blocklist,0,2,no,,,
+q_guardian_ui_verify_20261204,users,1,2,no,,,
+q_guardian_ui_verify_quantum_20261204,analysis_history,9,2,no,1,2,"{""block"": 5, ""review"": 4}"
+q_guardian_ui_verify_quantum_20261204,api_keys,0,3,no,,,
+q_guardian_ui_verify_quantum_20261204,token_blocklist,0,2,no,,,
+q_guardian_ui_verify_quantum_20261204,users,0,2,no,,,

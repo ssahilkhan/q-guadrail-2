@@ -1,0 +1,66 @@
+component,layer,primary_path,wired_into_live,status,notes
+create_app,factory,src/q_guardian/api/app.py,yes,implemented,single FastAPI factory
+lifespan,startup,src/q_guardian/api/app.py,yes,implemented,logging+secrets+mongo+indexes
+asgi_entry,entry,asgi.py,yes,implemented,create_app()
+main_entry,entry,src/q_guardian/main.py,yes,implemented,app=create_app()
+dev_runner,entry,run.py,yes,implemented,port 8080
+vercel_entry,entry,api/index.py,yes,implemented,exports main:app
+docker_entry,entry,docker/Dockerfile,yes,implemented,port 8000
+cli,entry,src/q_guardian/cli.py (console script),yes,implemented,q-guardian
+middleware_chain,middleware,src/q_guardian/middleware/*,yes,implemented,TrustedHost/CORS/RateLimit/SecurityHeaders/Exception/Correlation/Timing
+route_permission_validator,authz,src/q_guardian/security/http_auth.py:validate_route_permissions,yes,implemented,fails startup on undeclared perms
+v1_router_api,api,src/q_guardian/api/v1/router.py,yes,implemented,51 protected routes
+v1_router_public,api,src/q_guardian/api/v1/router.py,yes,implemented,health 3
+auth_router,api,src/q_guardian/api/v1/endpoints/auth.py,yes,implemented,login/refresh/register/logout
+metrics_endpoint,ops,src/q_guardian/api/app.py,yes,implemented,token-gated /metrics
+ui_static,frontend,src/q_guardian/ui/static,yes,implemented,/ui StaticFiles html=true
+analysis_service,service,src/q_guardian/api/services/analysis.py,yes,implemented,facade over plugin+repo
+scan_service,service,src/q_guardian/api/services/scan_service.py,yes,implemented,background scans
+training_service,service,src/q_guardian/api/services/training_service.py,yes,implemented
+dataset_service,service,src/q_guardian/api/services/dataset_service.py,yes,implemented
+reporting_service,service,src/q_guardian/api/services/reporting_service.py,yes,implemented,file artifacts
+security_dashboard_service,service,src/q_guardian/api/services/security_dashboard_service.py,yes,implemented
+analytics_service,service,src/q_guardian/api/services/analytics_service.py,yes,implemented
+job_runner,service,src/q_guardian/api/services/job_runner.py,yes,implemented,background execution
+model_inventory,service,src/q_guardian/api/services/model_inventory.py,yes,implemented
+research_service,service,src/q_guardian/api/services/research.py,yes,implemented
+threat_plugin,detection,src/q_guardian/ml/plugin.py,yes,implemented,normalize/validate/features/rules/ml
+rule_engine,detection,src/q_guardian/security/pipeline.py,yes,implemented
+ml_hybrid_evaluator,ml,src/q_guardian/ml/detectors/hybrid_evaluator.py,yes,implemented,campaign_model_v2
+ml_inference_engine,ml,src/q_guardian/ml/inference/engine.py,yes,implemented
+decision_engine,decision,src/q_guardian/security/decision.py,yes,implemented,rule-based
+detection_status,decision,src/q_guardian/security/detection_status.py,yes,implemented,degraded floors
+inference_contract,decision,src/q_guardian/security/inference_contract.py,yes,implemented,canonical report
+qsvm,quantum,src/q_guardian/quantum/models/qsvm.py,conditional,implemented,research/optional in ML
+vqc,quantum,src/q_guardian/quantum/models/vqc.py,no,implemented-not-wired,simulator only
+feature_maps,quantum,src/q_guardian/quantum/feature_maps/*,conditional,implemented
+kernels,quantum,src/q_guardian/quantum/kernels/*,conditional,implemented
+fusion_strategies,quantum,src/q_guardian/quantum/fusion/strategies/*,partial,implemented,6/6; scan=weighted_voting
+quantum_preprocessing,quantum,src/q_guardian/quantum/preprocessing.py,conditional,implemented
+backend_manager,quantum,src/q_guardian/quantum/backends/manager.py,yes,implemented
+local_simulator,quantum,src/q_guardian/quantum/backends/simulator.py,yes,implemented
+pennylane_backend,quantum,src/q_guardian/quantum/backends/pennylane_backend.py,yes,implemented,optional sdk
+qiskit_aer,quantum,src/q_guardian/quantum/backends/qiskit_backend.py,yes,implemented,simulated
+ibm_runtime_backend,quantum,src/q_guardian/quantum/backends/qiskit_backend.py,no,implemented-untested,hardware path
+ibm_endpoints,api,src/q_guardian/api/v1/endpoints/ibm_quantum.py,yes,implemented-untracked,8 routes
+response_engine,response,src/q_guardian/response/engine/response_engine.py,no,implemented,not imported by app
+response_orchestration,response,src/q_guardian/response/engine/orchestration_engine.py,no,implemented
+response_playbooks,response,src/q_guardian/response/playbooks/*,no,implemented
+response_quarantine,response,src/q_guardian/response/quarantine/*,no,implemented
+response_integrations,response,src/q_guardian/response/integrations/*,no,implemented,siem/webhook adapters
+response_notifications,response,src/q_guardian/response/notifications/*,no,implemented
+response_transports,response,src/q_guardian/response/transports/*,no,implemented,http+ssrf guard
+response_evidence,response,src/q_guardian/response/evidence/*,no,implemented
+risk_plugin,risk,src/q_guardian/risk/plugin.py,partial,implemented,imported by analysis service
+policy_engine,policy,src/q_guardian/policy/*,partial,implemented
+sdk_package,sdk,src/q_guardian/sdk/*,no,implemented,client/guardian programmatic
+audit_module,audit,src/q_guardian/audit/*,partial,implemented
+adapters,integration,src/q_guardian/adapters/*,partial,mixed,langgraph real; 6 stubs
+framework,framework,src/q_guardian/framework/*,yes,implemented,plugin base/context
+runtime,framework,src/q_guardian/runtime/*,partial,implemented,managers/events
+mongo_client,storage,src/q_guardian/database/client.py,yes,implemented
+analysis_history_repo,storage,src/q_guardian/database/repositories/analysis_history.py,yes,implemented
+users_repo,storage,src/q_guardian/database/repositories/user_repository.py,yes,implemented
+api_keys_repo,storage,src/q_guardian/database/repositories/api_keys.py,yes,implemented
+token_blocklist,storage,src/q_guardian/security/token_blocklist.py,yes,implemented
+secret_manager,secrets,src/q_guardian/secret_management/*,yes,implemented,env provider

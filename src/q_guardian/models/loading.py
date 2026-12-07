@@ -19,7 +19,7 @@ from typing import Any, Optional, Tuple
 
 from pathlib import Path
 
-from q_guardian.core.exceptions import ModelLoadError, IntegrityError, QGuardianError
+from q_guardian.core.exceptions import ModelLoadError
 from q_guardian.core.interfaces import ModelProfile
 
 logger = logging.getLogger("q_guardian.models.loading")
@@ -107,7 +107,7 @@ def load_state(
     directory: str | Path,
     *,
     trusted_root: str | Path | None = None,
-    require_integrity: bool = False,
+    require_integrity: bool = True,
 ) -> Any:
     """Load a pipeline checkpoint written by ``HybridEvaluator.save_state``.
 
@@ -119,7 +119,8 @@ def load_state(
         directory: Checkpoint directory containing ``hybrid_evaluator.joblib``
             and ``params.json``.
         trusted_root: When given, the resolved artifact must live inside it.
-        require_integrity: When True, reject a checkpoint that has no sha256 sidecar.
+        require_integrity: When True (default), reject a checkpoint that has no sha256 sidecar
+            or fails integrity verification.
 
     Returns:
         A ``HybridEvaluator`` instance populated from the checkpoint.
@@ -128,16 +129,12 @@ def load_state(
         ModelLoadError: If the checkpoint escapes ``trusted_root``, is a symlink,
             is oversized, fails its sha256 sidecar check, or has an unexpected shape.
         IntegrityError: If the checkpoint file does not exist.
-        SecurityError: If the checkpoint has an unexpected format.
+        SecurityError: If the checkpoint has an unexpected format or fails integrity check.
     """
     import json
     from pathlib import Path
 
-    import joblib
-
-    artifact = _validated_checkpoint(
-        Path(directory) / "hybrid_evaluator.joblib", trusted_root, require_integrity
-    )
+    artifact = Path(directory) / "hybrid_evaluator.joblib"
 
     # Read params.json
     params_path = Path(directory) / "params.json"
@@ -175,7 +172,11 @@ def load_state(
 
     try:
         try:
-            state: Any = joblib.load(artifact)
+            # Use restricted pickle loader for security (G-11)
+            # This validates artifact integrity, checks trusted hash allowlist,
+            # and uses restricted unpickler (G-11)
+            from q_guardian.security.artifact_integrity import restricted_pickle_load
+            state: Any = restricted_pickle_load(artifact, trusted_root)
         finally:
             # Restore original WindowsPath alias
             if original is not None:
@@ -230,71 +231,6 @@ def load_state(
     return evaluator
 
 
-def _validated_checkpoint(
-    artifact: Path,
-    trusted_root: str | Path | None,
-    require_integrity: bool = False,
-) -> Path:
-    """Internal helper: containment, type, size and sha256 checks for a checkpoint file.
-
-    See ``validate_artifact`` for the full docstring.
-    """
-    from q_guardian.core.exceptions import ModelLoadError, IntegrityError
-
-    # Check that the file exists
-    if not artifact.is_file():
-        msg = f"Checkpoint file not found: {artifact}"
-        logger.error("checkpoint_not_found", path=str(artifact))
-        raise IntegrityError(msg)
-
-    # Check size limit
-    max_bytes = 500 * 1024 * 1024
-    file_size = artifact.stat().st_size
-    if file_size > max_bytes:
-        msg = (
-            f"Checkpoint exceeds size limit: {file_size} bytes > {max_bytes} bytes"
-        )
-        logger.error("checkpoint_too_large", path=str(artifact), size=file_size)
-        raise ModelLoadError(msg)
-
-    # Check trusted root containment
-    if trusted_root is not None:
-        trusted_root_path = Path(trusted_root).resolve()
-        artifact_resolved = artifact.resolve()
-
-        try:
-            artifact_resolved.relative_to(trusted_root_path)
-        except ValueError:
-            msg = (
-                f"Checkpoint escapes trusted root: {artifact} "
-                f"is outside {trusted_root_path}"
-            )
-            logger.error("checkpoint_escapes_trusted_root", path=str(artifact))
-            raise ModelLoadError(msg, artifact_path=str(artifact))
-
-    # Check sha256 sidecar if required
-    if require_integrity:
-        # The product writes a ``params.json`` sidecar alongside the joblib file.
-        # Also check for a separate ``.sha256`` text file if it exists.
-        params_path = artifact.parent / "params.json"
-        sha256_path = artifact.parent / "SHA256"
-
-        params_exists = params_path.is_file()
-        sha256_exists = sha256_path.is_file()
-
-        if not params_exists and not sha256_exists:
-            msg = (
-                f"Checkpoint requires integrity sidecar but none found: {artifact}. "
-                f"Expected params.json alongside the joblib file."
-            )
-            logger.error("checkpoint_missing_sidecar", path=str(artifact))
-            raise ModelLoadError(msg)
-
-    return artifact
-
-
 __all__ = [
-    "validate_artifact",
     "load_state",
-    "ModelLoadingError",
 ]

@@ -1,0 +1,29 @@
+id,severity,gap,evidence,impact,subtask
+G-01,P0,No real IBM hardware job evidence,docs say not run; no job id/counts,cannot claim QPU validation,3.1
+G-02,P0,IBM experiment history not persisted,in-memory placeholder,provenance lost on restart,3.2
+G-03,P0,Undeclared dep qiskit_ibm_runtime,pyproject,hardware path fails clean install,3.3
+G-04,P0,Global analysis-history exposure,analysis.py list unscoped,cross-user read,3.4
+G-05,P1,IBM dashboard U.flashMessage undefined,9 sites,feedback handlers throw,3.5
+G-06,P1,IBM UI measure gate rejected,dashboard vs converter,submissions 400,3.6
+G-07,P1,Package-consolidation refactor incomplete,dirty tree,non-reproducible HEAD,3.7
+G-08,P1,IBM endpoints/dashboard/test untracked,git status,not in release commit,3.8
+G-09,P1,qv2 bundle+preprocessing unintegrated,phase3_qv2 worktree,model not in main,3.9
+G-10,P1,phase2 sdk/response engine absent,worktree audit,missing engine,3.10
+G-11,P0,Legacy unsafe loader reachable,models/loading.py export,unsafe unpickle,3.11
+G-12,P1,Undeclared sentence_transformers/scipy,imports,clean install breaks,3.12
+G-13,P1,VQC not wired into scans,no registration,capability unused,3.13
+G-14,P1,No ground-truth labels in DB,Phase 2,no supervised in-DB data,3.14
+G-15,P2,DB port 27117 vs 27017,Phase 2,app cannot connect,3.15
+G-16,P2,CI Mongo 27018 vs 27017,workflows,CI drift,3.16
+G-17,P2,API port 8080 vs 8000,run.py,inconsistency,3.17
+G-18,P2,CHANGELOG 1.1.0 vs 2.0.0,CHANGELOG,release drift,3.18
+G-19,P1,Token persisted .env/env,save endpoint,durable secret,3.19
+G-20,P1,ci/repair-pr-checks unmerged,branch,CI fix not in main,3.20
+G-21,P2,Framework adapters stubs,adapters/*,not functional,3.21
+G-22,P2,benchmark_v1 data file missing,manifest only,unverifiable,3.22
+G-23,P2,AUTHZ_MODE docstring stale,http_auth.py:4,misleading,3.23
+G-24,P2,Unbounded IBM job store,_store,memory/durability,3.24
+G-25,P2,Observability interval leak,observability.js,minor leak,3.25
+G-26,P2,job-cancel not in UI,dashboard,feature hidden,3.26
+G-27,P2,.env.example missing IBM token,example,setup gap,3.27
+G-28,P2,Illustrative docs look real,hardware docs,claims integrity,3.28

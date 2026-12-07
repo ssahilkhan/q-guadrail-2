@@ -27,9 +27,9 @@ def seen(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any] | None]:
     actors: list[dict[str, Any] | None] = []
     real = analysis_ep.service.scan
 
-    async def spy(prompt: str) -> Any:
+    async def spy(prompt: str, **kwargs: Any) -> Any:
         actors.append(emitter._actor.get())
-        return await real(prompt)
+        return await real(prompt, **kwargs)
 
     monkeypatch.setattr(analysis_ep.service, "scan", spy)
     return actors

@@ -1,0 +1,14 @@
+test_file,category,requires_external,notes
+tests/unit/* (187 files),unit,no,isolated; may need model bundle for ML tests
+tests/integration/* (55 files),integration,mongo/node,some need live Mongo or Node
+tests/observability/* (25 files),observability,partial,logging/metrics/health
+tests/security/* (16 files),security,no,auth/authz/secrets/injection
+tests/frontend/* (14 files),frontend,node,JS test harness
+tests/response/* (13 files),response,no,response-engine tests
+tests/e2e/* (5 files),e2e,yes,runtime app/db
+tests/manual/* (4 files),manual,yes,manual scripts
+tests/deployment/* (1 file),deployment,partial,deployment checks
+tests/db_guard/* (2 files),db_guard,mongo,DB safety guards
+tests/fixtures/* (2 files),fixtures,no,shared fixtures
+tests/root/* (4 files),misc,partial,root-level tests
+tests/unit/test_ibm_quantum_integration.py,unit,yes,UNTracked; IBM integration; mocks/requires SDK

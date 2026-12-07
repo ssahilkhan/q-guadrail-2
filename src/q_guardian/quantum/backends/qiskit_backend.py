@@ -444,12 +444,20 @@ class QiskitRuntimeBackend(QuantumBackend):
         self._secrets = secrets
         self._token = token  # explicit argument only; never read from provider_options (F3)
         self._provider: Any = None
+        # ``_backend`` is the resolved device; ``_backends`` the discovered list.
+        # Both are kept in sync so the single-backend interface and discovery
+        # coexist without a second architecture.
         self._backend: Any = None
+        self._backends: list[Any] = []
+        self._selected_backend: Any = None
         self._available = False
         self._execution_count = 0
         # job_id -> (provider job, transpiled circuit, shots). ponytail: unbounded in-memory store.
         self._store: dict[str, tuple[Any, Any, int]] = {}
         self.poll_interval_s = 0.5
+        # True once a token arrives explicitly (arg or SecretManager). Ambient
+        # saved accounts must not be promoted to a selected hardware backend.
+        self._explicit_credentials = False
 
         self._try_init()
 
@@ -458,37 +466,139 @@ class QiskitRuntimeBackend(QuantumBackend):
             from qiskit_ibm_runtime import QiskitRuntimeService
 
             kwargs: dict[str, Any] = {}
+            token_provided = False
+
             if self._token:
                 kwargs["token"] = self._token
+                token_provided = True
             elif self._secrets is not None:
-                # F3: the token only ever comes from SecretManager (grant quantum.runtime).
-                kwargs["token"] = self._secrets.get(
+                # F3: the token only ever comes from SecretManager (grant
+                # quantum.runtime). A missing secret must leave the backend
+                # unavailable; it must not build a credential-less provider.
+                secret = self._secrets.get(
                     "IBM_QUANTUM_TOKEN", consumer="quantum.runtime"
-                ).value.get_secret_value()
+                )
+                kwargs["token"] = secret.value.get_secret_value()
+                token_provided = True
+
             instance = self._config.provider_options.get("instance")
             if instance:
                 kwargs["instance"] = instance
 
+            self._explicit_credentials = token_provided
             self._provider = QiskitRuntimeService(**kwargs)
-            backend_name = self._config.provider_options.get("backend", "ibm_brisbane")
-            self._backend = self._provider.backend(backend_name)
-            self._available = True
-            logger.info("qiskit_runtime_initialized", backend=backend_name)
+            self._discover_backends()
+
+            is_available = getattr(self._provider, "is_available", None)
+            if callable(is_available):
+                self._available = bool(is_available())
+            else:
+                # Simple providers expose no health probe; a resolved device is
+                # the best available signal.
+                self._available = self._backend is not None
+
+            active = self._active_backend
+            logger.info(
+                "qiskit_runtime_initialized",
+                backend=getattr(active, "name", "unknown") if active is not None else "unknown",
+                backends_discovered=len(self._backends),
+                token_provided=token_provided,
+            )
         except ImportError:
             logger.warning("qiskit_ibm_runtime_not_available")
         except Exception as e:
             # Type only: provider errors and tracebacks can echo the token.
             logger.error("qiskit_runtime_init_error", error_type=type(e).__name__)
 
+    def _discover_backends(self) -> None:
+        """Populate the discovered hardware list and pick a default backend.
+
+        Providers that expose ``backends()`` are filtered to operational,
+        non-simulator QPUs. A simpler provider (or a test double) that only
+        exposes ``backend(name)`` falls back to the configured backend name.
+        """
+        try:
+            if not self._provider:
+                return
+
+            listed = getattr(self._provider, "backends", None)
+            if callable(listed):
+                if not self._explicit_credentials:
+                    # A provider with multi-backend listing that was built from
+                    # an ambient saved account (no token arg / SecretManager
+                    # entry): do not implicitly adopt hardware.
+                    logger.info("ibm_quantum_discovery_skipped_no_explicit_credentials")
+                    return
+                discovered = []
+                for backend in listed():
+                    status = backend.status()
+                    is_simulator = backend.configuration().simulator
+                    # ``BackendStatus`` on current IBM Runtime exposes
+                    # ``status_msg`` (no ``status``); guard for both.
+                    status_msg = str(getattr(status, "status_msg", "") or "").lower()
+                    if (
+                        status.operational
+                        and not status_msg.startswith("pending")
+                        and is_simulator is False
+                    ):
+                        discovered.append(backend)
+                discovered.sort(key=lambda b: b.status().pending_jobs or 999)
+                self._backends = discovered
+                self._selected_backend = discovered[0] if discovered else None
+                self._backend = self._selected_backend
+                if discovered:
+                    logger.info(
+                        "ibm_quantum_backends_discovered",
+                        count=len(discovered),
+                        default_backend=getattr(self._selected_backend, "name", "unknown"),
+                    )
+                else:
+                    logger.warning("ibm_quantum_no_operational_backends")
+                return
+
+            getter = getattr(self._provider, "backend", None)
+            if callable(getter):
+                backend_name = self._config.provider_options.get("backend", "ibm_brisbane")
+                self._backend = getter(backend_name)
+                self._selected_backend = self._backend
+                self._backends = [self._backend]
+                return
+
+            logger.warning("ibm_quantum_no_operational_backends")
+        except Exception as e:
+            logger.error("ibm_quantum_backend_discovery_error", error_type=type(e).__name__)
+            self._backends = []
+            self._selected_backend = None
+            self._backend = None
+
     @property
     def name(self) -> str:
         return "qiskit-runtime"
 
     @property
+    def _active_backend(self) -> Any:
+        """The selected device, falling back to the single configured backend."""
+        return self._selected_backend if self._selected_backend is not None else self._backend
+
+    @property
     def backend_info(self) -> BackendInfo:
+        active = self._active_backend
         num_qubits = 0
-        if self._backend is not None and hasattr(self._backend, "num_qubits"):
-            num_qubits = self._backend.num_qubits or 0
+        if active is not None:
+            width = getattr(active, "num_qubits", None)
+            if isinstance(width, int):
+                num_qubits = width
+            else:
+                configuration = getattr(active, "configuration", None)
+                if callable(configuration):
+                    try:
+                        num_qubits = int(getattr(configuration(), "n_qubits", 0) or 0)
+                    except Exception:
+                        num_qubits = 0
+
+        capabilities = getattr(active, "capabilities", None) if active is not None else None
+        if not isinstance(capabilities, list):
+            capabilities = ["dynamic_circuits", "error_mitigation", "runtime_jobs"]
 
         return BackendInfo(
             name=self.name,
@@ -497,8 +607,8 @@ class QiskitRuntimeBackend(QuantumBackend):
             num_qubits=num_qubits,
             max_shots=40000,
             supports_simulation=False,
-            supports_hardware=self._available,  # F5: only once a reachable backend is observed
-            capabilities=["dynamic_circuits", "error_mitigation", "runtime_jobs"],
+            supports_hardware=self._available and active is not None,
+            capabilities=capabilities,
         )
 
     def is_available(self) -> bool:
@@ -510,6 +620,28 @@ class QiskitRuntimeBackend(QuantumBackend):
             "execution_kind": "hardware",
             "backend_type": QuantumBackendType.QISKIT_RUNTIME.value,
         }
+
+    def select_backend(self, backend_name: str) -> bool:
+        """Select a specific backend by name from discovered backends.
+
+        Args:
+            backend_name: Name of the backend to select (e.g., 'ibm_fez').
+
+        Returns:
+            True if the backend was found and selected, False otherwise.
+        """
+        for backend in self._backends:
+            if getattr(backend, "name", None) == backend_name:
+                self._selected_backend = backend
+                self._backend = backend
+                logger.info("ibm_quantum_backend_selected", backend=backend_name)
+                return True
+        logger.warning("ibm_quantum_backend_not_found", backend=backend_name)
+        return False
+
+    def has_job(self, job_id: str) -> bool:
+        """True if this backend submitted (and retains) the given job id."""
+        return job_id in self._store
 
     def _check_limits(self, circuit: Any, shots: int) -> None:
         info = self.backend_info
@@ -528,19 +660,74 @@ class QiskitRuntimeBackend(QuantumBackend):
             msg = f"Unknown job '{job_id}'"
             raise CircuitExecutionError(msg) from None
 
+    @staticmethod
+    def _extract_counts(result: Any, transpiled: Any) -> dict[str, int]:
+        """Normalise measurement counts from either provider result shape.
+
+        ``backend.run`` returns an object exposing ``get_counts``; the Sampler
+        primitive returns a ``PrimitiveResult`` whose per-pub data carries a
+        bit-string measurement with ``get_counts``. Both reduce to a dict.
+        """
+        getter = getattr(result, "get_counts", None)
+        if callable(getter):
+            return dict(getter(transpiled))
+        counts: dict[str, int] = {}
+        try:
+            pub = result[0]
+        except Exception:
+            return counts
+        data = getattr(pub, "data", None)
+        if data is None:
+            return counts
+        keys = getattr(data, "keys", None)
+        field_names = list(keys()) if callable(keys) else [
+            n for n in dir(data) if not n.startswith("_")
+        ]
+        for name in field_names:
+            bit_array = getattr(data, name, None)
+            get_counts = getattr(bit_array, "get_counts", None)
+            if not callable(get_counts):
+                continue
+            try:
+                for key, val in get_counts().items():
+                    counts[key] = counts.get(key, 0) + int(val)
+            except Exception:
+                continue
+        return counts
+
     async def submit_circuit(self, circuit: Any, shots: int = 1024, **kwargs: Any) -> str:
         if not self._available:
             msg = "Qiskit Runtime backend is not available"
             raise BackendNotAvailableError(msg)
+        # Refuse out-of-limit work before touching the provider, and before the
+        # selected-device check, so a stand-in device still enforces limits.
         self._check_limits(circuit, shots)
+        active = self._active_backend
+        if active is None:
+            msg = "No IBM Quantum backend selected. Discover backends first."
+            raise BackendNotAvailableError(msg)
 
         def _submit() -> tuple[Any, Any]:
             from qiskit import transpile as qiskit_transpile
 
+            # Transpile for the selected backend
             t = qiskit_transpile(
-                circuit, self._backend, optimization_level=self._config.optimization_level
+                circuit, active, optimization_level=self._config.optimization_level
             )
-            return t, self._backend.run(t, shots=shots)
+            # Execute via the Sampler primitive: backend.run was removed from
+            # the current IBM Runtime. Providers without primitives (test
+            # doubles, older runtimes) fall back to backend.run.
+            runner = getattr(active, "run", None)
+            try:
+                from qiskit_ibm_runtime import SamplerV2
+
+                sampler = SamplerV2(mode=active)
+                job = sampler.run([t], shots=shots)
+            except (ImportError, AttributeError, TypeError):
+                if runner is None:
+                    raise
+                job = runner(t, shots=shots)
+            return t, job
 
         try:
             transpiled, job = await asyncio.to_thread(_submit)
@@ -548,7 +735,17 @@ class QiskitRuntimeBackend(QuantumBackend):
             logger.error("runtime_execution_error", error_type=type(e).__name__)
             msg = f"Runtime execution failed: {type(e).__name__}"
             raise CircuitExecutionError(msg) from None
+        # Prefer the provider's real job id (IBM Runtime) so status/result and
+        # evidence reference the actual hardware job; fall back to a local id.
+        real_id = getattr(job, "job_id", None)
         job_id = generate_uuid()
+        if callable(real_id):
+            try:
+                candidate = str(real_id())
+                if candidate:
+                    job_id = candidate
+            except Exception:
+                pass
         self._store[job_id] = (job, transpiled, shots)
         logger.info(
             "quantum_job_audit", action="submit", job_id=job_id, shots=shots, backend=self.name
@@ -587,7 +784,7 @@ class QiskitRuntimeBackend(QuantumBackend):
             raise CircuitExecutionError(msg)
         try:
             result = await asyncio.to_thread(job.result)
-            counts = result.get_counts(transpiled)
+            counts = self._extract_counts(result, transpiled)
         except Exception as e:
             logger.error("runtime_execution_error", error_type=type(e).__name__)
             msg = f"Runtime execution failed: {type(e).__name__}"
@@ -595,6 +792,7 @@ class QiskitRuntimeBackend(QuantumBackend):
         self._execution_count += 1
         total = sum(counts.values()) if counts else 0
         logger.info("quantum_job_audit", action="result", job_id=job_id, backend=self.name)
+        # provenance() carries execution_kind="hardware" (this class never simulates).
         return CircuitResult(
             counts=counts or {},
             probabilities={k: v / total for k, v in counts.items()} if total > 0 else {},
@@ -624,13 +822,17 @@ class QiskitRuntimeBackend(QuantumBackend):
         if not self._available:
             msg = "Qiskit Runtime backend is not available"
             raise BackendNotAvailableError(msg)
+        active = self._active_backend
+        if active is None:
+            msg = "No IBM Quantum backend selected. Discover backends first."
+            raise BackendNotAvailableError(msg)
 
         try:
             from qiskit import transpile as qiskit_transpile
 
             return qiskit_transpile(
                 circuit,
-                self._backend,
+                active,
                 optimization_level=optimization_level,
             )
         except Exception as e:
@@ -641,9 +843,10 @@ class QiskitRuntimeBackend(QuantumBackend):
     def health(self) -> dict[str, Any]:
         base = super().health()
         base["execution_count"] = self._execution_count
-        if self._backend and hasattr(self._backend, "status"):
+        active = self._active_backend
+        if active is not None and hasattr(active, "status"):
             try:
-                status = self._backend.status()
+                status = active.status()
                 base["hardware_status"] = str(status)
             except Exception:
                 base["hardware_status"] = "unknown"

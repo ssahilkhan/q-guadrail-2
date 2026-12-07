@@ -49,9 +49,11 @@ The Q-Guardian codebase at `src/q_guardian/` contains both framework-core module
 
 3. **Removed invalid imports** — Removed `from q_guardian.risk.core import RiskCore` reference to non-existent module.
 
-4. **Preserved `pyproject.toml` dependency structure** — The existing extras system (`[ml]`, `[quantum]`, `[api]`, `[dev]`) already supports independent installation.
+4. **Preserved `pyproject.toml` dependency structure** — The existing extras system (`[ml]`, `[ml-xgboost]`, `[quantum]`, `[quantum-pennylane]`, `[quantum-all]`, `[langgraph]`, `[datasets]`, `[dev]`) supports optional installs. Note: FastAPI/Uvicorn/MongoDB are **base** dependencies (there is no `[api]` extra); core import is still decoupled from FastAPI via lazy imports (see item 6).
 
-5. **Verified `pip install q-guardian`** — Core package installs without FastAPI, quantum, or ML dependencies.
+5. **Decoupled core imports from optional/heavy deps** — Made the FastAPI exception handlers (`q_guardian.exceptions`) and the xgboost-based quantum benchmarking module (`q_guardian.quantum.benchmarking`) import lazily, so `import q_guardian` succeeds even when FastAPI, xgboost, or quantum SDKs are absent.
+
+6. **Fixed a runtime bug in `RuleDetector`** — `detectors/rule.py` treated `PromptFinding` objects returned by `RuleEngine.analyze()` as dicts (`finding.get(...)`), raising `AttributeError` on every detection. Now passes `PromptFinding` objects through and derives risk/confidence from their `severity` enum. Verified: rules-only/ml-only/hybrid all run.
 
 #### Architectural Decisions
 
@@ -60,22 +62,26 @@ The Q-Guardian codebase at `src/q_guardian/` contains both framework-core module
 | Keep `>=` version constraints in `pyproject.toml` | Allows automatic security patching via pip; pin via `requirements.txt` for production |
 | Quantum deps remain optional | Core framework runs without qiskit, pennylane; `OptionalDependencyError` gracefully handles absence |
 | `>=` constraints vs `==` pinning | `>=` in `pyproject.toml` for flexibility; `requirements.txt` with pinned versions for production deployments |
-| FastAPI optional via `[api]` extra | API-specific functionality is separate from core framework; users who don't need FastAPI can install `q-guardian` alone |
+| FastAPI decoupled via lazy imports | FastAPI is a base dependency (no `[api]` extra), but the exception handlers import lazily so `import q_guardian` works even without FastAPI installed |
 | Public API at `from q_guardian import ...` | External developers can import via top-level package without knowing internal module structure |
 | Plugin/registry system for extensibility | Existing `q_guardian.plugins.base` and `q_guardian.plugins.registry` provide extension points without new framework complexity |
 
 #### Dependency Analysis
 
-**Direct Dependencies (from pyproject.toml):** pydantic, pydantic-settings, python-dotenv, motor, pymongo, pyjwt, bcrypt, structlog, httpx, orjson, numpy, scikit-learn, joblib
+**Direct (base) Dependencies (from pyproject.toml):** fastapi, uvicorn[standard], pydantic, pydantic-settings, python-dotenv, motor, pymongo, pyjwt, bcrypt, structlog, httpx, orjson, numpy, scikit-learn, joblib
 
 **Optional Extras:**
-- `[ml]`: scikit-learn, numpy, xgboost (via `[ml-xgboost]`)
+- `[ml]`: scikit-learn, numpy; `[ml-xgboost]`: xgboost
 - `[quantum]`: qiskit, qiskit-machine-learning, qiskit-aer, numpy
-- `[quantum-pennylane]`: pennylane, pennylane-lightning, numpy
+- `[quantum-pennylane]`: pennylane, pennylane-lightning
 - `[quantum-all]`: all quantum packages + numpy
 - `[langgraph]`: langgraph, langchain-core, langgraph-checkpoint
-- `[api]`: fastapi, uvicorn[standard]
+- `[datasets]`: datasets, pandas
 - `[dev]`: pytest, pytest-asyncio, pytest-cov, ruff, mypy, pre-commit, mongomock, numpy, scikit-learn, xgboost, pandas, pyyaml, types-PyYAML
+
+> There is **no `[api]` extra**. FastAPI/Uvicorn are base dependencies because the
+> repository's own API application is part of the same distribution; the core
+> framework import is nonetheless decoupled from them via lazy imports.
 
 **No new dependencies introduced** — Phase 5 uses only existing dependency infrastructure.
 
@@ -169,7 +175,7 @@ cmd = ClassicalMLDetector()  # ✅ Works with sklearn/xgboost fallback
 
 3. **ML advanced features** — Some model training, ensemble, and evaluation functions are in `q_guardian.ml.*` submodules not re-exported at the top level. Developers should import directly from `q_guardian.ml` for advanced ML functionality.
 
-4. **API client SDK** — The `q_guardian.sdk.client` and `q_guardian.sdk.guardian` modules are optional and not part of the core `q-guardian` package. Install with `pip install "q-guardian[api]"` for SDK functionality.
+4. **API client SDK** — The `q_guardian.sdk.client` and `q_guardian.sdk.guardian` modules ship in the base `q-guardian` distribution (no extra needed); they depend on `httpx`, which is also a base dependency.
 
 5. **Model bundle provisioning** — The runtime ML bundle (git-ignored) must be provisioned separately for model-based detection. See `scripts/ops/provision_model_bundle.py` for provisioning instructions.
 
@@ -183,6 +189,6 @@ cmd = ClassicalMLDetector()  # ✅ Works with sklearn/xgboost fallback
 
 ### Final Recommendation
 
-The Q-Guardian framework architecture is **independently installable** and **ready for external developer adoption**. The core framework can be installed via `pip install q-guardian` without FastAPI, quantum dependencies, or ML dependencies. All four pipeline modes operate correctly. The public API at `from q_guardian import ...` is stable and documented. Optional extras (`[ml]`, `[quantum]`, `[api]`) provide additional functionality without blocking core usage.
+The Q-Guardian framework architecture is **independently installable** and **ready for external developer adoption**. The core framework imports and runs three pipeline modes (rules-only, ml-only, hybrid) with FastAPI, MongoDB, xgboost, and quantum SDKs absent from the environment (verified in a clean external venv). The public API at `from q_guardian import ...` is stable and documented. Optional extras (`[ml]`, `[quantum]`) provide additional functionality without blocking core usage. FastAPI/Uvicorn are base dependencies but are imported lazily by the core so they do not gate framework use.
 
 **Architecture Verdict: PASS** — Q-Guardian can operate independently of its original application while preserving full compatibility with the existing application.

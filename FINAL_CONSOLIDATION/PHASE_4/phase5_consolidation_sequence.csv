@@ -1,0 +1,15 @@
+order,action,type,components,depends_on,risk_if_skipped,owner_decision,evidence
+1,Freeze workspace snapshot (patch+bundle all dirty/untracked),preserve,whole workspace,none,lose uncommitted work,no,P4 inventory
+2,Capture untracked IBM feature set,preserve,ibm endpoint/dashboard/test/docs,none,hardware code lost,no,status untracked
+3,Commit package refactor as isolated change,integrate,backends/detectors/fusion/models/pipelines,1,ambiguous HEAD,no,5D+4new
+4,Verify+integrate qv2 bundle choice,integrate,artifacts quantum_model_v2_phase3,1,model provenance ambiguity,yes,hash diff
+5,Port phase2 sdk/response extras (candidate),integrate,sdk/* response/coordinator,3,missing SDK/response capability,yes,phase2 worktree
+6,Compare pennylane variant,decide,quantum/backends/pennylane_backend.py,3,regression,yes,phase7 13900 vs main 13760
+7,IBM history Mongo persistence,implement,ibm_quantum.py + repository,2,provenance lost,no,placeholder
+8,Declare qiskit_ibm_runtime extra,package,pyproject,2,hardware import fails,no,undeclared
+9,Fix IBM dashboard flashMessage+measure,implement,ui ibm dashboard,2,UI broken,no,9+3 sites
+10,Scope analysis history by principal,security,analysis.py,3,High exposure,no,G-04
+11,Legacy loader hash compare,security,models/loading.py,3,weak integrity,no,S-02
+12,Merge ci/repair-pr-checks,integrate,ci.yml,none,CI drift,yes,1 ahead
+13,Reconcile port/config 8000/8080 27017/27117,config,run.py .env ci,4,deploy failures,yes,P2/P3
+14,Resolve labels+benchmark_v1 data,data,datasets/none,11,no supervised data,yes,G-14/G-22

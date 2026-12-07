@@ -123,7 +123,7 @@ def _render(history: dict[str, Any] | None = None, params: dict[str, str] | None
 
 def _stat(html: str, label: str) -> tuple[str, str]:
     match = re.search(
-        rf'stat-label">(?:<span[^>]*></span>)?{re.escape(label)}</span>'
+        rf'stat-label">(?:<span[^>]*></span>)?{re.escape(label)}(?:\s*<span[^>]*>[^<]*</span>)*</span>'
         r'<span class="stat-value">([^<]*)</span>(?:<span class="stat-foot">([^<]*)</span>)?',
         html,
     )

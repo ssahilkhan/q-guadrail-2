@@ -1,0 +1,67 @@
+﻿dashboard.js:228:* backend is a simulator; this text is derived from `is_hardware` and never asserted. */
+dashboard.js:238:return "simulator only — no quantum hardware. " +
+dashboard.js:239:(names.length ? names.length + " of " + backends.length + " simulator backends available (" + names.join(", ") + ")" : "no simulator backend available");
+dashboard.js:289:var summaryPayload = await api.get(api.endpoints.analyticsSummary);
+dashboard.js:290:var scansPayload = await api.get(api.endpoints.scans + "?limit=6");
+dashboard.js:307:health = await api.get(api.endpoints.health);
+dashboard.js:312:statusData = api.data(await api.get(api.endpoints.status));
+dashboard.js:317:var consoleSummary = api.data(await api.get(api.endpoints.summary)) || {};
+dashboard.js:344:'<textarea id="dashboardScanInput" rows="3" maxlength="100000" placeholder="Paste a prompt to analyze…"></textarea>' +
+dashboard.js:398:var result = await api.post(api.endpoints.scan, { prompt: prompt });
+detection.js:49:var payload = await api.get(
+detection.js:50:api.endpoints.analysis + "?limit=" + pageSize
+detection.js:194:.get(api.endpoints.analysis + "/" + encodeURIComponent(analysisId))
+datasets.js:38:return listOf(await api.get(api.endpoints.datasets));
+datasets.js:41:return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+datasets.js:44:return listOf(await api.get(api.endpoints.datasetsPrepared));
+datasets.js:278:var payload = await api.post(
+datasets.js:279:api.endpoints.datasets + "/" + encodeURIComponent(datasetId) + "/prepare",
+training.js:87:.get(api.endpoints.training + "/" + encodeURIComponent(name))
+training.js:208:var payload = await api.post(api.endpoints.trainingEvaluate(name), {});
+training.js:231:var runsPayload = await api.get(api.endpoints.training);
+training.js:232:var catalogPayload = await api.get(api.endpoints.datasets);
+training.js:252:'<input id="runName" type="text" maxlength="80" placeholder="auto-generated" /></div>' +
+training.js:254:'<input id="validationRatio" type="number" min="0" max="0.99" step="0.05" placeholder="server default" /></div>' +
+training.js:256:'<input id="seedInput" type="number" min="0" step="1" placeholder="server default" /></div>' +
+training.js:259:'<input id="maxSamples" type="number" min="1" step="1" placeholder="server default" /></div>' +
+training.js:261:'<input id="estInput" type="number" min="1" step="1" placeholder="server default" /></div>' +
+training.js:263:'<input id="contamInput" type="number" min="0" max="1" step="0.01" placeholder="server default" /></div>' +
+training.js:267:'<input id="thresholdInput" type="number" min="0" max="1" step="0.01" placeholder="server default" /></div>' +
+training.js:271:'<input id="qShotsInput" type="number" min="1" step="1" placeholder="e.g. 128" /></div>' +
+training.js:311:var payload = await api.post(api.endpoints.training, body);
+scans.js:96:var scansPayload = await api.get(api.endpoints.scans);
+scans.js:97:var preparedPayload = await api.get(api.endpoints.datasetsPrepared);
+scans.js:98:var runNamesPayload = await api.get(api.endpoints.training);
+scans.js:172:var payload = await api.post(api.endpoints.scans, body);
+scan_history.js:76:var payload = await api.get(api.endpoints.scans + "/" + encodeURIComponent(params.id));
+reports.js:87:var payload = await api.get(api.endpoints.reports);
+reports.js:148:var payload = await api.post(api.endpoints.reports, {
+reports.js:182:var data = await api.text(api.endpoints.reportDownload(reportId, format));
+threats.js:236:var payload = await api.get(api.endpoints.analysis + "?limit=" + LIST_LIMIT);
+threats.js:340:'" placeholder="Search threat id, decision, category..." />' +
+security.js:4:* hardcoded or fabricated.
+security.js:175:var payload = await api.get(api.endpoints.securityDashboard);
+settings.js:30:return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+settings.js:33:return listOf(await api.get(api.endpoints.datasetsPrepared));
+settings.js:36:return listOf(await api.get(api.endpoints.reports));
+settings.js:39:return listOf(await api.get(api.endpoints.training));
+audit.js:21:api.get(api.endpoints.summary),
+audit.js:22:api.get(api.endpoints.configuration),
+audit.js:23:api.get(api.endpoints.analysis + "?limit=50"),
+models.js:169:status = api.data(await api.get(api.endpoints.models));
+rules.js:25:var payload = await api.get(api.endpoints.rules);
+pipeline.js:20:var payload = await api.get(api.endpoints.components);
+observability.js:91:function doFetch() {
+observability.js:93:.get(api.endpoints.observability)
+observability.js:155:await doFetch();
+observability.js:162:doFetch().then(paint).catch(paint);
+observability.js:175:doFetch().then(paint).catch(paint);
+historical.js:446:'<input type="search" id="analyticsSearch" class="search-input" placeholder="Search scans, prompts, findings…" aria-label="Search scans" />' +
+historical.js:521:var payload = await api.get(api.endpoints.analysis + "?limit=200");
+configuration.js:54:var payload = await api.get(api.endpoints.configuration);
+documentation.js:40:var payload = await api.get(api.endpoints.version);
+documentation.js:77:"<li><strong>Quantum</strong> — local simulator and optional Qiskit backends for hybrid fusion (research layer, not in the default scan path).</li>" +
+benchmarks.js:74:var payload = await api.get(api.endpoints.research);
+evaluation.js:93:var payload = await api.get(api.endpoints.research);
+analytics.js:223:'<textarea id="filesInput" rows="5" placeholder="<report-path-1> [<em>example: training/my-run/benchmark/cross_validation.json</em>]&#10;<report-path-2> [<em>example: reports/analytics/my-name/report.json</em>]"></textarea>' +
+analytics.js:267:var payload = await api.post(api.endpoints.analyticsCross, body);

@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Request
 from q_guardian.api.metrics import observability as observability_metrics
 from q_guardian.api.services.analysis import get_analysis_service
 from q_guardian.schemas.base import ResponseSchema
-from q_guardian.security.http_auth import require_permission
+from q_guardian.security.http_auth import Principal, get_current_principal, require_permission
 
 logger = structlog.get_logger("api.console")
 
@@ -119,7 +119,10 @@ async def configuration(request: Request) -> ResponseSchema[dict[str, Any]]:
     response_model=ResponseSchema[dict[str, Any]],
     dependencies=[Depends(require_permission("console:read"))],
 )
-async def summary(request: Request) -> ResponseSchema[dict[str, Any]]:
+async def summary(
+    request: Request,
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
+) -> ResponseSchema[dict[str, Any]]:
     """Return overview aggregates for the console landing page.
 
     Args:
@@ -128,7 +131,8 @@ async def summary(request: Request) -> ResponseSchema[dict[str, Any]]:
     Returns:
         Component, rule, model and history aggregates.
     """
-    data = await service.summary()
+    is_admin = "admin" in principal.roles
+    data = await service.summary(user_id=principal.subject, is_admin=is_admin)
     return ResponseSchema(
         success=True,
         message="Summary retrieved successfully",

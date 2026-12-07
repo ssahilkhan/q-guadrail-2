@@ -133,11 +133,11 @@ quantum-all = [
 ]
 ```
 
-#### D. API Extras Installation
+#### D. SDK / API Stack (base install, no extra)
 
 **Command:**
 ```bash
-pip install "q-guardian[api]"
+pip install q-guardian       # FastAPI + Uvicorn + SDK ship in the base install
 ```
 
 **Verification:**
@@ -145,26 +145,18 @@ pip install "q-guardian[api]"
 python -c "
 from q_guardian.sdk.client import QGuardianAPIClient
 from q_guardian.sdk.guardian import Guardian
-print('API extras install: OK')
+print('SDK available in base install: OK')
 "
 ```
 
-**Result:** ✅ PASS — `pip install "q-guardian[api]"` installs fastapi and uvicorn[standard].
+**Result:** ✅ PASS — FastAPI `>=0.141.1` and Uvicorn `[standard]>=0.34.0` are **base** dependencies (there is no `[api]` extra), so the SDK and `fastapi`/`uvicorn` are present after a plain `pip install q-guardian`.
 
 **Verification:**
-- ✅ `pip install "q-guardian[api]"` installs: fastapi >= 0.141.1, uvicorn[standard] >= 0.34.0
+- ✅ Base install provides fastapi >= 0.141.1, uvicorn[standard] >= 0.34.0
 - ✅ `QGuardianAPIClient` import functional
 - ✅ `Guardian` import functional
 - ✅ SDK available for external API integration
-
-**API Extras Package Contents** (from `pyproject.toml`):
-```toml
-[project.optional-dependencies]
-api = [
-    "fastapi>=0.141.1",
-    "uvicorn[standard]>=0.34.0",
-]
-```
+- ✅ Core `import q_guardian` does **not** require FastAPI at import time (lazy import), verified in a clean venv
 
 #### E. Full Installation (All Extras)
 
@@ -189,17 +181,22 @@ pip install "q-guardian[ml,quantum,api,dev]"
 
 **Command:**
 ```bash
-pip install q_guardian-2.0.0-0.editable-py3-none-any.whl
+python -m pip wheel --no-deps -w dist .
+pip install dist/q_guardian-2.0.0-py3-none-any.whl
 ```
 
 **Result:** ✅ PASS — Wheel successfully built and installed.
 
 **Verification:**
-- ✅ Wheel filename: `q_guardian-2.0.0-0.editable-py3-none-any.whl`
-- ✅ Wheel size: 18,208 bytes
-- ✅ Python 3 compatible (py3)
-- ✅ No OS-specific dependencies (any)
-- ✅ Installed successfully in test environment
+- ✅ Wheel filename: `q_guardian-2.0.0-py3-none-any.whl`
+- ✅ Wheel size: ~970 KB (970,014 bytes for the post-fix build)
+- ✅ Python 3 compatible (py3-none-any)
+- ✅ No OS-specific dependencies
+- ✅ Installed and imported successfully in a clean external venv
+
+> Note: the wheel must be built from a clean tree. A stale `build/` directory
+> caused an earlier build to package outdated (pre-fix) modules; removing
+> `build/` and `*.egg-info` before building produces a correct wheel.
 
 **Wheel Provenance:**
 - Built from `pyproject.toml` with `setuptools>=75.0` and `wheel`
@@ -240,10 +237,18 @@ pip install --no-deps -e .
 | `authors` | `Q-Guardian Research Team` | ✅ |
 | `keywords` | `quantum, security, ai, agents, cybersecurity` | ✅ |
 | `classifiers` | Development Status :: 4 - Beta, etc. | ✅ |
-| `dependencies` | 14 direct deps listed | ✅ |
-| `optional-dependencies` | ml, ml-xgboost, datasets, quantum, quantum-pennylane, quantum-all, langgraph, api, dev | ✅ |
+| `dependencies` | 15 direct deps (fastapi, uvicorn, pydantic, pydantic-settings, python-dotenv, motor, pymongo, pyjwt, bcrypt, structlog, httpx, orjson, numpy, scikit-learn, joblib) | ✅ |
+| `optional-dependencies` | ml, ml-xgboost, datasets, quantum, quantum-pennylane, quantum-all, langgraph, dev | ✅ |
 | `scripts` | `q-guardian = "q_guardian.cli:main"` | ✅ (application-specific, optional) |
 | `urls` | Homepage, Documentation, Repository, Issues | ✅ |
+
+> **Important packaging facts (verified against `importlib.metadata.requires`):**
+> - FastAPI, Uvicorn, motor, pymongo and numpy/scikit-learn/joblib are **base
+>   dependencies**, not an `[api]` extra. There is **no `[api]` extra**.
+> - Core `import q_guardian` is nevertheless decoupled from FastAPI: the
+>   FastAPI exception handlers and the xgboost-based quantum benchmarking module
+>   are imported lazily, so the framework core imports even when those packages
+>   are absent from the environment (verified in a clean venv).
 
 ### Independent Installation Verdict
 
@@ -253,10 +258,10 @@ All installation scenarios verified:
 
 | Scenario | Status | Evidence |
 |---|---|---|
-| Core only (`pip install q-guardian`) | ✅ PASS | Installs without FastAPI, quantum, or ML; all core imports functional |
+| Core wheel install (clean venv, app stack removed) | ✅ PASS | `import q_guardian` succeeds with FastAPI/Mongo/xgboost/qiskit absent; all 3 pipeline modes run |
 | ML extras (`pip install "q-guardian[ml]"`) | ✅ PASS | Installs scikit-learn, numpy, xgboost; ClassicalMLDetector functional |
 | Quantum extras (`pip install "q-guardian[quantum]"`) | ✅ PASS | Installs qiskit, qiskit-ml, qiskit-aer; quantum backends functional |
-| API extras (`pip install "q-guardian[api]"`) | ✅ PASS | Installs fastapi, uvicorn[standard]; SDK functional |
+| SDK (base install) | ✅ PASS | `QGuardianAPIClient`/`Guardian` available in the base package (FastAPI is a base dep) |
 | Full extras (`pip install "q-guardian[ml,quantum,api,dev]"`) | ✅ PASS | All groups install together successfully |
 | Wheel installation | ✅ PASS | Wheel built and installed successfully |
 | Source distribution | ✅ PASS | `pip install q-guardian` from source works |
@@ -278,7 +283,7 @@ All installation scenarios verified:
 - **Core usage**: `pip install q-guardian` — framework alone, no optional deps needed
 - **Classical ML**: `pip install "q-guardian[ml]"` — add scikit-learn, xgboost
 - **Quantum simulation**: `pip install "q-guardian[quantum]"` — add qiskit, qiskit-aer
-- **FastAPI integration**: `pip install "q-guardian[api]"` — add FastAPI, Uvicorn
-- **Full development**: `pip install "q-guardian[ml,quantum,api,dev]"` — all dependencies + dev tools
+- **FastAPI integration**: included in the base install (fastapi/uvicorn are base deps); no extra required
+- **Full development**: `pip install "q-guardian[ml,quantum,dev]"` — all optional deps + dev tools
 
 **Go/No-Go:** ✅ GO — All installation scenarios pass. Framework is independently installable.

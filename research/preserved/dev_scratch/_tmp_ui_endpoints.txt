@@ -1,0 +1,116 @@
+﻿src\q_guardian\ui\static\js\views\analytics.js:3:* evaluations, baselines) via /api/v1/analytics/cross. Aggregates, ranks,
+src\q_guardian\ui\static\js\views\analytics.js:267:var payload = await api.post(api.endpoints.analyticsCross, body);
+src\q_guardian\ui\static\js\views\api_keys.js:2:* Lists, creates, rotates and revokes API keys through /api/v1/api-keys, which the server
+src\q_guardian\ui\static\js\views\api_keys.js:108:var path = api.endpoints.apiKeys + "?include_revoked=" + (state.includeRevoked ? "true" : "false");
+src\q_guardian\ui\static\js\views\api_keys.js:109:state.keys = keyedList(await api.get(path));
+src\q_guardian\ui\static\js\views\api_keys.js:119:state.options = optionsOf(await api.get(api.endpoints.apiKeyOptions));
+src\q_guardian\ui\static\js\views\api_keys.js:388:var payload = await api.post(api.endpoints.apiKeys, body);
+src\q_guardian\ui\static\js\views\api_keys.js:398:await api.post(api.endpoints.apiKeyRevoke(id), {});
+src\q_guardian\ui\static\js\views\api_keys.js:415:var payload = await api.post(api.endpoints.apiKeyRotate(id), body);
+src\q_guardian\ui\static\js\views\audit.js:21:api.get(api.endpoints.summary),
+src\q_guardian\ui\static\js\views\audit.js:22:api.get(api.endpoints.configuration),
+src\q_guardian\ui\static\js\views\audit.js:23:api.get(api.endpoints.analysis + "?limit=50"),
+src\q_guardian\ui\static\js\views\benchmarks.js:74:var payload = await api.get(api.endpoints.research);
+src\q_guardian\ui\static\js\views\configuration.js:54:var payload = await api.get(api.endpoints.configuration);
+src\q_guardian\ui\static\js\views\dashboard.js:2:* Product-workflow overview: aggregates from /api/v1/analytics/summary and
+src\q_guardian\ui\static\js\views\dashboard.js:19:/* Normalise the `history` object of GET /api/v1/console/summary (NOT of
+src\q_guardian\ui\static\js\views\dashboard.js:289:var summaryPayload = await api.get(api.endpoints.analyticsSummary);
+src\q_guardian\ui\static\js\views\dashboard.js:290:var scansPayload = await api.get(api.endpoints.scans + "?limit=6");
+src\q_guardian\ui\static\js\views\dashboard.js:307:health = await api.get(api.endpoints.health);
+src\q_guardian\ui\static\js\views\dashboard.js:312:statusData = api.data(await api.get(api.endpoints.status));
+src\q_guardian\ui\static\js\views\dashboard.js:317:var consoleSummary = api.data(await api.get(api.endpoints.summary)) || {};
+src\q_guardian\ui\static\js\views\dashboard.js:398:var result = await api.post(api.endpoints.scan, { prompt: prompt });
+src\q_guardian\ui\static\js\views\datasets.js:3:* /api/v1/datasets, dataset-authentication state from /auth-status, and an
+src\q_guardian\ui\static\js\views\datasets.js:38:return listOf(await api.get(api.endpoints.datasets));
+src\q_guardian\ui\static\js\views\datasets.js:41:return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+src\q_guardian\ui\static\js\views\datasets.js:44:return listOf(await api.get(api.endpoints.datasetsPrepared));
+src\q_guardian\ui\static\js\views\datasets.js:278:var payload = await api.post(
+src\q_guardian\ui\static\js\views\datasets.js:279:api.endpoints.datasets + "/" + encodeURIComponent(datasetId) + "/prepare",
+src\q_guardian\ui\static\js\views\detection.js:2:* Reads the bounded scan history through GET /api/v1/analysis and
+src\q_guardian\ui\static\js\views\detection.js:3:* individual records through GET /api/v1/analysis/{id}.
+src\q_guardian\ui\static\js\views\detection.js:49:var payload = await api.get(
+src\q_guardian\ui\static\js\views\detection.js:50:api.endpoints.analysis + "?limit=" + pageSize
+src\q_guardian\ui\static\js\views\detection.js:194:.get(api.endpoints.analysis + "/" + encodeURIComponent(analysisId))
+src\q_guardian\ui\static\js\views\documentation.js:14:["GET", "/api/v1/health", "Liveness and database health"],
+src\q_guardian\ui\static\js\views\documentation.js:15:["GET", "/api/v1/system/version", "Version and environment"],
+src\q_guardian\ui\static\js\views\documentation.js:16:["GET", "/api/v1/system/status", "Operational status"],
+src\q_guardian\ui\static\js\views\documentation.js:17:["GET", "/api/v1/console/summary", "Overview aggregates"],
+src\q_guardian\ui\static\js\views\documentation.js:18:["GET", "/api/v1/console/rules", "Detection rule catalog"],
+src\q_guardian\ui\static\js\views\documentation.js:19:["GET", "/api/v1/console/models", "ML model and quantum status"],
+src\q_guardian\ui\static\js\views\documentation.js:20:["GET", "/api/v1/console/components", "Pipeline stage inventory"],
+src\q_guardian\ui\static\js\views\documentation.js:21:["GET", "/api/v1/console/configuration", "Sanitized configuration"],
+src\q_guardian\ui\static\js\views\documentation.js:22:["GET", "/api/v1/console/observability", "Live in-process request/scan metrics"],
+src\q_guardian\ui\static\js\views\documentation.js:23:["GET", "/api/v1/console/research", "Research artifact snapshot"],
+src\q_guardian\ui\static\js\views\documentation.js:24:["GET", "/api/v1/datasets", "Dataset catalog with access metadata"],
+src\q_guardian\ui\static\js\views\documentation.js:25:["GET", "/api/v1/training", "Training run inventory"],
+src\q_guardian\ui\static\js\views\documentation.js:26:["GET", "/api/v1/scans", "Security scan history and job creation"],
+src\q_guardian\ui\static\js\views\documentation.js:27:["GET", "/api/v1/analytics/summary", "Dashboard aggregation over persisted artifacts"],
+src\q_guardian\ui\static\js\views\documentation.js:28:["GET", "/api/v1/reports", "Generated report inventory"],
+src\q_guardian\ui\static\js\views\documentation.js:29:["GET", "/api/v1/analysis", "Scan history (paginated)"],
+src\q_guardian\ui\static\js\views\documentation.js:30:["GET", "/api/v1/analysis/{id}", "Single scan record"],
+src\q_guardian\ui\static\js\views\documentation.js:31:["POST", "/api/v1/analysis/scan", "Run the detection pipeline on a prompt"],
+src\q_guardian\ui\static\js\views\documentation.js:40:var payload = await api.get(api.endpoints.version);
+src\q_guardian\ui\static\js\views\documentation.js:46:var rows = ENDPOINTS.map(function (endpoint) {
+src\q_guardian\ui\static\js\views\documentation.js:90:"<p>Research pages read real, on-disk artifacts through <code>/api/v1/console/research</code>:</p>" +
+src\q_guardian\ui\static\js\views\evaluation.js:93:var payload = await api.get(api.endpoints.research);
+src\q_guardian\ui\static\js\views\historical.js:3:* returned by GET /api/v1/analysis. Every count on this page is computed
+src\q_guardian\ui\static\js\views\historical.js:441:U.note("Data source: GET /api/v1/analysis (the backend's retained scan history, bounded to 200 records in this release). Filters apply to what the API returned — they do not represent database-wide history. " +
+src\q_guardian\ui\static\js\views\historical.js:521:var payload = await api.get(api.endpoints.analysis + "?limit=200");
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:29:credentialsSave: "/api/v1/ibm-quantum/credentials/save",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:30:testConnection: "/api/v1/ibm-quantum/credentials/test-connection",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:31:discoverBackends: "/api/v1/ibm-quantum/discover-backends",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:32:submitCircuit: "/api/v1/ibm-quantum/submit-circuit",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:33:jobStatus: "/api/v1/ibm-quantum/job-status",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:34:jobResult: "/api/v1/ibm-quantum/job-result",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:35:experimentHistory: "/api/v1/ibm-quantum/experiment-history",
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:94:var connectionPayload = await api.post(IBM_QUANTUM_ENDPOINTS.testConnection, {});
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:146:api.post(IBM_QUANTUM_ENDPOINTS.credentialsSave, { token: token })
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:315:.post(IBM_QUANTUM_ENDPOINTS.discoverBackends, {})
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:417:.post(IBM_QUANTUM_ENDPOINTS.submitCircuit, {
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:485:.post(IBM_QUANTUM_ENDPOINTS.jobStatus, { job_id: jobId })
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:523:.post(IBM_QUANTUM_ENDPOINTS.jobResult, { job_id: jobId })
+src\q_guardian\ui\static\js\views\ibm_quantum_dashboard.js:588:.post(IBM_QUANTUM_ENDPOINTS.experimentHistory, { limit: 20 })
+src\q_guardian\ui\static\js\views\inference_panels.js:3:* POST /api/v1/analysis/scan and GET /api/v1/analysis/{id}. Every value shown here comes from
+src\q_guardian\ui\static\js\views\login.js:144:var payload = await api.post(api.endpoints.login, {
+src\q_guardian\ui\static\js\views\login.js:167:var payload = await api.post(api.endpoints.register, {
+src\q_guardian\ui\static\js\views\login.js:174:var loginPayload = await api.post(api.endpoints.login, {
+src\q_guardian\ui\static\js\views\login.js:206:await QG.api.request(api.endpoints.version, {
+src\q_guardian\ui\static\js\views\login.js:215:await QG.api.request(api.endpoints.version, {
+src\q_guardian\ui\static\js\views\models.js:169:status = api.data(await api.get(api.endpoints.models));
+src\q_guardian\ui\static\js\views\observability.js:2:* Consumes GET /api/v1/console/observability which exposes the live
+src\q_guardian\ui\static\js\views\observability.js:91:function doFetch() {
+src\q_guardian\ui\static\js\views\observability.js:93:.get(api.endpoints.observability)
+src\q_guardian\ui\static\js\views\observability.js:155:await doFetch();
+src\q_guardian\ui\static\js\views\observability.js:162:doFetch().then(paint).catch(paint);
+src\q_guardian\ui\static\js\views\observability.js:175:doFetch().then(paint).catch(paint);
+src\q_guardian\ui\static\js\views\pipeline.js:20:var payload = await api.get(api.endpoints.components);
+src\q_guardian\ui\static\js\views\quantum.js:26:var payload = await api.get(api.endpoints.models);
+src\q_guardian\ui\static\js\views\quantum.js:38:participation = (api.data(await api.get(api.endpoints.summary)) || {}).inference || null;
+src\q_guardian\ui\static\js\views\quantum_intelligence.js:488:var modelsPayload = await api.get(api.endpoints.models);
+src\q_guardian\ui\static\js\views\quantum_intelligence.js:500:var summaryPayload = await api.get(api.endpoints.summary);
+src\q_guardian\ui\static\js\views\quantum_intelligence.js:555:api.get(api.endpoints.models).then(function (payload) {
+src\q_guardian\ui\static\js\views\quantum_intelligence.js:588:var payload = await api.post(api.endpoints.scan, body);
+src\q_guardian\ui\static\js\views\reports.js:87:var payload = await api.get(api.endpoints.reports);
+src\q_guardian\ui\static\js\views\reports.js:148:var payload = await api.post(api.endpoints.reports, {
+src\q_guardian\ui\static\js\views\reports.js:182:var data = await api.text(api.endpoints.reportDownload(reportId, format));
+src\q_guardian\ui\static\js\views\rules.js:25:var payload = await api.get(api.endpoints.rules);
+src\q_guardian\ui\static\js\views\scanner.js:2:* Prompt submission through POST /api/v1/analysis/scan with an explicit inference mode
+src\q_guardian\ui\static\js\views\scanner.js:103:api.get(api.endpoints.models).then(function (payload) {
+src\q_guardian\ui\static\js\views\scanner.js:131:var payload = await api.post(api.endpoints.scan, body);
+src\q_guardian\ui\static\js\views\scans.js:96:var scansPayload = await api.get(api.endpoints.scans);
+src\q_guardian\ui\static\js\views\scans.js:97:var preparedPayload = await api.get(api.endpoints.datasetsPrepared);
+src\q_guardian\ui\static\js\views\scans.js:98:var runNamesPayload = await api.get(api.endpoints.training);
+src\q_guardian\ui\static\js\views\scans.js:172:var payload = await api.post(api.endpoints.scans, body);
+src\q_guardian\ui\static\js\views\scan_history.js:76:var payload = await api.get(api.endpoints.scans + "/" + encodeURIComponent(params.id));
+src\q_guardian\ui\static\js\views\security.js:175:var payload = await api.get(api.endpoints.securityDashboard);
+src\q_guardian\ui\static\js\views\settings.js:30:return api.data(await api.get(api.endpoints.datasetsAuthStatus));
+src\q_guardian\ui\static\js\views\settings.js:33:return listOf(await api.get(api.endpoints.datasetsPrepared));
+src\q_guardian\ui\static\js\views\settings.js:36:return listOf(await api.get(api.endpoints.reports));
+src\q_guardian\ui\static\js\views\settings.js:39:return listOf(await api.get(api.endpoints.training));
+src\q_guardian\ui\static\js\views\threats.js:236:var payload = await api.get(api.endpoints.analysis + "?limit=" + LIST_LIMIT);
+src\q_guardian\ui\static\js\views\training.js:4:* pipeline. Sources are /api/v1/training and /api/v1/datasets.
+src\q_guardian\ui\static\js\views\training.js:87:.get(api.endpoints.training + "/" + encodeURIComponent(name))
+src\q_guardian\ui\static\js\views\training.js:208:var payload = await api.post(api.endpoints.trainingEvaluate(name), {});
+src\q_guardian\ui\static\js\views\training.js:231:var runsPayload = await api.get(api.endpoints.training);
+src\q_guardian\ui\static\js\views\training.js:232:var catalogPayload = await api.get(api.endpoints.datasets);
+src\q_guardian\ui\static\js\views\training.js:311:var payload = await api.post(api.endpoints.training, body);

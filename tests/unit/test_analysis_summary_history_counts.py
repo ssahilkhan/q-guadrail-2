@@ -27,13 +27,13 @@ class _WindowedHistory:
     async def add(self, payload: dict[str, Any]) -> None:  # pragma: no cover - unused
         raise NotImplementedError
 
-    async def list_recent(self) -> list[dict[str, Any]]:
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
         total = sum(self._stored.values())
         return [
             {"analysis_id": f"a{i}", "decision": "block"} for i in range(min(total, MAX_HISTORY))
         ]
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:  # pragma: no cover
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:  # pragma: no cover
         return None
 
     async def count_total(self) -> int:

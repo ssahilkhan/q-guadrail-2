@@ -45,12 +45,23 @@ class AnalysisHistoryRepository(Protocol):
         """Persist a single analysis result (newest entry)."""
         ...
 
-    async def list_recent(self) -> list[dict[str, Any]]:
-        """Return up to MAX_HISTORY records, most recent first."""
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
+        """Return up to MAX_HISTORY records, most recent first.
+
+        Args:
+            user_id: If provided and not admin, only return records owned by this user.
+            is_admin: If True, return all records regardless of ownership.
+        """
         ...
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
-        """Return a single record by its analysis ID, or None."""
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
+        """Return a single record by its analysis ID, or None.
+
+        Args:
+            analysis_id: The analysis ID to retrieve.
+            user_id: If provided and not admin, only return the record if owned by this user.
+            is_admin: If True, return the record regardless of ownership.
+        """
         ...
 
     async def count_total(self) -> int:
@@ -138,6 +149,10 @@ class MongoAnalysisHistoryRepository:
             await self.collection.create_index(
                 [("created_at", -1), ("_id", -1)], name="created_at_desc"
             )
+            # User-scoped query index for G-04 cross-user data exposure fix
+            await self.collection.create_index(
+                [("user_id", 1), ("created_at", -1)], name="user_id_created_at_desc"
+            )
         except Exception as exc:
             logger.warning("history_index_creation_failed", error=str(exc))
 
@@ -167,12 +182,16 @@ class MongoAnalysisHistoryRepository:
                 details={"operation": "insert"},
             ) from exc
 
-    async def list_recent(self) -> list[dict[str, Any]]:
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
         """Return up to MAX_HISTORY records, most recent first.
 
         Ordering uses ``created_at`` descending with ``_id`` descending
         as tiebreaker, which reproduces the previous newest-first deque
         behavior across restarts.
+
+        Args:
+            user_id: If provided and not admin, only return records owned by this user.
+            is_admin: If True, return all records regardless of ownership.
 
         Raises:
             DatabaseError: If the query fails.
@@ -182,8 +201,15 @@ class MongoAnalysisHistoryRepository:
         from q_guardian.exceptions.base import DatabaseError
 
         try:
+            # Build query filter
+            query: dict[str, Any] = {}
+            if user_id is not None and not is_admin:
+                # Only return records owned by this user, or records with no user_id (legacy)
+                # are excluded from user-scoped queries
+                query["user_id"] = user_id
+
             cursor = (
-                self.collection.find({}, dict.fromkeys(_INTERNAL_FIELDS, False))
+                self.collection.find(query, dict.fromkeys(_INTERNAL_FIELDS, False))
                 .sort([("created_at", -1), ("_id", -1)])
                 .limit(MAX_HISTORY)
             )
@@ -196,8 +222,13 @@ class MongoAnalysisHistoryRepository:
             ) from exc
         return [_strip_internal(doc) for doc in documents]
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
         """Return one record by analysis ID, or None when unknown.
+
+        Args:
+            analysis_id: The analysis ID to retrieve.
+            user_id: If provided and not admin, only return the record if owned by this user.
+            is_admin: If True, return the record regardless of ownership.
 
         Raises:
             DatabaseError: If the query fails.
@@ -207,8 +238,13 @@ class MongoAnalysisHistoryRepository:
         from q_guardian.exceptions.base import DatabaseError
 
         try:
+            # Build query filter
+            query: dict[str, Any] = {"analysis_id": analysis_id}
+            if user_id is not None and not is_admin:
+                query["user_id"] = user_id
+
             document = await self.collection.find_one(
-                {"analysis_id": analysis_id},
+                query,
                 dict.fromkeys(_INTERNAL_FIELDS, False),
             )
         except PyMongoError as exc:
@@ -290,16 +326,22 @@ class InMemoryAnalysisHistoryRepository:
         self._records.insert(0, dict(record))
         del self._records[self._history_limit :]
 
-    async def list_recent(self) -> list[dict[str, Any]]:
+    async def list_recent(self, user_id: str | None = None, is_admin: bool = False) -> list[dict[str, Any]]:
         """Return the bounded history, most recent first."""
-        return [dict(record) for record in self._records]
+        records = self._records
+        if user_id is not None and not is_admin:
+            records = [r for r in records if r.get("user_id") == user_id]
+        return [dict(record) for record in records]
 
-    async def get_by_id(self, analysis_id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, analysis_id: str, user_id: str | None = None, is_admin: bool = False) -> dict[str, Any] | None:
         """Return one record by analysis ID, or None."""
-        return next(
-            (dict(r) for r in self._records if r.get("analysis_id") == analysis_id),
-            None,
-        )
+        for r in self._records:
+            if r.get("analysis_id") == analysis_id:
+                if user_id is not None and not is_admin:
+                    if r.get("user_id") != user_id:
+                        return None
+                return dict(r)
+        return None
 
     async def count_total(self) -> int:
         """Return the total number of records in the store (unbounded)."""

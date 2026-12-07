@@ -1,0 +1,52 @@
+﻿analysis.py:55:POST /scan
+analysis.py:100:GET /{analysis_id}
+analysis.py:125:GET 
+analytics.py:27:GET /summary
+analytics.py:42:POST /cross
+api_keys.py:193:POST 
+api_keys.py:239:GET 
+api_keys.py:255:GET /options
+api_keys.py:278:GET /{key_id}
+api_keys.py:292:POST /{key_id}/revoke
+api_keys.py:322:POST /{key_id}/rotate
+auth.py:92:POST /login
+auth.py:148:POST /refresh
+auth.py:176:POST /register
+auth.py:228:POST /logout
+console.py:26:GET /rules
+console.py:48:GET /models
+console.py:70:GET /components
+console.py:92:GET /configuration
+console.py:117:GET /summary
+console.py:139:GET /observability
+console.py:165:GET /research
+datasets.py:24:GET 
+datasets.py:39:GET /auth-status
+datasets.py:54:GET /prepared
+datasets.py:69:GET /{dataset_id}
+datasets.py:86:GET /{dataset_id}/access
+datasets.py:103:POST /{dataset_id}/prepare
+health.py:23:GET 
+health.py:24:GET /
+health.py:49:GET /ready
+ibm_quantum.py:253:POST /credentials/save
+ibm_quantum.py:317:POST /credentials/test-connection
+ibm_quantum.py:397:POST /discover-backends
+ibm_quantum.py:487:POST /submit-circuit
+ibm_quantum.py:581:POST /job-status
+ibm_quantum.py:652:POST /job-result
+ibm_quantum.py:745:POST /job-cancel
+ibm_quantum.py:792:POST /experiment-history
+reports.py:35:GET 
+reports.py:50:POST 
+reports.py:71:GET /{report_id}/download
+scans.py:28:GET 
+scans.py:46:GET /{scan_id}
+scans.py:63:POST 
+security.py:31:GET /dashboard
+system.py:25:GET /version
+system.py:51:GET /status
+training.py:28:GET 
+training.py:43:GET /{name}
+training.py:60:POST 
+training.py:93:POST /{name}/evaluate

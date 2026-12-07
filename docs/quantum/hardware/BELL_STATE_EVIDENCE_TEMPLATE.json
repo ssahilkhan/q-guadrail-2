@@ -1,0 +1,175 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bell State Hardware Execution Evidence",
+  "description": "Template for recording Bell state experiment evidence on IBM Quantum hardware. No actual hardware execution has been performed - this is a template for future use.",
+  "type": "object",
+  "properties": {
+    "experiment_metadata": {
+      "type": "object",
+      "properties": {
+        "experiment_name": { "type": "string", "const": "bell_state_preparation" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["planned", "submitted", "running", "completed", "failed"] },
+        "performed_by": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["experiment_name", "date", "status", "performed_by"]
+    },
+    "device_info": {
+      "type": "object",
+      "properties": {
+        "backend_name": { "type": "string" },
+        "num_qubits": { "type": "integer" },
+        "quantum_volume": { "type": "integer" },
+        "basis_gates": { "type": "array", "items": { "type": "string" } },
+        "coupling_map": { "type": "array", "items": { "type": "array", "items": { "type": "integer" } } },
+        "dt": { "type": "number" },
+        "dtm": { "type": "number" },
+        "qubit_properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "qubit": { "type": "integer" },
+              "t1": { "type": "number" },
+              "t2": { "type": "number" },
+              "frequency": { "type": "number" },
+              "readout_error": { "type": "number" },
+              "readout_length": { "type": "number" },
+              "prob_meas0_prep1": { "type": "number" },
+              "prob_meas1_prep0": { "type": "number" }
+            },
+            "required": ["qubit", "t1", "t2", "frequency", "readout_error"]
+          }
+        }
+      },
+      "required": ["backend_name", "num_qubits", "quantum_volume", "basis_gates"]
+    },
+    "circuit": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "num_qubits": { "type": "integer" },
+        "depth": { "type": "integer" },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string" },
+              "qubits": { "type": "array", "items": { "type": "integer" } },
+              "params": { "type": "array", "items": { "type": "number" } }
+            },
+            "required": ["type", "qubits"]
+          }
+        },
+        "measurements": { "type": "array", "items": { "type": "integer" } }
+      },
+      "required": ["name", "num_qubits", "gates", "measurements"]
+    },
+    "execution_parameters": {
+      "type": "object",
+      "properties": {
+        "shots": { "type": "integer", "minimum": 1 },
+        "optimization_level": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "seed": { "type": "integer" },
+        "resilience_level": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "dynamical_decoupling": { "type": "boolean" }
+      },
+      "required": ["shots"]
+    },
+    "job_metadata": {
+      "type": "object",
+      "properties": {
+        "job_id": { "type": "string" },
+        "submission_time": { "type": "string", "format": "date-time" },
+        "completion_time": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["QUEUED", "RUNNING", "DONE", "ERROR", "CANCELLED"] },
+        "queue_position": { "type": "integer" },
+        "queue_time_estimate_s": { "type": "number" }
+      },
+      "required": ["job_id", "submission_time", "status"]
+    },
+    "results": {
+      "type": "object",
+      "properties": {
+        "counts": {
+          "type": "object",
+          "patternProperties": {
+            "^[01]+$": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "probabilities": {
+          "type": "object",
+          "patternProperties": {
+            "^[01]+$": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "shots": { "type": "integer" },
+        "execution_time_ms": { "type": "number" },
+        "job_id": { "type": "string" },
+        "status": { "type": "string", "enum": ["DONE", "ERROR", "CANCELLED"] }
+      },
+      "required": ["counts", "shots", "job_id"]
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "fidelity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bell_state_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "noise_estimate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "readout_errors": {
+          "type": "object",
+          "properties": {
+            "readout_error_01": { "type": "number", "minimum": 0, "maximum": 1 },
+            "readout_error_10": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "chsh_parameter": { "type": "number" },
+        "notes": { "type": "string" }
+      }
+    },
+    "simulator_baseline": {
+      "type": "object",
+      "properties": {
+        "simulator": { "type": "string" },
+        "shots": { "type": "integer" },
+        "counts": {
+          "type": "object",
+          "patternProperties": {
+            "^[01]+$": { "type": "integer" }
+          }
+        },
+        "probabilities": {
+          "type": "object",
+          "patternProperties": {
+            "^[01]+$": { "type": "number" }
+          }
+        },
+        "fidelity": { "type": "number" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "job_id": { "type": "string" },
+        "submission_log": { "type": "string" },
+        "completion_log": { "type": "string" },
+        "raw_job_result": { "type": "object" },
+        "notes": { "type": "string" }
+      }
+    }
+  },
+  "required": [
+    "experiment_metadata",
+    "device_info",
+    "circuit",
+    "execution_parameters",
+    "job_metadata",
+    "results",
+    "analysis",
+    "simulator_baseline",
+    "evidence"
+  ]
+}

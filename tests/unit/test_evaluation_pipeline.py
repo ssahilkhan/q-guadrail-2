@@ -252,6 +252,9 @@ class TestCheckpointLoadHardening:
         directory = tmp_path / "bad"
         directory.mkdir()
         joblib.dump(["not", "a", "state"], directory / "hybrid_evaluator.joblib")
+        from q_guardian.security.artifact_integrity import write_sidecar
+
+        write_sidecar(directory / "hybrid_evaluator.joblib")  # integrity ok; the payload shape is not
         with pytest.raises(SecurityError, match="format"):
             HybridEvaluator.load_state(directory)
 

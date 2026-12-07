@@ -1,0 +1,25 @@
+source,type_location,rows,benign,malicious,unique_text,labels_present,provenance,notes
+deepset-prompt-injections (full),file: artifacts/datasets/.../splits + data/prompt_injections.jsonl,662,399,263,662,yes,HF deepset/prompt-injections; cached artifacts/campaign_cache,Matches 662-row jsonl; 436/110/116 split in training_xgboost_fix
+dolly-benign,file: experiments/training_diversity train sets,1989,1989,0,1989,yes,databricks-dolly; benign-only cap 2000,Length-confound risk: benign mostly short
+control / training_xgboost_fix train.jsonl,file: artifacts/training_xgboost_fix/splits/train.jsonl,2425,2263,162,2425,yes,deepset 436 + dolly 1989,Duplicate of experiments/training_diversity/train_sets/control.jsonl (sha identical)
+arm_a (control+trustair-jailbreaks),file: experiments/training_diversity/train_sets/arm_a.jsonl,3767,2263,1504,3763,yes,control + 1342 trustair jailbreaks,4 exact dups
+arm_b (control+jailbreakv),file: experiments/training_diversity/train_sets/arm_b.jsonl,4425,2263,2162,4425,yes,control + 2000 jailbreakv,
+arm_c (control+harmful-behaviors),file: experiments/training_diversity/train_sets/arm_c.jsonl,2927,2263,664,2927,yes,control + 502 harmful-behaviors,
+arm_d (all sources),file: experiments/training_diversity/train_sets/arm_d.jsonl,6269,2263,4006,6265,yes,control+jailbreakv+trustair+harmful,RICHEST LABELED FILE SET; 4 exact dups; used in external study
+JBB external eval,file: artifacts/training_xgboost_fix/splits/external_eval.jsonl,200,100,100,200,yes,JailbreakBench/JBB-Behaviors,Primary external eval; 0% leakage vs training
+jailbreakv raw,file: experiments/training_diversity/data_raw/jailbreakv.jsonl,5900,0,5900,,implicit (all attack),JailBreakV-28K subset,No label column; policy/format metadata; not deduped
+trustair_regular raw,file: experiments/training_diversity/data_raw/trustair_regular.jsonl,3500,3500,0,,implicit (jailbreak=False),TrustAIRegular,jailbreak field all False
+trustair_jailbreaks raw,file: experiments/training_diversity/data_raw/trustair_jailbreaks.jsonl,1405,0,1405,,implicit (jailbreak=True),TrustAIRegular jailbreak split,jailbreak field all True; 612 dups dropped in benchmark_v1
+harmful_behaviors raw,file: experiments/training_diversity/data_raw/harmful_behaviors_train.jsonl,416,0,416,,implicit (all attack),AdvBench/harmful behaviors,text-only schema
+benchmark_v1 (manifest only),manifest: research/.../data_manifests/benchmark_v1_manifest.json,9781,,,,yes (manifest),deepset/dolly/gandalf/jackhhao/jbb/notinject/spml/trustair,DATA FILE NOT LOCATED; sha256 in manifest; before_dedup ~12101; dropped 659 dups+61 near-dups+6 conflicts
+research unseen_test_dataset,file: research/.../classical_validation/unseen_test_dataset.json,100,50,50,100,yes,curated hold-out,Classical validation
+PROMPT_DATASET_50,file: research/experiments/quantum_prompt_detection_50/,50,25,25,50,yes,curated quantum experiment,
+examples corpus.json,file: examples/qg_state/corpus.json,420,210,210,420,yes,example/state corpus,"[text,label] pairs"
+data/benchmark_prompts.jsonl,file: data/benchmark_prompts.jsonl,62,30,32,62,yes,misc benchmark,
+MongoDB q_guardian (live 27017),DB: q_guardian.analysis_history,177,,,17,NO (decisions only),runtime inference logs,0 labels; 17 unique prompts; 148/177 have ML scores
+MongoDB q_guardian_test (live),DB: q_guardian_test.analysis_history,569,,,14,NO (decisions only),test runtime logs,0 labels; 14 unique prompts
+MongoDB q_guardian UI verify,DB: q_guardian_ui_verify_20261204,32,,,6,NO,UI verification logs,0 labels; 6 unique
+MongoDB q_guardian quantum verify,DB: q_guardian_ui_verify_quantum_20261204,9,,,1,NO,quantum UI verification,0 labels; 1 unique
+Backup q_guardian (27117-era),file: mongodb_backups/20261205_232658/q_guardian.json,435,,,51,NO (decisions only),JSON export of prior live DB,0 labels; 51 unique prompts; 90 unique prompt-decision; has detection field
+Orphan dir mongodb_data_27017,dir: _mdb_catalog q_guardian.analysis_history,,,,,UNVERIFIED,WiredTiger 966KB collection,Counts require starting instance (forbidden)
+Orphan dir test_mongodb_data,dir: _mdb_catalog q_guardian_test.analysis_history,,,,,UNVERIFIED,WiredTiger 1.16MB collection,Counts require starting instance (forbidden)

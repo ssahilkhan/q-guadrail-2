@@ -1,0 +1,622 @@
+{
+  "root": "D:\\Projects\\Quantum\\Q_Gaudrail_main_candidate",
+  "files_total": 29140,
+  "bytes_total": 1548970021,
+  "venv": {
+    "files": 25169,
+    "bytes": 759620074
+  },
+  "non_venv": {
+    "files": 3971,
+    "bytes": 789349947
+  },
+  "by_top_level": {
+    ".venv": {
+      "files": 25169,
+      "bytes": 759620074
+    },
+    "test_mongodb_data": {
+      "files": 37,
+      "bytes": 216147825
+    },
+    "mongodb_data_27017": {
+      "files": 52,
+      "bytes": 213942331
+    },
+    ".mypy_cache": {
+      "files": 18,
+      "bytes": 160018661
+    },
+    "artifacts": {
+      "files": 136,
+      "bytes": 59847822
+    },
+    "experiments": {
+      "files": 35,
+      "bytes": 37476509
+    },
+    "research": {
+      "files": 418,
+      "bytes": 35696215
+    },
+    "tests": {
+      "files": 977,
+      "bytes": 24253856
+    },
+    "logs": {
+      "files": 2,
+      "bytes": 11405465
+    },
+    "src": {
+      "files": 1344,
+      "bytes": 10676185
+    },
+    "docs": {
+      "files": 177,
+      "bytes": 5684020
+    },
+    "mongodb_backups": {
+      "files": 3,
+      "bytes": 4798816
+    },
+    "build": {
+      "files": 487,
+      "bytes": 3222064
+    },
+    "dist": {
+      "files": 2,
+      "bytes": 1714786
+    },
+    "reports": {
+      "files": 41,
+      "bytes": 1311487
+    },
+    "examples": {
+      "files": 16,
+      "bytes": 1057341
+    },
+    "scripts": {
+      "files": 113,
+      "bytes": 798962
+    },
+    ".pytest_cache": {
+      "files": 5,
+      "bytes": 611562
+    },
+    "(root)": {
+      "files": 71,
+      "bytes": 360644
+    },
+    ".ruff_cache": {
+      "files": 16,
+      "bytes": 109462
+    },
+    "data": {
+      "files": 2,
+      "bytes": 104190
+    },
+    "FINAL_CONSOLIDATION": {
+      "files": 7,
+      "bytes": 94345
+    },
+    ".github": {
+      "files": 3,
+      "bytes": 9348
+    },
+    "deploy": {
+      "files": 5,
+      "bytes": 4663
+    },
+    "docker": {
+      "files": 2,
+      "bytes": 1899
+    },
+    "configs": {
+      "files": 1,
+      "bytes": 1059
+    },
+    "api": {
+      "files": 1,
+      "bytes": 430
+    }
+  },
+  "by_extension": {
+    ".pyc": {
+      "files": 11359,
+      "bytes": 216623587
+    },
+    ".py": {
+      "files": 11265,
+      "bytes": 162252203
+    },
+    "(none)": {
+      "files": 1856,
+      "bytes": 5963042
+    },
+    ".pyi": {
+      "files": 1148,
+      "bytes": 5506820
+    },
+    ".pyd": {
+      "files": 498,
+      "bytes": 154095616
+    },
+    ".md": {
+      "files": 320,
+      "bytes": 3942772
+    },
+    ".txt": {
+      "files": 271,
+      "bytes": 3531283
+    },
+    ".json": {
+      "files": 246,
+      "bytes": 35479072
+    },
+    ".cpp": {
+      "files": 177,
+      "bytes": 2698870
+    },
+    ".hpp": {
+      "files": 157,
+      "bytes": 2347658
+    },
+    ".lib": {
+      "files": 136,
+      "bytes": 2754680
+    },
+    ".mat": {
+      "files": 111,
+      "bytes": 70756
+    },
+    ".a": {
+      "files": 106,
+      "bytes": 188864
+    },
+    ".c": {
+      "files": 103,
+      "bytes": 964370
+    },
+    ".typed": {
+      "files": 102,
+      "bytes": 1671
+    },
+    ".gz": {
+      "files": 102,
+      "bytes": 1096494
+    },
+    ".h": {
+      "files": 91,
+      "bytes": 3115751
+    },
+    ".csv": {
+      "files": 87,
+      "bytes": 4338726
+    },
+    ".js": {
+      "files": 84,
+      "bytes": 883585
+    },
+    ".wt": {
+      "files": 64,
+      "bytes": 3788800
+    },
+    ".pyx": {
+      "files": 62,
+      "bytes": 771751
+    },
+    ".f90": {
+      "files": 62,
+      "bytes": 30836
+    },
+    ".exe": {
+      "files": 54,
+      "bytes": 32432693
+    },
+    ".sav": {
+      "files": 48,
+      "bytes": 216099
+    },
+    ".pxd": {
+      "files": 46,
+      "bytes": 368975
+    },
+    ".npy": {
+      "files": 31,
+      "bytes": 459258
+    },
+    ".png": {
+      "files": 28,
+      "bytes": 3439821
+    },
+    ".jsonl": {
+      "files": 28,
+      "bytes": 41881752
+    },
+    ".dat": {
+      "files": 27,
+      "bytes": 2000085
+    },
+    ".build": {
+      "files": 26,
+      "bytes": 42663
+    },
+    ".f": {
+      "files": 25,
+      "bytes": 12340
+    },
+    ".tp": {
+      "files": 24,
+      "bytes": 479222
+    },
+    ".wav": {
+      "files": 22,
+      "bytes": 72226
+    },
+    ".npz": {
+      "files": 21,
+      "bytes": 3592233
+    },
+    ".rst": {
+      "files": 19,
+      "bytes": 73846
+    },
+    ".db": {
+      "files": 16,
+      "bytes": 160018432
+    },
+    ".arff": {
+      "files": 16,
+      "bytes": 210729
+    },
+    ".raw": {
+      "files": 16,
+      "bytes": 72863
+    },
+    ".pkl": {
+      "files": 14,
+      "bytes": 813139
+    },
+    ".log": {
+      "files": 12,
+      "bytes": 335650
+    },
+    ".dll": {
+      "files": 11,
+      "bytes": 160049192
+    },
+    ".yml": {
+      "files": 9,
+      "bytes": 17875
+    },
+    ".bz2": {
+      "files": 9,
+      "bytes": 198989
+    },
+    ".pdf": {
+      "files": 9,
+      "bytes": 3533312
+    },
+    ".toml": {
+      "files": 8,
+      "bytes": 43442
+    },
+    ".pyf": {
+      "files": 8,
+      "bytes": 2851
+    },
+    ".tpl": {
+      "files": 8,
+      "bytes": 8896
+    },
+    ".tab": {
+      "files": 8,
+      "bytes": 99334
+    },
+    ".sha256": {
+      "files": 8,
+      "bytes": 25553
+    },
+    ".svg": {
+      "files": 8,
+      "bytes": 60393
+    },
+    ".css": {
+      "files": 7,
+      "bytes": 107605
+    },
+    ".lock": {
+      "files": 7,
+      "bytes": 446
+    },
+    ".joblib": {
+      "files": 7,
+      "bytes": 54082221
+    },
+    ".html": {
+      "files": 6,
+      "bytes": 977158
+    },
+    ".sh": {
+      "files": 6,
+      "bytes": 10171
+    },
+    ".bat": {
+      "files": 6,
+      "bytes": 4806
+    },
+    ".ini": {
+      "files": 5,
+      "bytes": 5849
+    },
+    ".gzip": {
+      "files": 5,
+      "bytes": 4093
+    },
+    ".lzma": {
+      "files": 5,
+      "bytes": 3467
+    },
+    ".xz": {
+      "files": 5,
+      "bytes": 3720
+    },
+    ".whl": {
+      "files": 4,
+      "bytes": 3797232
+    },
+    ".tmpl": {
+      "files": 4,
+      "bytes": 5549
+    },
+    ".inc": {
+      "files": 4,
+      "bytes": 8980
+    },
+    ".apache": {
+      "files": 4,
+      "bytes": 40696
+    },
+    ".bsd": {
+      "files": 4,
+      "bytes": 5376
+    },
+    ".mmd": {
+      "files": 4,
+      "bytes": 12330
+    },
+    ".turtle": {
+      "files": 4,
+      "bytes": 6454
+    },
+    ".tag": {
+      "files": 3,
+      "bytes": 427
+    },
+    ".pth": {
+      "files": 3,
+      "bytes": 408
+    },
+    ".z": {
+      "files": 3,
+      "bytes": 123
+    },
+    ".nc": {
+      "files": 3,
+      "bytes": 3432
+    },
+    ".docx": {
+      "files": 3,
+      "bytes": 303271
+    },
+    ".0000000001": {
+      "files": 3,
+      "bytes": 314572800
+    },
+    ".example": {
+      "files": 2,
+      "bytes": 7936
+    },
+    ".yaml": {
+      "files": 2,
+      "bytes": 2407
+    },
+    ".cfg": {
+      "files": 2,
+      "bytes": 378
+    },
+    ".pem": {
+      "files": 2,
+      "bytes": 459509
+    },
+    ".bib": {
+      "files": 2,
+      "bytes": 8581
+    },
+    ".xslt": {
+      "files": 2,
+      "bytes": 8691
+    },
+    ".a99": {
+      "files": 2,
+      "bytes": 1752
+    },
+    ".b99": {
+      "files": 2,
+      "bytes": 3044
+    },
+    ".pc": {
+      "files": 2,
+      "bytes": 755
+    },
+    ".r": {
+      "files": 2,
+      "bytes": 15180
+    },
+    ".zi": {
+      "files": 2,
+      "bytes": 210032
+    },
+    ".cmake": {
+      "files": 2,
+      "bytes": 3407
+    },
+    ".jpg": {
+      "files": 2,
+      "bytes": 339640
+    },
+    ".pxi": {
+      "files": 2,
+      "bytes": 5029
+    },
+    ".csh": {
+      "files": 2,
+      "bytes": 4969
+    },
+    ".fish": {
+      "files": 2,
+      "bytes": 6319
+    },
+    ".ps1": {
+      "files": 2,
+      "bytes": 38456
+    },
+    ".bson": {
+      "files": 2,
+      "bytes": 228
+    },
+    ".interim": {
+      "files": 2,
+      "bytes": 71996
+    },
+    ".backup": {
+      "files": 1,
+      "bytes": 6222
+    },
+    ".ipynb": {
+      "files": 1,
+      "bytes": 1266463
+    },
+    ".scss": {
+      "files": 1,
+      "bytes": 22288
+    },
+    ".conf": {
+      "files": 1,
+      "bytes": 43
+    },
+    ".xsd": {
+      "files": 1,
+      "bytes": 2223
+    },
+    ".f95": {
+      "files": 1,
+      "bytes": 144
+    },
+    ".template": {
+      "files": 1,
+      "bytes": 1855
+    },
+    ".fits": {
+      "files": 1,
+      "bytes": 8640
+    },
+    ".0": {
+      "files": 1,
+      "bytes": 17100
+    },
+    ".mplstyle": {
+      "files": 1,
+      "bytes": 898
+    },
+    ".pdb": {
+      "files": 1,
+      "bytes": 27963392
+    },
+    ".cu": {
+      "files": 1,
+      "bytes": 6923
+    },
+    ".renv": {
+      "files": 1,
+      "bytes": 1052
+    },
+    ".pl": {
+      "files": 1,
+      "bytes": 104
+    },
+    ".mod": {
+      "files": 1,
+      "bytes": 43
+    },
+    ".go": {
+      "files": 1,
+      "bytes": 29
+    },
+    ".rs": {
+      "files": 1,
+      "bytes": 13
+    },
+    ".rockspec": {
+      "files": 1,
+      "bytes": 212
+    },
+    ".gemspec": {
+      "files": 1,
+      "bytes": 195
+    },
+    ".ani": {
+      "files": 1,
+      "bytes": 4362
+    },
+    ".xml": {
+      "files": 1,
+      "bytes": 628
+    },
+    ".in": {
+      "files": 1,
+      "bytes": 193
+    },
+    ".nu": {
+      "files": 1,
+      "bytes": 3520
+    },
+    ".xsh": {
+      "files": 1,
+      "bytes": 4699
+    },
+    ".pptx": {
+      "files": 1,
+      "bytes": 357144
+    },
+    ".2026-12-05": {
+      "files": 1,
+      "bytes": 11398893
+    },
+    ".2026-12-05t15-07-34z-00000": {
+      "files": 1,
+      "bytes": 39564
+    },
+    ".2026-12-05t15-10-56z-00000": {
+      "files": 1,
+      "bytes": 2375965
+    },
+    ".0000000002": {
+      "files": 1,
+      "bytes": 104857600
+    },
+    ".tex": {
+      "files": 1,
+      "bytes": 99167
+    },
+    ".2026-12-05t12-02-03z-00000": {
+      "files": 1,
+      "bytes": 4376454
+    }
+  },
+  "hashing": {
+    "hashed": 17554,
+    "skipped_large_in_dup_groups": 4,
+    "unique_size_unhashed": 11582
+  }
+}

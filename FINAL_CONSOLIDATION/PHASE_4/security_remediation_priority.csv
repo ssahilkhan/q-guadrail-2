@@ -1,0 +1,11 @@
+id,severity,finding,component,affected_files,precedes,owner_decision,notes
+S-01,High,Global analysis-history exposure,analysis endpoint,api/v1/endpoints/analysis.py,release,no,no per-user scoping
+S-02,Medium,Legacy loader docstring claims sha256 but no hash compare,models/loading.py,src/q_guardian/models/loading.py,release,yes,containment+size+sidecar existence present; hash compare absent
+S-03,Medium,IBM token persisted to os.environ and .env,ibm endpoints,api/v1/endpoints/ibm_quantum.py,hardware-use,yes,durable plaintext secret
+S-04,Medium,SecretManager bypass via direct env/settings reads,secret_management,secret_management/*,release,no,
+S-05,Low,JWT iss/aud not validated,auth,security/auth.py,release,no,
+S-06,Low,Refresh tokens not rotated,auth,security/auth.py,release,no,
+S-07,Medium,MongoDB auth disabled (observed),database,deploy config,deploy,yes,env-dependent
+S-08,Low,AUTHZ_MODE stale docstring,http_auth,security/http_auth.py,release,no,behavior enforce default
+S-09,Info,Route permission validation present,authz,security/http_auth.py,none,n/a,positive control
+S-10,Info,Permission catalog consistent 4 roles/21 perms,authz,security/auth.py,none,n/a,verified

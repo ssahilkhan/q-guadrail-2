@@ -1,0 +1,29 @@
+view,file,endpoints_called,backend_exists,notes
+dashboard,views/dashboard.js,/api/v1/analytics/summary;/api/v1/scans;/api/v1/health;/api/v1/system/status;/api/v1/console/summary;POST /api/v1/analysis/scan,yes,workflow overview + inline scanner
+scanner,views/scanner.js,/api/v1/console/models;POST /api/v1/analysis/scan,yes,inference panels shared
+security,views/security.js,/api/v1/security/dashboard,yes,real backend data
+detection,views/detection.js,/api/v1/analysis;/api/v1/analysis/{id},yes,list + detail
+threats,views/threats.js,/api/v1/analysis?limit,yes,client-side filter
+historical,views/historical.js,/api/v1/analysis?limit=200,yes,charts via analytics
+pipeline,views/pipeline.js,/api/v1/console/components,yes,read-only
+rules,views/rules.js,/api/v1/console/rules,yes,read-only
+models,views/models.js,/api/v1/console/models,yes,read-only
+quantum,views/quantum.js,/api/v1/console/models;/api/v1/console/summary,yes,separates capability/trained/executed/contributed
+quantum_intelligence,views/quantum_intelligence.js,/api/v1/console/models;/api/v1/console/summary;POST /api/v1/analysis/scan,yes,static research tables labeled; demo binding suspect
+ibm_quantum_dashboard,views/ibm_quantum_dashboard.js,credentials/save;test-connection;discover-backends;submit-circuit;job-status;job-result;experiment-history,yes,flashMessage undefined; measure gate mismatch; job-cancel unused
+datasets,views/datasets.js,/api/v1/datasets;auth-status;prepared;POST prepare,yes,
+training,views/training.js,/api/v1/training;POST training;evaluate;datasets,yes,
+scans,views/scans.js,/api/v1/scans;datasets/prepared;training;POST scans,yes,
+scan_history,views/scan_history.js,/api/v1/scans/{id},yes,
+analytics,views/analytics.js,POST /api/v1/analytics/cross,yes,manual report path input
+reports,views/reports.js,/api/v1/reports;POST reports;download,yes,
+settings,views/settings.js,datasets auth-status;prepared;reports;training,yes,read-only
+api_keys,views/api_keys.js,/api/v1/api-keys;options;create;revoke;rotate,yes,one-time secret in memory
+evaluation,views/evaluation.js,/api/v1/console/research,yes,read-only
+benchmarks,views/benchmarks.js,/api/v1/console/research,yes,read-only
+audit,views/audit.js,/api/v1/console/summary;configuration;/api/v1/analysis,yes,composed not dedicated
+observability,views/observability.js,/api/v1/console/observability,yes,polls 30s; cleanup uncertain
+configuration,views/configuration.js,/api/v1/console/configuration,yes,redacted
+documentation,views/documentation.js,/api/v1/system/version,yes,hardcoded endpoint catalog
+login,views/login.js,/api/v1/auth/login;register;version probe,yes,supports JWT and API key
+inference_panels,views/inference_panels.js,none (shared renderer),n/a,used by scanner/detection/quantum

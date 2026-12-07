@@ -22,6 +22,8 @@ from q_guardian.api.v1.endpoints import (
     console,
     datasets,
     health,
+    ibm_quantum,
+    quantum_lab,
     reports,
     scans,
     security,
@@ -88,6 +90,15 @@ api_v1_router.include_router(
     analytics.router,
     tags=["Analytics"],
     prefix="/analytics",
+)
+api_v1_router.include_router(
+    ibm_quantum.router,
+    tags=["IBM Quantum"],
+)
+api_v1_router.include_router(
+    quantum_lab.router,
+    tags=["Quantum Lab"],
+    prefix="/quantum",
 )
 api_v1_router.include_router(
     reports.router,

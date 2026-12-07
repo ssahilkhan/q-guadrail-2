@@ -27,6 +27,7 @@ GRANTS: Mapping[str, frozenset[str]] = {
     "auth.bootstrap": frozenset({"AUTH_USERS", "API_KEYS"}),
     "database.mongo": frozenset({"MONGODB_URL"}),
     "ml.datasets": frozenset({"HF_TOKEN"}),
+    "quantum.runtime": frozenset({"IBM_QUANTUM_TOKEN"}),
 }
 
 _manager: SecretManager | None = None

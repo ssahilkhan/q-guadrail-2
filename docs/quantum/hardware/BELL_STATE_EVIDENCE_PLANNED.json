@@ -1,0 +1,96 @@
+{
+  "experiment_metadata": {
+    "experiment_name": "bell_state_preparation",
+    "date": "2026-XX-XX",
+    "status": "planned",
+    "performed_by": "Q-Guardian Research Team",
+    "notes": "PLANNED EXPERIMENT - No actual hardware execution has been performed. This is a template for future use when IBM Quantum hardware access is available."
+  },
+  "device_info": {
+    "backend_name": "ibm_brisbane",
+    "num_qubits": 127,
+    "quantum_volume": 128,
+    "basis_gates": ["id", "rz", "sx", "x", "cx", "cz"],
+    "coupling_map": null,
+    "dt": 2.222e-7,
+    "dtm": 1.0e-6,
+    "qubit_properties": []
+  },
+  "circuit": {
+    "name": "bell_state_phi_plus",
+    "description": "Bell state |Φ+⟩ = (|00⟩ + |11⟩)/√2 preparation circuit",
+    "num_qubits": 2,
+    "depth": 2,
+    "gates": [
+      {
+        "type": "h",
+        "qubits": [0],
+        "params": []
+      },
+      {
+        "type": "cx",
+        "qubits": [0, 1],
+        "params": []
+      }
+    ],
+    "measurements": [0, 1]
+  },
+  "execution_parameters": {
+    "shots": 1024,
+    "optimization_level": 3,
+    "seed": 42,
+    "resilience_level": 1,
+    "dynamical_decoupling": false
+  },
+  "job_metadata": {
+    "job_id": "PENDING",
+    "submission_time": "2026-XX-XXT00:00:00Z",
+    "completion_time": null,
+    "status": "planned",
+    "queue_position": null,
+    "queue_time_estimate_s": null
+  },
+  "results": {
+    "counts": {},
+    "probabilities": {},
+    "shots": 1024,
+    "execution_time_ms": null,
+    "job_id": "PENDING",
+    "status": "planned"
+  },
+  "analysis": {
+    "fidelity": null,
+    "bell_state_probability": null,
+    "noise_estimate": null,
+    "readout_errors": {
+      "readout_error_01": null,
+      "readout_error_10": null
+    },
+    "chsh_parameter": null,
+    "notes": "No hardware execution performed. This is a planned experiment template."
+  },
+  "simulator_baseline": {
+    "simulator": "local-simulator (numpy statevector)",
+    "shots": 1024,
+    "counts": {
+      "00": 512,
+      "11": 512,
+      "01": 0,
+      "10": 0
+    },
+    "probabilities": {
+      "00": 0.5,
+      "11": 0.5,
+      "01": 0.0,
+      "10": 0.0
+    },
+    "fidelity": 1.0
+  },
+  "evidence": {
+    "job_id": "PENDING",
+    "submission_log": "No submission performed - experiment planned only",
+    "completion_log": "No completion - experiment not executed",
+    "raw_job_result": null,
+    "notes": "This is a planned experiment template. No actual IBM QPU execution has been performed. The quantum-hardware directory at D:\\QGuardianData\\quantum-hardware contains only a virtual environment without project files. The QUANTUM_HARDWARE_VALIDATION.md in the main repository explicitly states: 'No quantum hardware execution has been performed or tested.'"
+  }
+}

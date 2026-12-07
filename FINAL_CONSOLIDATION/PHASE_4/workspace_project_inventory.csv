@@ -1,0 +1,30 @@
+name,path,kind,is_git,head,branch_or_state,dirty_count,has_app_package,purpose,classification
+Q_Gaudrail,D:\Projects\Quantum\Q_Gaudrail,main repo working dir,repo,96dca74,feature/auth-middleware-wiring,31,yes,primary git repo working tree,git-main
+Q_Gaudrail_main_candidate,D:\Projects\Quantum\Q_Gaudrail_main_candidate,worktree,worktree,e1c4c8c,release/v2.0.0-publication,92,yes,consolidation target,git-worktree-target
+Q_Gaudrail_integration_wt,D:\Projects\Quantum\Q_Gaudrail_integration_wt,worktree,worktree,a8f00dd,integration/recovery-replay,0,yes,integration staging,git-worktree
+Q_Gaudrail_phase2,D:\Projects\Quantum\Q_Gaudrail_phase2,worktree,worktree,2c8b14f,phase2/architecture,168,yes,phase2 architecture + uncommitted hardening,git-worktree
+Q_Gaudrail_phase2_verification,D:\Projects\Quantum\Q_Gaudrail_phase2_verification,worktree,worktree,6b16a3b,detached,8,yes,verification,git-worktree
+Q_Gaudrail_phase3,D:\Projects\Quantum\Q_Gaudrail_phase3,worktree,worktree,6b16a3b,detached,6,yes,phase3,git-worktree
+Q_Gaudrail_phase3_qv2,D:\Projects\Quantum\Q_Gaudrail_phase3_qv2,worktree,worktree,bd00869,phase3/quantum-model-v2,23,yes,qv2 model work,git-worktree
+Q_Gaudrail_phase5,D:\Projects\Quantum\Q_Gaudrail_phase5,worktree,worktree,0331f8e,feature/phase5-frontend-ops,0,yes,phase5 frontend/sdk/security,git-worktree
+Q_Gaudrail_phase6,D:\Projects\Quantum\Q_Gaudrail_phase6,worktree,worktree,208b224,feature/phase6-deployment-hardening,0,yes,phase6 deploy,git-worktree
+Q_Gaudrail_phase7,D:\Projects\Quantum\Q_Gaudrail_phase7,worktree,worktree,264647f,integration/phase7,0,yes,phase7 detection reliability,git-worktree
+Q_Gaudrail_recovery_wt,D:\Projects\Quantum\Q_Gaudrail_recovery_wt,worktree,worktree,a813d13,recovery/main-candidate-functional-fixes,0,yes,recovery replay,git-worktree
+Q_Gaudrail_research_qexp_20261204_111357,D:\Projects\Quantum\Q_Gaudrail_research_qexp_20261204_111357,worktree,worktree,2f5ae89,detached,1,yes,quantum experiment report,git-worktree
+Q_Gaudrail_unified,D:\Projects\Quantum\Q_Gaudrail_unified,worktree,worktree,2a0b326,integration/unified-inference,2,yes,unified inference,git-worktree
+Q_Gaudrail_phase7_backup_20261204,D:\Projects\Quantum\Q_Gaudrail_phase7_backup_20261204,backup worktree,worktree,264647f,integration/phase7,0,yes,phase7 backup,git-worktree-backup
+qg_clean,C:/Users/hp/AppData/Local/Temp/opencode/qg_clean,worktree,temp worktree,e1c4c8c,detached,0,temp clean checkout,temp-worktree
+fix_work_ci,D:/QGuardianData/fix_work/ci,worktree,worktree,57c9b5c,ci/repair-pr-checks,?,y,ci fix,external-worktree
+fix_work_docs,D:/QGuardianData/fix_work/docs_wt,worktree,worktree,216372b,detached,?,y,docs/release main-candidate,external-worktree
+fix_work_pr13,D:/QGuardianData/fix_work/pr13,worktree,worktree,53d1a6d,fix/pr13-release-blockers,?,y,PR13 release blockers,external-worktree
+Q_Gaudrail_backups,D:\Projects\Quantum\Q_Gaudrail_backups,backup dir,no,-,-,-,no,patches/evidence snapshots,cold-backup
+Q_Gaudrail_backup_20261204,D:\Projects\Quantum\Q_Gaudrail_backup_20261204,backup dir,no,-,-,-,no,2 migration md plans,cold-backup
+Q_Gaudrail_recovery,D:\Projects\Quantum\Q_Gaudrail_recovery,recovery dir,no,-,-,-,no,35-file patch+manifest+sha,recovery-artifact
+Q_Gaudrail_recovery_raw,D:\Projects\Quantum\Q_Gaudrail_recovery_raw,recovery dir,no,-,-,-,no,raw 35 files,recovery-artifact
+Q_Gaudrail_research,D:\Projects\Quantum\Q_Gaudrail_research,research workspace,no,-,-,-,no,paper/data/pinned_914dec0,research-workspace
+Q_Gaudrail_research_backup_20261205,D:\Projects\Quantum\Q_Gaudrail_research_backup_20261205,backup,no,-,-,-,no,research zip+sha,research-backup
+_backups,D:\Projects\Quantum\_backups,bundles,no,-,-,-,no,origin_main+unified bundles,git-bundles
+QuantumDevTOOL,D:\Projects\Quantum\QuantumDevTOOL,dev tool repo,broken-git,-,-,-,no,IDE tooling,third-party-tool
+quantumdev-studio,D:\Projects\Quantum\QuantumDevTOOL\quantumdev-studio,independent repo,repo,0548e7b,main,-,no,IDE shell v0.3.0,third-party-tool
+src,D:\Projects\Quantum\src,empty dir,no,-,-,-,no,empty,scratch
+logs,D:\Projects\Quantum\logs,logs,no,-,-,-,no,q_guardian.log,logs

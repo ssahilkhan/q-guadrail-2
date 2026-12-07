@@ -1,0 +1,18 @@
+directory,lineage_evidence,development_role,first_commit,latest_commit,integration_status,notes
+main_candidate,release/v2.0.0-publication; 149 commits reachable; 141 since v1.1.0,consolidation target,e1c4c8c,HEAD,current,92 dirty
+Q_Gaudrail,feature/auth-middleware-wiring 77 behind,mirror of old auth branch,96dca74,docs commit,ancestor-only,archify diagrams untracked
+phase2,phase2/architecture 94 behind + 168 dirty,early architecture + later hardening,2c8b14f,chore consolidate,mostly superseded,unique sdk/response extras
+phase2_verification,detached 6b16a3b 32 behind,verification of phase2 fixes,6b16a3b,fix install,superseded,
+phase3,detached 6b16a3b 32 behind,phase3 verification,6b16a3b,same,superseded,
+phase3_qv2,phase3/quantum-model-v2 32 behind,quantum model v2 training,bd00869,docs,partially integrated (bundle repacked),preprocessing newer in main
+phase5,feature/phase5-frontend-ops 93 behind,security dashboard+SDK+API-key harden,0331f8e,feat phase5,integrated into later,clean
+phase6,feature/phase6-deployment-hardening 78 behind,deployment hardening,208b224,phase6 report,integrated,clean
+phase7,integration/phase7 51 behind,detection reliability/integration,264647f,release phase7,integrated,clean
+recovery_wt,recovery 41 behind,replay of functional fixes,a813d13,ruff cleanup,duplicate of integration_wt,clean
+research_qexp,detached quantum experiments,experiment run,2f5ae89,ui apostrophe fix,research output,untracked report
+unified,integration/unified-inference 48 behind,unified inference,2a0b326,ui ML status fix,integrated,clean
+fix_work_ci,ci/repair-pr-checks 1 ahead,CI repair,57c9b5c,ci make pr checks meaningful,NOT integrated,unique
+fix_work_docs,release/main-candidate 14 behind,github release branch,216372b,merge,superseded by HEAD,
+fix_work_pr13,fix/pr13 16 behind,release blockers,53d1a6d,docs release correction,superseded,
+Q_Gaudrail_research,non-git pinned_914dec0,research paper workspace,-,-,preserved separately,final_summary/paper/data
+QuantumDevTOOL/quantumdev-studio,independent repo v0.3.0 (2026-07-10),IDE tooling,-,main,unrelated product,tools only

@@ -9,7 +9,7 @@ import structlog
 
 from q_guardian.exceptions.base import SecurityError
 from q_guardian.ml.enums import ModelStatus
-from q_guardian.security.artifact_integrity import validate_artifact, write_sidecar
+from q_guardian.security.artifact_integrity import validate_artifact, write_sidecar, restricted_pickle_load
 
 if TYPE_CHECKING:
     from q_guardian.ml.data import ModelMetadata
@@ -118,10 +118,8 @@ class ModelStorage:
         Raises:
             FileNotFoundError: If the artifact doesn't exist.
             ValueError: If artifact_path is empty.
-            SecurityError: If path traversal or size limit exceeded.
+            SecurityError: If path traversal, size limit exceeded, or integrity check fails.
         """
-        import joblib
-
         if not metadata.artifact_path:
             msg = f"Model '{metadata.name}' has no artifact_path"
             raise ValueError(msg)
@@ -134,9 +132,8 @@ class ModelStorage:
             resolved_path, self._base_path, max_bytes=_MAX_ARTIFACT_SIZE, require_sidecar=True
         )
 
-        # joblib/pickle executes code on load; the checks above are not a substitute for
-        # only loading artifacts this system wrote.
-        model = joblib.load(resolved_path)
+        # Use restricted pickle loader for security (G-11)
+        model = restricted_pickle_load(resolved_path, self._base_path)
         metadata.status = ModelStatus.READY
 
         logger.info("model_loaded", model_name=metadata.name, path=str(resolved_path))

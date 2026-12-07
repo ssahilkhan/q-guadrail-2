@@ -1,0 +1,35 @@
+feature,status,location,evidence,phase,notes
+REST API,implemented,api/v1/endpoints,52 routes,1-7,permission-gated
+JWT auth,implemented,security/auth.py,HS256 30m/7d,1-7,
+API keys,implemented,security/auth.py + api_keys.py,sha256 qg_,1-7,scopes
+RBAC,implemented,security/auth.py:697-737,4 roles 21 perms,1-7,enforce default
+Token blocklist,implemented,security/token_blocklist.py,Mongo TTL fail-closed,1-7,
+SecretManager,implemented,secret_management,env provider grants,7,
+Prompt normalization,implemented,security/pipeline.py:54-84,NFKC etc,1-7,
+Rule engine,implemented,security/pipeline.py:974,pattern findings,1-7,
+Decision engine,implemented,security/decision.py:28-100,rule-based,1-7,risk_score not used for decision
+ML ensemble,implemented,evaluation/pipeline.py,weighted_voting,1-7,severity escalation
+ML artifact integrity,implemented,hybrid_evaluator.py,sha256 trusted root,1-7,campaign_model_v2
+QSVM,implemented,quantum/models/qsvm.py,kernel-SVM precomputed,1-7,
+VQC,implemented-not-wired,quantum/models/vqc.py,simulator only,1-7,not in scan
+Feature maps,implemented,quantum/feature_maps,ZZ/angle/amplitude/pauli,1-7,
+Kernels,implemented,quantum/kernels,fidelity/composite,1-7,
+Fusion strategies,implemented,quantum/fusion/strategies,6/6; interface_only empty,1-7,scan uses weighted_voting
+Local simulator,implemented,quantum/backends/simulator.py,24 qubit,1-7,
+PennyLane backend,implemented,quantum/backends/pennylane_backend.py,optional sdk,1-7,
+Qiskit Aer,implemented,quantum/backends/qiskit_backend.py,simulated,1-7,
+IBM Runtime backend,implemented-untested,quantum/backends/qiskit_backend.py,hardware path,7,no QPU evidence
+IBM HTTP endpoints,implemented,api/v1/endpoints/ibm_quantum.py,8 routes,7,untracked
+IBM experiment persistence,missing,none,in-memory only,7,no Mongo
+IBM hardware execution,none,repo,no job id anywhere,7,docs say not run
+Frontend SPA,implemented,ui/static,28 views,1-7,no bundler
+IBM dashboard UI,partial,ui/static/js/views/ibm_quantum_dashboard.js,flashMessage+measure bugs,7,not functional
+Mongo persistence scans,implemented,database/repositories,analysis_history,1-7,
+Dataset catalog,implemented,dataset_service,file-based,1-7,no DB labels
+Training,implemented,training_service,artifacts,1-7,
+Reports,implemented,reporting_service,file artifacts,1-7,
+Analytics,implemented,analytics endpoint,summary/cross,1-7,
+Security dashboard,implemented,security.py,console:read,1-7,no secrets
+Framework adapters,stub,adapters/*,NotImplementedError,1-7,5 stubs
+Benchmark_v1 data,missing,manifest only,sha256 recorded,1-7,data file absent
+Observability,implemented,console/observability,metrics/health,1-7,

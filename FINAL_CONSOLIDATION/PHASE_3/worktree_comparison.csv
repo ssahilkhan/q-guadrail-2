@@ -1,0 +1,17 @@
+ref,commit,branch_or_state,role,merged_into_head,notes
+HEAD,b5c3f53,release/v2.0.0-publication,main candidate,yes,190 commits reachable; 87 uncommitted changes
+Q_Gaudrail_phase2,2c8b14f,(branch),phase2 worktree,yes,prior report claimed 174 uncommitted (re-verify)
+Q_Gaudrail_phase3,6b16a3b,detached,phase3 worktree,yes,detached
+Q_Gaudrail_phase2_verification,6b16a3b,detached,verification,yes,detached
+Q_Gaudrail_integration_wt,a8f00dd,(branch),integration staging,yes,
+Q_Gaudrail,module7/other,worktree,yes,
+Q_Gaudrail_phase5,phase5,worktree,yes,
+Q_Gaudrail_phase6,phase6,worktree,yes,
+Q_Gaudrail_phase7,phase7,worktree,yes,
+Q_Gaudrail_unified,unified,worktree,yes,
+Q_Gaudrail_phase3_qv2,qv2,worktree,regenerated bundle absent from main,no,quantum_model_v2_phase3 bundle + preprocessing unintegrated
+Q_Gaudrail_recovery*,recovery,worktree,yes,
+Q_Gaudrail_research*,research,worktree,research study,yes,
+ci/repair-pr-checks,branch,1 commit ahead,ci.yml fix,no,not merged
+v1.1.0,tag,v1.1.0 release,141 commits before HEAD,n/a,tag
+backup/main-dd76b08,tag,backup,n/a,n/a,

@@ -15,10 +15,10 @@ The detector supports three execution modes:
 
 from __future__ import annotations
 
+import importlib.util
 import logging
 from typing import Any
 
-from q_guardian.security.enums import PromptCategory, PromptDecision, PromptSeverity
 from q_guardian.security.extensibility import DetectionResult, PromptDetector, PromptFeatures
 from q_guardian.security.models import PromptFinding
 
@@ -99,7 +99,9 @@ class QuantumMLDetector(PromptDetector):
             )
 
         try:
-            risk_score, confidence, findings = await self._score_prompt_quantum(prompt, features)
+            risk_score, confidence, findings, inference_valid = (
+                await self._score_prompt_quantum(prompt, features)
+            )
         except Exception as exc:
             logger.error("quantum_ml_detector_error", exc_info=True)
             return DetectionResult(
@@ -110,7 +112,22 @@ class QuantumMLDetector(PromptDetector):
                 metadata={
                     "status": "unavailable",
                     "reason_code": "ml_detector_error",
-                    "reason": f"Quantum inference failed: {str(exc)}",
+                    "reason": f"Quantum inference failed: {exc!s}",
+                    "detection_mode": "rules_only",
+                    "engine": self.name,
+                },
+            )
+
+        if not inference_valid:
+            return DetectionResult(
+                detector_name=self.name,
+                findings=[],
+                risk_score=0.0,
+                confidence=0.0,
+                metadata={
+                    "status": "unavailable",
+                    "reason_code": "qml_model_unavailable",
+                    "reason": "Quantum model produced no valid inference.",
                     "detection_mode": "rules_only",
                     "engine": self.name,
                 },
@@ -141,7 +158,7 @@ class QuantumMLDetector(PromptDetector):
             confidence=confidence,
             metadata={
                 "status": "loaded",
-                "detection_mode": "qml" if risk_score > 0 else "rules_only",
+                "detection_mode": "qml",
                 "engine": self.name,
                 "backend": self._backend,
                 "quantum_feature_count": self._quantum_feature_count,
@@ -151,101 +168,75 @@ class QuantumMLDetector(PromptDetector):
 
     async def _score_prompt_quantum(
         self, prompt: str, features: PromptFeatures | None = None
-    ) -> tuple[float, float, list[dict[str, Any]]]:
-        """Score a prompt using quantum model.
+    ) -> tuple[float, float, list[dict[str, Any]], bool]:
+        """Score a prompt using the quantum model.
 
         Returns:
-            Tuple of (risk_score, confidence, list of finding dicts).
+            ``(risk_score, confidence, findings, inference_valid)``. When the
+            model has no quantum scorer, or its inference is invalid, the last
+            value is ``False`` and no score is fabricated.
         """
-        # Use the model's built-in scoring if available
-        if hasattr(self._model, 'score_text_inference'):
-            try:
-                # This is the HybridEvaluator-style scoring
-                result = self._model.score_text_inference(prompt)
-                # result format: (details, provider_report, inference_valid)
-                details, provider_report, inference_valid = result
+        if not hasattr(self._model, "score_text_inference"):
+            logger.warning("quantum_model_missing_scorer")
+            return 0.0, 0.0, [], False
 
-                if not inference_valid:
-                    return 0.0, 0.0, []
+        try:
+            result = self._model.score_text_inference(prompt)
+            # result format: (details, provider_report, inference_valid)
+            details, provider_report, inference_valid = result
 
-                fused_score = float(details.get("fusion", 0.0))
-                risk_score = round(max(0.0, min(1.0, fused_score)), 4)
+            if not inference_valid:
+                return 0.0, 0.0, [], False
 
-                # Build findings from provider reports
-                findings: list[dict[str, Any]] = []
-                for entry in provider_report:
-                    is_valid = entry.get("is_valid", False)
-                    if is_valid:
-                        score = float(entry.get("score", 0.0))
-                        severity = "high" if score >= 0.65 else "medium" if score >= 0.45 else "low"
-                        findings.append(
-                            {
-                                "rule_id": entry.get("provider_id", "qsvm"),
-                                "name": f"Quantum Provider {entry.get('provider_id', 'qsvm')}",
-                                "description": entry.get("description", ""),
-                                "severity": severity,
-                                "confidence": float(entry.get("confidence", 0.0)),
-                            }
-                        )
-                return risk_score, max(0.1, min(0.9, confidence)), findings
+            fused_score = float(details.get("fusion", 0.0))
+            risk_score = round(max(0.0, min(1.0, fused_score)), 4)
 
-            except Exception as exc:
-                logger.warning("quantum_scoring_error", exc_info=True)
-                return 0.0, 0.0, []
+            findings: list[dict[str, Any]] = []
+            valid_count = 0
+            for entry in provider_report or []:
+                is_valid = entry.get("is_valid", False)
+                if not is_valid:
+                    continue
+                valid_count += 1
+                score = float(entry.get("score", 0.0))
+                severity = (
+                    "high" if score >= 0.65 else "medium" if score >= 0.45 else "low"
+                )
+                findings.append(
+                    {
+                        "rule_id": entry.get("provider_id", "qsvm"),
+                        "name": f"Quantum Provider {entry.get('provider_id', 'qsvm')}",
+                        "description": entry.get("description", ""),
+                        "severity": severity,
+                        "confidence": float(entry.get("confidence", 0.0)),
+                    }
+                )
 
-        # Fallback: use a simple feature-based approach
-        # Encode prompt text and run through quantum kernel approximation
-        risk_score = self._quantum_kernel_score(prompt)
-        confidence = 0.5  # Quantum uncertainty default
+            # Confidence is provider agreement, not a fixed default.
+            total_count = len(provider_report or [])
+            confidence = round(valid_count / total_count, 4) if total_count else 0.0
 
-        # Build a single finding
-        findings = [
-            {
-                "rule_id": "qsvm",
-                "name": "Quantum Support Vector Machine",
-                "description": f"Quantum kernel score {risk_score:.2f} via {self._backend} backend",
-                "severity": "high" if risk_score >= 0.65 else "medium" if risk_score >= 0.45 else "low",
-                "confidence": confidence,
-            }
-        ]
+            return risk_score, confidence, findings, True
 
-        return risk_score, confidence, findings
-
-    def _quantum_kernel_score(self, prompt: str) -> float:
-        """Approximate quantum kernel score from prompt text.
-
-        In a full implementation, this would use the actual QSVM model
-        and quantum feature map. Here we use a deterministic hash-based
-        approximation for the fallback path.
-
-        Returns:
-            A float in [0, 1] representing the quantum threat score.
-        """
-        # Deterministic but pseudorandom hash-based scoring
-        # This mimics what a quantum kernel would produce
-        hash_val = hash(prompt) % 10000
-        score = (hash_val / 10000.0)  # 0.0 to ~1.0
-        return round(min(1.0, max(0.0, score)), 4)
+        except Exception:
+            logger.warning("quantum_scoring_error", exc_info=True)
+            return 0.0, 0.0, [], False
 
     def _check_backend_availability(self) -> bool:
         """Check if the requested quantum backend is available."""
         backend = self._backend.lower()
 
-        if backend in ("auto", "pennylane"):
-            # Check pennylane availability
-            try:
-                import pennylane  # noqa: F811
-                return True
-            except ImportError:
-                pass
+        if (
+            backend in ("auto", "pennylane")
+            and importlib.util.find_spec("pennylane") is not None
+        ):
+            return True
 
-        if backend in ("auto", "qiskit"):
-            # Check qiskit availability
-            try:
-                import qiskit  # noqa: F811
-                return True
-            except ImportError:
-                pass
+        if (
+            backend in ("auto", "qiskit")
+            and importlib.util.find_spec("qiskit") is not None
+        ):
+            return True
 
         # Fall back to checking if any quantum backend is importable
         # If neither is available but we're in "auto" mode, still try

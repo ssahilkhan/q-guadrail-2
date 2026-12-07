@@ -87,7 +87,7 @@ async def scan_prompt(
         options["mode"] = body.mode
     if body.quantum_backend and body.quantum_backend != "auto":
         options["quantum_backend"] = body.quantum_backend
-    result = await service.scan(body.prompt, **options)
+    result = await service.scan(body.prompt, principal=principal, **options)
     item = _to_item(result)
     record_scan_decision(item.decision)
     return ResponseSchema(
@@ -102,7 +102,11 @@ async def scan_prompt(
     response_model=ResponseSchema[AnalysisItemSchema],
     dependencies=[Depends(require_permission("analysis:read"))],
 )
-async def get_analysis(request: Request, analysis_id: str) -> ResponseSchema[AnalysisItemSchema]:
+async def get_analysis(
+    request: Request,
+    analysis_id: str,
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
+) -> ResponseSchema[AnalysisItemSchema]:
     """Return a single analysis result by ID.
 
     Args:
@@ -112,7 +116,8 @@ async def get_analysis(request: Request, analysis_id: str) -> ResponseSchema[Ana
     Returns:
         The stored analysis result.
     """
-    result = await service.get(analysis_id)
+    is_admin = "admin" in principal.roles
+    result = await service.get(analysis_id, user_id=principal.subject, is_admin=is_admin)
     if result is None:
         raise HTTPException(status_code=404, detail="Analysis not found")
     return ResponseSchema(
@@ -130,6 +135,7 @@ async def get_analysis(request: Request, analysis_id: str) -> ResponseSchema[Ana
 async def list_analysis(
     request: Request,
     limit: int = Query(default=20, ge=1, le=200, description="Max items to return"),
+    principal: Principal = Depends(get_current_principal),  # noqa: B008
 ) -> PaginatedResponseSchema[AnalysisItemSchema]:
     """List recent analyses, most recent first.
 
@@ -140,7 +146,8 @@ async def list_analysis(
     Returns:
         A paginated list of analysis summaries.
     """
-    history = await service.history()
+    is_admin = "admin" in principal.roles
+    history = await service.history(user_id=principal.subject, is_admin=is_admin)
     items = [_to_item(payload) for payload in history[:limit]]
     return PaginatedResponseSchema(
         success=True,

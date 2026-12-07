@@ -1,0 +1,18 @@
+component,file,type,status,evidence,notes
+credentials_save,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 259,stores token + invalidates secret cache
+credentials_test,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 323,discover+report
+discover_backends,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 403,physical QPUs sorted by pending
+submit_circuit,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 493,transpile+submit 202
+job_status,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 587,in-memory store
+job_result,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 658,counts+execution_kind
+job_cancel,api/v1/endpoints/ibm_quantum.py,endpoint,implemented,line 751,not in UI
+experiment_history,api/v1/endpoints/ibm_quantum.py,endpoint,partial,line 798,in-memory only; no Mongo persistence
+runtime_backend,quantum/backends/qiskit_backend.py,class,implemented-untested,lines 464-819,hardware path code complete
+token_resolution,quantum/backends/qiskit_backend.py,logic,implemented,464-511,F3 no provider_options
+backend_discovery,quantum/backends/qiskit_backend.py,logic,implemented,513-572,explicit creds required
+job_store,quantum/backends/qiskit_backend.py,state,partial,in-memory _store,unbounded/lost on restart
+mongo_persistence,none,mongodb,missing,placeholder comment,experiment history not persisted
+qiskit_ibm_runtime,pyproject.toml,dependency,missing,not declared,not installed in clean env
+token_env,.env,secret,present,gitignored,value not printed
+hardware_job_evidence,repo+worktrees,evidence,none,docs say not run,no QPU job id/counts anywhere
+ui_dashboard,ui/static/js/views/ibm_quantum_dashboard.js,frontend,partial,flashMessage undefined; measure gate mismatch,not functional end-to-end

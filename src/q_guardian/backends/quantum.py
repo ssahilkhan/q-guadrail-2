@@ -14,11 +14,11 @@ The backend supports three execution modes:
 
 from __future__ import annotations
 
+import importlib.util
 import logging
-from typing import Any, Optional, Tuple
+from typing import Any
 
 from q_guardian.core.interfaces import DetectorBackend
-from q_guardian.ml.models.anomaly import IsolationForestDetector
 
 logger = logging.getLogger("q_guardian.backends.quantum")
 
@@ -89,12 +89,24 @@ class QuantumBackend(DetectorBackend):
             }
 
         try:
-            risk_score, confidence = await self._score_prompt_quantum(prompt, kwargs.get("features"))
+            risk_score, confidence, inference_valid = await self._score_prompt_quantum(
+                prompt, kwargs.get("features")
+            )
+            if not inference_valid:
+                return {
+                    "risk_score": 0.0,
+                    "confidence": 0.0,
+                    "ml_status": "unavailable",
+                    "detection_mode": "rules_only",
+                    "backend": self.name,
+                    "backend_type": self.type,
+                    "reason": "Quantum model produced no valid inference.",
+                }
             return {
                 "risk_score": risk_score,
                 "confidence": confidence,
                 "ml_status": "loaded",
-                "detection_mode": "qml" if risk_score > 0 else "rules_only",
+                "detection_mode": "qml",
                 "backend": self.name,
                 "backend_type": self.type,
                 "backend_name": self._backend,
@@ -110,88 +122,62 @@ class QuantumBackend(DetectorBackend):
                 "detection_mode": "rules_only",
                 "backend": self.name,
                 "backend_type": self.type,
-                "reason": f"Quantum inference failed: {str(exc)}",
+                "reason": f"Quantum inference failed: {exc!s}",
             }
 
-    def _deps_available(self) -> bool:
-        """Check if quantum dependencies are available."""
-        try:
-            import pennylane  # noqa: F811
-            return True
-        except ImportError:
-            pass
-        try:
-            import qiskit  # noqa: F811
-            return True
-        except ImportError:
-            pass
-        return False
-
-    async def _score_prompt_quantum(self, prompt: str, features: Any = None) -> Tuple[float, float]:
-        """Score a prompt using quantum model.
+    async def _score_prompt_quantum(
+        self, prompt: str, features: Any = None
+    ) -> tuple[float, float, bool]:
+        """Score a prompt using the quantum model.
 
         Returns:
-            Tuple of (risk_score, confidence) in [0, 1].
+            ``(risk_score, confidence, inference_valid)``. When the model has no
+            quantum scorer, or its inference is invalid, the last value is
+            ``False`` and no score is fabricated.
         """
-        # Use the model's scoring if available
-        if hasattr(self._model, 'score_text_inference'):
-            try:
-                result = self._model.score_text_inference(prompt)
-                details, provider_report, inference_valid = result
+        if not hasattr(self._model, "score_text_inference"):
+            logger.warning("quantum_model_missing_scorer")
+            return 0.0, 0.0, False
 
-                if not inference_valid:
-                    return 0.0, 0.0
+        try:
+            result = self._model.score_text_inference(prompt)
+            details, provider_report, inference_valid = result
 
-                fused_score = float(details.get("fusion", 0.0))
-                risk_score = round(max(0.0, min(1.0, fused_score)), 4)
+            if not inference_valid:
+                return 0.0, 0.0, False
 
-                # Derive confidence from provider agreement
-                confidence = 0.5  # default
-                if provider_report:
-                    # Simple agreement: proportion of valid providers
-                    valid_count = sum(1 for e in provider_report if e.get("is_valid", False))
-                    total_count = len(provider_report)
-                    if total_count > 0:
-                        confidence = round(valid_count / total_count, 4)
+            fused_score = float(details.get("fusion", 0.0))
+            risk_score = round(max(0.0, min(1.0, fused_score)), 4)
 
-                return risk_score, confidence
+            # Confidence is provider agreement, not a fixed default.
+            confidence = 0.0
+            if provider_report:
+                valid_count = sum(
+                    1 for entry in provider_report if entry.get("is_valid", False)
+                )
+                confidence = round(valid_count / len(provider_report), 4)
 
-            except Exception as exc:
-                logger.warning("quantum_scoring_error", exc_info=True)
-                return 0.0, 0.0
+            return risk_score, confidence, True
 
-        # Fallback: use deterministic hash-based scoring
-        risk_score = self._quantum_kernel_score(prompt)
-        confidence = 0.5  # Quantum uncertainty default
-
-        return risk_score, confidence
-
-    def _quantum_kernel_score(self, prompt: str) -> float:
-        """Approximate quantum kernel score from prompt text.
-
-        Returns a deterministic pseudorandom score in [0, 1].
-        """
-        hash_val = hash(prompt) % 10000
-        score = hash_val / 10000.0
-        return round(min(1.0, max(0.0, score)), 4)
+        except Exception:
+            logger.warning("quantum_scoring_error", exc_info=True)
+            return 0.0, 0.0, False
 
     def _check_backend_availability(self) -> bool:
         """Check if the requested quantum backend is available."""
         backend = self._backend.lower()
 
-        if backend in ("auto", "pennylane"):
-            try:
-                import pennylane  # noqa: F811
-                return True
-            except ImportError:
-                pass
+        if (
+            backend in ("auto", "pennylane")
+            and importlib.util.find_spec("pennylane") is not None
+        ):
+            return True
 
-        if backend in ("auto", "qiskit"):
-            try:
-                import qiskit  # noqa: F811
-                return True
-            except ImportError:
-                pass
+        if (
+            backend in ("auto", "qiskit")
+            and importlib.util.find_spec("qiskit") is not None
+        ):
+            return True
 
         # In "auto" mode, still try to proceed with no-op fallback
         # model if no backend SDK is available
@@ -228,7 +214,7 @@ class QuantumBackend(DetectorBackend):
 
         return {
             "status": status,
-            "backend": self.name,
+            "name": self.name,
             "type": self.type,
             "backend": self._backend,
             "quantum_feature_count": self._quantum_feature_count,

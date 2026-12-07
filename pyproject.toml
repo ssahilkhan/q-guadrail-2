@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "q-guardian"
 version = "2.0.0"
 description = "Q-Guardian: A Hybrid Quantum-Classical Framework for Runtime Security of Autonomous AI Agents"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [
     {name = "Q-Guardian Research Team"},
@@ -16,22 +17,18 @@ keywords = ["quantum", "security", "ai", "agents", "cybersecurity"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Security",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+# Core runtime: everything ``import q_guardian`` and the detection pipelines
+# need. The FastAPI server, MongoDB persistence and quantum SDKs are opt-in
+# extras so a library consumer does not pull them in.
 dependencies = [
-    "fastapi>=0.141.1",
-    "uvicorn[standard]>=0.34.0",
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
     "python-dotenv>=1.0.0",
-    "motor>=3.7.0",
-    "pymongo>=4.18.3",
-    "pyjwt>=2.15.0",
-    "bcrypt>=4.0.0",
     "structlog>=24.0.0",
     "httpx>=0.28.0",
     "orjson>=3.10.0",
@@ -41,6 +38,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# HTTP API server (FastAPI) plus JWT/password authentication. Pulls the
+# MongoDB extra because the auth/user repositories are Mongo-backed.
+api = [
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.34.0",
+    "pyjwt>=2.15.0",
+    "bcrypt>=4.0.0",
+    "q-guardian[db]",
+]
+db = [
+    "motor>=3.7.0",
+    "pymongo>=4.18.3",
+]
 ml = [
     "scikit-learn>=1.3.0",
     "numpy>=1.24.0",
@@ -58,6 +68,12 @@ quantum = [
     "qiskit-machine-learning>=0.7.0",
     "qiskit-aer>=0.13.0",
     "numpy>=1.24.0",
+]
+# IBM Quantum hardware backend (optional; needs an IBM account). Simulator-only installs
+# never import this package and need no credentials.
+quantum-ibm = [
+    "qiskit>=1.0.0",
+    "qiskit-ibm-runtime>=0.20.0",
 ]
 quantum-pennylane = [
     "pennylane>=0.35.0",
@@ -78,7 +94,25 @@ langgraph = [
     "langchain-core>=1.4.0",
     "langgraph-checkpoint>=4.0.0",
 ]
+# Everything, for a full local install: ``pip install "q-guardian[all]"``.
+all = [
+    "q-guardian[api]",
+    "q-guardian[ml]",
+    "q-guardian[ml-xgboost]",
+    "q-guardian[datasets]",
+    "q-guardian[quantum-all]",
+    "q-guardian[quantum-ibm]",
+    "q-guardian[langgraph]",
+]
 dev = [
+    # The API/DB test suites import FastAPI, Mongo and the JWT/password stack,
+    # so an editable ``.[dev]`` install must keep providing them.
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.34.0",
+    "motor>=3.7.0",
+    "pymongo>=4.18.3",
+    "pyjwt>=2.15.0",
+    "bcrypt>=4.0.0",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.25.0",
     "pytest-cov>=6.0.0",
@@ -108,7 +142,7 @@ Issues = "https://github.com/ssahilkhan/q-guardian/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-q_guardian = ["ui/static/**"]
+q_guardian = ["ui/static/**", "security/trusted_artifacts.txt"]
 
 [tool.ruff]
 target-version = "py312"
