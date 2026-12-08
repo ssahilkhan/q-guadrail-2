@@ -80,9 +80,19 @@ def test_documents_are_whitelisted() -> None:
         assert info.value.status == 404
 
 
-def test_overview_never_claims_hardware_evidence() -> None:
+def test_overview_hardware_flag_matches_evidence() -> None:
+    """The hardware flag must follow real on-disk evidence, never be hardcoded.
+
+    The Lab's own runnable backends stay simulators-only; physical QPU
+    execution, when present, is reported from the recorded IBM job artifact.
+    """
     data = lab.overview()
-    assert data["ibm"]["physical_qpu_execution_demonstrated"] is False
+    ibm = data["ibm"]
+    if ibm["physical_qpu_execution_demonstrated"]:
+        assert ibm["evidence"] and ibm["evidence"]["job_ids"]
+        assert "simulator" not in ibm["evidence"]["backend"].lower()
+    else:
+        assert ibm["evidence"] is None
     assert all(not b["is_hardware"] for b in data["backends"])
 
 

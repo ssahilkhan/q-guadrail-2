@@ -110,6 +110,28 @@ def default_model_dir() -> Path:
     return artifacts_root() / "artifacts" / artifact_label()
 
 
+def _default_anomaly_threshold() -> float:
+    """Resolve the anomaly threshold when the caller does not pass one.
+
+    Honours the documented ``QG_ML_ANOMALY_THRESHOLD`` environment variable
+    (the same one ``FrameworkConfig`` reads). Before this, the detector built
+    ``MLConfig()`` directly, so that override never reached the live scan path
+    and production was pinned to 0.5 even when tuned elsewhere.
+    """
+    raw = os.getenv("QG_ML_ANOMALY_THRESHOLD")
+    if raw is None or not raw.strip():
+        return MLConfig().anomaly_threshold
+    try:
+        value = float(raw)
+    except ValueError:
+        logger.warning("ml_threshold_env_invalid", value=raw)
+        return MLConfig().anomaly_threshold
+    if not 0.0 <= value <= 1.0:
+        logger.warning("ml_threshold_env_out_of_range", value=value)
+        return MLConfig().anomaly_threshold
+    return value
+
+
 def _missing_quantum_entry(state: str, reason: str) -> dict[str, Any]:
     """Provider-report entry for a quantum provider the requested mode needs but the model lacks."""
     return {
@@ -139,8 +161,9 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             model_dir: Directory holding ``hybrid_evaluator.joblib`` and
                 ``params.json``. Defaults to the trusted artifact location.
             threshold: Anomaly threshold used for the decision boundary and
-                the confidence agreement measure. Defaults to the MLConfig
-                ``anomaly_threshold`` (0.5).
+                the confidence agreement measure. Defaults to the
+                ``QG_ML_ANOMALY_THRESHOLD`` environment variable, else the
+                MLConfig ``anomaly_threshold`` (0.5).
         """
         self._model_dir = Path(model_dir) if model_dir is not None else default_model_dir()
         # F-21: the default location must stay inside the product artifact tree. An explicit
@@ -151,7 +174,7 @@ class HybridEvaluatorPromptDetector(PromptDetector):
             from q_guardian.api.services.artifacts import artifacts_root
 
             self._trusted_root = artifacts_root()
-        self._threshold = threshold if threshold is not None else MLConfig().anomaly_threshold
+        self._threshold = threshold if threshold is not None else _default_anomaly_threshold()
         self._evaluator: HybridEvaluator | None = None
         self._load_error: Exception | None = None
         self._load_lock = asyncio.Lock()

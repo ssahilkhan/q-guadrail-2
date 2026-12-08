@@ -600,6 +600,46 @@ def read_document(rel_path: str, max_chars: int = 60000) -> dict[str, Any]:
 # ── overview ───────────────────────────────────────────────────────────────────────────────
 
 
+def _hardware_evidence() -> dict[str, Any]:
+    """Summarise recorded physical-QPU evidence, if any exists on disk.
+
+    The Lab's own scoring still runs on simulators; real QPU executions happen
+    through the gated IBM endpoints. Those runs persist job evidence under
+    ``artifacts/hardware_runs/real_qpu_5prompts.json``. The overview reports the
+    flag from that evidence rather than asserting a fixed "never ran" claim.
+    """
+    summary: dict[str, Any] = {
+        "physical_qpu_execution_demonstrated": False,
+        "evidence": None,
+    }
+    try:
+        from q_guardian.api.services.artifacts import artifacts_root
+
+        path = artifacts_root() / "artifacts" / "hardware_runs" / "real_qpu_5prompts.json"
+        if not path.is_file():
+            return summary
+        import json
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        backend = str(data.get("backend") or "")
+        prompts = data.get("prompts") or []
+        job_ids = [p.get("job_id") for p in prompts if p.get("job_id")]
+        if "simulator" in backend.lower() or not job_ids:
+            return summary
+        return {
+            "physical_qpu_execution_demonstrated": True,
+            "evidence": {
+                "backend": backend,
+                "shots": data.get("shots"),
+                "prompts": len(job_ids),
+                "job_ids": job_ids,
+                "artifact": "artifacts/hardware_runs/real_qpu_5prompts.json",
+            },
+        }
+    except Exception:  # evidence is advisory; never break the overview
+        return summary
+
+
 def overview() -> dict[str, Any]:
     import os
 
@@ -607,6 +647,18 @@ def overview() -> dict[str, Any]:
     from q_guardian.quantum.fusion.strategies import IMPLEMENTED_STRATEGIES
 
     models = list_models()
+    evidence = _hardware_evidence()
+    ibm_note = (
+        f"Physical IBM QPU execution is demonstrated: {evidence['evidence']['prompts']} "
+        f"prompt run(s) on '{evidence['evidence']['backend']}' "
+        f"({', '.join(evidence['evidence']['job_ids'])}). Lab scoring still runs on simulators; "
+        "hardware runs go through the gated IBM endpoints."
+        if evidence["evidence"]
+        else (
+            "IBM Quantum hardware is an optional additional backend. Simulator execution "
+            "is demonstrated; no physical QPU result evidence artifact was found."
+        )
+    )
     return {
         "models": models,
         "backends": capabilities(),
@@ -617,14 +669,14 @@ def overview() -> dict[str, Any]:
         "ibm": {
             "integration_present": True,
             "credentials_configured": bool(os.environ.get("IBM_QUANTUM_TOKEN")),
-            "physical_qpu_execution_demonstrated": False,
-            "note": (
-                "IBM Quantum hardware is an optional additional backend. Simulator execution "
-                "is demonstrated; no physical QPU result is included in this project."
-            ),
+            "physical_qpu_execution_demonstrated": evidence[
+                "physical_qpu_execution_demonstrated"
+            ],
+            "evidence": evidence["evidence"],
+            "note": ibm_note,
         },
         "provenance_policy": (
-            "Every execution reports whether it was simulated or ran on hardware. The Lab only "
-            "runs simulators."
+            "Every execution reports whether it was simulated or ran on hardware. Lab scoring "
+            "runs simulators; physical QPU execution is evidenced by recorded IBM job IDs."
         ),
     }

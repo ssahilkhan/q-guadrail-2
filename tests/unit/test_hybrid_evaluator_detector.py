@@ -52,6 +52,26 @@ class TestTrustedArtifact:
         assert all(0.0 <= value <= 1.0 for value in weights.values())
 
 
+class TestThresholdResolution:
+    """The anomaly threshold must honour QG_ML_ANOMALY_THRESHOLD, failing safe."""
+
+    def test_env_override_sets_threshold(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("QG_ML_ANOMALY_THRESHOLD", "0.2")
+        assert HybridEvaluatorPromptDetector()._threshold == pytest.approx(0.2)
+
+    def test_invalid_env_falls_back_to_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("QG_ML_ANOMALY_THRESHOLD", "not-a-number")
+        assert HybridEvaluatorPromptDetector()._threshold == pytest.approx(0.5)
+
+    def test_out_of_range_env_falls_back_to_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("QG_ML_ANOMALY_THRESHOLD", "1.5")
+        assert HybridEvaluatorPromptDetector()._threshold == pytest.approx(0.5)
+
+    def test_explicit_threshold_wins_over_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("QG_ML_ANOMALY_THRESHOLD", "0.2")
+        assert HybridEvaluatorPromptDetector(threshold=0.33)._threshold == pytest.approx(0.33)
+
+
 class TestDetectorContract:
     """The adapter must satisfy the PromptDetector interface truthfully."""
 
