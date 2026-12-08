@@ -1,7 +1,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/python-3.12+-blue.svg" alt="Python">
-  <img src="https://img.shields.io/badge/tests-2755%20passing-brightgreen.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-5981%20passing-brightgreen.svg" alt="Tests">
   <img src="https://img.shields.io/badge/build-passing-brightgreen.svg" alt="Build">
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
   <img src="https://img.shields.io/badge/status-release-brightgreen.svg" alt="Status">
@@ -41,6 +41,19 @@ Q-Guardian is developed as part of ongoing research in quantum-enhanced cybersec
 - **Explainable security decisions** with reasoning traces across all detection layers
 
 The framework is designed to support reproducible research while remaining practical for production deployment.
+
+---
+
+## What's New in v2.0.0
+
+The current release (`v2.0.0`, branch `release/v2.0.0-publication`) consolidates the final publication work:
+
+- **Final release consolidation (G-04 / G-11).** `G-04` enforces per-user history isolation (each user sees only their own scans; admins see all). `G-11` adds safe, trusted model loading: model bundles are only loaded from an allow-listed folder, with a matching checksum sidecar, a digest on the trusted-artifacts list (`security/trusted_artifacts.txt`), and a restricted unpickler that blocks any class that is not explicitly allowed.
+- **Quantum Lab console** (`/ui/#/quantum_lab`) — a four-tab, simulator-only workspace: overview of backends / feature maps / fusion strategies, a circuit builder + simulator runner (Bell, GHZ, QFT, angle, ZZ, Pauli, amplitude), a classical-vs-quantum-vs-hybrid prompt comparison, and the recorded research results. It is clearly labelled as simulation; no quantum-hardware job has been run.
+- **Dark "quantum" theme** for the web console (the previous look is preserved on the local branch `checkpoint/ui-before-redesign`).
+- **Packaging.** `q-guardian` `2.0.0` builds cleanly as sdist + wheel and was verified in a fresh clean virtual environment (version, packaged trusted-artifact manifest, a Bell circuit on the local simulator, and the `q-guardian` CLI). It has **not** yet been published to PyPI.
+- **Research output.** The Quantum v3 follow-up study (`research/quantum_v3/`), a plain-English project guide (`docs/PROJECT_OVERVIEW.md` / `.pdf`), refreshed research questions (`docs/RESEARCH_QUESTIONS.md`), and the final paper (`docs/paper/Q-Guardian_paper_FINAL.pdf`).
+- **Full-suite verification.** Final repository test run: **5,981 passed, 9 skipped, 5 xfailed, 0 failed** (2026-12-07). See `FINAL_TEST_RESULTS.md`.
 
 ---
 
@@ -145,7 +158,7 @@ q-guardian/
 │   ├── logging/             # Structured logging (structlog)
 │   ├── exceptions/          # Exception hierarchy
 │   └── utils/               # Utility functions
-├── tests/                   # 2,755 unit/integration tests
+├── tests/                   # 5,981 passing tests (9 skipped, 5 xfailed)
 ├── docs/                    # Architecture, API, and research documentation
 ├── examples/                # Framework examples + explainable demo
 ├── scripts/                 # Benchmark, load-test, profile, packaging scripts
@@ -157,41 +170,45 @@ q-guardian/
 
 ## Documentation
 
-Full documentation index (technical documentation set in [`docs/`](docs/)):
+The documentation was reorganised into topic folders (see [`docs/README.md`](docs/README.md) for the full map and the move log at [`docs/release/DOCUMENTATION_REORGANIZATION_MAP.csv`](docs/release/DOCUMENTATION_REORGANIZATION_MAP.csv)). Start here:
 
 | Doc | File | Topic |
 |-----|------|-------|
-| 00 | [`docs/00_Project_Overview.md`](docs/00_Project_Overview.md) | Project overview, version, architecture, key numbers, doc index |
-| 01 | [`docs/01_Project_Structure.md`](docs/01_Project_Structure.md) | Full folder tree + file inventory |
-| 02 | [`docs/02_Folder_Documentation.md`](docs/02_Folder_Documentation.md) | Per-directory description |
-| 03 | [`docs/03_Source_File_Documentation.md`](docs/03_Source_File_Documentation.md) | Every source file, one entry |
-| 04 | [`docs/04_Configuration_File_Documentation.md`](docs/04_Configuration_File_Documentation.md) | Config, packaging, CI files |
-| 05 | [`docs/05_Test_File_Documentation.md`](docs/05_Test_File_Documentation.md) | Every test file |
-| 06 | [`docs/06_Architecture_Documentation.md`](docs/06_Architecture_Documentation.md) | Deep architecture |
-| 07 | [`docs/07_API_Reference_Documentation.md`](docs/07_API_Reference_Documentation.md) | HTTP + SDK API |
-| 08 | [`docs/08_Data_Model_Documentation.md`](docs/08_Data_Model_Documentation.md) | Data models / events / schemas |
-| 09 | [`docs/09_Database_Schema_Documentation.md`](docs/09_Database_Schema_Documentation.md) | MongoDB persistence |
-| 10 | [`docs/10_Security_Overview.md`](docs/10_Security_Overview.md) | Security model |
-| 11 | [`docs/11_Deployment_Guide.md`](docs/11_Deployment_Guide.md) | Docker / CI / deployment |
-| 12 | [`docs/12_Quantum_ML_Documentation.md`](docs/12_Quantum_ML_Documentation.md) | Quantum + classical ML |
-| 13 | [`docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md`](docs/13_Plugin_System_Events_Hooks_SDK_Documentation.md) | Plugin system, events, hooks, SDK |
-| 14 | [`docs/14_Framework_Core_Infrastructure_Documentation.md`](docs/14_Framework_Core_Infrastructure_Documentation.md) | Framework core & infrastructure |
-| 15 | [`docs/15_Policy_Risk_Documentation.md`](docs/15_Policy_Risk_Documentation.md) | Policy + risk engines |
-| 16 | [`docs/16_Response_Recovery_Documentation.md`](docs/16_Response_Recovery_Documentation.md) | Response / recovery engines |
-| 17 | [`docs/17_Observability_Operations_Documentation.md`](docs/17_Observability_Operations_Documentation.md) | Observability subsystem |
-| 18 | [`docs/18_Tests_Scripts_Examples_Documentation.md`](docs/18_Tests_Scripts_Examples_Documentation.md) | Tests, scripts, examples |
-| 19 | [`docs/19_Benchmark_Platform_Documentation.md`](docs/19_Benchmark_Platform_Documentation.md) | Benchmark platform |
-| 20 | [`docs/20_Embedding_Pipeline.md`](docs/20_Embedding_Pipeline.md) | Embedding pipeline (v1.1+) |
-| 21 | [`docs/21_Training_Pipeline_Documentation.md`](docs/21_Training_Pipeline_Documentation.md) | Dataset prep + training + evaluation pipeline |
-| 22 | [`docs/21_Web_Console_UI.md`](docs/21_Web_Console_UI.md) | Web console architecture & API |
-| — | [`docs/ARCHITECTURE_QUICK_REFERENCE.md`](docs/ARCHITECTURE_QUICK_REFERENCE.md) | **One-page architecture for AI agents** |
+| — | [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | **Plain-English project guide** (also available as [`PDF`](docs/PROJECT_OVERVIEW.pdf)) |
+| — | [`docs/RESEARCH_QUESTIONS.md`](docs/RESEARCH_QUESTIONS.md) | What the recorded evidence does and does not support |
+| — | [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) | Release notes |
+| — | [`docs/paper/Q-Guardian_paper_FINAL.pdf`](docs/paper/Q-Guardian_paper_FINAL.pdf) | Final research paper (PDF) |
+| 00 | [`docs/reference/00_Project_Overview.md`](docs/reference/00_Project_Overview.md) | Project overview, version, architecture, key numbers, doc index |
+| 01 | [`docs/reference/01_Project_Structure.md`](docs/reference/01_Project_Structure.md) | Full folder tree + file inventory |
+| 02 | [`docs/reference/02_Folder_Documentation.md`](docs/reference/02_Folder_Documentation.md) | Per-directory description |
+| 03 | [`docs/reference/03_Source_File_Documentation.md`](docs/reference/03_Source_File_Documentation.md) | Every source file, one entry |
+| 04 | [`docs/reference/04_Configuration_File_Documentation.md`](docs/reference/04_Configuration_File_Documentation.md) | Config, packaging, CI files |
+| 05 | [`docs/testing/05_Test_File_Documentation.md`](docs/testing/05_Test_File_Documentation.md) | Every test file |
+| 06 | [`docs/architecture/06_Architecture_Documentation.md`](docs/architecture/06_Architecture_Documentation.md) | Deep architecture |
+| 07 | [`docs/api/07_API_Reference_Documentation.md`](docs/api/07_API_Reference_Documentation.md) | HTTP + SDK API |
+| 08 | [`docs/architecture/08_Data_Model_Documentation.md`](docs/architecture/08_Data_Model_Documentation.md) | Data models / events / schemas |
+| 09 | [`docs/architecture/09_Database_Schema_Documentation.md`](docs/architecture/09_Database_Schema_Documentation.md) | MongoDB persistence |
+| 10 | [`docs/security/10_Security_Overview.md`](docs/security/10_Security_Overview.md) | Security model |
+| 11 | [`docs/deployment/11_Deployment_Guide.md`](docs/deployment/11_Deployment_Guide.md) | Docker / CI / deployment |
+| 12 | [`docs/architecture/12_Quantum_ML_Documentation.md`](docs/architecture/12_Quantum_ML_Documentation.md) | Quantum + classical ML |
+| 13 | [`docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md`](docs/architecture/13_Plugin_System_Events_Hooks_SDK_Documentation.md) | Plugin system, events, hooks, SDK |
+| 14 | [`docs/architecture/14_Framework_Core_Infrastructure_Documentation.md`](docs/architecture/14_Framework_Core_Infrastructure_Documentation.md) | Framework core & infrastructure |
+| 15 | [`docs/architecture/15_Policy_Risk_Documentation.md`](docs/architecture/15_Policy_Risk_Documentation.md) | Policy + risk engines |
+| 16 | [`docs/architecture/16_Response_Recovery_Documentation.md`](docs/architecture/16_Response_Recovery_Documentation.md) | Response / recovery engines |
+| 17 | [`docs/architecture/17_Observability_Operations_Documentation.md`](docs/architecture/17_Observability_Operations_Documentation.md) | Observability subsystem |
+| 18 | [`docs/testing/18_Tests_Scripts_Examples_Documentation.md`](docs/testing/18_Tests_Scripts_Examples_Documentation.md) | Tests, scripts, examples |
+| 19 | [`docs/architecture/19_Benchmark_Platform_Documentation.md`](docs/architecture/19_Benchmark_Platform_Documentation.md) | Benchmark platform |
+| 20 | [`docs/architecture/20_Embedding_Pipeline.md`](docs/architecture/20_Embedding_Pipeline.md) | Embedding pipeline (v1.1+) |
+| 21 | [`docs/architecture/21_Training_Pipeline_Documentation.md`](docs/architecture/21_Training_Pipeline_Documentation.md) | Dataset prep + training + evaluation pipeline |
+| 22 | [`docs/guides/21_Web_Console_UI.md`](docs/guides/21_Web_Console_UI.md) | Web console architecture & API |
+| — | [`docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md`](docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md) | **One-page architecture for AI agents** |
 
-`docs/` also contains 17 user-facing guides: `user-guide.md`, `architecture-guide.md`,
-`configuration-guide.md`, `deployment-guide.md`, `developer-guide.md`, `event-system.md`,
-`framework-architecture.md`, `migration-guide.md`, `ml-security.md`, `operations-guide.md`,
-`plugin-development.md`, `plugin-dev-guide.md`, `quantum-analysis-research.md`,
-`runtime-architecture.md`, `security-review.md`, `troubleshooting-guide.md`,
-`api-reference.md`, **and `ARCHITECTURE_QUICK_REFERENCE.md` for AI agents**.
+`docs/` also contains the user-facing guides: [`user-guide.md`](docs/guides/user-guide.md), [`architecture-guide.md`](docs/architecture/architecture-guide.md),
+[`configuration-guide.md`](docs/guides/configuration-guide.md), [`deployment-guide.md`](docs/deployment/deployment-guide.md), [`developer-guide.md`](docs/guides/developer-guide.md), [`event-system.md`](docs/architecture/event-system.md),
+[`framework-architecture.md`](docs/architecture/framework-architecture.md), [`migration-guide.md`](docs/guides/migration-guide.md), [`ml-security.md`](docs/security/ml-security.md), [`operations-guide.md`](docs/deployment/operations-guide.md),
+[`plugin-development.md`](docs/guides/plugin-development.md), [`plugin-dev-guide.md`](docs/guides/plugin-dev-guide.md), [`quantum-analysis-research.md`](research/papers/quantum-analysis-research.md),
+[`runtime-architecture.md`](docs/architecture/runtime-architecture.md), [`security-review.md`](docs/security/security-review.md), [`troubleshooting-guide.md`](docs/guides/troubleshooting-guide.md),
+[`api-reference.md`](docs/api/api-reference.md), **and [`ARCHITECTURE_QUICK_REFERENCE.md`](docs/architecture/ARCHITECTURE_QUICK_REFERENCE.md) for AI agents**.
 
 ---
 
@@ -301,6 +318,8 @@ The demo walks through 10 stages: user input → preprocessing (per-step before/
 pip install q-guardian
 ```
 
+> **Note (v2.0.0):** the distribution `q-guardian` `2.0.0` builds cleanly as sdist + wheel and was verified in a fresh clean environment, but it has **not yet been published to PyPI**. Until it is, install from the source tree (`pip install -e .`) or from the wheel in `dist/` after `python -m build`.
+
 The core install is a library install: it includes the classical ML security stack (scikit-learn, numpy, joblib) used by the detection pipelines, but not the FastAPI server or the MongoDB driver. Add an extra for those:
 
 ```bash
@@ -333,8 +352,8 @@ See [`QUICKSTART.md`](QUICKSTART.md) for a verified external-developer quickstar
 ### Development Installation (from source)
 
 ```bash
-git clone https://github.com/ssahilkhan/q-guardian.git
-cd q-guardian
+git clone https://github.com/ssahilkhan/q-guadrail-2.git
+cd q-guadrail-2
 pip install -e .          # core framework
 pip install -e ".[dev]"   # testing, linting, type checking
 ```
@@ -389,7 +408,7 @@ uvicorn src.q_guardian.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
 
 `--no-proxy-headers` is required: the application resolves `X-Forwarded-For`
 itself, using `RATE_LIMIT_TRUSTED_PROXIES` (see
-[Security Overview](docs/10_Security_Overview.md)).
+[Security Overview](docs/security/10_Security_Overview.md)).
 
 Then open <http://localhost:8000/ui/>. The console provides:
 
@@ -523,10 +542,24 @@ class MySecurityPlugin(Plugin):
 
 The console includes a **Quantum Lab** (`/ui/#/quantum_lab`): circuit builder and simulator runner (local, Qiskit Aer, PennyLane), a classical-vs-quantum-vs-hybrid prompt comparison, and the recorded research results. Everything there is simulator-only. See `QUICKSTART.md` §5 and `docs/RESEARCH_QUESTIONS.md` for what the evidence does and does not show (no quantum advantage demonstrated).
 
+## Research Results & Paper
+
+Q-Guardian ships the evidence alongside the code, and the results are reported honestly. The plain-English summary is in [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md); the evidence-by-question breakdown is in [`docs/RESEARCH_QUESTIONS.md`](docs/RESEARCH_QUESTIONS.md).
+
+Headline findings (all quantum results are simulator-only; **no quantum advantage is claimed**):
+
+- **Rules + classical ML help; fusion adds little.** Against prompt injection, the classical fusion reaches ROC-AUC ≈ 0.907 versus ≈ 0.53 for rules alone, but it does not beat a Random Forest on its own (≈ 0.906).
+- **Quantum did not beat classical.** Hybrid minus classical fusion is +0.0012 AUC (95% CI includes 0); the QSVM was ≈ 0.043 AUC worse than an RBF-SVM in 10/10 seeds; the shipped QSVM circuit is a product state with an exact classical closed form.
+- **Quantum v3 follow-up** (`research/quantum_v3/`): with sentence-embedding features and a tuned kernel the quantum model reaches ≈ 0.86 AUC — a tie with classical on same-source data and 0.02–0.03 AUC worse on a new data source. This is not proof quantum can never help; it means we did not find an advantage here.
+- **Cost of quantum:** ≈ 140× slower training, ≈ 23× slower scanning, and a ≈ 23.8 MB checkpoint vs ≈ 1.5 MB classical.
+- **Not evaluated:** real IBM quantum hardware, AgentDojo / Agent Security Bench, and tool-call / retrieved-content screening (the system screens prompts today).
+
+The paper — *"What Do the Layers Contribute? Leakage-Controlled Attribution and Degradation Analysis of Rule, Classical-ML and Quantum-Kernel Components in Prompt-Injection Detection"* — is available as a PDF at [`docs/paper/Q-Guardian_paper_FINAL.pdf`](docs/paper/Q-Guardian_paper_FINAL.pdf).
+
 ## Testing
 
 ```bash
-# Run all 2,755 tests
+# Run the full suite (final run: 5,981 passed, 9 skipped, 5 xfailed)
 pytest tests/ -v
 
 # Run with coverage
@@ -536,13 +569,18 @@ pytest tests/ -v --cov=q_guardian --cov-report=html
 pytest tests/unit/test_fusion_strategies.py -v
 ```
 
-| Test Suite | Files | Tests |
-|-----------|-------|-------|
-| `tests/unit` — Modules 1–8 (Enterprise → Risk/Policy, incl. quantum + fusion, benchmark, evaluation, embeddings, training pipeline) | 98 | ~2,185 |
-| `tests/response` — Module 9 (Response & Recovery) | 9 | ~168 |
-| `tests/observability` — Module 10 (Observability) | 24 | ~390 |
-| `tests/integration` | 2 | 12 |
-| **Total** | **133** | **2,755** |
+The final full-suite run (2026-12-07, Python 3.12 venv, Windows) reported **5,981 passed, 9 skipped, 5 xfailed, 0 failed** — see [`FINAL_TEST_RESULTS.md`](FINAL_TEST_RESULTS.md). The skip/xfail entries are pre-existing, declared conditions (e.g. optional model bundles or datasets absent). Tests use a throwaway MongoDB on port 27018 (`q_guardian_test`); ports 8000, 27017 and 27117 are not touched.
+
+| Test Suite | Test files | Notes |
+|-----------|-----------|-------|
+| `tests/unit` — Modules 1–8 (Enterprise → Risk/Policy, incl. quantum + fusion, benchmark, evaluation, embeddings, training pipeline) | 189 | Core unit suites |
+| `tests/integration` | 54 | Cross-module and API integration |
+| `tests/security` | 13 | Auth, isolation (G-04), artifact integrity (G-11), protected routes |
+| `tests/response` — Module 9 (Response & Recovery) | 12 | Playbooks, quarantine, rollback |
+| `tests/observability` — Module 10 (Observability) | 24 | Metrics, tracing, alerts, dashboard |
+| `tests/frontend` / `tests/e2e` | 12 / 4 | Console and end-to-end flows, incl. Quantum Lab |
+| `tests/deployment` / `tests/manual` | 1 / 3 | Deployment checks and manual suites |
+| **Total (final full-suite run)** | **312** | **5,981 passed, 9 skipped, 5 xfailed, 0 failed** |
 
 ---
 
@@ -562,9 +600,10 @@ pytest tests/unit/test_fusion_strategies.py -v
 | v0.10.0 | Observability & Operations (pre-release path) | Complete |
 | v1.0.0 | Public Release | Released |
 | v1.1.0 | Benchmark Platform, Evaluation Toolkit & Embeddings | Released |
-| v1.2.0 | Training Pipeline & `q-guardian` CLI (dataset prep, leakage checks, checkpointing) | In progress |
+| v1.2.0 | Training Pipeline & `q-guardian` CLI (dataset prep, leakage checks, checkpointing) | Released |
+| v2.0.0 | Public publication: G-04/G-11 security hardening, Quantum Lab, dark UI, packaging, final verification | Released |
 
-**Future work:** research paper publication, live-service integration tests, and fusion-calibration hardening on real-world threat corpora.
+**Future work:** research paper finalisation and submission, live-service integration tests, fusion-calibration hardening on real-world threat corpora, and (optionally) a simulator-only trainable quantum neural network provider.
 
 ---
 
@@ -575,8 +614,8 @@ pytest tests/unit/test_fusion_strategies.py -v
   title  = {Q-Guardian: A Hybrid Quantum-Classical Framework for Runtime Security of Autonomous AI Agents},
   author = {Q-Guardian Research Team},
   year   = {2026},
-  version = {1.1.0},
-  url    = {https://github.com/ssahilkhan/q-guardian}
+  version = {2.0.0},
+  url    = {https://github.com/ssahilkhan/q-guadrail-2}
 }
 ```
 
@@ -591,6 +630,7 @@ MIT License. See [LICENSE](LICENSE).
 ## Acknowledgements
 
 - [Qiskit](https://qiskit.org/) — Quantum computing SDK
+- [PennyLane](https://pennylane.ai/) — Additional quantum programming framework
 - [FastAPI](https://fastapi.tiangolo.com/) — Web framework
 - [Pydantic](https://docs.pydantic.dev/) — Data validation
 - [scikit-learn](https://scikit-learn.org/) — Classical ML
