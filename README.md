@@ -120,6 +120,65 @@ Q-Guardian follows **Clean Architecture** with strict separation of concerns. Th
 
 ---
 
+## Tech Stack & Why
+
+Every choice below is deliberate: the goal was a **type-safe, async, plugin-driven security framework** that ships a working API + console, makes its ML and quantum experiments reproducible, and is honest about results. The authoritative dependency ranges live in [`pyproject.toml`](pyproject.toml); pinned runtime/quantum sets live in [`requirements-runtime.txt`](requirements-runtime.txt) and [`requirements-quantum.txt`](requirements-quantum.txt).
+
+### Language, API & persistence
+
+| Layer | Technology | Why we used it |
+|-------|------------|----------------|
+| Language | **Python 3.12+** | One ecosystem spans classical ML, quantum SDKs, web services and data tooling. Async-first code and full type hints (mypy strict) keep a large codebase safe. |
+| HTTP API | **FastAPI** | Async ASGI, native Pydantic validation, and auto-generated OpenAPI — a production-grade API with minimal glue. Used so apps, the SDK and the web console share one pipeline. |
+| ASGI server | **Uvicorn** (+ **Gunicorn** in production) | Fast ASGI runtime for async workloads; Gunicorn manages workers in the container. |
+| Validation / config | **Pydantic v2** + **pydantic-settings** | One typed schema layer for requests, domain models and settings; the Rust core keeps validation fast. |
+| Database | **MongoDB** via **Motor** (async) + **PyMongo** | Document store fits evolving detection metadata (findings, features, traces) without rigid migrations; Motor keeps DB I/O async and non-blocking. |
+| Auth | **PyJWT** + **bcrypt** | Stateless JWT tokens and salted password hashing. `python-jose`/`passlib` were deliberately removed to eliminate known CVEs (see `requirements.txt`). |
+| Logging | **structlog** | Structured, machine-readable logs for observability, plus central secret redaction. |
+| Serialization / HTTP | **orjson**, **httpx** | Fast JSON encoding and a modern async HTTP client used by notifiers and SOAR integrations. |
+
+### Detection & machine learning
+
+| Layer | Technology | Why we used it |
+|-------|------------|----------------|
+| Classical ML | **scikit-learn** | Mature, well-understood baselines: Isolation Forest (anomaly), Random Forest (classification), plus training/evaluation utilities. |
+| Gradient boosting | **XGBoost** (optional extra) | A strong tabular classifier that complements Random Forest; kept optional so the core install stays light. |
+| Numerics / persistence | **NumPy**, **joblib** | Feature-matrix math and portable model persistence. |
+| Semantic features | **sentence-transformers** (optional: MiniLM/BGE/E5) | Adds meaning-aware embeddings to the feature space, with a dependency-free deterministic hasher as fallback. |
+| Datasets | **Hugging Face `datasets`** + **pandas** (optional) | Ingest third-party benchmark corpora for honest, reproducible evaluation. |
+
+### Quantum layer
+
+| Technology | Why we used it |
+|------------|----------------|
+| **Qiskit** + **Qiskit Aer** | Reference quantum SDK with a fast local simulator for feature maps, kernels and the QSVM used in scans. |
+| **Qiskit Machine Learning** | Ready-made QSVM / kernel algorithms instead of re-implementing them. |
+| **PennyLane** + **Lightning** | A second, vendor-independent quantum framework so circuit results can be cross-checked; Lightning provides fast simulation. |
+| **qiskit-ibm-runtime** (optional) | An opt-in path to IBM hardware. It is **never** required: a simulator-only install needs no credentials and no hardware job is claimed. |
+
+The quantum stack exists to **test a research hypothesis** (quantum kernels for high-dimensional threat features) and to report the result honestly — the evidence shows no quantum advantage, and the README says so.
+
+### Web console & policy
+
+| Technology | Why we used it |
+|------------|----------------|
+| **Vanilla HTML/CSS/JS** (ES modules, no Node or build step) | A dependency-free console served directly by FastAPI: trivial to ship, audit and run, with a dark "quantum" theme. No front-end toolchain to maintain. |
+| **Policy-as-code adapters** (Rego, Cedar, YAML, JSON) | Interoperate with existing policy stacks; JSON/YAML need no extra runtime. |
+| **SOAR integrations** (Slack, Teams, email, webhooks; Splunk, Sentinel, QRadar, ServiceNow, Cortex) | Push decisions into the tools teams already run, over plain HTTP. |
+| **Agent adapters** (LangGraph/LangChain, CrewAI, AutoGen, OpenAI Agents, Google ADK, Semantic Kernel) | Keep the runtime abstraction framework-agnostic so Q-Guardian fits any agent stack. |
+
+### Quality, delivery & operations
+
+| Technology | Why we used it |
+|------------|----------------|
+| **pytest** + **pytest-asyncio** + **pytest-cov** | Async-aware testing across ~6,000 tests, with coverage reporting. |
+| **Ruff** (lint + format) + **mypy** (strict) + **pre-commit** | Fast, consistent quality gates enforced locally and in CI. |
+| **Docker** + **Docker Compose** (`mongo:7`, `caddy:2-alpine`) | Reproducible runtime; Caddy handles TLS/proxy, MongoDB matches the async driver stack. |
+| **GitHub Actions** (`ci.yml`, `benchmark.yml`, `release.yml`) | Lint, format, typecheck, test on Python 3.12 + 3.13, then build and validate the package on release. |
+| **Render** / **Vercel** manifests | One-click deploys for the API and the static console. |
+
+---
+
 ## Project Structure
 
 ```
