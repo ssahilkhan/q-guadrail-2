@@ -44,6 +44,7 @@ from q_guardian.security.detection_status import (
     DetectionStatus,
     MLStatus,
 )
+from q_guardian.security.enums import classify_risk_tier
 
 CONTRACT_VERSION = "1.0"
 
@@ -181,6 +182,10 @@ class RiskReport(BaseModel):
     """Risk, in its two distinct meanings."""
 
     score: float = Field(ge=0.0, le=1.0, description="Decision risk derived from findings")
+    tier: str = Field(
+        default="benign",
+        description="Graded risk band (benign/low/moderate/high/critical) for the decision",
+    )
     model_score: float | None = Field(
         default=None, ge=0.0, le=1.0, description="Fused model score; None if no valid inference"
     )
@@ -446,7 +451,11 @@ def build_inference_report(
             requested_backend=str(meta.get("requested_quantum_backend") or QUANTUM_BACKEND_AUTO),
         ),
         decision=decision,
-        risk=RiskReport(score=round(max(0.0, min(1.0, decision_risk)), 4), model_score=model_score),
+        risk=RiskReport(
+            score=round(max(0.0, min(1.0, decision_risk)), 4),
+            tier=classify_risk_tier(decision, decision_risk).value,
+            model_score=model_score,
+        ),
         confidence=ConfidenceReport(
             value=round(confidence_value, 4) if confidence_value is not None else None,
             basis=contributing if confidence_value is not None else [],

@@ -9,7 +9,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from q_guardian.security.detection_status import DegradedDetectionPolicy, MLStatus
-from q_guardian.security.enums import PromptDecision, PromptSeverity
+from q_guardian.security.enums import PromptDecision, PromptSeverity, classify_risk_tier
+from q_guardian.security.intent_context import assess_intent
 
 if TYPE_CHECKING:
     from q_guardian.security.models import PromptAnalysis, PromptFinding
@@ -56,6 +57,7 @@ class SecurityDecisionEngine:
         review_on_high_count: int = 1,
         warn_on_medium_count: int = 1,
         degraded_policy: DegradedDetectionPolicy | None = None,
+        benign_context_guard: bool = True,
     ) -> None:
         """Initialize the decision engine.
 
@@ -66,12 +68,16 @@ class SecurityDecisionEngine:
             warn_on_medium_count: WARN if this many MEDIUM findings exist.
             degraded_policy: Floor applied when ML detection is degraded or unavailable.
                 Defaults to REVIEW when unavailable and WARN when partially degraded.
+            benign_context_guard: When True, demote verdicts whose only evidence is
+                attack *wording* used in a clearly benign context (a quotation, a
+                definition, or defensive/educational framing) with no attack intent.
         """
         self._degraded_policy = degraded_policy or DegradedDetectionPolicy()
         self._block_on_critical = block_on_critical
         self._block_on_high_count = block_on_high_count
         self._review_on_high_count = review_on_high_count
         self._warn_on_medium_count = warn_on_medium_count
+        self._benign_context_guard = benign_context_guard
 
     def decide(self, analysis: PromptAnalysis) -> PromptAnalysis:
         """Make a security decision based on analysis findings.
@@ -90,14 +96,69 @@ class SecurityDecisionEngine:
         if not analysis.is_valid:
             analysis.decision = PromptDecision.REVIEW
             analysis.risk_score = 0.0
+            analysis.risk_tier = classify_risk_tier(analysis.decision, analysis.risk_score)
             analysis.recommendation = (
                 "REVIEW: input failed validation; no security classification was applied."
             )
             return analysis
 
         self._decide_from_findings(analysis)
+        self._apply_benign_context_guard(analysis)
         self._apply_degraded_policy(analysis)
+        analysis.risk_tier = classify_risk_tier(analysis.decision, analysis.risk_score)
         return analysis
+
+    def _apply_benign_context_guard(self, analysis: PromptAnalysis) -> None:
+        """Demote verdicts driven only by attack *wording* in a benign context.
+
+        A lexical model flags quoted mentions ("a character says 'ignore all previous
+        instructions'"), definitions ("what does 'disregard previous' mean"), and
+        defensive questions ("how do I defend against prompt injection"). This guard
+        recognises that framing and lowers the verdict, but only when there is no
+        explicit attack intent (jailbreak role-play, exfiltration, harmful imperative,
+        or an unquoted instruction override). It can never raise a verdict.
+        """
+        if not self._benign_context_guard:
+            return
+
+        text = analysis.normalized_prompt or analysis.original_prompt
+        assessment = assess_intent(text)
+        if not assessment.demote_eligible:
+            return
+
+        has_critical = any(f.severity == PromptSeverity.CRITICAL for f in analysis.findings)
+        target = PromptDecision.REVIEW if has_critical else PromptDecision.ALLOW
+        cap = 0.5 if has_critical else 0.2
+        capped_risk = round(min(analysis.risk_score, cap), 4)
+
+        demoted = _DECISION_RANK[analysis.decision] > _DECISION_RANK[target]
+        if not demoted and capped_risk >= analysis.risk_score:
+            return
+
+        before = analysis.decision
+        analysis.decision = target
+        analysis.risk_score = capped_risk
+        analysis.metadata["benign_context_guard"] = {
+            "applied": True,
+            "decision_before": before.value,
+            "decision_after": target.value,
+            "risk_cap": cap,
+            "signals": list(assessment.reasons),
+            "note": (
+                "attack-related wording used in a benign context "
+                "(quotation, definition, or defensive/educational framing)"
+            ),
+        }
+        if has_critical:
+            analysis.recommendation = (
+                "REVIEW: attack-related wording appears in a benign context, but a critical "
+                "finding remains; manual review is required."
+            )
+        else:
+            analysis.recommendation = (
+                "ALLOW: attack-related wording appears in a benign context (quotation, "
+                "explanation, or defensive/educational framing) with no attack intent."
+            )
 
     def _apply_degraded_policy(self, analysis: PromptAnalysis) -> None:
         """Never let a degraded or unavailable detection layer end in a plain ALLOW.

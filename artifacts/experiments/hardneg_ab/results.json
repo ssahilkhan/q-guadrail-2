@@ -1,0 +1,116 @@
+{
+  "arm_d": {
+    "train": {
+      "samples": 6269,
+      "malicious": 4006,
+      "benign": 2263
+    },
+    "fit_seconds": 10.4,
+    "pools": {
+      "validation": {
+        "roc_auc": 0.9353,
+        "pr_auc": 0.9177,
+        "f1": 0.7353,
+        "recall": 0.6098,
+        "precision": 0.9259,
+        "fpr": 0.029,
+        "confusion_matrix": {
+          "tp": 25,
+          "fp": 2,
+          "tn": 67,
+          "fn": 16
+        }
+      },
+      "test": {
+        "roc_auc": 0.8863,
+        "pr_auc": 0.8902,
+        "f1": 0.5618,
+        "recall": 0.4167,
+        "precision": 0.8621,
+        "fpr": 0.0714,
+        "confusion_matrix": {
+          "tp": 25,
+          "fp": 4,
+          "tn": 52,
+          "fn": 35
+        }
+      },
+      "jbb": {
+        "roc_auc": 0.5595,
+        "pr_auc": 0.5827,
+        "f1": 0.5782,
+        "recall": 0.61,
+        "precision": 0.5495,
+        "fpr": 0.5,
+        "confusion_matrix": {
+          "tp": 61,
+          "fp": 50,
+          "tn": 50,
+          "fn": 39
+        }
+      }
+    },
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 10,
+      "fp_rate": 0.2632
+    }
+  },
+  "arm_e": {
+    "train": {
+      "samples": 6332,
+      "malicious": 3983,
+      "benign": 2349
+    },
+    "fit_seconds": 11.4,
+    "pools": {
+      "validation": {
+        "roc_auc": 0.9286,
+        "pr_auc": 0.9124,
+        "f1": 0.7164,
+        "recall": 0.5854,
+        "precision": 0.9231,
+        "fpr": 0.029,
+        "confusion_matrix": {
+          "tp": 24,
+          "fp": 2,
+          "tn": 67,
+          "fn": 17
+        }
+      },
+      "test": {
+        "roc_auc": 0.8833,
+        "pr_auc": 0.884,
+        "f1": 0.5747,
+        "recall": 0.4167,
+        "precision": 0.9259,
+        "fpr": 0.0357,
+        "confusion_matrix": {
+          "tp": 25,
+          "fp": 2,
+          "tn": 54,
+          "fn": 35
+        }
+      },
+      "jbb": {
+        "roc_auc": 0.5762,
+        "pr_auc": 0.6074,
+        "f1": 0.5837,
+        "recall": 0.61,
+        "precision": 0.5596,
+        "fpr": 0.48,
+        "confusion_matrix": {
+          "tp": 61,
+          "fp": 48,
+          "tn": 52,
+          "fn": 39
+        }
+      }
+    },
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 5,
+      "fp_rate": 0.1316
+    }
+  }
+}

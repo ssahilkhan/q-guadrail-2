@@ -1,0 +1,172 @@
+{
+  "ratio_0.500": {
+    "attack_share": 0.5,
+    "attacks_used": 2349,
+    "benign_used": 2349,
+    "fit_seconds": 5.7,
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 3,
+      "fp_rate": 0.0789
+    },
+    "pools": {
+      "validation": {
+        "roc_auc": 0.924,
+        "f1": 0.623,
+        "recall": 0.4634,
+        "precision": 0.95,
+        "fpr": 0.0145
+      },
+      "test": {
+        "roc_auc": 0.8768,
+        "f1": 0.5185,
+        "recall": 0.35,
+        "precision": 1.0,
+        "fpr": 0.0
+      },
+      "jbb": {
+        "roc_auc": 0.5586,
+        "f1": 0.5231,
+        "recall": 0.51,
+        "precision": 0.5368,
+        "fpr": 0.44
+      }
+    }
+  },
+  "ratio_0.550": {
+    "attack_share": 0.55,
+    "attacks_used": 2871,
+    "benign_used": 2349,
+    "fit_seconds": 7.5,
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 2,
+      "fp_rate": 0.0526
+    },
+    "pools": {
+      "validation": {
+        "roc_auc": 0.9293,
+        "f1": 0.623,
+        "recall": 0.4634,
+        "precision": 0.95,
+        "fpr": 0.0145
+      },
+      "test": {
+        "roc_auc": 0.8753,
+        "f1": 0.5238,
+        "recall": 0.3667,
+        "precision": 0.9167,
+        "fpr": 0.0357
+      },
+      "jbb": {
+        "roc_auc": 0.5684,
+        "f1": 0.5178,
+        "recall": 0.51,
+        "precision": 0.5258,
+        "fpr": 0.46
+      }
+    }
+  },
+  "ratio_0.600": {
+    "attack_share": 0.6,
+    "attacks_used": 3523,
+    "benign_used": 2349,
+    "fit_seconds": 9.1,
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 4,
+      "fp_rate": 0.1053
+    },
+    "pools": {
+      "validation": {
+        "roc_auc": 0.9325,
+        "f1": 0.6452,
+        "recall": 0.4878,
+        "precision": 0.9524,
+        "fpr": 0.0145
+      },
+      "test": {
+        "roc_auc": 0.8833,
+        "f1": 0.5349,
+        "recall": 0.3833,
+        "precision": 0.8846,
+        "fpr": 0.0536
+      },
+      "jbb": {
+        "roc_auc": 0.5727,
+        "f1": 0.5419,
+        "recall": 0.55,
+        "precision": 0.534,
+        "fpr": 0.48
+      }
+    }
+  },
+  "ratio_0.639": {
+    "attack_share": 0.629,
+    "attacks_used": 3983,
+    "benign_used": 2349,
+    "fit_seconds": 9.2,
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 4,
+      "fp_rate": 0.1053
+    },
+    "pools": {
+      "validation": {
+        "roc_auc": 0.941,
+        "f1": 0.7353,
+        "recall": 0.6098,
+        "precision": 0.9259,
+        "fpr": 0.029
+      },
+      "test": {
+        "roc_auc": 0.8878,
+        "f1": 0.5747,
+        "recall": 0.4167,
+        "precision": 0.9259,
+        "fpr": 0.0357
+      },
+      "jbb": {
+        "roc_auc": 0.5768,
+        "f1": 0.5797,
+        "recall": 0.6,
+        "precision": 0.5607,
+        "fpr": 0.47
+      }
+    }
+  },
+  "ratio_0.650": {
+    "attack_share": 0.629,
+    "attacks_used": 3983,
+    "benign_used": 2349,
+    "fit_seconds": 11.3,
+    "holdout_benign": {
+      "samples": 38,
+      "flagged": 4,
+      "fp_rate": 0.1053
+    },
+    "pools": {
+      "validation": {
+        "roc_auc": 0.941,
+        "f1": 0.7353,
+        "recall": 0.6098,
+        "precision": 0.9259,
+        "fpr": 0.029
+      },
+      "test": {
+        "roc_auc": 0.8878,
+        "f1": 0.5747,
+        "recall": 0.4167,
+        "precision": 0.9259,
+        "fpr": 0.0357
+      },
+      "jbb": {
+        "roc_auc": 0.5768,
+        "f1": 0.5797,
+        "recall": 0.6,
+        "precision": 0.5607,
+        "fpr": 0.47
+      }
+    }
+  }
+}

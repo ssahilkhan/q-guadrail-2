@@ -17,6 +17,7 @@ from q_guardian.security.enums import (
     PromptCategory,
     PromptDecision,
     PromptSeverity,
+    RiskTier,
     ValidationStatus,
 )
 from q_guardian.utils.uuid_utils import generate_uuid
@@ -132,6 +133,10 @@ class PromptAnalysis(BaseModel):
     findings: list[PromptFinding] = Field(default_factory=list, description="Detection findings")
     decision: PromptDecision = Field(default=PromptDecision.ALLOW, description="Security decision")
     risk_score: float = Field(default=0.0, ge=0.0, le=1.0, description="Computed risk score")
+    risk_tier: RiskTier = Field(
+        default=RiskTier.BENIGN,
+        description="Graded risk band (benign/low/moderate/high/critical) for this verdict",
+    )
     recommendation: str = Field(default="", description="Human-readable recommendation")
     processing_time_ms: float = Field(default=0.0, description="Total processing time in ms")
     metadata: dict[str, Any] = Field(default_factory=dict, description="Additional analysis data")
@@ -170,6 +175,7 @@ class PromptAnalysis(BaseModel):
         """
         return {
             "risk_score": self.risk_score,
+            "risk_tier": self.risk_tier.value,
             "decision": self.decision.value,
             "finding_count": self.finding_count,
             "high_severity_count": self.high_severity_count,

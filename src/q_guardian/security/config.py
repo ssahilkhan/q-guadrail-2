@@ -48,6 +48,13 @@ class PromptSecurityConfig(BaseModel):
     warn_on_medium_count: int = Field(
         default=1, description="WARN when this many MEDIUM findings exist"
     )
+    benign_context_guard: bool = Field(
+        default=True,
+        description=(
+            "Demote verdicts that are driven only by attack wording used in a benign context "
+            "(quotation, definition, or defensive/educational framing) with no attack intent"
+        ),
+    )
 
     # Logging
     log_findings: bool = Field(default=True, description="Log individual findings")

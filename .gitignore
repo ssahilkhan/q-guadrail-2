@@ -97,3 +97,6 @@ docs/Research/
 
 # Generated analytics report artifacts
 reports/analytics/
+
+# Regenerable HF dataset staging (built by 10_build_hardneg_arm.py; published on the Hub)
+experiments/training_diversity/hf_dataset/

@@ -70,6 +70,7 @@ class PromptScannerPlugin(Plugin):
             block_on_high_count=self._config.block_on_high_count,
             review_on_high_count=self._config.review_on_high_count,
             warn_on_medium_count=self._config.warn_on_medium_count,
+            benign_context_guard=self._config.benign_context_guard,
         )
         self._context: FrameworkContext | None = None
         self._scan_count: int = 0
