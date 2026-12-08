@@ -606,9 +606,16 @@ class AnalysisService:
         with credentials) or internal filesystem paths.
         """
         settings = get_settings()
+        from q_guardian.security.pipeline import _DEFAULT_SUSPICIOUS_KEYWORDS
+
         prompt_config = PromptSecurityConfig()
         # The config scans actually obey (the plugin's), not a freshly built default.
         ml_config = self._plugin.ml_config
+        prompt_dump = prompt_config.model_dump()
+        # Resolve suspicious_keywords: show actual defaults if not overridden
+        if prompt_dump.get("suspicious_keywords") is None:
+            prompt_dump["suspicious_keywords"] = _DEFAULT_SUSPICIOUS_KEYWORDS
+            prompt_dump["suspicious_keywords_note"] = "using built-in defaults"
         return {
             "application": {
                 "name": settings.app.name,
@@ -628,7 +635,7 @@ class AnalysisService:
                 "jwt_expiration_minutes": settings.security.jwt_expiration_minutes,
                 "secret_key_configured": _is_secret_key_configured(settings.security),
             },
-            "prompt_security": _safe_dict(prompt_config.model_dump()),
+            "prompt_security": _safe_dict(prompt_dump),
             "ml": {
                 "enabled": ml_config.enabled,
                 "auto_save": ml_config.auto_save,
