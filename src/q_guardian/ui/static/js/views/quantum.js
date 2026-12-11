@@ -78,7 +78,7 @@
             { value: b.id, cls: "cell-strong cell-mono" },
             b.label,
             { html: QG.inference.availabilityBadge(b.available ? "available" : "unavailable") },
-            b.available ? "—" : b.reason || "not available",
+            b.available ? "ready" : (b.reason || "not available"),
             b.is_hardware ? "hardware" : "simulator",
             { value: used[b.id] || 0, cls: "cell-mono" },
           ];
@@ -88,10 +88,10 @@
           ? [
               { label: "Scope", value: "live prompt scans only (training and cross-validation jobs are separate)" },
               { label: "Scans counted", value: participation.scans },
-              { label: "Scans where a quantum provider contributed", value: liveCount },
-              { label: "Scans without a recorded inference report", value: participation.unrecorded },
-              { label: "Requests whose mode could not be honoured", value: participation.mode_not_fulfilled },
-              { label: "Requests refused because the backend was unavailable", value: participation.quantum_backend_refused },
+              { label: "Scans where quantum contributed", value: liveCount > 0 ? liveCount : liveCount + " (no quantum provider in loaded model)" },
+              { label: "Scans missing inference metadata", value: participation.unrecorded === 0 ? "none (all scans have inference records)" : participation.unrecorded + " legacy scans" },
+              { label: "Requested mode could not run", value: participation.mode_not_fulfilled === 0 ? "none (all requested modes fulfilled)" : participation.mode_not_fulfilled },
+              { label: "Backend refused (unavailable)", value: participation.quantum_backend_refused },
             ]
           : [{ label: "Live participation", value: "unavailable" }];
 
@@ -108,8 +108,8 @@
           U.keyValue([
             { label: "1. Backend capability", value: (capability.local_simulator ? "local simulator available" : "no simulator") + (capability.sdk_backends_installed && capability.sdk_backends_installed.length ? " (" + capability.sdk_backends_installed.join(", ") + ")" : "") },
             { label: "2. Artifact trained with quantum", value: trainedWith.length ? trainedWith.join(", ") : "none found on disk" },
-            { label: "3. Provider initialised in a loaded model", value: yes(quantum.provider_initialized) },
-            { label: "4. Loaded model reports", value: modelStatus.length ? modelStatus.map(function (m) { return m.state; }).join(", ") : "no model loaded yet" },
+            { label: "3. Provider initialised in loaded model", value: quantum.provider_initialized ? "yes" : "no (no quantum provider in loaded model)" },
+            { label: "4. Loaded model quantum state", value: modelStatus.length ? modelStatus.map(function (m) { return m.state + (m.reason ? " - " + m.reason : ""); }).join(", ") : "no model loaded yet" },
           ]) +
           "</div>" +
 

@@ -239,11 +239,12 @@
           '<div class="distribution">' + riskBars(riskDistribution) + "</div>" +
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Detection Statistics</div></div>' +
-          '<div class="card-sub">Measured fusion detection performance <span class="muted">(from bounded analysis history, separate from dashboard live‑scan total)</span></div>' +
+          '<div class="card-sub">Measured fusion detection performance <span class="muted">(from bounded analysis history, separate from dashboard live-scan total)</span></div>' +
           '<div class="grid grid-2" style="margin:0;">' +
-          U.statCard("Scans", U.fmtNum(detection.scans_total), U.fmtNum(detection.scans_with_metrics) + " with metrics", "") +
-          U.statCard("Avg Detection Rate", detection.avg_detection_rate == null ? "n/a" : U.fmtPct(detection.avg_detection_rate), "fusion recall", "") +
+          U.statCard("Scans", U.fmtNum(detection.scans_total), detection.scans_total > 0 ? (U.fmtNum(detection.scans_with_metrics) + " with metrics") : "no batch evaluation scans run yet", "") +
+          U.statCard("Avg Detection Rate", detection.avg_detection_rate == null ? (detection.scans_total === 0 ? "no batch evaluations run yet" : "no metrics available") : U.fmtPct(detection.avg_detection_rate), "fusion recall", "") +
           U.statCard("Trained Models", U.fmtNum(detection.trained_models), U.fmtNum(detection.training_runs) + " training run(s)", "") +
+          "</div>" +
           "</div>" +
           "</div>" +
           "</div>" +

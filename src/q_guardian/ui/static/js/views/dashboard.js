@@ -260,9 +260,9 @@
       " Separate from the batch evaluation scans below.</div></div></div>" +
       '<div class="grid grid-4">' +
       U.statCard("Live scans", liveScansValue, liveScansSub, "") +
-      U.statCard("Quantum contributed", live.quantum_contributed, "scans with a quantum result in the score", live.quantum_contributed ? "success" : "") +
-      U.statCard("Mode not honoured", live.mode_not_fulfilled, "requested mode could not run", live.mode_not_fulfilled ? "warning" : "") +
-      U.statCard("No inference report", live.unrecorded, "older records", "") +
+      U.statCard("Quantum contributed", live.quantum_contributed, live.quantum_contributed > 0 ? "scans where quantum result contributed to the score" : "no quantum provider in loaded model", live.quantum_contributed ? "success" : "info") +
+      U.statCard("Mode not honoured", live.mode_not_fulfilled, live.mode_not_fulfilled > 0 ? "scans where requested mode could not run" : "all requested modes fulfilled", live.mode_not_fulfilled ? "warning" : "success") +
+      U.statCard("No inference report", live.unrecorded, live.unrecorded > 0 ? "legacy scans missing inference metadata" : "all scans have inference records", "") +
       "</div>" +
       U.keyValue([
         { label: "Executed mode", value: countList(live.executed_mode) },
@@ -277,7 +277,22 @@
 
   function detectionRate(summary) {
     var rate = summary.scans && summary.scans.avg_detection_rate;
-    return rate == null ? "—" : U.fmtPct(rate);
+    var totalScans = summary.scans && summary.scans.total;
+    var scansWithMetrics = summary.scans && summary.scans.scans_with_metrics;
+    if (rate == null) {
+      if (totalScans === 0) return "no batch evaluations run yet";
+      if (scansWithMetrics === 0) return "no metrics available";
+      return "n/a";
+    }
+    return U.fmtPct(rate);
+  }
+
+  function detectionRateSub(summary) {
+    var totalScans = summary.scans && summary.scans.total;
+    var scansWithMetrics = summary.scans && summary.scans.scans_with_metrics;
+    if (totalScans === 0) return "no batch evaluation scans run yet";
+    if (scansWithMetrics === 0) return "scans exist but no metrics collected";
+    return "fusion recall, batch evaluation only";
   }
 
   QG.views.dashboard = {
@@ -348,10 +363,10 @@
           "</div>" +
 
           '<div class="grid grid-4">' +
-          U.statCard("Prepared Data", datasets.prepared != null ? datasets.prepared : "—", "of " + (datasets.catalog != null ? datasets.catalog : "—") + " catalogued", "success") +
-          U.statCard("Trained Models", training.trained_models != null ? training.trained_models : "—", training.runs != null ? training.runs + " training run(s)" : "", "info") +
-          U.statCard("Batch Evaluation Scans", scansStats.total != null ? scansStats.total : "—", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "—") + " with metrics · separate from live prompt scans", "") +
-          U.statCard("Avg Detection Rate", detectionRate(summary), "fusion recall, batch evaluation only", "") +
+          U.statCard("Prepared Data", datasets.prepared != null ? datasets.prepared : "�?"", "of " + (datasets.catalog != null ? datasets.catalog : "�?"") + " catalogued", "success") +
+          U.statCard("Trained Models", training.trained_models != null ? training.trained_models : "�?"", training.runs != null ? training.runs + " training run(s)" : "", "info") +
+          U.statCard("Batch Evaluation Scans", scansStats.total != null ? scansStats.total : "0", (scansStats.scans_with_metrics != null ? scansStats.scans_with_metrics : "0") + " with metrics �� separate from live prompt scans", scansStats.total > 0 ? "" : "info") +
+          U.statCard("Avg Detection Rate", detectionRate(summary), detectionRateSub(summary), "") +
           "</div>" +
 
           renderLive(live, liveHistory, liveQuantum) +
