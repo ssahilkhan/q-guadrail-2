@@ -106,6 +106,65 @@ def _build(backend_id: str, n_qubits: int, shots: int, seed: int | None = None) 
     return backend
 
 
+# Fallback chain for quantum backends: qiskit-runtime -> qiskit-aer -> local-simulator
+_FALLBACK_CHAIN = [
+    "qiskit-runtime",
+    "qiskit-aer",
+    "local-simulator",
+]
+
+
+def _try_build_with_fallback(
+    backend_id: str, n_qubits: int, shots: int, seed: int | None = None
+) -> tuple[Any, str]:
+    """Try to build the requested backend, falling back through the chain if unavailable.
+
+    Returns:
+        Tuple of (backend, actual_backend_id_used)
+    """
+    # If the requested backend is not in the fallback chain, just try it directly
+    if backend_id not in _FALLBACK_CHAIN:
+        return _build(backend_id, n_qubits, shots, seed), backend_id
+
+    # Find the index of the requested backend in the fallback chain
+    try:
+        start_idx = _FALLBACK_CHAIN.index(backend_id)
+    except ValueError:
+        # Not in fallback chain, try directly
+        return _build(backend_id, n_qubits, shots, seed), backend_id
+
+    # Try each backend in the fallback chain starting from the requested one
+    last_error = None
+    for i in range(start_idx, len(_FALLBACK_CHAIN)):
+        fallback_id = _FALLBACK_CHAIN[i]
+        try:
+            backend = _build(fallback_id, n_qubits, shots, seed)
+            if fallback_id != backend_id:
+                logger.warning(
+                    "quantum_backend_fallback",
+                    requested=backend_id,
+                    actual=fallback_id,
+                )
+            return backend, fallback_id
+        except ScanBackendError as e:
+            last_error = e
+            continue
+        except Exception as e:
+            last_error = ScanBackendError(
+                "quantum_backend_unavailable",
+                f"the {_LABEL.get(fallback_id, fallback_id)} failed to initialise ({type(e).__name__})"
+            )
+            continue
+
+    # All fallbacks exhausted
+    if last_error:
+        raise last_error
+    raise ScanBackendError(
+        "quantum_backend_unavailable",
+        f"no quantum backends available in fallback chain starting from {backend_id}",
+    )
+
+
 def resolve_backend(
     backend_id: str, n_qubits: int, shots: int, seed: int | None = None
 ) -> Any:
@@ -118,9 +177,14 @@ def resolve_backend(
         cached = _instances.get(key)
     if cached is not None:
         return cached
-    backend = _build(backend_id, n_qubits, shots, seed)
+
+    # Try to build with fallback
+    backend, actual_backend_id = _try_build_with_fallback(backend_id, n_qubits, shots, seed)
+
+    # Cache with the original key (so subsequent calls with same id return the fallback)
     with _lock:
-        return _instances.setdefault(key, backend)
+        _instances[key] = backend
+    return backend
 
 
 def with_backend(model: Any, backend_id: str) -> Any:

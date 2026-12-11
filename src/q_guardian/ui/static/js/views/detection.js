@@ -18,6 +18,19 @@
     { key: "allow", label: "Allowed" },
   ];
 
+  var CLASSIFICATION_BADGES = {
+    low: "low",
+    medium: "medium",
+    high: "high",
+    critical: "critical",
+  };
+
+  function classificationBadge(value) {
+    var key = String(value || "").toLowerCase();
+    var cls = CLASSIFICATION_BADGES[key] || "neutral";
+    return '<span class="badge badge-' + cls + '">' + U.text(key.toUpperCase()) + "</span>";
+  }
+
   var FEATURE_LABELS = {
     length: "Length (chars)",
     word_count: "Word count",
@@ -57,6 +70,8 @@
           });
         }
         var rows = items.map(function (item) {
+          var riskPct = item.risk_percentage != null ? item.risk_percentage : Math.round(Number(item.risk_score || 0) * 100);
+          var riskCls = item.risk_classification || "LOW";
           return [
             {
               html:
@@ -67,7 +82,7 @@
             },
             U.fmtDateTime(item.timestamp),
             { html: U.decisionBadge(item.decision) },
-            { value: Math.round(Number(item.risk_score || 0) * 100) + "%", cls: "cell-mono" },
+            { html: riskPct + "% " + classificationBadge(riskCls), cls: "cell-mono" },
             { html: QG.inference.availabilityBadge(item.ml_status) },
             modeCell(item),
             QG.inference.providersSummary(item),
@@ -96,7 +111,7 @@
           '<button type="button" class="btn ghost" id="refreshDetection">Refresh</button>' +
           "</div>" +
           U.table(
-            ["Analysis", "Timestamp", "Decision", "Decision risk", "ML", "Mode run", "Providers", "Quantum backend", "Findings", "High / Critical", "Time"],
+            ["Analysis", "Timestamp", "Decision", "Risk Score", "ML", "Mode run", "Providers", "Quantum backend", "Findings", "High / Critical", "Time"],
             rows
           ) +
           '<div class="pagination"><span>Shared history persisted in MongoDB and bounded to the last 200 scans.</span></div>';
@@ -209,6 +224,17 @@
         });
         var recommendation = full.recommendation || "See decision above.";
 
+        // New enhanced fields
+        var riskPercentage = item.risk_percentage != null ? item.risk_percentage : Math.round(Number(item.risk_score || 0) * 100);
+        var riskClassification = item.risk_classification || "LOW";
+        var thresholdInfo = item.threshold_info || {};
+        var thresholdExceeded = item.threshold_exceeded || false;
+        var detectedKeywords = item.detected_keywords || [];
+        var detectedThreats = item.detected_threats || [];
+        var policyDecision = item.policy_decision || "ALLOW";
+        var policyReason = item.policy_reason || "";
+        var allowed = item.allowed !== false;
+
         el.innerHTML =
           '<div class="page-head">' +
           "<div>" +
@@ -233,6 +259,13 @@
           "</div>" +
           '<div class="card"><div class="card-head"><div class="card-title">Risk Assessment</div></div>' +
           U.riskBar(item.risk_score) +
+          '<div class="section-title">Risk Classification</div>' +
+          U.keyValue([
+            { label: "Risk Score", value: riskPercentage + "%", mono: true },
+            { label: "Classification", html: classificationBadge(riskClassification) },
+            { label: "Threshold", value: (thresholdInfo.threshold_percentage || 70) + "%", mono: true },
+            { label: "Threshold Exceeded", value: thresholdExceeded ? "YES" : "NO", mono: true },
+          ]) +
           (U.mlRiskNote(metadata)
             ? '<div class="text-dim">Decision risk, derived from findings. ' + U.text(U.mlRiskNote(metadata)) + "</div>"
             : "") +
@@ -244,6 +277,38 @@
           "</div>" +
 
           QG.inference.render(item) +
+
+          '<div class="card"><div class="card-head"><div class="card-title">Policy Engine Decision</div></div>' +
+          U.keyValue([
+            { label: "Decision", html: U.decisionBadge(policyDecision) },
+            { label: "Allowed", value: allowed ? "Yes" : "No" },
+            { label: "Reason", value: policyReason || "No specific policy reason recorded" },
+          ]) +
+          "</div>" +
+
+          '<div class="card"><div class="card-head"><div class="card-title">Detected Threats / Malicious Keywords</div></div>' +
+          (detectedKeywords.length > 0
+            ? U.keyValue([
+                { label: "Detected Keywords", value: detectedKeywords.join(", "), mono: false },
+              ]) +
+              (detectedThreats.length > 0
+                ? '<div class="section-title">Threat Details</div>' +
+                  U.table(
+                    ["Rule", "Category", "Severity", "Confidence", "Matched Text"],
+                    detectedThreats.map(function (t) {
+                      return [
+                        { value: t.rule_name || t.rule_id || "—", cls: "cell-strong" },
+                        U.text(U.categoryLabel(t.category)),
+                        { html: U.severityBadge(t.severity) },
+                        { value: Math.round(Number(t.confidence || 0) * 100) + "%", cls: "cell-mono" },
+                        U.text(t.matched_text || "—"),
+                      ];
+                    })
+                  )
+                : ""
+              )
+            : U.emptyState("No malicious keywords detected.")) +
+          "</div>" +
 
           '<div class="card"><div class="card-head"><div class="card-title">Findings</div>' +
           '<div class="card-sub">' + findings.length + " detected</div></div>" +

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from q_guardian.risk.enums import RiskClassification
 from q_guardian.security.detection_status import DegradedDetectionPolicy, MLStatus
 from q_guardian.security.enums import PromptDecision, PromptSeverity, classify_risk_tier
 from q_guardian.security.intent_context import assess_intent
@@ -50,6 +51,13 @@ class SecurityDecisionEngine:
       factor in the decision scoring.
     """
 
+    # Default classification boundaries (matching RiskConfig.ClassificationBoundaries defaults)
+    _CLASSIFICATION_BOUNDARIES = {
+        "low_max": 0.24,
+        "medium_max": 0.49,
+        "high_max": 0.74,
+    }
+
     def __init__(
         self,
         block_on_critical: bool = True,
@@ -58,6 +66,7 @@ class SecurityDecisionEngine:
         warn_on_medium_count: int = 1,
         degraded_policy: DegradedDetectionPolicy | None = None,
         benign_context_guard: bool = True,
+        classification_boundaries: dict[str, float] | None = None,
     ) -> None:
         """Initialize the decision engine.
 
@@ -71,6 +80,8 @@ class SecurityDecisionEngine:
             benign_context_guard: When True, demote verdicts whose only evidence is
                 attack *wording* used in a clearly benign context (a quotation, a
                 definition, or defensive/educational framing) with no attack intent.
+            classification_boundaries: Optional custom boundaries for risk classification.
+                Keys: low_max, medium_max, high_max (values 0-1).
         """
         self._degraded_policy = degraded_policy or DegradedDetectionPolicy()
         self._block_on_critical = block_on_critical
@@ -78,6 +89,7 @@ class SecurityDecisionEngine:
         self._review_on_high_count = review_on_high_count
         self._warn_on_medium_count = warn_on_medium_count
         self._benign_context_guard = benign_context_guard
+        self._classification_boundaries = classification_boundaries or self._CLASSIFICATION_BOUNDARIES
 
     def decide(self, analysis: PromptAnalysis) -> PromptAnalysis:
         """Make a security decision based on analysis findings.
@@ -289,3 +301,66 @@ class SecurityDecisionEngine:
         score = min(1.0, raw * 1.2)
 
         return round(score, 4)
+
+    def classify_risk(self, risk_score: float) -> RiskClassification:
+        """Classify a risk score into the unified four-level classification."""
+        b = self._classification_boundaries
+        if risk_score <= b["low_max"]:
+            return RiskClassification.LOW
+        elif risk_score <= b["medium_max"]:
+            return RiskClassification.MEDIUM
+        elif risk_score <= b["high_max"]:
+            return RiskClassification.HIGH
+        return RiskClassification.CRITICAL
+
+    def get_threshold_info(self) -> dict[str, float]:
+        """Return threshold information for API responses."""
+        b = self._classification_boundaries
+        return {
+            "risk_threshold": b["high_max"],
+            "threshold_percentage": round(b["high_max"] * 100),
+            "classification_boundaries": {
+                "low_max_percentage": round(b["low_max"] * 100),
+                "medium_max_percentage": round(b["medium_max"] * 100),
+                "high_max_percentage": round(b["high_max"] * 100),
+            },
+        }
+
+    def decide_with_classification(self, analysis: PromptAnalysis) -> dict:
+        """Make decision and return extended result with classification and threshold info."""
+        self.decide(analysis)
+        classification = self.classify_risk(analysis.risk_score)
+        threshold_info = self.get_threshold_info()
+        threshold_exceeded = analysis.risk_score > threshold_info["risk_threshold"]
+
+        # Extract detected keywords from findings
+        detected_keywords = []
+        detected_threats = []
+        for finding in analysis.findings:
+            if finding.matched_text:
+                detected_keywords.append(finding.matched_text)
+            detected_threats.append({
+                "rule_id": finding.rule_id,
+                "rule_name": finding.rule_name,
+                "category": finding.category.value,
+                "severity": finding.severity.value,
+                "matched_text": finding.matched_text,
+                "confidence": finding.confidence,
+            })
+
+        # Determine policy decision
+        policy_decision = analysis.decision.value.upper()
+        policy_reason = analysis.recommendation
+
+        return {
+            "analysis": analysis,
+            "risk_classification": classification,
+            "risk_percentage": round(analysis.risk_score * 100),
+            "threshold_info": threshold_info,
+            "threshold_exceeded": threshold_exceeded,
+            "detected_keywords": detected_keywords,
+            "detected_threats": detected_threats,
+            "policy_decision": policy_decision,
+            "policy_reason": policy_reason,
+            "allowed": policy_decision == "ALLOW",
+        }

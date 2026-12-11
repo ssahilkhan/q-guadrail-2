@@ -16,7 +16,7 @@ from q_guardian.api.metrics import record_scan_decision
 from q_guardian.api.services.analysis import get_analysis_service
 from q_guardian.audit import set_audit_actor
 from q_guardian.schemas.base import PaginatedResponseSchema, ResponseSchema
-from q_guardian.schemas.console import AnalysisItemSchema, ScanRequestSchema
+from q_guardian.schemas.console import AnalysisItemSchema, ScanRequestSchema, ThreatDetailSchema, ThresholdInfoSchema
 from q_guardian.security.http_auth import Principal, get_current_principal, require_permission
 
 logger = structlog.get_logger("api.analysis")
@@ -35,6 +35,8 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
         if str(finding.get("severity", "")).lower() in {"high", "critical"}
     )
     detection = payload.get("detection") or {}
+    threshold_info = payload.get("threshold_info") or {}
+    classification_boundaries = threshold_info.get("classification_boundaries") or {}
     return AnalysisItemSchema(
         ml_status=str(detection.get("ml_status", "unknown")),
         detection_degraded=bool(detection.get("degraded", False)),
@@ -43,11 +45,41 @@ def _to_item(payload: dict[str, Any]) -> AnalysisItemSchema:
         analysis_id=str(payload.get("analysis_id", "")),
         decision=str(payload.get("decision", "UNKNOWN")),
         risk_score=float(payload.get("risk_score", 0.0)),
+        risk_percentage=int(payload.get("risk_percentage", round(payload.get("risk_score", 0.0) * 100))),
+        risk_classification=str(payload.get("risk_classification", "LOW")),
+        threshold_info=ThresholdInfoSchema(
+            risk_threshold=float(threshold_info.get("risk_threshold", 0.7)),
+            threshold_percentage=int(threshold_info.get("threshold_percentage", 70)),
+            classification_boundaries={
+                "low_max_percentage": classification_boundaries.get("low_max_percentage", 24),
+                "medium_max_percentage": classification_boundaries.get("medium_max_percentage", 49),
+                "high_max_percentage": classification_boundaries.get("high_max_percentage", 74),
+            },
+        ),
+        threshold_exceeded=bool(payload.get("threshold_exceeded", False)),
         is_valid=bool(payload.get("is_valid", False)),
         finding_count=len(findings),
         high_severity_count=high_severity,
         processing_time_ms=float(payload.get("processing_time_ms", 0.0)),
         timestamp=payload.get("timestamp"),
+        detected_keywords=payload.get("detected_keywords", []),
+        detected_threats=[
+            ThreatDetailSchema(
+                rule_id=t.get("rule_id", ""),
+                rule_name=t.get("rule_name", ""),
+                category=t.get("category", ""),
+                severity=t.get("severity", ""),
+                matched_text=t.get("matched_text", ""),
+                confidence=float(t.get("confidence", 0.0)),
+            )
+            for t in payload.get("detected_threats", [])
+        ],
+        policy_decision=str(payload.get("policy_decision", "ALLOW")),
+        policy_reason=str(payload.get("policy_reason", "")),
+        allowed=bool(payload.get("allowed", True)),
+        response_action=payload.get("response_action"),
+        response_status=payload.get("response_status"),
+        response_reasoning=payload.get("response_reasoning"),
         payload=payload,
     )
 

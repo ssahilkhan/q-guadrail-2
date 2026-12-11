@@ -156,3 +156,16 @@ class ReasoningNodeType(StrEnum):
     RISK = "risk"
     TRUST = "trust"
     CONFIDENCE = "confidence"
+
+
+class RiskClassification(StrEnum):
+    """Unified four-level risk classification used across all modules.
+
+    Boundaries are configurable via RiskConfig.classification_boundaries.
+    Defaults: LOW: 0-24%, MEDIUM: 25-49%, HIGH: 50-74%, CRITICAL: 75-100%
+    """
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"

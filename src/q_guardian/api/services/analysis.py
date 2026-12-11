@@ -44,7 +44,9 @@ from q_guardian.quantum.fusion.strategies import (
     INTERFACE_ONLY_STRATEGIES,
     describe_strategies,
 )
+from q_guardian.risk.enums import RiskClassification
 from q_guardian.security.config import PromptSecurityConfig
+from q_guardian.security.decision import SecurityDecisionEngine
 from q_guardian.security.detection_status import (
     ML_DETECTOR_ERROR,
     ML_MODEL_LOAD_FAILED,
@@ -58,6 +60,7 @@ from q_guardian.security.inference_contract import (
     requested_inference_mode,
     requested_quantum_backend,
 )
+from q_guardian.security.models import PromptAnalysis
 
 if TYPE_CHECKING:
     from q_guardian.security.pipeline import RuleEngine
@@ -365,12 +368,15 @@ class AnalysisService:
 
             self._finalize_inference(result)
 
+            # Enhance result with unified risk classification and threat details
+            enhanced_result = self._enhance_result(result)
+
             # Attach user_id for ownership scoping (G-04 cross-user data exposure fix)
             if principal is not None:
-                result["user_id"] = principal.subject
+                enhanced_result["user_id"] = principal.subject
 
             # Persist result
-            await self._history.add(result)
+            await self._history.add(enhanced_result)
 
             # Emit scan completed audit event (F-08)
             await emit_audit_event(
@@ -378,12 +384,12 @@ class AnalysisService:
                 event_type=EventType.SCAN_COMPLETED,
                 resource={
                     "type": "scan",
-                    "identifier": result.get("analysis_id", ""),
+                    "identifier": enhanced_result.get("analysis_id", ""),
                     "action": "scan",
                 },
                 decision={
                     "outcome": Outcome.ALLOWED
-                    if result.get("decision") == "allow"
+                    if enhanced_result.get("decision") == "allow"
                     else Outcome.DENIED,
                     "reason": "scan_completed",
                     "policy_id": policy_result.policy_id if policy_result else "",
@@ -392,7 +398,7 @@ class AnalysisService:
                 context={"request_id": cid} if cid else None,
             )
 
-            return result
+            return enhanced_result
 
         except Exception as e:
             # Emit scan failed audit event (F-08)
@@ -421,6 +427,66 @@ class AnalysisService:
         policy["policy_evaluation"] = result.get("policy_evaluation")
         policy["policy_override"] = bool(result.get("policy_override", False))
         inference["decision"] = result.get("decision", inference.get("decision"))
+
+    def _enhance_result(self, result: dict[str, Any]) -> dict[str, Any]:
+        """Enhance the scan result with unified risk classification, threshold info, and threat details."""
+        # Convert findings to PromptAnalysis for the decision engine
+        findings_data = result.get("findings", [])
+        findings = []
+        for f in findings_data:
+            from q_guardian.security.models import PromptFinding
+            from q_guardian.security.enums import PromptCategory, PromptSeverity
+            finding = PromptFinding(
+                rule_id=f.get("rule_id", ""),
+                rule_name=f.get("rule_name", ""),
+                category=PromptCategory(f.get("category", "unknown")),
+                severity=PromptSeverity(f.get("severity", "low")),
+                description=f.get("description", ""),
+                matched_text=f.get("matched_text", ""),
+                confidence=f.get("confidence", 0.0),
+                metadata=f.get("metadata", {}),
+            )
+            findings.append(finding)
+
+        # Create a PromptAnalysis object for the decision engine
+        analysis = PromptAnalysis(
+            analysis_id=result.get("analysis_id", ""),
+            original_prompt=result.get("original_prompt", ""),
+            normalized_prompt=result.get("normalized_prompt", ""),
+            is_valid=result.get("is_valid", True),
+            validation_status=result.get("validation_status"),
+            features=result.get("features"),
+            findings=findings,
+            decision=result.get("decision"),
+            risk_score=result.get("risk_score", 0.0),
+            risk_tier=result.get("risk_tier"),
+            recommendation=result.get("recommendation", ""),
+            processing_time_ms=result.get("processing_time_ms", 0.0),
+            metadata=result.get("metadata", {}),
+            detection=result.get("detection"),
+            inference=result.get("inference"),
+        )
+
+        # Use the decision engine to get classification and enhanced info
+        decision_result = self.plugin._decision_engine.decide_with_classification(analysis)
+
+        # Update result with enhanced information
+        result["risk_percentage"] = decision_result["risk_percentage"]
+        result["risk_classification"] = decision_result["risk_classification"].value
+        result["threshold_info"] = decision_result["threshold_info"]
+        result["threshold_exceeded"] = decision_result["threshold_exceeded"]
+        result["detected_keywords"] = decision_result["detected_keywords"]
+        result["detected_threats"] = decision_result["detected_threats"]
+        result["policy_decision"] = decision_result["policy_decision"]
+        result["policy_reason"] = decision_result["policy_reason"]
+        result["allowed"] = decision_result["allowed"]
+
+        # Add response engine information
+        result["response_action"] = result.get("metadata", {}).get("response_action")
+        result["response_status"] = result.get("metadata", {}).get("response_status")
+        result["response_reasoning"] = result.get("metadata", {}).get("response_reasoning")
+
+        return result
 
     def _build_policy_context(self, analysis_result: dict[str, Any], prompt: str) -> dict[str, Any]:
         """Build context dictionary for policy evaluation from analysis result."""

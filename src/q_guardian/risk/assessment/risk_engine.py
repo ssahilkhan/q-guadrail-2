@@ -14,7 +14,7 @@ from q_guardian.risk.assessment.threat_scorer import ThreatScorer
 from q_guardian.risk.assessment.trust_engine import TrustEngine
 from q_guardian.risk.config import RiskConfig
 from q_guardian.risk.data import NormalizedPrediction, RiskAssessment
-from q_guardian.risk.enums import RiskLevel
+from q_guardian.risk.enums import RiskLevel, RiskClassification
 
 logger = structlog.get_logger("risk.engine")
 
@@ -169,3 +169,50 @@ class RiskAssessmentEngine:
         elif score >= 0.1:
             return RiskLevel.LOW
         return RiskLevel.MINIMAL
+
+    def classify_risk(self, risk_score: float) -> RiskClassification:
+        """Classify a risk score into the unified four-level classification.
+
+        Uses configurable boundaries from RiskConfig.classification_boundaries.
+        """
+        boundaries = self._config.classification_boundaries
+        if risk_score <= boundaries.low_max:
+            return RiskClassification.LOW
+        elif risk_score <= boundaries.medium_max:
+            return RiskClassification.MEDIUM
+        elif risk_score <= boundaries.high_max:
+            return RiskClassification.HIGH
+        return RiskClassification.CRITICAL
+
+    def get_threshold_info(self) -> dict[str, float]:
+        """Return threshold information for API responses.
+
+        Returns:
+            Dict with risk_threshold (0-1), threshold_percentage (0-100),
+            and classification boundaries as percentages.
+        """
+        boundaries = self._config.classification_boundaries
+        return {
+            "risk_threshold": boundaries.high_max,
+            "threshold_percentage": round(boundaries.high_max * 100),
+            "classification_boundaries": {
+                "low_max_percentage": round(boundaries.low_max * 100),
+                "medium_max_percentage": round(boundaries.medium_max * 100),
+                "high_max_percentage": round(boundaries.high_max * 100),
+            },
+        }
+
+    def assess_with_classification(self, prediction: NormalizedPrediction) -> dict:
+        """Perform assessment and return extended result with classification and threshold info."""
+        assessment = self.assess(prediction)
+        classification = self.classify_risk(assessment.risk_score)
+        threshold_info = self.get_threshold_info()
+        threshold_exceeded = assessment.risk_score > threshold_info["risk_threshold"]
+
+        return {
+            "assessment": assessment,
+            "risk_classification": classification,
+            "risk_percentage": round(assessment.risk_score * 100),
+            "threshold_info": threshold_info,
+            "threshold_exceeded": threshold_exceeded,
+        }

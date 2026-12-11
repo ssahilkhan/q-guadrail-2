@@ -19,6 +19,13 @@ logger = structlog.get_logger("quantum.backend_manager")
 
 _HARDWARE_TYPES = frozenset({QuantumBackendType.QISKIT_RUNTIME, QuantumBackendType.IBM_QUANTUM})
 
+# Fallback chain: qiskit-runtime -> qiskit-aer -> local-simulator
+_DEFAULT_FALLBACK_CHAIN = [
+    "qiskit-runtime",
+    "qiskit-aer",
+    "local-simulator",
+]
+
 
 class BackendManager:
     """Manages registration, selection, and health of quantum backends.
@@ -34,7 +41,7 @@ class BackendManager:
         self._secrets = secrets
         self._backends: dict[str, QuantumBackend] = {}
         self._active_backend: QuantumBackend | None = None
-        self._fallback_order: list[str] = []
+        self._fallback_order: list[str] = list(_DEFAULT_FALLBACK_CHAIN)
 
     @property
     def active_backend(self) -> QuantumBackend | None:
@@ -128,15 +135,14 @@ class BackendManager:
         hardware = self.hardware_requested
         return any(self._is_usable(b, hardware) for b in self._backends.values())
 
-    def get_active_or_fallback(self, require_hardware: bool = False) -> QuantumBackend:
+    def get_active_or_fallback(self, require_hardware: bool = False, allow_simulator_fallback: bool = True) -> QuantumBackend:
         """Get the active backend, or find an available fallback.
-
-        When hardware is required (argument, configured ``backend_type`` or a
-        hardware active backend), only hardware backends are considered. A
-        simulator is never substituted for hardware.
 
         Args:
             require_hardware: Force the hardware requirement for this call.
+            allow_simulator_fallback: If True (default), allows falling back from hardware
+                to simulator backends when hardware is unavailable. If False, only
+                hardware backends are considered when hardware is requested.
 
         Returns:
             An available quantum backend.
@@ -160,9 +166,22 @@ class BackendManager:
                 )
                 return backend
 
+        # If hardware was requested but no hardware backend available, try simulator fallback
+        if hardware and allow_simulator_fallback:
+            for name in [*self._fallback_order, *self._backends]:
+                backend = self._backends.get(name)
+                if backend and backend.is_available() and not backend.backend_info.supports_hardware:
+                    self._active_backend = backend
+                    logger.warning(
+                        "hardware_unavailable_fell_back_to_simulator",
+                        backend=name,
+                        original_hardware_requested=True,
+                    )
+                    return backend
+
         msg = (
             "No quantum hardware backend is available; simulators are not substituted for hardware"
-            if hardware
+            if hardware and not allow_simulator_fallback
             else "No quantum backends are available"
         )
         raise BackendNotAvailableError(msg)

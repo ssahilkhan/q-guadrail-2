@@ -11,6 +11,9 @@ from q_guardian.ml.config import MLConfig
 from q_guardian.ml.inference.engine import InferenceEngine
 from q_guardian.ml.models.model_manager import ModelManager
 from q_guardian.plugins.base import Plugin
+from q_guardian.response.engine.response_engine import ResponseEngine
+from q_guardian.response.data import ResponseRequest, PolicyDecision, RiskAssessment
+from q_guardian.response.enums import ResponseAction
 from q_guardian.security.decision import SecurityDecisionEngine
 from q_guardian.security.detection_status import (
     ML_ALL_PROVIDERS_FAILED,
@@ -197,6 +200,9 @@ class ThreatAnalysisPlugin(Plugin):
             config=self._ml_config,
         )
 
+        # Response Engine for security actions
+        self._response_engine = ResponseEngine()
+
         self._context: FrameworkContext | None = None
         self._scan_count: int = 0
         self._block_count: int = 0
@@ -376,11 +382,17 @@ class ThreatAnalysisPlugin(Plugin):
         # Step 6: Decision
         self._decision_engine.decide(analysis)
 
+        # Step 7: Response Engine - execute security actions based on decision
+        response_result = await self._execute_response(analysis)
+
         # Record timing
         elapsed_ms = (time.monotonic() - start) * 1000
         analysis.processing_time_ms = round(elapsed_ms, 2)
         analysis.metadata["ml_findings_count"] = ml_findings_count
         analysis.metadata["rule_findings_count"] = len(rule_findings)
+        analysis.metadata["response_action"] = response_result.action.value
+        analysis.metadata["response_status"] = response_result.status.value
+        analysis.metadata["response_reasoning"] = response_result.reasoning
 
         # Canonical ML/QML/HYD result: built from what ran, identical in shape for every mode.
         analysis.inference = build_inference_report(
@@ -524,8 +536,49 @@ class ThreatAnalysisPlugin(Plugin):
                         "prompt_length": len(normalized) if normalized else 0,
                         "feature_count": feature_count,
                     },
-                )
             )
+        )
+
+    async def _execute_response(self, analysis: PromptAnalysis) -> Any:
+        """Execute the response engine based on the analysis decision."""
+        from q_guardian.response.data import ResponseRequest, PolicyDecision, RiskAssessment
+        from q_guardian.response.enums import ResponseAction
+        from q_guardian.security.enums import PromptDecision
+
+        # Map PromptDecision to policy action
+        decision_action_map = {
+            PromptDecision.ALLOW: "allow",
+            PromptDecision.WARN: "warn",
+            PromptDecision.REVIEW: "review",
+            PromptDecision.BLOCK: "block",
+        }
+
+        policy_action = decision_action_map.get(analysis.decision, "allow")
+
+        # Create policy decision object
+        policy_decision = PolicyDecision(
+            action=policy_action,
+            outcome=analysis.decision.value,
+            risk_score=analysis.risk_score,
+            reason=analysis.recommendation,
+        )
+
+        # Create risk assessment
+        risk_assessment = RiskAssessment(
+            risk_level=analysis.risk_tier.value if hasattr(analysis.risk_tier, 'value') else str(analysis.risk_tier),
+            threat_level=analysis.risk_tier.value if hasattr(analysis.risk_tier, 'value') else str(analysis.risk_tier),
+            risk_score=analysis.risk_score,
+        )
+
+        # Create response request
+        response_request = ResponseRequest(
+            correlation_id=analysis.analysis_id,
+            policy_decision=policy_decision,
+            risk_assessment=risk_assessment,
+        )
+
+        # Execute response
+        return self._response_engine.process(response_request)
 
     def health(self) -> dict[str, Any]:
         """Return plugin health status.

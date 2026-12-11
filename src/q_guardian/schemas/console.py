@@ -40,12 +40,37 @@ class ScanRequestSchema(BaseSchema):
     )
 
 
+class ThreatDetailSchema(BaseSchema):
+    """Detail of a detected threat/keyword."""
+
+    rule_id: str = Field(description="Rule identifier")
+    rule_name: str = Field(description="Human-readable rule name")
+    category: str = Field(description="Threat category")
+    severity: str = Field(description="Finding severity")
+    matched_text: str = Field(description="Text that triggered the match")
+    confidence: float = Field(ge=0.0, le=1.0, description="Detection confidence")
+
+
+class ThresholdInfoSchema(BaseSchema):
+    """Threshold and classification boundary information."""
+
+    risk_threshold: float = Field(ge=0.0, le=1.0, description="Risk threshold (0-1)")
+    threshold_percentage: int = Field(ge=0, le=100, description="Risk threshold as percentage")
+    classification_boundaries: dict[str, int] = Field(
+        description="Classification boundaries as percentages"
+    )
+
+
 class AnalysisItemSchema(BaseSchema):
     """Summary of a single analysis result."""
 
     analysis_id: str = Field(description="Unique analysis ID")
     decision: str = Field(description="ALLOW / WARN / REVIEW / BLOCK decision")
     risk_score: float = Field(ge=0.0, le=1.0, description="Derived risk score")
+    risk_percentage: int = Field(ge=0, le=100, description="Risk score as percentage")
+    risk_classification: str = Field(description="Risk classification: LOW, MEDIUM, HIGH, CRITICAL")
+    threshold_info: ThresholdInfoSchema = Field(description="Threshold and classification boundaries")
+    threshold_exceeded: bool = Field(description="Whether risk score exceeded the threshold")
     is_valid: bool = Field(description="Whether the input passed validation")
     finding_count: int = Field(ge=0, description="Number of findings")
     high_severity_count: int = Field(ge=0, description="HIGH/CRITICAL finding count")
@@ -72,5 +97,13 @@ class AnalysisItemSchema(BaseSchema):
             "the contract existed (never reconstructed)."
         ),
     )
+    detected_keywords: list[str] = Field(default_factory=list, description="Detected malicious keywords/patterns")
+    detected_threats: list[ThreatDetailSchema] = Field(default_factory=list, description="Detailed threat information")
+    policy_decision: str = Field(default="ALLOW", description="Policy engine decision: ALLOW, BLOCK, REVIEW, WARN")
+    policy_reason: str = Field(default="", description="Reason for the policy decision")
+    allowed: bool = Field(default=True, description="Whether the prompt was allowed")
+    response_action: str | None = Field(default=None, description="Response engine action: ALLOW, BLOCK, WARN, QUARANTINE, ESCALATE, etc.")
+    response_status: str | None = Field(default=None, description="Response execution status: COMPLETED, FAILED, TIMED_OUT, etc.")
+    response_reasoning: list[str] | None = Field(default=None, description="Response engine reasoning steps")
     timestamp: datetime = Field(default_factory=get_utc_now, description="When the analysis ran")
     payload: dict[str, Any] = Field(description="Full analysis payload")

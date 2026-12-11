@@ -72,6 +72,17 @@ class ConfidenceConfig(BaseModel):
     )
 
 
+class ClassificationBoundaries(BaseModel):
+    """Configurable boundaries for the four-level risk classification."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    low_max: float = Field(default=0.24, ge=0.0, le=1.0, description="Max score for LOW (inclusive)")
+    medium_max: float = Field(default=0.49, ge=0.0, le=1.0, description="Max score for MEDIUM (inclusive)")
+    high_max: float = Field(default=0.74, ge=0.0, le=1.0, description="Max score for HIGH (inclusive)")
+    # CRITICAL is everything above high_max
+
+
 class RiskConfig(BaseModel):
     """Top-level configuration for the Risk module."""
 
@@ -87,6 +98,9 @@ class RiskConfig(BaseModel):
     trust: TrustConfig = Field(default_factory=TrustConfig, description="Trust engine config")
     confidence: ConfidenceConfig = Field(
         default_factory=ConfidenceConfig, description="Confidence config"
+    )
+    classification_boundaries: ClassificationBoundaries = Field(
+        default_factory=ClassificationBoundaries, description="Risk classification boundaries"
     )
     default_severity: Severity = Field(
         default=Severity.LOW, description="Default severity for unmapped threats"
